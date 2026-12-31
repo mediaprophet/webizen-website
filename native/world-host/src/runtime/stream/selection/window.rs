@@ -209,6 +209,11 @@ async fn prepare_window_inner(
     let mut plan_specs = Vec::new();
     let mut selected = Vec::new();
     for id in &ids {
+        if crate::runtime::stream::species_lod::is_legacy_replaced_by_catchment(id.as_str())
+            && id != "habitat-terrain"
+        {
+            continue;
+        }
         let row = catalog
             .entry(id)
             .cloned()
@@ -230,6 +235,14 @@ async fn prepare_window_inner(
             obligation: obligation_of(&row),
         });
         selected.push(row);
+    }
+    if plan_specs.is_empty() {
+        return Ok(PreparedWindow {
+            assets: js_sys::Array::new(),
+            asset_receipts: Vec::new(),
+            total_bytes: 0,
+            declared_triangles: 0,
+        });
     }
     if plan_specs.len() > MAX_WINDOW {
         return Err(err("EWM window exceeds 64"));

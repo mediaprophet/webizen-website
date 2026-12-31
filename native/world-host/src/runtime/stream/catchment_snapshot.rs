@@ -1,6 +1,5 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
-//! Per-tick world snapshot and base/space-camp exhibit selection.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Per-tick world snapshot and manifest-driven exhibit selection.
 
 use super::super::catalog::{CatalogEntry, SpeciesCatalogEntry};
 use super::super::instances::Placement;
@@ -208,20 +207,15 @@ pub(super) fn schedule_base_and_space_camp(
                 .find(|(k, _)| k == id)
                 .map(|(_, c)| *c)
                 .unwrap_or([0.55, 0.6, 0.45, 1.0]);
-            let always_pin_camp_or_vehicle = id.starts_with("car-passat-b7--")
-                || id.starts_with("jayco-")
-                || id.starts_with("camper-jayco--")
-                || id.starts_with("solar-array-")
-                || id.starts_with("starlink-mini--")
-                || id.starts_with("field-studio-operator-")
-                || id == "cotter-dome-tent"
-                || id == "cotter-bbq-shelter";
+            let manifest_pinned = snap.required_exhibits.contains(id)
+                || entry.role.eq_ignore_ascii_case("base")
+                || super::hmc_chunk_streamer::with_hmc_streamer(|s| s.is_pinned_slot(id));
             let exhibit = selection::DesiredAsset {
                 id: id.clone(),
                 lod_level: selection::LodLevel::Lod0,
                 bytes: entry.bytes,
                 triangles: entry.triangles,
-                pinned: snap.required_exhibits.contains(id) || always_pin_camp_or_vehicle,
+                pinned: manifest_pinned,
             };
             if exhibit.pinned {
                 desired.push(exhibit);

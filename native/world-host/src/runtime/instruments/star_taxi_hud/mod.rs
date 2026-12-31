@@ -1,14 +1,11 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Live diegetic OCS Star Taxi cabin HUD (SPACE-08).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
 //! Four additive panels (regime, USRI, path, Grok). Visible only while boarded
 //! on `did:q42:design:ocs_star_taxi`. Live strings; not the produce PNG.
 //! Does not write native HUD bar ids (`native-compass-*`, `native-veh-*`).
 //! Grok is local (no network). Integrator overlays from `ui.rs` when
 //! `boarded_craft` is set; HUD no-ops until then.
-
-#![allow(dead_code)]
 
 #[cfg(target_arch = "wasm32")]
 mod dom;

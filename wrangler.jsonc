@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "webizen",
-  "main": "tooling/cloudflare-worker/tile_proxy.mjs",
+  "main": "worker/src/index.mjs",
   "compatibility_date": "2026-11-17",
   "workers_dev": true,
   "preview_urls": true,
@@ -9,6 +9,9 @@
     { "pattern": "webizen.au", "custom_domain": true },
     { "pattern": "www.webizen.au", "custom_domain": true }
   ],
+  "vars": {
+    "MIRROR_ORIGINS": ""
+  },
   "build": {
     "command": "npm run build"
   },
@@ -17,6 +20,14 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/tiles/*"]
+    "run_worker_first": [
+      "/tiles/*",
+      "/intenteco/*",
+      "/poiesis/*",
+      "/humancentrichealth/*",
+      "/assets.webizen.au/*",
+      "/*.pmtiles",
+      "/*.hmc"
+    ]
   }
 }

@@ -1,11 +1,12 @@
-//! Per-frame celestial instancing, camera rebase, and orbital exclusion queries.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Per-frame true-scale celestial instancing, camera rebase, real Meeus/VSOP87/ELP2000-82
+//! Julian-date ephemeris propagation across all 14+ Solar System bodies, and exclusion queries.
 
 use super::catalog::{
     bodies_for_regime, CelestialAssetSpec, FRAME_EARTH, ID_EARTH, MESH_EARTH_ATMOSPHERE,
     MESH_STARMAN,
 };
+use super::ephemeris::{epoch_tdb_to_jd, propagate_body_icrf_m};
 use super::placement::EARTH_SOLAR_ORBIT_ALTITUDE_M;
 use crate::runtime::instances::Placement;
 use crate::runtime::ocs_frames::{
@@ -13,7 +14,7 @@ use crate::runtime::ocs_frames::{
     WorldPos64, DEFAULT_ENU_REBASE_THRESHOLD_M,
 };
 
-/// GPU instance of a celestial mesh: f64 world, camera-relative f32 translation.
+/// GPU instance of a celestial mesh: f64 world, camera-relative f32 translation, true physical radius.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CelestialInstance {
     pub id: &'static str,
@@ -23,7 +24,7 @@ pub struct CelestialInstance {
     pub usri: &'static str,
     /// Camera-relative render translation (`rebase_to_camera_f32`).
     pub translation: [f32; 3],
-    /// Uniform GPU scale. Globes: `radius_m`. Atmosphere: same as Earth (mesh is 1.016).
+    /// Uniform GPU scale. Globes & atmosphere: true physical `radius_m`; Starman: `1.0`.
     pub scale: f32,
     pub radius_m: f64,
     pub world: WorldPos64,
@@ -71,8 +72,8 @@ pub fn composed_origin_world(tree: &OcsFrameTree, id: &str) -> Option<WorldPos64
 
 /// Body origin in the frame implied by `regime`.
 ///
-/// PlanetaryWgs84 uses ECEF Earth-centred (0,0,0) for the globe. Heliocentric
-/// uses packed ICRF with parent composition so Moon sits beside Earth, not at 0.
+/// `PlanetaryWgs84` uses ECEF Earth-centred `(0,0,0)`. `HeliocentricIcrf` / `GalacticCosmos`
+/// compose parent chains so Moon sits beside Earth, not at the Sun.
 pub fn body_world_pos(
     tree: &OcsFrameTree,
     frame_id: &str,
@@ -93,6 +94,49 @@ pub fn body_world_pos(
     }
 }
 
+fn body_world_pos_with_ephemeris(
+    tree: &OcsFrameTree,
+    spec: &CelestialAssetSpec,
+    regime: ScaleRegime,
+    jd_ut: f64,
+    prefer_ephemeris: bool,
+) -> Option<(WorldPos64, f64)> {
+    let radius_m = tree
+        .get(spec.frame_id)
+        .map(|n| n.radius_m)
+        .unwrap_or(spec.default_radius_m);
+    match regime {
+        ScaleRegime::LocalEnu => None,
+        ScaleRegime::PlanetaryWgs84 => {
+            if spec.frame_id == FRAME_EARTH {
+                Some((WorldPos64::zero(), radius_m))
+            } else {
+                None
+            }
+        }
+        ScaleRegime::HeliocentricIcrf | ScaleRegime::GalacticCosmos => {
+            if prefer_ephemeris {
+                if let Some(body) = spec.ephemeris_body {
+                    let p = propagate_body_icrf_m(body, jd_ut);
+                    if p.iter().all(|c| c.is_finite()) {
+                        return Some((WorldPos64::new(p[0], p[1], p[2]), radius_m));
+                    }
+                }
+            }
+            if let Some(world) = composed_origin_world(tree, spec.frame_id) {
+                return Some((world, radius_m));
+            }
+            let body = spec.ephemeris_body?;
+            let p = propagate_body_icrf_m(body, jd_ut);
+            if p.iter().all(|c| c.is_finite()) {
+                Some((WorldPos64::new(p[0], p[1], p[2]), radius_m))
+            } else {
+                None
+            }
+        }
+    }
+}
+
 fn gpu_scale(spec: &CelestialAssetSpec, radius_m: f64) -> f32 {
     if spec.scale_from_node_radius {
         radius_m as f32
@@ -106,14 +150,16 @@ fn emit_body(
     origin: &FloatingOrigin,
     regime: ScaleRegime,
     spec: &CelestialAssetSpec,
+    jd_ut: f64,
+    prefer_ephemeris: bool,
 ) -> Option<CelestialInstance> {
-    let node = tree.get(spec.frame_id)?;
-    let world = body_world_pos(tree, spec.frame_id, regime)?;
+    let (world, radius_m) =
+        body_world_pos_with_ephemeris(tree, spec, regime, jd_ut, prefer_ephemeris)?;
     let translation = rebase_to_camera_f32(world, origin);
     if !translation.iter().all(|c| c.is_finite()) {
         return None;
     }
-    let scale = gpu_scale(spec, node.radius_m);
+    let scale = gpu_scale(spec, radius_m);
     if !scale.is_finite() || scale <= 0.0 {
         return None;
     }
@@ -125,12 +171,13 @@ fn emit_body(
         usri: spec.usri,
         translation,
         scale,
-        radius_m: node.radius_m,
+        radius_m,
         world,
     })
 }
 
-/// Per-frame GPU instances. Empty in LocalEnu. Does not mutate first-paint assets.
+/// Per-frame true-scale GPU instances. Empty in `LocalEnu`. Uses `tree` node vectors where present
+/// and falls back to real Meeus/VSOP87/ELP2000-82 ephemeris at `tree.epoch_tdb` for all 14+ bodies.
 pub fn instance_celestial_bodies(
     tree: &OcsFrameTree,
     camera_world: WorldPos64,
@@ -140,10 +187,33 @@ pub fn instance_celestial_bodies(
     if specs.is_empty() {
         return Vec::new();
     }
+    let jd_ut = epoch_tdb_to_jd(&tree.epoch_tdb);
     let origin = FloatingOrigin::new(camera_world, regime);
     let mut out = Vec::with_capacity(specs.len());
     for spec in specs {
-        if let Some(inst) = emit_body(tree, &origin, regime, spec) {
+        if let Some(inst) = emit_body(tree, &origin, regime, spec, jd_ut, false) {
+            out.push(inst);
+        }
+    }
+    out
+}
+
+/// Per-frame true-scale GPU instances propagated dynamically at Julian Date `jd_ut` (UT) via
+/// real Meeus/VSOP87/ELP2000-82 + Standish/JPL Keplerian elements for all 14 Solar System bodies.
+pub fn instance_celestial_bodies_at_jd(
+    tree: &OcsFrameTree,
+    camera_world: WorldPos64,
+    regime: ScaleRegime,
+    jd_ut: f64,
+) -> Vec<CelestialInstance> {
+    let specs = bodies_for_regime(regime);
+    if specs.is_empty() {
+        return Vec::new();
+    }
+    let origin = FloatingOrigin::new(camera_world, regime);
+    let mut out = Vec::with_capacity(specs.len());
+    for spec in specs {
+        if let Some(inst) = emit_body(tree, &origin, regime, spec, jd_ut, true) {
             out.push(inst);
         }
     }
@@ -164,8 +234,7 @@ pub fn camera_above_earth(tree: &OcsFrameTree, altitude_m: f64) -> (WorldPos64, 
     (camera, regime)
 }
 
-/// Free 3rd-person Chase Camera world position anchored in `+Z`/`+Y` relative to Earth
-/// so Earth sits straight ahead along `-Z` and slightly below the nose at `yaw = 0, pitch = 0.18`.
+/// Free 3rd-person Chase Camera world position anchored in `+Z`/`+Y` relative to Earth.
 pub fn chase_space_camera_world(
     tree: &OcsFrameTree,
     core_pos: [f64; 3],
@@ -173,19 +242,16 @@ pub fn chase_space_camera_world(
 ) -> (WorldPos64, ScaleRegime) {
     let alt = altitude_m.max(0.0);
     let regime = select_regime_for_altitude_m(alt);
+    let r_geocentric = super::ephemeris::EARTH_MEAN_RADIUS_M + alt;
     let camera = match regime {
         ScaleRegime::LocalEnu => WorldPos64::new(core_pos[0], alt, core_pos[2]),
-        ScaleRegime::PlanetaryWgs84 => WorldPos64::new(
-            core_pos[0] * 50.0,
-            alt * 0.22,
-            alt * 0.975 + core_pos[2] * 50.0,
-        ),
+        ScaleRegime::PlanetaryWgs84 => WorldPos64::new(core_pos[0], r_geocentric, core_pos[2]),
         ScaleRegime::HeliocentricIcrf | ScaleRegime::GalacticCosmos => {
             let earth = composed_origin_world(tree, FRAME_EARTH).unwrap_or_else(WorldPos64::zero);
             WorldPos64::new(
                 earth.x + core_pos[0] * 100.0,
-                earth.y + alt * 0.22,
-                earth.z + alt * 0.975 + core_pos[2] * 100.0,
+                earth.y + r_geocentric * 0.22,
+                earth.z + r_geocentric * 0.975 + core_pos[2] * 100.0,
             )
         }
     };
@@ -199,28 +265,24 @@ pub fn nearest_body_surface_distance_m(
     regime: ScaleRegime,
 ) -> f64 {
     let specs = bodies_for_regime(regime);
+    let jd_ut = epoch_tdb_to_jd(&tree.epoch_tdb);
     let mut best = f64::INFINITY;
     for spec in specs {
         if spec.mesh_id == MESH_EARTH_ATMOSPHERE {
             continue;
         }
-        let Some(node) = tree.get(spec.frame_id) else {
-            continue;
-        };
-        let Some(world) = body_world_pos(tree, spec.frame_id, regime) else {
+        let Some((world, radius_m)) =
+            body_world_pos_with_ephemeris(tree, spec, regime, jd_ut, false)
+        else {
             continue;
         };
         let dist = camera_world.distance(world);
-        let surf = (dist - node.radius_m * 1.32).max(0.0);
+        let surf = (dist - radius_m * 1.32).max(0.0);
         if surf < best {
             best = surf;
         }
     }
-    if best.is_finite() {
-        best
-    } else {
-        1.5e11
-    }
+    if best.is_finite() { best } else { 1.5e11 }
 }
 
 /// Prevent `camera_world` from penetrating inside any celestial globe (`1.32 * radius_m`),
@@ -231,27 +293,27 @@ pub fn enforce_body_exclusion(
     regime: ScaleRegime,
 ) -> (WorldPos64, bool) {
     let specs = bodies_for_regime(regime);
+    let jd_ut = epoch_tdb_to_jd(&tree.epoch_tdb);
     let mut in_orbital_capture = false;
     for spec in specs {
         if spec.mesh_id == MESH_EARTH_ATMOSPHERE || spec.mesh_id == MESH_STARMAN {
             continue;
         }
-        let Some(node) = tree.get(spec.frame_id) else {
-            continue;
-        };
-        let Some(world) = body_world_pos(tree, spec.frame_id, regime) else {
+        let Some((world, radius_m)) =
+            body_world_pos_with_ephemeris(tree, spec, regime, jd_ut, false)
+        else {
             continue;
         };
         let dx = camera_world.x - world.x;
         let dy = camera_world.y - world.y;
         let dz = camera_world.z - world.z;
         let dist = (dx * dx + dy * dy + dz * dz).sqrt();
-        let min_dist = node.radius_m.max(1_000.0) * 1.32;
-        if dist.is_finite() && dist < node.radius_m * 3.8 {
+        let min_dist = radius_m.max(1_000.0) * 1.32;
+        if dist.is_finite() && dist < radius_m * 3.8 {
             in_orbital_capture = true;
         }
         if dist.is_finite() && dist < min_dist {
-            if dist > 1e-3 {
+            if dist > 1.0e-3 {
                 let k = min_dist / dist;
                 camera_world = WorldPos64::new(world.x + dx * k, world.y + dy * k, world.z + dz * k);
             } else {

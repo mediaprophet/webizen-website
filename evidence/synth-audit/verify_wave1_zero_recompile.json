@@ -1,0 +1,115 @@
+{
+  "schema": "synth.audit-receipt/v1",
+  "name": "verify_wave1_zero_recompile",
+  "generated_at": "2026-12-30T14:08:35.5788411Z",
+  "human_review_status": "PENDING_HUMAN_REVIEW",
+  "passed": false,
+  "assertions_passed": 3,
+  "steps": [
+    {
+      "index": 0,
+      "capability": "audit.preflight.snapshot",
+      "passed": true,
+      "detail": {
+        "bytes": 15027602,
+        "mtime_ns": 1798639247260564900,
+        "path": "\\\\?\\C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm",
+        "sha256": "b79eedb3e3436dd793b194db993df2a2bfb4fe881c8d10ab8e2d2beeaef32c49"
+      }
+    },
+    {
+      "index": 1,
+      "capability": "audit.preflight.inspect",
+      "passed": true,
+      "detail": {
+        "bytes": 23141,
+        "exceeds_sentinel": false,
+        "format": "Q42_v4",
+        "label": "\\\\?\\C:\\github\\webizen-website\\data\\ewm\\abs\\abs-cpi-canberra-quarterly.q42",
+        "valid": true,
+        "violations": []
+      }
+    },
+    {
+      "index": 2,
+      "capability": "audit.preflight.inspect",
+      "passed": true,
+      "detail": {
+        "bytes": 9240126,
+        "crc32c_valid": true,
+        "embedded_violations": [],
+        "entry_count": 29,
+        "flags": 1,
+        "format": "QBDL",
+        "has_10d_entry": true,
+        "has_emf_entry": true,
+        "has_m64_entry": true,
+        "has_manifest_q42": false,
+        "has_ontological_index": true,
+        "has_q42_entry": true,
+        "has_qac_entry": true,
+        "has_vibe_entry": true,
+        "index_length": 3646,
+        "index_offset": 9236480,
+        "label": "\\\\?\\C:\\github\\eco-intent\\cotter-bend-river\\dist\\cotter-bend-river.hmc",
+        "uncooked_rasters": [],
+        "valid": true,
+        "version": 1,
+        "violations": []
+      }
+    },
+    {
+      "index": 3,
+      "capability": "audit.conform.validate",
+      "passed": true,
+      "detail": {
+        "conforms": true,
+        "facts_committed": 49,
+        "forensic_defects": [],
+        "pack": "all",
+        "shacl": {
+          "conforms": true,
+          "shapes_evaluated": 22,
+          "violations": []
+        },
+        "shex": {
+          "conforms": true,
+          "diagnostics": [],
+          "forbidden_iris": []
+        },
+        "target": "\\\\?\\C:\\github\\webizen-website\\data\\ewm\\cartridges"
+      }
+    },
+    {
+      "index": 4,
+      "capability": "audit.server.start_static",
+      "passed": true,
+      "detail": {
+        "base_url": "http://127.0.0.1:49672",
+        "port": 49672,
+        "server": "srv_1"
+      }
+    },
+    {
+      "index": 5,
+      "capability": "audit.http.request",
+      "passed": false,
+      "detail": {
+        "category": "audit.http.request",
+        "message": "HTTP GET http://127.0.0.1:49672/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc status 404 != expected 206",
+        "owning_hint": "native/world-host/src/runtime/admission/verify.rs",
+        "phase": "asset-admit",
+        "url": null
+      }
+    }
+  ],
+  "soft_checks": [],
+  "result": null,
+  "structured_failure": {
+    "phase": "asset-admit",
+    "category": "audit.http.request",
+    "message": "HTTP GET http://127.0.0.1:49672/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc status 404 != expected 206",
+    "url": null,
+    "owning_hint": "native/world-host/src/runtime/admission/verify.rs"
+  }
+}

@@ -218,6 +218,25 @@ impl HardingFramebufferRing {
         true
     }
 
+    /// Submit an async GPU compute `16x16` RGBA8 readback (`QualiaPortal::readback_harding_16x16_rgba8`)
+    /// directly without stalling the main thread via 2D canvas `drawImage`/`getImageData`.
+    pub fn submit_portal_readback_16x16(
+        &mut self,
+        timestamp_ms: f64,
+        portal_rgba8: Option<&[u8]>,
+        primaries: ColorPrimaries,
+    ) -> bool {
+        let Some(bytes) = portal_rgba8.filter(|b| b.len() >= HARDING_STAGING_BYTES) else {
+            return false;
+        };
+        self.submit_rgba8_16x16(
+            timestamp_ms,
+            bytes,
+            primaries,
+            HardingReadbackSource::GpuFramebufferBlit16x16,
+        )
+    }
+
     pub fn submit_rgba8_framebuffer(
         &mut self,
         timestamp_ms: f64,
@@ -404,5 +423,18 @@ mod tests {
             assert!(ring.submit_rgba8_16x16(f64::from(step) * 500.0, &solid_16x16_rgba8(v, v, v), ColorPrimaries::Bt709, HardingReadbackSource::GpuFramebufferBlit16x16));
             assert!(!ring.drain_and_evaluate(&mut guard, 0.0).unwrap().decision.clamped);
         }
+    }
+
+    #[test]
+    fn portal_async_readback_helper_accepts_full_1024b_and_rejects_none_or_short() {
+        let mut ring = HardingFramebufferRing::new();
+        assert!(!ring.submit_portal_readback_16x16(16.6, None, ColorPrimaries::Bt2020));
+        assert!(!ring.submit_portal_readback_16x16(16.6, Some(&[255u8; 64]), ColorPrimaries::Bt2020));
+        let full = solid_16x16_rgba8(140, 150, 160);
+        assert!(ring.submit_portal_readback_16x16(33.3, Some(&full), ColorPrimaries::Bt2020));
+        let mut guard = HardingFlashGuard::default();
+        let eval = ring.drain_and_evaluate(&mut guard, 0.0).expect("portal readback slot");
+        assert_eq!(eval.source, HardingReadbackSource::GpuFramebufferBlit16x16);
+        assert!(!eval.decision.clamped);
     }
 }

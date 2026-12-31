@@ -140,7 +140,7 @@ fn path_card_ascii_camp_leo_moon_and_siblings() {
     );
     assert_eq!(
         path_card_ascii(PATH_CAMP_TO_STARMAN, "HeliocentricIcrf"),
-        "camp -> LEO -> [Starman]"
+        "camp -> LEO -> [Orbital Roadster]"
     );
     assert!(!path_card_ascii(PATH_CAMP_TO_MOON, "LocalEnu").contains('\u{2192}'));
 }
@@ -236,7 +236,7 @@ fn labels_are_ascii_and_craft_lock_holds() {
     assert_eq!(PLAYABLE_CRAFT_SLUG, "ocs-star-taxi");
     assert!(!PLAYABLE_CRAFT_DID.to_ascii_lowercase().contains("tesla"));
     assert!(!PLAYABLE_CRAFT_SLUG.contains("roadster"));
-    assert!(!is_playable_craft("did:q42:cosmos:starman-roadster"));
+    assert!(!is_playable_craft("did:q42:cosmos:orbital-roadster-exhibit"));
     assert!(!is_playable_craft("car"));
     let snapshot = compose(&boarded("HeliocentricIcrf"));
     assert_ascii(&snapshot.regime_badge);

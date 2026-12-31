@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Bottom exploration mode bar, fly vertical controls, and mode/X-Ray UI synchronization.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::*;
 use super::anatomy_drawer::{
@@ -227,7 +226,6 @@ pub(super) fn install_mode_bar(state: &Shared) -> Result<(), JsValue> {
             "webizen:anatomy-toggle",
             &json!({ "active": active, "subject": subject, "organ": organ }),
         );
-        emit_custom_event("webizen:anatomy-xray-toggle", &json!({ "active": active }));
         sync_dynamic_hud(&s);
     })?;
 

@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//! Unit tests for GPU CDLOD quadtree (`webizen-render::geo_viewport`), 8-tile Cotter DEM seam
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Unit tests for GPU CDLOD quadtree (`webizen-render::geo_viewport`), dynamic Cotter DEM seam
 //! `< 0.05 m`, 4 distinct regional packs, 150-zone `plenum-world-index` routing, and world-grid ABI.
 
 use super::super::epistemic_grid::EpistemicConfidence;
@@ -169,14 +169,17 @@ fn five_ring_toroidal_clipmap_snaps_on_2x_cell_boundaries_and_lazily_queues_morp
 fn geo_viewport_cdlod_8_cotter_dem_tiles_seam_under_5cm_and_sky_limb() {
     let repo_root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let tiles_dir = repo_root.join("data/ewm/datasets/regional-packs/cotter/world-tiles");
+    let catalog_raw = std::fs::read(repo_root.join("data/ewm/gis/cotter-dem-tiles.json"))
+        .expect("read cotter-dem-tiles.json");
+    let tile_specs = parse_dem_tile_catalog_json(&catalog_raw).expect("valid DEM tile catalog");
     let mut ctrl = GeoViewportCdlodController::new("cotter");
 
-    for spec in &COTTER_8_DEM_TILES {
+    for spec in &tile_specs {
         let p = tiles_dir.join(format!("{}.f32", spec.tile_id));
         let raw = std::fs::read(&p)
             .unwrap_or_else(|e| panic!("failed reading {}: {e}", p.display()));
         let rec = DemTileRecord::from_f32_le_bytes(
-            spec.tile_id,
+            &spec.tile_id,
             spec.grid_ij,
             spec.origin_enu_m,
             spec.spacing_m,
@@ -273,11 +276,13 @@ fn four_regional_packs_have_distinct_dem_sha256_and_elevation_profiles() {
 
     let repo_root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
     let packs_root = repo_root.join("data/ewm/datasets/regional-packs");
+    let index_raw = std::fs::read(packs_root.join("index.json")).expect("read regional-packs/index.json");
+    let packs = parse_regional_packs_index_json(&index_raw).expect("valid regional-packs index");
     let mut dem_hashes = BTreeSet::new();
     let mut profiles = Vec::new();
 
-    for pack in &OFFLINE_REGIONAL_PACKS {
-        let dir = packs_root.join(pack.pack_id);
+    for pack in &packs {
+        let dir = packs_root.join(&pack.pack_id);
         let dem_bytes = std::fs::read(dir.join("dem_1km.f32"))
             .unwrap_or_else(|e| panic!("missing dem_1km.f32 for {}: {e}", pack.pack_id));
         assert_eq!(dem_bytes.len(), 128 * 128 * 4);
@@ -297,7 +302,7 @@ fn four_regional_packs_have_distinct_dem_sha256_and_elevation_profiles() {
         let min_h = heights.iter().copied().fold(f32::INFINITY, f32::min);
         let max_h = heights.iter().copied().fold(f32::NEG_INFINITY, f32::max);
         assert!(max_h > min_h + 25.0, "{} DEM cannot be flat", pack.pack_id);
-        profiles.push((pack.pack_id, min_h, max_h));
+        profiles.push((pack.pack_id.clone(), min_h, max_h));
 
         let pm = std::fs::read(dir.join("vectors.pmtiles")).expect("vectors.pmtiles");
         assert!(pm.len() >= 127 && pm.len() < 4 * 1024 * 1024);
@@ -320,9 +325,10 @@ fn four_regional_packs_have_distinct_dem_sha256_and_elevation_profiles() {
     assert_eq!(dem_hashes.len(), 4);
     // Verify authentic distinct Australian regional elevation profiles:
     // Sydney coastal (min ~0 m, max < 150 m) vs Omeo high country (min > 600 m, max > 1100 m)
-    let (_, syd_min, syd_max) = profiles.iter().find(|p| p.0 == "sydney").unwrap();
-    let (_, omeo_min, omeo_max) = profiles.iter().find(|p| p.0 == "omeo-1834").unwrap();
-    let (_, tal_min, tal_max) = profiles.iter().find(|p| p.0 == "talbingo").unwrap();
+    let profiles_ref = profiles.clone();
+    let (_, syd_min, syd_max) = profiles_ref.iter().find(|p| p.0 == "sydney").unwrap();
+    let (_, omeo_min, omeo_max) = profiles_ref.iter().find(|p| p.0 == "omeo-1834").unwrap();
+    let (_, tal_min, tal_max) = profiles_ref.iter().find(|p| p.0 == "talbingo").unwrap();
     assert!(*syd_min <= 1.0 && *syd_max < 150.0);
     assert!(*omeo_min > 600.0 && *omeo_max > 1100.0);
     assert!(*tal_max > 1000.0 && (*tal_max - *tal_min) > 500.0);
@@ -332,9 +338,12 @@ fn four_regional_packs_have_distinct_dem_sha256_and_elevation_profiles() {
 #[test]
 fn plenum_world_index_150_zones_route_to_genuine_wgs84_zero_talbingo_cotter_teleports() {
     let repo_root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let packs_raw = std::fs::read(repo_root.join("data/ewm/datasets/regional-packs/index.json"))
+        .expect("regional-packs/index.json");
+    load_regional_packs_from_index_json(&packs_raw).expect("load regional packs");
     let yaml_text = std::fs::read_to_string(repo_root.join("data/ewm/plenum-world-index.q42.yaml"))
         .expect("plenum-world-index.q42.yaml");
-    let zones = extract_plenum_zones_from_yaml(&yaml_text);
+    let zones = parse_plenum_zones_yaml(&yaml_text).expect("parse plenum-world-index.q42.yaml");
     assert_eq!(zones.len(), 150, "expected all 150 plenum-world-index zones");
 
     for (zid, lat, lon, alt) in &zones {

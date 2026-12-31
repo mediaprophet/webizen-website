@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
 #[cfg(test)]
 use serde::{Deserialize, Serialize};
@@ -89,6 +89,7 @@ pub struct AnvilOutputRuntime {
     pub active_max_dpr: f64,
     pub active_max_render_dim: u32,
     pub settings_max_dpr: Option<f64>,
+    pub cartridge_harding_max_flash_hz: Option<f32>,
 }
 
 impl Default for AnvilOutputRuntime {
@@ -153,7 +154,20 @@ impl AnvilOutputRuntime {
             active_max_dpr: portal_policy.max_dpr,
             active_max_render_dim: portal_policy.max_render_dim,
             settings_max_dpr: None,
+            cartridge_harding_max_flash_hz: None,
         }
+    }
+
+    pub fn set_cartridge_harding_max_flash_hz(&mut self, hz: Option<f32>) {
+        let clamped = hz
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .map(|v| v.min(ITU_BT1702_HARDING_CEILING_HZ - 0.05));
+        self.cartridge_harding_max_flash_hz = clamped;
+        let ceiling = self
+            .overrides
+            .harding_max_flash_hz
+            .min(ITU_BT1702_HARDING_CEILING_HZ - 0.05);
+        self.harding_guard.max_flash_hz = clamped.map_or(ceiling, |c| ceiling.min(c));
     }
 
     /// Synchronize [`super::AnvilHostProfile`], `anvil_core::AnvilHwProfile`, [`AnvilPortalPolicy`],
@@ -199,10 +213,13 @@ impl AnvilOutputRuntime {
         if first_sync {
             self.harding_guard.reset();
         }
-        self.harding_guard.max_flash_hz = self
+        let ceiling = self
             .overrides
             .harding_max_flash_hz
             .min(ITU_BT1702_HARDING_CEILING_HZ - 0.05);
+        self.harding_guard.max_flash_hz = self
+            .cartridge_harding_max_flash_hz
+            .map_or(ceiling, |c| ceiling.min(c));
 
         let side_log2 = self.overrides.morton_atlas_tiles_per_side_log2.max(2);
         self.morton_atlas = MortonAtlas2D::new(2048, 2048, side_log2).with_gutter_texels(0.5);

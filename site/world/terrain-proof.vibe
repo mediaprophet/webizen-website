@@ -61,7 +61,7 @@ pure fn world_settings() -> Record {
         marker_alpha: 1.0,
         markers_visible: false,
         sky_preset: 1,
-        environment_fallback: [0.0, 0.0, 0.0],
+        environment_fallback: [0.26, 0.32, 0.40],
         // Authored skylight probes, not measured environmental observations.
         // Native IBL multiplies diffuse irradiance by the material albedo.
         environment_probes: [

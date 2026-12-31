@@ -178,142 +178,142 @@ road:tile_m2_0-cotter-bend-access a wt:RoadSegment ;
     rel:surface "gravel" .
 
 scenery:tile_0_0-car-passat-b7--alloy a wt:SceneryRef ;
-    rel:bytes 952192 ;
+    rel:bytes 168960 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--alloy" ;
-    rel:sha256 "9187eb68e76a11adacb7515b02542edd1ceda833dcaebf5932ba16e59fba8fb1" ;
+    rel:sha256 "983c92e977ddf1dad1d4de91ead37bf81099a62db12a739b459cc78e19920bfa" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d" .
 
 scenery:tile_0_0-car-passat-b7--brake a wt:SceneryRef ;
-    rel:bytes 206848 ;
+    rel:bytes 54080 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--brake" ;
-    rel:sha256 "a094b44002c34266398364b7d6fcf962a40d03992bde5f2b69508966eeccd866" ;
+    rel:sha256 "b71ea29107e23d91e2860240a76d7d6adf9356747af5e6d65ce9d17fe3ebf528" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d" .
 
 scenery:tile_0_0-car-passat-b7--chrome a wt:SceneryRef ;
-    rel:bytes 1125632 ;
+    rel:bytes 215104 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--chrome" ;
-    rel:sha256 "d2e212997d2716bc4e05bb072e11429c6521ccd598b67b54016f1e9648e8f8ec" ;
+    rel:sha256 "155951e8c1160158f3ca2fe6544eb1eb0717a645acfd037338fcde03dec23127" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d" .
 
 scenery:tile_0_0-car-passat-b7--glass a wt:SceneryRef ;
-    rel:bytes 458752 ;
+    rel:bytes 82560 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--glass" ;
-    rel:sha256 "7a60dc2148d64f9dfdf0cdd2eb6fd97908d613a660bce0c15bf34968e4f23956" ;
+    rel:sha256 "7c57ce6af0e6f67ff9897acc1a789d5566d7cb9920d2ad144011c143447ba7f4" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d" .
 
 scenery:tile_0_0-car-passat-b7--gold a wt:SceneryRef ;
-    rel:bytes 898048 ;
+    rel:bytes 161152 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--gold" ;
-    rel:sha256 "fd0c34bd21965821db942d7a1bc66f1d7d19103ecf096f17105ddde226db4186" ;
+    rel:sha256 "e2536029831a48d79f3690d32e0dab618dbc35c2850794b924cb3de60abe1008" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d" .
 
 scenery:tile_0_0-car-passat-b7--lamp a wt:SceneryRef ;
-    rel:bytes 268800 ;
+    rel:bytes 71360 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--lamp" ;
-    rel:sha256 "09c7733e441d1ea33b8a6b561b8e9cd0452bbcf970763e59885d4995165dd4a4" ;
+    rel:sha256 "3556d72d28cc1bc02084c1bfb9e6a526e71ccdb5cf803f676609938d1bda1932" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d" .
 
 scenery:tile_0_0-car-passat-b7--lamp-interior a wt:SceneryRef ;
-    rel:bytes 779584 ;
+    rel:bytes 98304 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--lamp-interior" ;
-    rel:sha256 "399be1ca3e30bc96433e5acba819b4b82b877b1337bfe11f0448f5f4fb21fa2d" ;
+    rel:sha256 "981e634862532291b387f1d0317fdaf88978b00a85d0276e48a598f31eb80651" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d" .
 
 scenery:tile_0_0-car-passat-b7--plate a wt:SceneryRef ;
-    rel:bytes 236160 ;
+    rel:bytes 54976 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--plate" ;
-    rel:sha256 "590e0615eb2275ef5094ea02de0e94eb7df7fce42b2e378e8f3368257f38ef51" ;
+    rel:sha256 "25d77377536c7bda4310b0a82773d2914b24935ab73f45a3392142bc010c700e" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d" .
 
 scenery:tile_0_0-car-passat-b7--projector a wt:SceneryRef ;
-    rel:bytes 400384 ;
+    rel:bytes 68288 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--projector" ;
-    rel:sha256 "85d6c6a03e0b93067397863d329d6d6ec0e4289352fc63bd1911286d76d44f3e" ;
+    rel:sha256 "28209c0ffcb403a646fc3563d8106aa5d94876727b75d84b4b46e416fcf92bde" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d" .
 
 scenery:tile_0_0-car-passat-b7--red a wt:SceneryRef ;
-    rel:bytes 421824 ;
+    rel:bytes 76416 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--red" ;
-    rel:sha256 "a1012a1c8fb797a996c5ee8abb1235690140e16c86a481dc5aec23291f166cec" ;
+    rel:sha256 "7f765e6c3f9467d0160c8bac26a3f9f929dcff25ac44565f2c6ad37e81ac5fba" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d" .
 
 scenery:tile_0_0-car-passat-b7--roofbox a wt:SceneryRef ;
-    rel:bytes 112192 ;
+    rel:bytes 51776 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--roofbox" ;
-    rel:sha256 "5ef269233a6995432587bc72bd5ee257c704e9450f541cb5a86475d1a1741afc" ;
+    rel:sha256 "76006bb24830881a8c76c7d1ba4e8056647661d68f6527885449309d924fa016" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d" .
 
 scenery:tile_0_0-car-passat-b7--roofbox-base a wt:SceneryRef ;
-    rel:bytes 212864 ;
+    rel:bytes 59072 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--roofbox-base" ;
-    rel:sha256 "2e533ea35a354dad9255f7933a705f9c00803d90c1e41ec98439e2b897345870" ;
+    rel:sha256 "45e5a40a65da46759bb30d9d4c3baa0257ef7b393f7a267ef834a3375fb0be62" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d" .
 
 scenery:tile_0_0-car-passat-b7--rubber a wt:SceneryRef ;
-    rel:bytes 949056 ;
+    rel:bytes 109056 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--rubber" ;
-    rel:sha256 "1a4db263605afe1113859b969a6ca4d7be66c87a35bd551403d19e289b0bc5ef" ;
+    rel:sha256 "d58b17e49adc738e5939d82a857487198207ab886867a61d246293451c9c8908" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d" .
 
 scenery:tile_0_0-car-passat-b7--trim a wt:SceneryRef ;
-    rel:bytes 2115968 ;
+    rel:bytes 195968 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--trim" ;
-    rel:sha256 "b0cf454eafa73d026cb8ca3b2a1b8440784c270ed5288eb740b9e0dd9b98df8b" ;
+    rel:sha256 "48b9b29632c77808b63ffd9d51ea1defe4bd82ae17a0741fb0209d2bcae8d769" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d" .
 
@@ -323,7 +323,7 @@ scenery:tile_0_0-cotter-acacia-pycnantha a wt:SceneryRef ;
     rel:centreZ 227.968 ;
     rel:radiusM 470.15 ;
     rel:sceneryId "cotter-acacia-pycnantha" ;
-    rel:sha256 "da1bab55ef4fb5c8c5cf1a0644cbb3368531fbd74b85d23552e18745ab66b87b" ;
+    rel:sha256 "609ad2fe28d9e1c7c58b244793924c854106651eb06e6ee965e270b632b63586" ;
     rel:tier "B" ;
     rel:url "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d" .
 
@@ -338,62 +338,62 @@ scenery:tile_0_0-cotter-cacatua-galerita a wt:SceneryRef ;
     rel:url "/intenteco/cacatua-galerita/dist/cacatua-galerita-pbr.10d" .
 
 scenery:tile_0_0-cotter-camp-route-marker a wt:SceneryRef ;
-    rel:bytes 26944 ;
+    rel:bytes 26624 ;
     rel:centreX 332.0 ;
     rel:centreZ 49.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-camp-route-marker" ;
-    rel:sha256 "5d8a8a16ab135c2410503f3fe909da72e5726694e368fa368b6346f02d7336f5" ;
+    rel:sha256 "f39ff01092e039762354c793101615c8b675eafe314abf3aabd2053bf929aa9c" ;
     rel:tier "B" ;
     rel:url "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d" .
 
 scenery:tile_0_0-cotter-commons-rig-workshop a wt:SceneryRef ;
-    rel:bytes 107520 ;
+    rel:bytes 107200 ;
     rel:centreX 318.0 ;
     rel:centreZ 38.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-commons-rig-workshop" ;
-    rel:sha256 "065ffcf867f682b368693914ac728e91eb05bd7c59a8fa6dbc94f72ed1793750" ;
+    rel:sha256 "3af9f7d6ba4ff7cad3a1bc382e6e4596dab9eff73ffd74267a12e2d76895969e" ;
     rel:tier "B" ;
     rel:url "/poiesis/commons-rig-workshop/dist/commons-rig-workshop-pbr.10d" .
 
 scenery:tile_0_0-cotter-community-grounds-garden a wt:SceneryRef ;
-    rel:bytes 126656 ;
+    rel:bytes 126336 ;
     rel:centreX 324.0 ;
     rel:centreZ 64.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-community-grounds-garden" ;
-    rel:sha256 "65328583df99a5c760dc284215cce9f0b37901e465b29227c8d29fb9be2a31af" ;
+    rel:sha256 "75cf553bd8885a3dea8c3dd9112342df77fe078f9451e70177f0ad6323c10a76" ;
     rel:tier "B" ;
     rel:url "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d" .
 
 scenery:tile_0_0-cotter-community-grounds-hall a wt:SceneryRef ;
-    rel:bytes 67456 ;
+    rel:bytes 67136 ;
     rel:centreX 336.0 ;
     rel:centreZ 56.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-community-grounds-hall" ;
-    rel:sha256 "6f0af5412b59066ac7ffc0f7eea55e8d8d4f6433ce0a9b97ebf8c390ce447fb7" ;
+    rel:sha256 "c92ce60438784904d92182e81a882a48bf2a43b29a8570cbb01270174035111c" ;
     rel:tier "B" ;
     rel:url "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d" .
 
 scenery:tile_0_0-cotter-community-mesh-comms-mast a wt:SceneryRef ;
-    rel:bytes 44864 ;
+    rel:bytes 44544 ;
     rel:centreX 352.0 ;
     rel:centreZ 28.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-community-mesh-comms-mast" ;
-    rel:sha256 "2dc034aa64c35ab0858759fcae0dc76cfaa0fb5de495768f1abf6cf1fb80aeb2" ;
+    rel:sha256 "c0bcc513995af2e66aba32bfd81fc5e065ec8bc8cb126d69fa6f5902a3ea7b31" ;
     rel:tier "B" ;
     rel:url "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d" .
 
 scenery:tile_0_0-cotter-cotter-picnic-shelter a wt:SceneryRef ;
-    rel:bytes 23808 ;
+    rel:bytes 23488 ;
     rel:centreX 342.0 ;
     rel:centreZ 44.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-cotter-picnic-shelter" ;
-    rel:sha256 "bccba0c427e7664451f7e2e507757975fd9c06607e98ff45591a2c7315aa728e" ;
+    rel:sha256 "1f688d70bce13133f4ea46fc92c12bd3b3b5541a27980fc359ba7453c5270efd" ;
     rel:tier "A" ;
     rel:url "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d" .
 
@@ -413,7 +413,7 @@ scenery:tile_0_0-cotter-eucalyptus-dalrympleana a wt:SceneryRef ;
     rel:centreZ 42.117 ;
     rel:radiusM 117.62 ;
     rel:sceneryId "cotter-eucalyptus-dalrympleana" ;
-    rel:sha256 "81ef379de10bec0fe10561cc59114d32da5878e974308162dde283facee9df2b" ;
+    rel:sha256 "e2aa28565625ae5a8ac54f1012f5053caecba19a4b03dd274ac834ae46f54e9f" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d" .
 
@@ -423,17 +423,17 @@ scenery:tile_0_0-cotter-eucalyptus-melliodora a wt:SceneryRef ;
     rel:centreZ 255.379 ;
     rel:radiusM 543.72 ;
     rel:sceneryId "cotter-eucalyptus-melliodora" ;
-    rel:sha256 "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5" ;
+    rel:sha256 "e616c740f1493f88059eae21956383dcbafc3a51c102182fa8daba32f25083ca" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d" .
 
 scenery:tile_0_0-cotter-gymnorhina-tibicen a wt:SceneryRef ;
-    rel:bytes 279104 ;
+    rel:bytes 1162160 ;
     rel:centreX 324.9 ;
     rel:centreZ 75.575 ;
     rel:radiusM 63.43 ;
     rel:sceneryId "cotter-gymnorhina-tibicen" ;
-    rel:sha256 "bada9d658046bd792d185549191d33a97aab2ad51016addc226468b1644120d9" ;
+    rel:sha256 "897709fe5deecb8593ad483d764d4c1fb627b200dfd8dc43d4ed044a28f6346f" ;
     rel:tier "B" ;
     rel:url "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d" .
 
@@ -443,37 +443,37 @@ scenery:tile_0_0-cotter-lomandra-longifolia a wt:SceneryRef ;
     rel:centreZ 264.065 ;
     rel:radiusM 502.43 ;
     rel:sceneryId "cotter-lomandra-longifolia" ;
-    rel:sha256 "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38" ;
+    rel:sha256 "439612c8f8b009063ccee0f5f0c101e784ccff5454490bda5e28a33c3f6e7876" ;
     rel:tier "B" ;
     rel:url "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d" .
 
 scenery:tile_0_0-cotter-macropus-giganteus a wt:SceneryRef ;
-    rel:bytes 122112 ;
+    rel:bytes 361024 ;
     rel:centreX 324.9 ;
     rel:centreZ 81.12 ;
     rel:radiusM 64.88 ;
     rel:sceneryId "cotter-macropus-giganteus" ;
-    rel:sha256 "ef64ee699bb5d11bbd99568233bd0c618379a34b954521adb6a5fcc76fa4e17a" ;
+    rel:sha256 "854dc4bb3f77bdc2fb9c34cb10c4fda861a7b2b9902ea60674b8418acf118707" ;
     rel:tier "B" ;
     rel:url "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d" .
 
 scenery:tile_0_0-cotter-macropus-giganteus-bounder a wt:SceneryRef ;
-    rel:bytes 122112 ;
+    rel:bytes 361024 ;
     rel:centreX 336.5 ;
     rel:centreZ 72.9 ;
     rel:radiusM 61.86 ;
     rel:sceneryId "cotter-macropus-giganteus-bounder" ;
-    rel:sha256 "ef64ee699bb5d11bbd99568233bd0c618379a34b954521adb6a5fcc76fa4e17a" ;
+    rel:sha256 "854dc4bb3f77bdc2fb9c34cb10c4fda861a7b2b9902ea60674b8418acf118707" ;
     rel:tier "B" ;
     rel:url "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d" .
 
 scenery:tile_0_0-cotter-offgrid-solar-battery-station a wt:SceneryRef ;
-    rel:bytes 53568 ;
+    rel:bytes 53248 ;
     rel:centreX 310.0 ;
     rel:centreZ 62.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-offgrid-solar-battery-station" ;
-    rel:sha256 "9fdc34d39533f8f989e94f541f594226291969a1a333e6f242250bf49735b098" ;
+    rel:sha256 "d08119e5e9b39a1db1824061c04811f679133c0fd0f3222d5881b10ee75b4aef" ;
     rel:tier "B" ;
     rel:url "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d" .
 
@@ -503,17 +503,17 @@ scenery:tile_0_0-cotter-themeda-triandra a wt:SceneryRef ;
     rel:centreZ 234.167 ;
     rel:radiusM 469.67 ;
     rel:sceneryId "cotter-themeda-triandra" ;
-    rel:sha256 "dc339bdf6b74b2953977a0359acd47caec1b8667948be0f11552352f1c937327" ;
+    rel:sha256 "aa6fe3e9b79299b7eee1c43918b9b1cd213fd5eb812994ef53624fd2ae7a4656" ;
     rel:tier "B" ;
     rel:url "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d" .
 
 scenery:tile_0_0-cotter-touring-campervan a wt:SceneryRef ;
-    rel:bytes 87296 ;
+    rel:bytes 87744 ;
     rel:centreX 322.0 ;
     rel:centreZ 66.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-touring-campervan" ;
-    rel:sha256 "a6b3daf876f7328d21befb3985f6e7bd17da674cfab01297e2f4754c29511687" ;
+    rel:sha256 "2b56487f33c9738dddd04b2d5e854d789192eddb187aa1dc5afad828cda5eef5" ;
     rel:tier "B" ;
     rel:url "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d" .
 
@@ -528,302 +528,302 @@ scenery:tile_0_0-cotter-wallabia-bicolor a wt:SceneryRef ;
     rel:url "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-pbr.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--amber-lens a wt:SceneryRef ;
-    rel:bytes 60800 ;
+    rel:bytes 47744 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--amber-lens" ;
-    rel:sha256 "8f347e341862dcdd02ea630736b78eb3ec5f1a127921cddad5a4d2a107a02e7b" ;
+    rel:sha256 "b3c9e2783a9753e90fb48c0b3b010b6e678664fbcb33753d2d66241a2c6c5d53" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--canvas a wt:SceneryRef ;
-    rel:bytes 274240 ;
+    rel:bytes 64000 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--canvas" ;
-    rel:sha256 "0d8456f778b424554b1ae80037255b83372174dae9f66891f48dd8db97775668" ;
+    rel:sha256 "9184c8c0b5a85e333849db8e131cecb6496012700a16c0ef77c5d9de41b9852c" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--canvas-roof a wt:SceneryRef ;
-    rel:bytes 159552 ;
+    rel:bytes 48000 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--canvas-roof" ;
-    rel:sha256 "4b29e6d05fc8f3695b2f53fdda6bca60ba6ae7124c6020f7edc17934c4600e9e" ;
+    rel:sha256 "cdf1dfc04aba40ca7d0b131af738d9fa8ac586488704e2bd8c819f2fb792e866" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--canvas-seam a wt:SceneryRef ;
-    rel:bytes 76992 ;
+    rel:bytes 44160 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--canvas-seam" ;
-    rel:sha256 "c76558cb1fb2801d32a123c935486617250fdc505b8698399a510b621188fc19" ;
+    rel:sha256 "bc0634e51dcc099596038968274d3986d1d0f8422dae1789c9fe68bf6d45d289" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--chassis a wt:SceneryRef ;
-    rel:bytes 123264 ;
+    rel:bytes 50944 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--chassis" ;
-    rel:sha256 "7dbdbe9410ac64c08362f0de11ae7fabf1b151ed545eca8f0eecae3ef58b2eea" ;
+    rel:sha256 "43e1f1e2cc3fdc9747e0307928c7fec6d4e35728c95da09a8daa51a750b557e7" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--chrome a wt:SceneryRef ;
-    rel:bytes 183872 ;
+    rel:bytes 48896 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--chrome" ;
-    rel:sha256 "729d02d3c6e22b6503293ab5de5e4c73d84c177fdbd8516877e3d59986228cb5" ;
+    rel:sha256 "64957701b1bad4d02d8f43987ed3cb9b57e31532321365348d6a4d7b6dd8fb72" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--enamel a wt:SceneryRef ;
-    rel:bytes 286144 ;
+    rel:bytes 58048 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--enamel" ;
-    rel:sha256 "e1adc016172bd53ff61ebf3c0db6ec7cb5f45587b1489d8fa0df94b7bab72a15" ;
+    rel:sha256 "4a00f0e52bf8cbc4b45046034d9c52acaa4eab2aa540182306f91bd1b9756ee8" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--ochre a wt:SceneryRef ;
-    rel:bytes 58368 ;
+    rel:bytes 36288 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--ochre" ;
-    rel:sha256 "711293c22cf3eac5826e08866aa172b56f19a210758a7f35cd4c9ed16da695a6" ;
+    rel:sha256 "50e9dcbc4e9e21c30befa8b554c025f198ac6d7bbda1c4a65f308f0a1441cea5" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--olive a wt:SceneryRef ;
-    rel:bytes 144960 ;
+    rel:bytes 43968 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--olive" ;
-    rel:sha256 "1ecf24a83d7363445aa16840955ea67d838aca6ce4eb71a4234c33d69fe4b38e" ;
+    rel:sha256 "94fb5330b266adf2f1e6febbea60bd791bb21ab994a3be99fbc9a7e59cb80236" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--red-lens a wt:SceneryRef ;
-    rel:bytes 60800 ;
+    rel:bytes 47744 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--red-lens" ;
-    rel:sha256 "f311b729c91938bc73399110b275b040dfbb5d235699064a6a4023c446da3aca" ;
+    rel:sha256 "bfb333d02afd91d753a946806b77ea284eba27185a4a9f475d9f9c3fab125ec2" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--roof a wt:SceneryRef ;
-    rel:bytes 115584 ;
+    rel:bytes 47104 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--roof" ;
-    rel:sha256 "a0baaf661f252f4aac50b973e9015296e8f8f83cc22594b52222b1989263d761" ;
+    rel:sha256 "b86e85c6e4d59024296459fcde9da83e6e7a8e5ee04019dbd05aaada545cb96c" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--rubber a wt:SceneryRef ;
-    rel:bytes 766016 ;
+    rel:bytes 88000 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--rubber" ;
-    rel:sha256 "168821845587b08cacd4d10474ad6687ade4657188290a849b9af0d0ef0e6116" ;
+    rel:sha256 "3bc66f30cbd83300b6444664101a454e5fa8913804cc2ea4345fd0cdbf147a98" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--screen a wt:SceneryRef ;
-    rel:bytes 94208 ;
+    rel:bytes 40256 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--screen" ;
-    rel:sha256 "d3f360bed287dec64a6666dd2525b889c4c2fadc7de004f751471f1e93daa2af" ;
+    rel:sha256 "0b0e0fd35cce0c5f315257326b3ee97456339a550dfd5f7518cc7a77aaef3ff7" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--screen-wire a wt:SceneryRef ;
-    rel:bytes 63552 ;
+    rel:bytes 36736 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--screen-wire" ;
-    rel:sha256 "817fac7d178cef6141b584058be80d94096810975b31f40eaaa85860260f6c6c" ;
+    rel:sha256 "e4bd124b18a54af17b58c7a4013d5b0a66c7b4baa74e57a55ce3b86e4471fd73" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--steel a wt:SceneryRef ;
-    rel:bytes 116672 ;
+    rel:bytes 43328 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--steel" ;
-    rel:sha256 "e26c0fbe9dd968da71c5d419e656ab02a7eb48610a4a6451b6b4683d54464682" ;
+    rel:sha256 "aeacb85c9e16b88e4d5a2d12debf1b87d14e6247241a15563a2f5eb6fdbb6804" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d" .
 
 scenery:tile_0_0-vintage-windup-camper--step a wt:SceneryRef ;
-    rel:bytes 45056 ;
+    rel:bytes 34688 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--step" ;
-    rel:sha256 "cd7b39e370585170c7efa45e903d5e4eb2d7323bfbcdd1b33d937eafc93312fe" ;
+    rel:sha256 "385afee758ef12c153eea0bc884150ade54b21c30e35daeca5fd534e73e0f7b2" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d" .
 
 scenery:tile_0_m1-car-passat-b7--alloy a wt:SceneryRef ;
-    rel:bytes 952192 ;
+    rel:bytes 168960 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--alloy" ;
-    rel:sha256 "9187eb68e76a11adacb7515b02542edd1ceda833dcaebf5932ba16e59fba8fb1" ;
+    rel:sha256 "983c92e977ddf1dad1d4de91ead37bf81099a62db12a739b459cc78e19920bfa" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d" .
 
 scenery:tile_0_m1-car-passat-b7--brake a wt:SceneryRef ;
-    rel:bytes 206848 ;
+    rel:bytes 54080 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--brake" ;
-    rel:sha256 "a094b44002c34266398364b7d6fcf962a40d03992bde5f2b69508966eeccd866" ;
+    rel:sha256 "b71ea29107e23d91e2860240a76d7d6adf9356747af5e6d65ce9d17fe3ebf528" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d" .
 
 scenery:tile_0_m1-car-passat-b7--chrome a wt:SceneryRef ;
-    rel:bytes 1125632 ;
+    rel:bytes 215104 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--chrome" ;
-    rel:sha256 "d2e212997d2716bc4e05bb072e11429c6521ccd598b67b54016f1e9648e8f8ec" ;
+    rel:sha256 "155951e8c1160158f3ca2fe6544eb1eb0717a645acfd037338fcde03dec23127" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d" .
 
 scenery:tile_0_m1-car-passat-b7--glass a wt:SceneryRef ;
-    rel:bytes 458752 ;
+    rel:bytes 82560 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--glass" ;
-    rel:sha256 "7a60dc2148d64f9dfdf0cdd2eb6fd97908d613a660bce0c15bf34968e4f23956" ;
+    rel:sha256 "7c57ce6af0e6f67ff9897acc1a789d5566d7cb9920d2ad144011c143447ba7f4" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d" .
 
 scenery:tile_0_m1-car-passat-b7--gold a wt:SceneryRef ;
-    rel:bytes 898048 ;
+    rel:bytes 161152 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--gold" ;
-    rel:sha256 "fd0c34bd21965821db942d7a1bc66f1d7d19103ecf096f17105ddde226db4186" ;
+    rel:sha256 "e2536029831a48d79f3690d32e0dab618dbc35c2850794b924cb3de60abe1008" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d" .
 
 scenery:tile_0_m1-car-passat-b7--lamp a wt:SceneryRef ;
-    rel:bytes 268800 ;
+    rel:bytes 71360 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--lamp" ;
-    rel:sha256 "09c7733e441d1ea33b8a6b561b8e9cd0452bbcf970763e59885d4995165dd4a4" ;
+    rel:sha256 "3556d72d28cc1bc02084c1bfb9e6a526e71ccdb5cf803f676609938d1bda1932" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d" .
 
 scenery:tile_0_m1-car-passat-b7--lamp-interior a wt:SceneryRef ;
-    rel:bytes 779584 ;
+    rel:bytes 98304 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--lamp-interior" ;
-    rel:sha256 "399be1ca3e30bc96433e5acba819b4b82b877b1337bfe11f0448f5f4fb21fa2d" ;
+    rel:sha256 "981e634862532291b387f1d0317fdaf88978b00a85d0276e48a598f31eb80651" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d" .
 
 scenery:tile_0_m1-car-passat-b7--plate a wt:SceneryRef ;
-    rel:bytes 236160 ;
+    rel:bytes 54976 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--plate" ;
-    rel:sha256 "590e0615eb2275ef5094ea02de0e94eb7df7fce42b2e378e8f3368257f38ef51" ;
+    rel:sha256 "25d77377536c7bda4310b0a82773d2914b24935ab73f45a3392142bc010c700e" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d" .
 
 scenery:tile_0_m1-car-passat-b7--projector a wt:SceneryRef ;
-    rel:bytes 400384 ;
+    rel:bytes 68288 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--projector" ;
-    rel:sha256 "85d6c6a03e0b93067397863d329d6d6ec0e4289352fc63bd1911286d76d44f3e" ;
+    rel:sha256 "28209c0ffcb403a646fc3563d8106aa5d94876727b75d84b4b46e416fcf92bde" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d" .
 
 scenery:tile_0_m1-car-passat-b7--red a wt:SceneryRef ;
-    rel:bytes 421824 ;
+    rel:bytes 76416 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--red" ;
-    rel:sha256 "a1012a1c8fb797a996c5ee8abb1235690140e16c86a481dc5aec23291f166cec" ;
+    rel:sha256 "7f765e6c3f9467d0160c8bac26a3f9f929dcff25ac44565f2c6ad37e81ac5fba" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d" .
 
 scenery:tile_0_m1-car-passat-b7--roofbox a wt:SceneryRef ;
-    rel:bytes 112192 ;
+    rel:bytes 51776 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--roofbox" ;
-    rel:sha256 "5ef269233a6995432587bc72bd5ee257c704e9450f541cb5a86475d1a1741afc" ;
+    rel:sha256 "76006bb24830881a8c76c7d1ba4e8056647661d68f6527885449309d924fa016" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d" .
 
 scenery:tile_0_m1-car-passat-b7--roofbox-base a wt:SceneryRef ;
-    rel:bytes 212864 ;
+    rel:bytes 59072 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--roofbox-base" ;
-    rel:sha256 "2e533ea35a354dad9255f7933a705f9c00803d90c1e41ec98439e2b897345870" ;
+    rel:sha256 "45e5a40a65da46759bb30d9d4c3baa0257ef7b393f7a267ef834a3375fb0be62" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d" .
 
 scenery:tile_0_m1-car-passat-b7--rubber a wt:SceneryRef ;
-    rel:bytes 949056 ;
+    rel:bytes 109056 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--rubber" ;
-    rel:sha256 "1a4db263605afe1113859b969a6ca4d7be66c87a35bd551403d19e289b0bc5ef" ;
+    rel:sha256 "d58b17e49adc738e5939d82a857487198207ab886867a61d246293451c9c8908" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d" .
 
 scenery:tile_0_m1-car-passat-b7--trim a wt:SceneryRef ;
-    rel:bytes 2115968 ;
+    rel:bytes 195968 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--trim" ;
-    rel:sha256 "b0cf454eafa73d026cb8ca3b2a1b8440784c270ed5288eb740b9e0dd9b98df8b" ;
+    rel:sha256 "48b9b29632c77808b63ffd9d51ea1defe4bd82ae17a0741fb0209d2bcae8d769" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d" .
 
@@ -833,7 +833,7 @@ scenery:tile_0_m1-cotter-acacia-pycnantha a wt:SceneryRef ;
     rel:centreZ -64.813 ;
     rel:radiusM 143.73 ;
     rel:sceneryId "cotter-acacia-pycnantha" ;
-    rel:sha256 "da1bab55ef4fb5c8c5cf1a0644cbb3368531fbd74b85d23552e18745ab66b87b" ;
+    rel:sha256 "609ad2fe28d9e1c7c58b244793924c854106651eb06e6ee965e270b632b63586" ;
     rel:tier "B" ;
     rel:url "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d" .
 
@@ -843,7 +843,7 @@ scenery:tile_0_m1-cotter-eucalyptus-melliodora a wt:SceneryRef ;
     rel:centreZ -58.668 ;
     rel:radiusM 169.17 ;
     rel:sceneryId "cotter-eucalyptus-melliodora" ;
-    rel:sha256 "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5" ;
+    rel:sha256 "e616c740f1493f88059eae21956383dcbafc3a51c102182fa8daba32f25083ca" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d" .
 
@@ -853,7 +853,7 @@ scenery:tile_0_m1-cotter-lomandra-longifolia a wt:SceneryRef ;
     rel:centreZ -63.404 ;
     rel:radiusM 111.92 ;
     rel:sceneryId "cotter-lomandra-longifolia" ;
-    rel:sha256 "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38" ;
+    rel:sha256 "439612c8f8b009063ccee0f5f0c101e784ccff5454490bda5e28a33c3f6e7876" ;
     rel:tier "B" ;
     rel:url "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d" .
 
@@ -893,169 +893,169 @@ scenery:tile_0_m1-cotter-themeda-triandra a wt:SceneryRef ;
     rel:centreZ -64.063 ;
     rel:radiusM 147.47 ;
     rel:sceneryId "cotter-themeda-triandra" ;
-    rel:sha256 "dc339bdf6b74b2953977a0359acd47caec1b8667948be0f11552352f1c937327" ;
+    rel:sha256 "aa6fe3e9b79299b7eee1c43918b9b1cd213fd5eb812994ef53624fd2ae7a4656" ;
     rel:tier "B" ;
     rel:url "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--amber-lens a wt:SceneryRef ;
-    rel:bytes 60800 ;
+    rel:bytes 47744 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--amber-lens" ;
-    rel:sha256 "8f347e341862dcdd02ea630736b78eb3ec5f1a127921cddad5a4d2a107a02e7b" ;
+    rel:sha256 "b3c9e2783a9753e90fb48c0b3b010b6e678664fbcb33753d2d66241a2c6c5d53" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--canvas a wt:SceneryRef ;
-    rel:bytes 274240 ;
+    rel:bytes 64000 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--canvas" ;
-    rel:sha256 "0d8456f778b424554b1ae80037255b83372174dae9f66891f48dd8db97775668" ;
+    rel:sha256 "9184c8c0b5a85e333849db8e131cecb6496012700a16c0ef77c5d9de41b9852c" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--canvas-roof a wt:SceneryRef ;
-    rel:bytes 159552 ;
+    rel:bytes 48000 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--canvas-roof" ;
-    rel:sha256 "4b29e6d05fc8f3695b2f53fdda6bca60ba6ae7124c6020f7edc17934c4600e9e" ;
+    rel:sha256 "cdf1dfc04aba40ca7d0b131af738d9fa8ac586488704e2bd8c819f2fb792e866" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--canvas-seam a wt:SceneryRef ;
-    rel:bytes 76992 ;
+    rel:bytes 44160 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--canvas-seam" ;
-    rel:sha256 "c76558cb1fb2801d32a123c935486617250fdc505b8698399a510b621188fc19" ;
+    rel:sha256 "bc0634e51dcc099596038968274d3986d1d0f8422dae1789c9fe68bf6d45d289" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--chassis a wt:SceneryRef ;
-    rel:bytes 123264 ;
+    rel:bytes 50944 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--chassis" ;
-    rel:sha256 "7dbdbe9410ac64c08362f0de11ae7fabf1b151ed545eca8f0eecae3ef58b2eea" ;
+    rel:sha256 "43e1f1e2cc3fdc9747e0307928c7fec6d4e35728c95da09a8daa51a750b557e7" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--chrome a wt:SceneryRef ;
-    rel:bytes 183872 ;
+    rel:bytes 48896 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--chrome" ;
-    rel:sha256 "729d02d3c6e22b6503293ab5de5e4c73d84c177fdbd8516877e3d59986228cb5" ;
+    rel:sha256 "64957701b1bad4d02d8f43987ed3cb9b57e31532321365348d6a4d7b6dd8fb72" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--enamel a wt:SceneryRef ;
-    rel:bytes 286144 ;
+    rel:bytes 58048 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--enamel" ;
-    rel:sha256 "e1adc016172bd53ff61ebf3c0db6ec7cb5f45587b1489d8fa0df94b7bab72a15" ;
+    rel:sha256 "4a00f0e52bf8cbc4b45046034d9c52acaa4eab2aa540182306f91bd1b9756ee8" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--ochre a wt:SceneryRef ;
-    rel:bytes 58368 ;
+    rel:bytes 36288 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--ochre" ;
-    rel:sha256 "711293c22cf3eac5826e08866aa172b56f19a210758a7f35cd4c9ed16da695a6" ;
+    rel:sha256 "50e9dcbc4e9e21c30befa8b554c025f198ac6d7bbda1c4a65f308f0a1441cea5" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--olive a wt:SceneryRef ;
-    rel:bytes 144960 ;
+    rel:bytes 43968 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--olive" ;
-    rel:sha256 "1ecf24a83d7363445aa16840955ea67d838aca6ce4eb71a4234c33d69fe4b38e" ;
+    rel:sha256 "94fb5330b266adf2f1e6febbea60bd791bb21ab994a3be99fbc9a7e59cb80236" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--red-lens a wt:SceneryRef ;
-    rel:bytes 60800 ;
+    rel:bytes 47744 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--red-lens" ;
-    rel:sha256 "f311b729c91938bc73399110b275b040dfbb5d235699064a6a4023c446da3aca" ;
+    rel:sha256 "bfb333d02afd91d753a946806b77ea284eba27185a4a9f475d9f9c3fab125ec2" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--roof a wt:SceneryRef ;
-    rel:bytes 115584 ;
+    rel:bytes 47104 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--roof" ;
-    rel:sha256 "a0baaf661f252f4aac50b973e9015296e8f8f83cc22594b52222b1989263d761" ;
+    rel:sha256 "b86e85c6e4d59024296459fcde9da83e6e7a8e5ee04019dbd05aaada545cb96c" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--rubber a wt:SceneryRef ;
-    rel:bytes 766016 ;
+    rel:bytes 88000 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--rubber" ;
-    rel:sha256 "168821845587b08cacd4d10474ad6687ade4657188290a849b9af0d0ef0e6116" ;
+    rel:sha256 "3bc66f30cbd83300b6444664101a454e5fa8913804cc2ea4345fd0cdbf147a98" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--screen a wt:SceneryRef ;
-    rel:bytes 94208 ;
+    rel:bytes 40256 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--screen" ;
-    rel:sha256 "d3f360bed287dec64a6666dd2525b889c4c2fadc7de004f751471f1e93daa2af" ;
+    rel:sha256 "0b0e0fd35cce0c5f315257326b3ee97456339a550dfd5f7518cc7a77aaef3ff7" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--screen-wire a wt:SceneryRef ;
-    rel:bytes 63552 ;
+    rel:bytes 36736 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--screen-wire" ;
-    rel:sha256 "817fac7d178cef6141b584058be80d94096810975b31f40eaaa85860260f6c6c" ;
+    rel:sha256 "e4bd124b18a54af17b58c7a4013d5b0a66c7b4baa74e57a55ce3b86e4471fd73" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--steel a wt:SceneryRef ;
-    rel:bytes 116672 ;
+    rel:bytes 43328 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--steel" ;
-    rel:sha256 "e26c0fbe9dd968da71c5d419e656ab02a7eb48610a4a6451b6b4683d54464682" ;
+    rel:sha256 "aeacb85c9e16b88e4d5a2d12debf1b87d14e6247241a15563a2f5eb6fdbb6804" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d" .
 
 scenery:tile_0_m1-vintage-windup-camper--step a wt:SceneryRef ;
-    rel:bytes 45056 ;
+    rel:bytes 34688 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--step" ;
-    rel:sha256 "cd7b39e370585170c7efa45e903d5e4eb2d7323bfbcdd1b33d937eafc93312fe" ;
+    rel:sha256 "385afee758ef12c153eea0bc884150ade54b21c30e35daeca5fd534e73e0f7b2" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d" .
 
 scenery:tile_1_0-cotter-acacia-pycnantha a wt:SceneryRef ;
     rel:bytes 255552 ;
@@ -1063,7 +1063,7 @@ scenery:tile_1_0-cotter-acacia-pycnantha a wt:SceneryRef ;
     rel:centreZ 431.531 ;
     rel:radiusM 156.09 ;
     rel:sceneryId "cotter-acacia-pycnantha" ;
-    rel:sha256 "da1bab55ef4fb5c8c5cf1a0644cbb3368531fbd74b85d23552e18745ab66b87b" ;
+    rel:sha256 "609ad2fe28d9e1c7c58b244793924c854106651eb06e6ee965e270b632b63586" ;
     rel:tier "B" ;
     rel:url "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d" .
 
@@ -1077,15 +1077,15 @@ scenery:tile_1_0-cotter-aquila-audax a wt:SceneryRef ;
     rel:tier "B" ;
     rel:url "/intenteco/aquila-audax/dist/aquila-audax-pbr.10d" .
 
-scenery:tile_1_0-cotter-audi-a4-avant-2009-silver a wt:SceneryRef ;
-    rel:bytes 366464 ;
+scenery:tile_1_0-cotter-touring-estate-wagon-2009-silver a wt:SceneryRef ;
+    rel:bytes 98688 ;
     rel:centreX 1514.4 ;
     rel:centreZ 445.4 ;
     rel:radiusM 60.0 ;
-    rel:sceneryId "cotter-audi-a4-avant-2009-silver" ;
-    rel:sha256 "438c885a95eb86bdf4ed242b8bc2d8ee368cfaddf1488da9962d9a24c3c957b0" ;
+    rel:sceneryId "cotter-touring-estate-wagon-2009-silver" ;
+    rel:sha256 "25e29488d2b8abd5e32e5b119c190d92317f2736114daed26ebbe9405752c047" ;
     rel:tier "B" ;
-    rel:url "/poiesis/audi-a4-avant-2009-silver/dist/audi-a4-avant-2009-silver-pbr.10d" .
+    rel:url "/poiesis/touring-estate-wagon-2009-silver/dist/touring-estate-wagon-2009-silver-pbr.10d" .
 
 scenery:tile_1_0-cotter-buddy-border-collie a wt:SceneryRef ;
     rel:bytes 554176 ;
@@ -1118,12 +1118,12 @@ scenery:tile_1_0-cotter-callocephalon-fimbriatum a wt:SceneryRef ;
     rel:url "/intenteco/callocephalon-fimbriatum/dist/callocephalon-fimbriatum-pbr.10d" .
 
 scenery:tile_1_0-cotter-camp-route-marker a wt:SceneryRef ;
-    rel:bytes 26944 ;
+    rel:bytes 26624 ;
     rel:centreX 1511.5 ;
     rel:centreZ 468.5 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-camp-route-marker" ;
-    rel:sha256 "5d8a8a16ab135c2410503f3fe909da72e5726694e368fa368b6346f02d7336f5" ;
+    rel:sha256 "f39ff01092e039762354c793101615c8b675eafe314abf3aabd2053bf929aa9c" ;
     rel:tier "B" ;
     rel:url "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d" .
 
@@ -1138,22 +1138,22 @@ scenery:tile_1_0-cotter-canis-dingo a wt:SceneryRef ;
     rel:url "/intenteco/canis-dingo/dist/canis-dingo-pbr.10d" .
 
 scenery:tile_1_0-cotter-commons-rig-workshop a wt:SceneryRef ;
-    rel:bytes 107520 ;
+    rel:bytes 107200 ;
     rel:centreX 1508.0 ;
     rel:centreZ 480.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-commons-rig-workshop" ;
-    rel:sha256 "065ffcf867f682b368693914ac728e91eb05bd7c59a8fa6dbc94f72ed1793750" ;
+    rel:sha256 "3af9f7d6ba4ff7cad3a1bc382e6e4596dab9eff73ffd74267a12e2d76895969e" ;
     rel:tier "B" ;
     rel:url "/poiesis/commons-rig-workshop/dist/commons-rig-workshop-pbr.10d" .
 
 scenery:tile_1_0-cotter-community-mesh-comms-mast a wt:SceneryRef ;
-    rel:bytes 44864 ;
+    rel:bytes 44544 ;
     rel:centreX 1536.0 ;
     rel:centreZ 482.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-community-mesh-comms-mast" ;
-    rel:sha256 "2dc034aa64c35ab0858759fcae0dc76cfaa0fb5de495768f1abf6cf1fb80aeb2" ;
+    rel:sha256 "c0bcc513995af2e66aba32bfd81fc5e065ec8bc8cb126d69fa6f5902a3ea7b31" ;
     rel:tier "B" ;
     rel:url "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d" .
 
@@ -1168,12 +1168,12 @@ scenery:tile_1_0-cotter-corvus-coronoides a wt:SceneryRef ;
     rel:url "/intenteco/corvus-coronoides/dist/corvus-coronoides-pbr.10d" .
 
 scenery:tile_1_0-cotter-cotter-picnic-shelter a wt:SceneryRef ;
-    rel:bytes 23808 ;
+    rel:bytes 23488 ;
     rel:centreX 1500.5 ;
     rel:centreZ 483.5 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-cotter-picnic-shelter" ;
-    rel:sha256 "bccba0c427e7664451f7e2e507757975fd9c06607e98ff45591a2c7315aa728e" ;
+    rel:sha256 "1f688d70bce13133f4ea46fc92c12bd3b3b5541a27980fc359ba7453c5270efd" ;
     rel:tier "A" ;
     rel:url "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d" .
 
@@ -1203,7 +1203,7 @@ scenery:tile_1_0-cotter-eucalyptus-dalrympleana a wt:SceneryRef ;
     rel:centreZ 468.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-eucalyptus-dalrympleana" ;
-    rel:sha256 "81ef379de10bec0fe10561cc59114d32da5878e974308162dde283facee9df2b" ;
+    rel:sha256 "e2aa28565625ae5a8ac54f1012f5053caecba19a4b03dd274ac834ae46f54e9f" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d" .
 
@@ -1213,17 +1213,17 @@ scenery:tile_1_0-cotter-eucalyptus-melliodora a wt:SceneryRef ;
     rel:centreZ 422.206 ;
     rel:radiusM 485.06 ;
     rel:sceneryId "cotter-eucalyptus-melliodora" ;
-    rel:sha256 "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5" ;
+    rel:sha256 "e616c740f1493f88059eae21956383dcbafc3a51c102182fa8daba32f25083ca" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d" .
 
 scenery:tile_1_0-cotter-gymnorhina-tibicen a wt:SceneryRef ;
-    rel:bytes 279104 ;
+    rel:bytes 1162160 ;
     rel:centreX 1472.612 ;
     rel:centreZ 448.125 ;
     rel:radiusM 136.3 ;
     rel:sceneryId "cotter-gymnorhina-tibicen" ;
-    rel:sha256 "bada9d658046bd792d185549191d33a97aab2ad51016addc226468b1644120d9" ;
+    rel:sha256 "897709fe5deecb8593ad483d764d4c1fb627b200dfd8dc43d4ed044a28f6346f" ;
     rel:tier "B" ;
     rel:url "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d" .
 
@@ -1233,27 +1233,27 @@ scenery:tile_1_0-cotter-lomandra-longifolia a wt:SceneryRef ;
     rel:centreZ 438.446 ;
     rel:radiusM 153.27 ;
     rel:sceneryId "cotter-lomandra-longifolia" ;
-    rel:sha256 "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38" ;
+    rel:sha256 "439612c8f8b009063ccee0f5f0c101e784ccff5454490bda5e28a33c3f6e7876" ;
     rel:tier "B" ;
     rel:url "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d" .
 
 scenery:tile_1_0-cotter-macropus-giganteus a wt:SceneryRef ;
-    rel:bytes 122112 ;
+    rel:bytes 361024 ;
     rel:centreX 1455.189 ;
     rel:centreZ 437.333 ;
     rel:radiusM 125.88 ;
     rel:sceneryId "cotter-macropus-giganteus" ;
-    rel:sha256 "ef64ee699bb5d11bbd99568233bd0c618379a34b954521adb6a5fcc76fa4e17a" ;
+    rel:sha256 "854dc4bb3f77bdc2fb9c34cb10c4fda861a7b2b9902ea60674b8418acf118707" ;
     rel:tier "B" ;
     rel:url "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d" .
 
 scenery:tile_1_0-cotter-macropus-giganteus-bounder a wt:SceneryRef ;
-    rel:bytes 122112 ;
+    rel:bytes 361024 ;
     rel:centreX 1461.125 ;
     rel:centreZ 448.125 ;
     rel:radiusM 118.64 ;
     rel:sceneryId "cotter-macropus-giganteus-bounder" ;
-    rel:sha256 "ef64ee699bb5d11bbd99568233bd0c618379a34b954521adb6a5fcc76fa4e17a" ;
+    rel:sha256 "854dc4bb3f77bdc2fb9c34cb10c4fda861a7b2b9902ea60674b8418acf118707" ;
     rel:tier "B" ;
     rel:url "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d" .
 
@@ -1278,12 +1278,12 @@ scenery:tile_1_0-cotter-malurus-cyaneus-male a wt:SceneryRef ;
     rel:url "/intenteco/malurus-cyaneus/dist/malurus-cyaneus-pbr.10d" .
 
 scenery:tile_1_0-cotter-offgrid-solar-battery-station a wt:SceneryRef ;
-    rel:bytes 53568 ;
+    rel:bytes 53248 ;
     rel:centreX 1516.5 ;
     rel:centreZ 488.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-offgrid-solar-battery-station" ;
-    rel:sha256 "9fdc34d39533f8f989e94f541f594226291969a1a333e6f242250bf49735b098" ;
+    rel:sha256 "d08119e5e9b39a1db1824061c04811f679133c0fd0f3222d5881b10ee75b4aef" ;
     rel:tier "B" ;
     rel:url "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d" .
 
@@ -1297,15 +1297,15 @@ scenery:tile_1_0-cotter-osphranter-rufus a wt:SceneryRef ;
     rel:tier "B" ;
     rel:url "/intenteco/osphranter-rufus/dist/osphranter-rufus-pbr.10d" .
 
-scenery:tile_1_0-cotter-peugeot-306-cabriolet-red a wt:SceneryRef ;
-    rel:bytes 422016 ;
+scenery:tile_1_0-cotter-compact-cabriolet-1998-red a wt:SceneryRef ;
+    rel:bytes 87424 ;
     rel:centreX 1528.5 ;
     rel:centreZ 455.2 ;
     rel:radiusM 60.0 ;
-    rel:sceneryId "cotter-peugeot-306-cabriolet-red" ;
-    rel:sha256 "c9683c1cf48a6aab61d2953ba6e7283a20b424fb883562d9a480497889365a5c" ;
+    rel:sceneryId "cotter-compact-cabriolet-1998-red" ;
+    rel:sha256 "495eb78c4126e8b58b60ca27fbc4749b12b3edaffedd8beb9e578aa4c4e36267" ;
     rel:tier "B" ;
-    rel:url "/poiesis/peugeot-306-cabriolet-red/dist/peugeot-306-cabriolet-red-pbr.10d" .
+    rel:url "/poiesis/compact-cabriolet-1998-red/dist/compact-cabriolet-1998-red-pbr.10d" .
 
 scenery:tile_1_0-cotter-phascolarctos-cinereus a wt:SceneryRef ;
     rel:bytes 125824 ;
@@ -1358,12 +1358,12 @@ scenery:tile_1_0-cotter-ptilonorhynchus-violaceus a wt:SceneryRef ;
     rel:url "/intenteco/ptilonorhynchus-violaceus/dist/ptilonorhynchus-violaceus-pbr.10d" .
 
 scenery:tile_1_0-cotter-rover-field-utility-4wd a wt:SceneryRef ;
-    rel:bytes 293504 ;
+    rel:bytes 293952 ;
     rel:centreX 1498.0 ;
     rel:centreZ 474.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-rover-field-utility-4wd" ;
-    rel:sha256 "0634da090cb3c9f378009d3a275a0f3a501fac3fd1d6fdb2ad1cb94dd8de1c5c" ;
+    rel:sha256 "fa4a1458a7ab048a7578a3c66d4ef5a319a182d28bbcaedad837c7b420a32cf0" ;
     rel:tier "B" ;
     rel:url "/poiesis/rover-field-utility-4wd/dist/rover-field-utility-4wd-pbr.10d" .
 
@@ -1377,15 +1377,15 @@ scenery:tile_1_0-cotter-strepera-graculina a wt:SceneryRef ;
     rel:tier "B" ;
     rel:url "/intenteco/strepera-graculina/dist/strepera-graculina-pbr.10d" .
 
-scenery:tile_1_0-cotter-subaru-liberty-wagon-1996-white a wt:SceneryRef ;
-    rel:bytes 978688 ;
+scenery:tile_1_0-cotter-awd-estate-wagon-1996-white a wt:SceneryRef ;
+    rel:bytes 98752 ;
     rel:centreX 1524.0 ;
     rel:centreZ 451.8 ;
     rel:radiusM 60.0 ;
-    rel:sceneryId "cotter-subaru-liberty-wagon-1996-white" ;
-    rel:sha256 "6193bf6ea9bad2f9f1a5ed148f526968be26532d796d03fe3d242db7f8a3f0fb" ;
+    rel:sceneryId "cotter-awd-estate-wagon-1996-white" ;
+    rel:sha256 "41eee75da96f3d439d36dc8317989b23593bc36258be8f8cb2819f55c8467fbc" ;
     rel:tier "B" ;
-    rel:url "/poiesis/subaru-liberty-wagon-1996-white/dist/subaru-liberty-wagon-1996-white-pbr.10d" .
+    rel:url "/poiesis/awd-estate-wagon-1996-white/dist/awd-estate-wagon-1996-white-pbr.10d" .
 
 scenery:tile_1_0-cotter-tachyglossus-aculeatus a wt:SceneryRef ;
     rel:bytes 387072 ;
@@ -1403,17 +1403,17 @@ scenery:tile_1_0-cotter-themeda-triandra a wt:SceneryRef ;
     rel:centreZ 436.865 ;
     rel:radiusM 167.21 ;
     rel:sceneryId "cotter-themeda-triandra" ;
-    rel:sha256 "dc339bdf6b74b2953977a0359acd47caec1b8667948be0f11552352f1c937327" ;
+    rel:sha256 "aa6fe3e9b79299b7eee1c43918b9b1cd213fd5eb812994ef53624fd2ae7a4656" ;
     rel:tier "B" ;
     rel:url "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d" .
 
 scenery:tile_1_0-cotter-touring-campervan a wt:SceneryRef ;
-    rel:bytes 87296 ;
+    rel:bytes 87744 ;
     rel:centreX 1534.0 ;
     rel:centreZ 452.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-touring-campervan" ;
-    rel:sha256 "a6b3daf876f7328d21befb3985f6e7bd17da674cfab01297e2f4754c29511687" ;
+    rel:sha256 "2b56487f33c9738dddd04b2d5e854d789192eddb187aa1dc5afad828cda5eef5" ;
     rel:tier "B" ;
     rel:url "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d" .
 
@@ -1437,15 +1437,15 @@ scenery:tile_1_0-cotter-trichosurus-vulpecula a wt:SceneryRef ;
     rel:tier "B" ;
     rel:url "/intenteco/trichosurus-vulpecula/dist/trichosurus-vulpecula-pbr.10d" .
 
-scenery:tile_1_0-cotter-volvo-xc70-2006-grey a wt:SceneryRef ;
-    rel:bytes 926656 ;
+scenery:tile_1_0-cotter-crosscountry-estate-wagon-2006-grey a wt:SceneryRef ;
+    rel:bytes 101760 ;
     rel:centreX 1519.2 ;
     rel:centreZ 448.6 ;
     rel:radiusM 60.0 ;
-    rel:sceneryId "cotter-volvo-xc70-2006-grey" ;
-    rel:sha256 "9b2f76ac5270d95b3a23820fa88852c02ebf987ce6235c99398b65f82506e766" ;
+    rel:sceneryId "cotter-crosscountry-estate-wagon-2006-grey" ;
+    rel:sha256 "b13f072dfddb1104462598a3bed2170b2b33cdad0cf875527f1f5a26e973e559" ;
     rel:tier "B" ;
-    rel:url "/poiesis/volvo-xc70-2006-grey/dist/volvo-xc70-2006-grey-pbr.10d" .
+    rel:url "/poiesis/crosscountry-estate-wagon-2006-grey/dist/crosscountry-estate-wagon-2006-grey-pbr.10d" .
 
 scenery:tile_1_0-cotter-vombatus-ursinus a wt:SceneryRef ;
     rel:bytes 126336 ;
@@ -1453,7 +1453,7 @@ scenery:tile_1_0-cotter-vombatus-ursinus a wt:SceneryRef ;
     rel:centreZ 470.15 ;
     rel:radiusM 62.29 ;
     rel:sceneryId "cotter-vombatus-ursinus" ;
-    rel:sha256 "7181911ce325ad6e378ea18bc6f2957bb255527fb95a3125485d7fc66f75ab8a" ;
+    rel:sha256 "8080a2ca6e8b2a64cac6929232bb821d4a78025fd12320719fc7258e96c93c30" ;
     rel:tier "B" ;
     rel:url "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-pbr.10d" .
 
@@ -1473,7 +1473,7 @@ scenery:tile_1_0-player-explorer-female a wt:SceneryRef ;
     rel:centreZ 463.029 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "player-explorer-female" ;
-    rel:sha256 "f2345639bccbe928d66fb323a3cf4b607e72ac49621a5eb07f8934f90eca555c" ;
+    rel:sha256 "5f0d74f328b82c82b4f6528616959c6a27330720d627dcc0035ab44c27fd708a" ;
     rel:tier "B" ;
     rel:url "/poiesis/field-studio-explorer-kit/dist/variants/explorer-female-v3-skl1-dcdeb30eca08.10d" .
 
@@ -1483,147 +1483,147 @@ scenery:tile_1_0-player-explorer-male a wt:SceneryRef ;
     rel:centreZ 463.029 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "player-explorer-male" ;
-    rel:sha256 "f7d0e451836cbb42e2a13eda5c35c9e077933122ae4c5c5a6f41d671b98aafff" ;
+    rel:sha256 "6030035fa4596f5780517ab153c5027c85a2091703c1dbb276db2a7c83153392" ;
     rel:tier "B" ;
     rel:url "/poiesis/field-studio-explorer-kit/dist/variants/explorer-male-v3-skl1-8645eee1a005.10d" .
 
 scenery:tile_m1_0-car-passat-b7--alloy a wt:SceneryRef ;
-    rel:bytes 952192 ;
+    rel:bytes 168960 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--alloy" ;
-    rel:sha256 "9187eb68e76a11adacb7515b02542edd1ceda833dcaebf5932ba16e59fba8fb1" ;
+    rel:sha256 "983c92e977ddf1dad1d4de91ead37bf81099a62db12a739b459cc78e19920bfa" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d" .
 
 scenery:tile_m1_0-car-passat-b7--brake a wt:SceneryRef ;
-    rel:bytes 206848 ;
+    rel:bytes 54080 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--brake" ;
-    rel:sha256 "a094b44002c34266398364b7d6fcf962a40d03992bde5f2b69508966eeccd866" ;
+    rel:sha256 "b71ea29107e23d91e2860240a76d7d6adf9356747af5e6d65ce9d17fe3ebf528" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d" .
 
 scenery:tile_m1_0-car-passat-b7--chrome a wt:SceneryRef ;
-    rel:bytes 1125632 ;
+    rel:bytes 215104 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--chrome" ;
-    rel:sha256 "d2e212997d2716bc4e05bb072e11429c6521ccd598b67b54016f1e9648e8f8ec" ;
+    rel:sha256 "155951e8c1160158f3ca2fe6544eb1eb0717a645acfd037338fcde03dec23127" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d" .
 
 scenery:tile_m1_0-car-passat-b7--glass a wt:SceneryRef ;
-    rel:bytes 458752 ;
+    rel:bytes 82560 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--glass" ;
-    rel:sha256 "7a60dc2148d64f9dfdf0cdd2eb6fd97908d613a660bce0c15bf34968e4f23956" ;
+    rel:sha256 "7c57ce6af0e6f67ff9897acc1a789d5566d7cb9920d2ad144011c143447ba7f4" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d" .
 
 scenery:tile_m1_0-car-passat-b7--gold a wt:SceneryRef ;
-    rel:bytes 898048 ;
+    rel:bytes 161152 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--gold" ;
-    rel:sha256 "fd0c34bd21965821db942d7a1bc66f1d7d19103ecf096f17105ddde226db4186" ;
+    rel:sha256 "e2536029831a48d79f3690d32e0dab618dbc35c2850794b924cb3de60abe1008" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d" .
 
 scenery:tile_m1_0-car-passat-b7--lamp a wt:SceneryRef ;
-    rel:bytes 268800 ;
+    rel:bytes 71360 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--lamp" ;
-    rel:sha256 "09c7733e441d1ea33b8a6b561b8e9cd0452bbcf970763e59885d4995165dd4a4" ;
+    rel:sha256 "3556d72d28cc1bc02084c1bfb9e6a526e71ccdb5cf803f676609938d1bda1932" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d" .
 
 scenery:tile_m1_0-car-passat-b7--lamp-interior a wt:SceneryRef ;
-    rel:bytes 779584 ;
+    rel:bytes 98304 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--lamp-interior" ;
-    rel:sha256 "399be1ca3e30bc96433e5acba819b4b82b877b1337bfe11f0448f5f4fb21fa2d" ;
+    rel:sha256 "981e634862532291b387f1d0317fdaf88978b00a85d0276e48a598f31eb80651" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d" .
 
 scenery:tile_m1_0-car-passat-b7--plate a wt:SceneryRef ;
-    rel:bytes 236160 ;
+    rel:bytes 54976 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--plate" ;
-    rel:sha256 "590e0615eb2275ef5094ea02de0e94eb7df7fce42b2e378e8f3368257f38ef51" ;
+    rel:sha256 "25d77377536c7bda4310b0a82773d2914b24935ab73f45a3392142bc010c700e" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d" .
 
 scenery:tile_m1_0-car-passat-b7--projector a wt:SceneryRef ;
-    rel:bytes 400384 ;
+    rel:bytes 68288 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--projector" ;
-    rel:sha256 "85d6c6a03e0b93067397863d329d6d6ec0e4289352fc63bd1911286d76d44f3e" ;
+    rel:sha256 "28209c0ffcb403a646fc3563d8106aa5d94876727b75d84b4b46e416fcf92bde" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d" .
 
 scenery:tile_m1_0-car-passat-b7--red a wt:SceneryRef ;
-    rel:bytes 421824 ;
+    rel:bytes 76416 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--red" ;
-    rel:sha256 "a1012a1c8fb797a996c5ee8abb1235690140e16c86a481dc5aec23291f166cec" ;
+    rel:sha256 "7f765e6c3f9467d0160c8bac26a3f9f929dcff25ac44565f2c6ad37e81ac5fba" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d" .
 
 scenery:tile_m1_0-car-passat-b7--roofbox a wt:SceneryRef ;
-    rel:bytes 112192 ;
+    rel:bytes 51776 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--roofbox" ;
-    rel:sha256 "5ef269233a6995432587bc72bd5ee257c704e9450f541cb5a86475d1a1741afc" ;
+    rel:sha256 "76006bb24830881a8c76c7d1ba4e8056647661d68f6527885449309d924fa016" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d" .
 
 scenery:tile_m1_0-car-passat-b7--roofbox-base a wt:SceneryRef ;
-    rel:bytes 212864 ;
+    rel:bytes 59072 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--roofbox-base" ;
-    rel:sha256 "2e533ea35a354dad9255f7933a705f9c00803d90c1e41ec98439e2b897345870" ;
+    rel:sha256 "45e5a40a65da46759bb30d9d4c3baa0257ef7b393f7a267ef834a3375fb0be62" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d" .
 
 scenery:tile_m1_0-car-passat-b7--rubber a wt:SceneryRef ;
-    rel:bytes 949056 ;
+    rel:bytes 109056 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--rubber" ;
-    rel:sha256 "1a4db263605afe1113859b969a6ca4d7be66c87a35bd551403d19e289b0bc5ef" ;
+    rel:sha256 "d58b17e49adc738e5939d82a857487198207ab886867a61d246293451c9c8908" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d" .
 
 scenery:tile_m1_0-car-passat-b7--trim a wt:SceneryRef ;
-    rel:bytes 2115968 ;
+    rel:bytes 195968 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--trim" ;
-    rel:sha256 "b0cf454eafa73d026cb8ca3b2a1b8440784c270ed5288eb740b9e0dd9b98df8b" ;
+    rel:sha256 "48b9b29632c77808b63ffd9d51ea1defe4bd82ae17a0741fb0209d2bcae8d769" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d" .
 
@@ -1633,7 +1633,7 @@ scenery:tile_m1_0-cotter-eucalyptus-dalrympleana a wt:SceneryRef ;
     rel:centreZ 16.094 ;
     rel:radiusM 145.89 ;
     rel:sceneryId "cotter-eucalyptus-dalrympleana" ;
-    rel:sha256 "81ef379de10bec0fe10561cc59114d32da5878e974308162dde283facee9df2b" ;
+    rel:sha256 "e2aa28565625ae5a8ac54f1012f5053caecba19a4b03dd274ac834ae46f54e9f" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d" .
 
@@ -1643,7 +1643,7 @@ scenery:tile_m1_0-cotter-eucalyptus-melliodora a wt:SceneryRef ;
     rel:centreZ 5.739 ;
     rel:radiusM 63.09 ;
     rel:sceneryId "cotter-eucalyptus-melliodora" ;
-    rel:sha256 "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5" ;
+    rel:sha256 "e616c740f1493f88059eae21956383dcbafc3a51c102182fa8daba32f25083ca" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d" .
 
@@ -1653,17 +1653,17 @@ scenery:tile_m1_0-cotter-lomandra-longifolia a wt:SceneryRef ;
     rel:centreZ 50.633 ;
     rel:radiusM 166.12 ;
     rel:sceneryId "cotter-lomandra-longifolia" ;
-    rel:sha256 "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38" ;
+    rel:sha256 "439612c8f8b009063ccee0f5f0c101e784ccff5454490bda5e28a33c3f6e7876" ;
     rel:tier "B" ;
     rel:url "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d" .
 
 scenery:tile_m1_0-cotter-ornithorhynchus-anatinus a wt:SceneryRef ;
-    rel:bytes 130624 ;
+    rel:bytes 363584 ;
     rel:centreX -735.575 ;
     rel:centreZ 128.911 ;
     rel:radiusM 333.39 ;
     rel:sceneryId "cotter-ornithorhynchus-anatinus" ;
-    rel:sha256 "286697d0b2588e9a64f85c68975539ead6bb1e082e116506c1e1c4d57b1e0e58" ;
+    rel:sha256 "fd3bfa49bd8f300eaab292208d7141a28b1947d1eebce554e41eeb39fa0b1ec4" ;
     rel:tier "B" ;
     rel:url "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-pbr.10d" .
 
@@ -1708,302 +1708,302 @@ scenery:tile_m1_0-cotter-river-riffle-foam-rocks a wt:SceneryRef ;
     rel:url "/intenteco/cotter-river-riparian-substrate/dist/variants/river-riffle-foam-rocks-ab640af692d2.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--amber-lens a wt:SceneryRef ;
-    rel:bytes 60800 ;
+    rel:bytes 47744 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--amber-lens" ;
-    rel:sha256 "8f347e341862dcdd02ea630736b78eb3ec5f1a127921cddad5a4d2a107a02e7b" ;
+    rel:sha256 "b3c9e2783a9753e90fb48c0b3b010b6e678664fbcb33753d2d66241a2c6c5d53" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--canvas a wt:SceneryRef ;
-    rel:bytes 274240 ;
+    rel:bytes 64000 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--canvas" ;
-    rel:sha256 "0d8456f778b424554b1ae80037255b83372174dae9f66891f48dd8db97775668" ;
+    rel:sha256 "9184c8c0b5a85e333849db8e131cecb6496012700a16c0ef77c5d9de41b9852c" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--canvas-roof a wt:SceneryRef ;
-    rel:bytes 159552 ;
+    rel:bytes 48000 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--canvas-roof" ;
-    rel:sha256 "4b29e6d05fc8f3695b2f53fdda6bca60ba6ae7124c6020f7edc17934c4600e9e" ;
+    rel:sha256 "cdf1dfc04aba40ca7d0b131af738d9fa8ac586488704e2bd8c819f2fb792e866" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--canvas-seam a wt:SceneryRef ;
-    rel:bytes 76992 ;
+    rel:bytes 44160 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--canvas-seam" ;
-    rel:sha256 "c76558cb1fb2801d32a123c935486617250fdc505b8698399a510b621188fc19" ;
+    rel:sha256 "bc0634e51dcc099596038968274d3986d1d0f8422dae1789c9fe68bf6d45d289" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--chassis a wt:SceneryRef ;
-    rel:bytes 123264 ;
+    rel:bytes 50944 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--chassis" ;
-    rel:sha256 "7dbdbe9410ac64c08362f0de11ae7fabf1b151ed545eca8f0eecae3ef58b2eea" ;
+    rel:sha256 "43e1f1e2cc3fdc9747e0307928c7fec6d4e35728c95da09a8daa51a750b557e7" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--chrome a wt:SceneryRef ;
-    rel:bytes 183872 ;
+    rel:bytes 48896 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--chrome" ;
-    rel:sha256 "729d02d3c6e22b6503293ab5de5e4c73d84c177fdbd8516877e3d59986228cb5" ;
+    rel:sha256 "64957701b1bad4d02d8f43987ed3cb9b57e31532321365348d6a4d7b6dd8fb72" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--enamel a wt:SceneryRef ;
-    rel:bytes 286144 ;
+    rel:bytes 58048 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--enamel" ;
-    rel:sha256 "e1adc016172bd53ff61ebf3c0db6ec7cb5f45587b1489d8fa0df94b7bab72a15" ;
+    rel:sha256 "4a00f0e52bf8cbc4b45046034d9c52acaa4eab2aa540182306f91bd1b9756ee8" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--ochre a wt:SceneryRef ;
-    rel:bytes 58368 ;
+    rel:bytes 36288 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--ochre" ;
-    rel:sha256 "711293c22cf3eac5826e08866aa172b56f19a210758a7f35cd4c9ed16da695a6" ;
+    rel:sha256 "50e9dcbc4e9e21c30befa8b554c025f198ac6d7bbda1c4a65f308f0a1441cea5" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--olive a wt:SceneryRef ;
-    rel:bytes 144960 ;
+    rel:bytes 43968 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--olive" ;
-    rel:sha256 "1ecf24a83d7363445aa16840955ea67d838aca6ce4eb71a4234c33d69fe4b38e" ;
+    rel:sha256 "94fb5330b266adf2f1e6febbea60bd791bb21ab994a3be99fbc9a7e59cb80236" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--red-lens a wt:SceneryRef ;
-    rel:bytes 60800 ;
+    rel:bytes 47744 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--red-lens" ;
-    rel:sha256 "f311b729c91938bc73399110b275b040dfbb5d235699064a6a4023c446da3aca" ;
+    rel:sha256 "bfb333d02afd91d753a946806b77ea284eba27185a4a9f475d9f9c3fab125ec2" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--roof a wt:SceneryRef ;
-    rel:bytes 115584 ;
+    rel:bytes 47104 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--roof" ;
-    rel:sha256 "a0baaf661f252f4aac50b973e9015296e8f8f83cc22594b52222b1989263d761" ;
+    rel:sha256 "b86e85c6e4d59024296459fcde9da83e6e7a8e5ee04019dbd05aaada545cb96c" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--rubber a wt:SceneryRef ;
-    rel:bytes 766016 ;
+    rel:bytes 88000 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--rubber" ;
-    rel:sha256 "168821845587b08cacd4d10474ad6687ade4657188290a849b9af0d0ef0e6116" ;
+    rel:sha256 "3bc66f30cbd83300b6444664101a454e5fa8913804cc2ea4345fd0cdbf147a98" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--screen a wt:SceneryRef ;
-    rel:bytes 94208 ;
+    rel:bytes 40256 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--screen" ;
-    rel:sha256 "d3f360bed287dec64a6666dd2525b889c4c2fadc7de004f751471f1e93daa2af" ;
+    rel:sha256 "0b0e0fd35cce0c5f315257326b3ee97456339a550dfd5f7518cc7a77aaef3ff7" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--screen-wire a wt:SceneryRef ;
-    rel:bytes 63552 ;
+    rel:bytes 36736 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--screen-wire" ;
-    rel:sha256 "817fac7d178cef6141b584058be80d94096810975b31f40eaaa85860260f6c6c" ;
+    rel:sha256 "e4bd124b18a54af17b58c7a4013d5b0a66c7b4baa74e57a55ce3b86e4471fd73" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--steel a wt:SceneryRef ;
-    rel:bytes 116672 ;
+    rel:bytes 43328 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--steel" ;
-    rel:sha256 "e26c0fbe9dd968da71c5d419e656ab02a7eb48610a4a6451b6b4683d54464682" ;
+    rel:sha256 "aeacb85c9e16b88e4d5a2d12debf1b87d14e6247241a15563a2f5eb6fdbb6804" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d" .
 
 scenery:tile_m1_0-vintage-windup-camper--step a wt:SceneryRef ;
-    rel:bytes 45056 ;
+    rel:bytes 34688 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--step" ;
-    rel:sha256 "cd7b39e370585170c7efa45e903d5e4eb2d7323bfbcdd1b33d937eafc93312fe" ;
+    rel:sha256 "385afee758ef12c153eea0bc884150ade54b21c30e35daeca5fd534e73e0f7b2" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--alloy a wt:SceneryRef ;
-    rel:bytes 952192 ;
+    rel:bytes 168960 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--alloy" ;
-    rel:sha256 "9187eb68e76a11adacb7515b02542edd1ceda833dcaebf5932ba16e59fba8fb1" ;
+    rel:sha256 "983c92e977ddf1dad1d4de91ead37bf81099a62db12a739b459cc78e19920bfa" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/f73efc0b83a32cdfdfa92acad902e275fa51edfa43f0faa467d756ecd32197f5.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--brake a wt:SceneryRef ;
-    rel:bytes 206848 ;
+    rel:bytes 54080 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--brake" ;
-    rel:sha256 "a094b44002c34266398364b7d6fcf962a40d03992bde5f2b69508966eeccd866" ;
+    rel:sha256 "b71ea29107e23d91e2860240a76d7d6adf9356747af5e6d65ce9d17fe3ebf528" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/fb75ae993c2fe3b58c791e3144c6389b931535bd1e2342d9c92ad6311526633a.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--chrome a wt:SceneryRef ;
-    rel:bytes 1125632 ;
+    rel:bytes 215104 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--chrome" ;
-    rel:sha256 "d2e212997d2716bc4e05bb072e11429c6521ccd598b67b54016f1e9648e8f8ec" ;
+    rel:sha256 "155951e8c1160158f3ca2fe6544eb1eb0717a645acfd037338fcde03dec23127" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/4c62f55329ca8ce803bfa399770315c2551d0be1a65ecce757ca2e31e860165f.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--glass a wt:SceneryRef ;
-    rel:bytes 458752 ;
+    rel:bytes 82560 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--glass" ;
-    rel:sha256 "7a60dc2148d64f9dfdf0cdd2eb6fd97908d613a660bce0c15bf34968e4f23956" ;
+    rel:sha256 "7c57ce6af0e6f67ff9897acc1a789d5566d7cb9920d2ad144011c143447ba7f4" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/33c70acface91ed2580a2cf93226cc9a562cc5ff8642cc8781bacaa9ecb541af.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--gold a wt:SceneryRef ;
-    rel:bytes 898048 ;
+    rel:bytes 161152 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--gold" ;
-    rel:sha256 "fd0c34bd21965821db942d7a1bc66f1d7d19103ecf096f17105ddde226db4186" ;
+    rel:sha256 "e2536029831a48d79f3690d32e0dab618dbc35c2850794b924cb3de60abe1008" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/84ce203cadcb17d50151ff2e66ca6fc5fc09a21aa13016e3fb36105fd0d05f73.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--lamp a wt:SceneryRef ;
-    rel:bytes 268800 ;
+    rel:bytes 71360 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--lamp" ;
-    rel:sha256 "09c7733e441d1ea33b8a6b561b8e9cd0452bbcf970763e59885d4995165dd4a4" ;
+    rel:sha256 "3556d72d28cc1bc02084c1bfb9e6a526e71ccdb5cf803f676609938d1bda1932" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/46e6173373c0d1ac878313d45f8dd4bfc97e8a5fdc9807b685d73068b5037226.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--lamp-interior a wt:SceneryRef ;
-    rel:bytes 779584 ;
+    rel:bytes 98304 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--lamp-interior" ;
-    rel:sha256 "399be1ca3e30bc96433e5acba819b4b82b877b1337bfe11f0448f5f4fb21fa2d" ;
+    rel:sha256 "981e634862532291b387f1d0317fdaf88978b00a85d0276e48a598f31eb80651" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/bcc1084af8e0b1e70d15b63693d4ee3be6b7a4c9e3160b99c1d9984ea8a40997.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--plate a wt:SceneryRef ;
-    rel:bytes 236160 ;
+    rel:bytes 54976 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--plate" ;
-    rel:sha256 "590e0615eb2275ef5094ea02de0e94eb7df7fce42b2e378e8f3368257f38ef51" ;
+    rel:sha256 "25d77377536c7bda4310b0a82773d2914b24935ab73f45a3392142bc010c700e" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/af72f3993fdbcda3dbf8b11a120a093091901d600158f1334fe85fba8f576dd6.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--projector a wt:SceneryRef ;
-    rel:bytes 400384 ;
+    rel:bytes 68288 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--projector" ;
-    rel:sha256 "85d6c6a03e0b93067397863d329d6d6ec0e4289352fc63bd1911286d76d44f3e" ;
+    rel:sha256 "28209c0ffcb403a646fc3563d8106aa5d94876727b75d84b4b46e416fcf92bde" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/43478eccade39be33ae3d5e6c5d3abd342bac8604fac67806e51f03fbeb92268.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--red a wt:SceneryRef ;
-    rel:bytes 421824 ;
+    rel:bytes 76416 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--red" ;
-    rel:sha256 "a1012a1c8fb797a996c5ee8abb1235690140e16c86a481dc5aec23291f166cec" ;
+    rel:sha256 "7f765e6c3f9467d0160c8bac26a3f9f929dcff25ac44565f2c6ad37e81ac5fba" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/ceb99d824345a720ae7d6fa645302ec3be497d7796bf62f05610b1a61191c387.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--roofbox a wt:SceneryRef ;
-    rel:bytes 112192 ;
+    rel:bytes 51776 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--roofbox" ;
-    rel:sha256 "5ef269233a6995432587bc72bd5ee257c704e9450f541cb5a86475d1a1741afc" ;
+    rel:sha256 "76006bb24830881a8c76c7d1ba4e8056647661d68f6527885449309d924fa016" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/1065bb1e337ef67627637532ee6dbe6a2bb8e8e96a2e6edba64ea2c825732a50.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--roofbox-base a wt:SceneryRef ;
-    rel:bytes 212864 ;
+    rel:bytes 59072 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--roofbox-base" ;
-    rel:sha256 "2e533ea35a354dad9255f7933a705f9c00803d90c1e41ec98439e2b897345870" ;
+    rel:sha256 "45e5a40a65da46759bb30d9d4c3baa0257ef7b393f7a267ef834a3375fb0be62" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/f4bfac5188511eeedf3bb106256d14aedca7c0e2cdcabd60558a9a51a056f793.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--rubber a wt:SceneryRef ;
-    rel:bytes 949056 ;
+    rel:bytes 109056 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--rubber" ;
-    rel:sha256 "1a4db263605afe1113859b969a6ca4d7be66c87a35bd551403d19e289b0bc5ef" ;
+    rel:sha256 "d58b17e49adc738e5939d82a857487198207ab886867a61d246293451c9c8908" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/a94502948dd250ce5aaf88ca198b1d2accff67950e1ff0632df4e4baa2c72952.10d" .
 
 scenery:tile_m1_m1-car-passat-b7--trim a wt:SceneryRef ;
-    rel:bytes 2115968 ;
+    rel:bytes 195968 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "car-passat-b7--trim" ;
-    rel:sha256 "b0cf454eafa73d026cb8ca3b2a1b8440784c270ed5288eb740b9e0dd9b98df8b" ;
+    rel:sha256 "48b9b29632c77808b63ffd9d51ea1defe4bd82ae17a0741fb0209d2bcae8d769" ;
     rel:tier "B" ;
     rel:url "/poiesis/station-wagon-field-car/dist/variants/3ebea808aece507ec2396b831090235a185610c582e7d37eed02dc41a18df222.10d" .
 
@@ -2013,7 +2013,7 @@ scenery:tile_m1_m1-cotter-acacia-pycnantha a wt:SceneryRef ;
     rel:centreZ -88.764 ;
     rel:radiusM 428.92 ;
     rel:sceneryId "cotter-acacia-pycnantha" ;
-    rel:sha256 "da1bab55ef4fb5c8c5cf1a0644cbb3368531fbd74b85d23552e18745ab66b87b" ;
+    rel:sha256 "609ad2fe28d9e1c7c58b244793924c854106651eb06e6ee965e270b632b63586" ;
     rel:tier "B" ;
     rel:url "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d" .
 
@@ -2028,12 +2028,12 @@ scenery:tile_m1_m1-cotter-cacatua-galerita a wt:SceneryRef ;
     rel:url "/intenteco/cacatua-galerita/dist/cacatua-galerita-pbr.10d" .
 
 scenery:tile_m1_m1-cotter-camp-route-marker a wt:SceneryRef ;
-    rel:bytes 26944 ;
+    rel:bytes 26624 ;
     rel:centreX -706.0 ;
     rel:centreZ -175.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-camp-route-marker" ;
-    rel:sha256 "5d8a8a16ab135c2410503f3fe909da72e5726694e368fa368b6346f02d7336f5" ;
+    rel:sha256 "f39ff01092e039762354c793101615c8b675eafe314abf3aabd2053bf929aa9c" ;
     rel:tier "B" ;
     rel:url "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d" .
 
@@ -2048,12 +2048,12 @@ scenery:tile_m1_m1-cotter-corvus-coronoides a wt:SceneryRef ;
     rel:url "/intenteco/corvus-coronoides/dist/corvus-coronoides-pbr.10d" .
 
 scenery:tile_m1_m1-cotter-cotter-picnic-shelter a wt:SceneryRef ;
-    rel:bytes 23808 ;
+    rel:bytes 23488 ;
     rel:centreX -434.0 ;
     rel:centreZ -125.0 ;
     rel:radiusM 324.22 ;
     rel:sceneryId "cotter-cotter-picnic-shelter" ;
-    rel:sha256 "bccba0c427e7664451f7e2e507757975fd9c06607e98ff45591a2c7315aa728e" ;
+    rel:sha256 "1f688d70bce13133f4ea46fc92c12bd3b3b5541a27980fc359ba7453c5270efd" ;
     rel:tier "A" ;
     rel:url "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d" .
 
@@ -2073,7 +2073,7 @@ scenery:tile_m1_m1-cotter-eucalyptus-dalrympleana a wt:SceneryRef ;
     rel:centreZ -39.285 ;
     rel:radiusM 185.3 ;
     rel:sceneryId "cotter-eucalyptus-dalrympleana" ;
-    rel:sha256 "81ef379de10bec0fe10561cc59114d32da5878e974308162dde283facee9df2b" ;
+    rel:sha256 "e2aa28565625ae5a8ac54f1012f5053caecba19a4b03dd274ac834ae46f54e9f" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d" .
 
@@ -2083,7 +2083,7 @@ scenery:tile_m1_m1-cotter-eucalyptus-melliodora a wt:SceneryRef ;
     rel:centreZ -94.257 ;
     rel:radiusM 499.35 ;
     rel:sceneryId "cotter-eucalyptus-melliodora" ;
-    rel:sha256 "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5" ;
+    rel:sha256 "e616c740f1493f88059eae21956383dcbafc3a51c102182fa8daba32f25083ca" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d" .
 
@@ -2093,17 +2093,17 @@ scenery:tile_m1_m1-cotter-lomandra-longifolia a wt:SceneryRef ;
     rel:centreZ -144.234 ;
     rel:radiusM 484.87 ;
     rel:sceneryId "cotter-lomandra-longifolia" ;
-    rel:sha256 "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38" ;
+    rel:sha256 "439612c8f8b009063ccee0f5f0c101e784ccff5454490bda5e28a33c3f6e7876" ;
     rel:tier "B" ;
     rel:url "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d" .
 
 scenery:tile_m1_m1-cotter-offgrid-solar-battery-station a wt:SceneryRef ;
-    rel:bytes 53568 ;
+    rel:bytes 53248 ;
     rel:centreX -202.0 ;
     rel:centreZ -72.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-offgrid-solar-battery-station" ;
-    rel:sha256 "9fdc34d39533f8f989e94f541f594226291969a1a333e6f242250bf49735b098" ;
+    rel:sha256 "d08119e5e9b39a1db1824061c04811f679133c0fd0f3222d5881b10ee75b4aef" ;
     rel:tier "B" ;
     rel:url "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d" .
 
@@ -2153,17 +2153,17 @@ scenery:tile_m1_m1-cotter-themeda-triandra a wt:SceneryRef ;
     rel:centreZ -83.912 ;
     rel:radiusM 434.88 ;
     rel:sceneryId "cotter-themeda-triandra" ;
-    rel:sha256 "dc339bdf6b74b2953977a0359acd47caec1b8667948be0f11552352f1c937327" ;
+    rel:sha256 "aa6fe3e9b79299b7eee1c43918b9b1cd213fd5eb812994ef53624fd2ae7a4656" ;
     rel:tier "B" ;
     rel:url "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d" .
 
 scenery:tile_m1_m1-cotter-touring-campervan a wt:SceneryRef ;
-    rel:bytes 87296 ;
+    rel:bytes 87744 ;
     rel:centreX -172.0 ;
     rel:centreZ -90.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-touring-campervan" ;
-    rel:sha256 "a6b3daf876f7328d21befb3985f6e7bd17da674cfab01297e2f4754c29511687" ;
+    rel:sha256 "2b56487f33c9738dddd04b2d5e854d789192eddb187aa1dc5afad828cda5eef5" ;
     rel:tier "B" ;
     rel:url "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d" .
 
@@ -2173,187 +2173,187 @@ scenery:tile_m1_m1-cotter-vombatus-ursinus a wt:SceneryRef ;
     rel:centreZ -145.125 ;
     rel:radiusM 295.47 ;
     rel:sceneryId "cotter-vombatus-ursinus" ;
-    rel:sha256 "7181911ce325ad6e378ea18bc6f2957bb255527fb95a3125485d7fc66f75ab8a" ;
+    rel:sha256 "8080a2ca6e8b2a64cac6929232bb821d4a78025fd12320719fc7258e96c93c30" ;
     rel:tier "B" ;
     rel:url "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-pbr.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--amber-lens a wt:SceneryRef ;
-    rel:bytes 60800 ;
+    rel:bytes 47744 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--amber-lens" ;
-    rel:sha256 "8f347e341862dcdd02ea630736b78eb3ec5f1a127921cddad5a4d2a107a02e7b" ;
+    rel:sha256 "b3c9e2783a9753e90fb48c0b3b010b6e678664fbcb33753d2d66241a2c6c5d53" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/db65232dab323f5c08f644d554eb2a19c0ea7458e3e8edef7b9f9d8760a839b4.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--canvas a wt:SceneryRef ;
-    rel:bytes 274240 ;
+    rel:bytes 64000 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--canvas" ;
-    rel:sha256 "0d8456f778b424554b1ae80037255b83372174dae9f66891f48dd8db97775668" ;
+    rel:sha256 "9184c8c0b5a85e333849db8e131cecb6496012700a16c0ef77c5d9de41b9852c" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/325e7d0b4db03f6549def3435f8b62b736251154c94179d1a5a9de6b99cd2c64.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--canvas-roof a wt:SceneryRef ;
-    rel:bytes 159552 ;
+    rel:bytes 48000 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--canvas-roof" ;
-    rel:sha256 "4b29e6d05fc8f3695b2f53fdda6bca60ba6ae7124c6020f7edc17934c4600e9e" ;
+    rel:sha256 "cdf1dfc04aba40ca7d0b131af738d9fa8ac586488704e2bd8c819f2fb792e866" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/859aae7bd34c691edf2ab9eea2aa84b5fa0fa16519325a090332f82dd9b6d956.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--canvas-seam a wt:SceneryRef ;
-    rel:bytes 76992 ;
+    rel:bytes 44160 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--canvas-seam" ;
-    rel:sha256 "c76558cb1fb2801d32a123c935486617250fdc505b8698399a510b621188fc19" ;
+    rel:sha256 "bc0634e51dcc099596038968274d3986d1d0f8422dae1789c9fe68bf6d45d289" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/7050f452e92b45b8061a6faff1030ba8fdf41cba3a1677894f2871144479b9d0.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--chassis a wt:SceneryRef ;
-    rel:bytes 123264 ;
+    rel:bytes 50944 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--chassis" ;
-    rel:sha256 "7dbdbe9410ac64c08362f0de11ae7fabf1b151ed545eca8f0eecae3ef58b2eea" ;
+    rel:sha256 "43e1f1e2cc3fdc9747e0307928c7fec6d4e35728c95da09a8daa51a750b557e7" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/8401e239f2ee5dfb7a599412aafcc32fbae4ed17070c0bf35699574026bf1bbf.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--chrome a wt:SceneryRef ;
-    rel:bytes 183872 ;
+    rel:bytes 48896 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--chrome" ;
-    rel:sha256 "729d02d3c6e22b6503293ab5de5e4c73d84c177fdbd8516877e3d59986228cb5" ;
+    rel:sha256 "64957701b1bad4d02d8f43987ed3cb9b57e31532321365348d6a4d7b6dd8fb72" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/5f31d5746f9b083713d885f16c07fc2deb9576834a507f6adea26271e2eec020.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--enamel a wt:SceneryRef ;
-    rel:bytes 286144 ;
+    rel:bytes 58048 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--enamel" ;
-    rel:sha256 "e1adc016172bd53ff61ebf3c0db6ec7cb5f45587b1489d8fa0df94b7bab72a15" ;
+    rel:sha256 "4a00f0e52bf8cbc4b45046034d9c52acaa4eab2aa540182306f91bd1b9756ee8" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/d18cb88eb4b5c314b265ddee868d275fd8e699aff4786725ea9c791a1b4492ef.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--ochre a wt:SceneryRef ;
-    rel:bytes 58368 ;
+    rel:bytes 36288 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--ochre" ;
-    rel:sha256 "711293c22cf3eac5826e08866aa172b56f19a210758a7f35cd4c9ed16da695a6" ;
+    rel:sha256 "50e9dcbc4e9e21c30befa8b554c025f198ac6d7bbda1c4a65f308f0a1441cea5" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/737ea5fe67807aa83b323ae2978047e73953d251f2ae61b8644c5841be712d22.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--olive a wt:SceneryRef ;
-    rel:bytes 144960 ;
+    rel:bytes 43968 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--olive" ;
-    rel:sha256 "1ecf24a83d7363445aa16840955ea67d838aca6ce4eb71a4234c33d69fe4b38e" ;
+    rel:sha256 "94fb5330b266adf2f1e6febbea60bd791bb21ab994a3be99fbc9a7e59cb80236" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/9964f7a515864d8b8c59beacd70728fbb8177dcfeeb585e78b3cfef7109c12da.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--red-lens a wt:SceneryRef ;
-    rel:bytes 60800 ;
+    rel:bytes 47744 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--red-lens" ;
-    rel:sha256 "f311b729c91938bc73399110b275b040dfbb5d235699064a6a4023c446da3aca" ;
+    rel:sha256 "bfb333d02afd91d753a946806b77ea284eba27185a4a9f475d9f9c3fab125ec2" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/7224f0378d54c17d26fd9317a56b3afd0558d1bac633c83de123be28bd9e71a4.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--roof a wt:SceneryRef ;
-    rel:bytes 115584 ;
+    rel:bytes 47104 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--roof" ;
-    rel:sha256 "a0baaf661f252f4aac50b973e9015296e8f8f83cc22594b52222b1989263d761" ;
+    rel:sha256 "b86e85c6e4d59024296459fcde9da83e6e7a8e5ee04019dbd05aaada545cb96c" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/357ece9d1b79352956859fbd29bbf0c4ff70bf5dea7d1dcb91e12aee0d21f286.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--rubber a wt:SceneryRef ;
-    rel:bytes 766016 ;
+    rel:bytes 88000 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--rubber" ;
-    rel:sha256 "168821845587b08cacd4d10474ad6687ade4657188290a849b9af0d0ef0e6116" ;
+    rel:sha256 "3bc66f30cbd83300b6444664101a454e5fa8913804cc2ea4345fd0cdbf147a98" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/aa22219cdea7917f61e4b4c8f7349684b78ce8b3f2c9d4074097f125a0f7dd4a.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--screen a wt:SceneryRef ;
-    rel:bytes 94208 ;
+    rel:bytes 40256 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--screen" ;
-    rel:sha256 "d3f360bed287dec64a6666dd2525b889c4c2fadc7de004f751471f1e93daa2af" ;
+    rel:sha256 "0b0e0fd35cce0c5f315257326b3ee97456339a550dfd5f7518cc7a77aaef3ff7" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/75614d8ea02c4f2f677b10bde18dfa88eb6adab73076be415be8ebbec4047aab.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--screen-wire a wt:SceneryRef ;
-    rel:bytes 63552 ;
+    rel:bytes 36736 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--screen-wire" ;
-    rel:sha256 "817fac7d178cef6141b584058be80d94096810975b31f40eaaa85860260f6c6c" ;
+    rel:sha256 "e4bd124b18a54af17b58c7a4013d5b0a66c7b4baa74e57a55ce3b86e4471fd73" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/bf6ed0ff5d0d280343df153bf93d4cc3fa201c60645008e5114fb44049665ac4.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--steel a wt:SceneryRef ;
-    rel:bytes 116672 ;
+    rel:bytes 43328 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--steel" ;
-    rel:sha256 "e26c0fbe9dd968da71c5d419e656ab02a7eb48610a4a6451b6b4683d54464682" ;
+    rel:sha256 "aeacb85c9e16b88e4d5a2d12debf1b87d14e6247241a15563a2f5eb6fdbb6804" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/efb83ca46a0eb37c2831933dffeee42f7245a3fea866b3f32cf51478b530d777.10d" .
 
 scenery:tile_m1_m1-vintage-windup-camper--step a wt:SceneryRef ;
-    rel:bytes 45056 ;
+    rel:bytes 34688 ;
     rel:centreX 0.0 ;
     rel:centreZ 0.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "vintage-windup-camper--step" ;
-    rel:sha256 "cd7b39e370585170c7efa45e903d5e4eb2d7323bfbcdd1b33d937eafc93312fe" ;
+    rel:sha256 "385afee758ef12c153eea0bc884150ade54b21c30e35daeca5fd534e73e0f7b2" ;
     rel:tier "B" ;
-    rel:url "/poiesis/jayco-vintage-windup-camper/dist/variants/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d" .
+    rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/67de1fb356ec9156316f10b8679b334e6215888f210cec397945280fb4df86a0.10d" .
 
 scenery:tile_m2_0-cotter-ornithorhynchus-anatinus a wt:SceneryRef ;
-    rel:bytes 130624 ;
+    rel:bytes 363584 ;
     rel:centreX -1046.453 ;
     rel:centreZ 305.623 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-ornithorhynchus-anatinus" ;
-    rel:sha256 "286697d0b2588e9a64f85c68975539ead6bb1e082e116506c1e1c4d57b1e0e58" ;
+    rel:sha256 "fd3bfa49bd8f300eaab292208d7141a28b1947d1eebce554e41eeb39fa0b1ec4" ;
     rel:tier "B" ;
     rel:url "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-pbr.10d" .
 
 scenery:tile_m2_0-cotter-picnic-shelter a wt:SceneryRef ;
-    rel:bytes 23808 ;
+    rel:bytes 23488 ;
     rel:centreX -1014.705 ;
     rel:centreZ 187.268 ;
     rel:radiusM 80.0 ;
     rel:sceneryId "cotter-picnic-shelter" ;
-    rel:sha256 "bccba0c427e7664451f7e2e507757975fd9c06607e98ff45591a2c7315aa728e" ;
+    rel:sha256 "1f688d70bce13133f4ea46fc92c12bd3b3b5541a27980fc359ba7453c5270efd" ;
     rel:tier "A" ;
     rel:url "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d" .
 
@@ -2490,7 +2490,7 @@ tile:tile_1_0 a wt:TerrainTile ;
         road:tile_1_0-stromlo-gateway-link ;
     rel:hasSceneryRef scenery:tile_1_0-cotter-acacia-pycnantha,
         scenery:tile_1_0-cotter-aquila-audax,
-        scenery:tile_1_0-cotter-audi-a4-avant-2009-silver,
+        scenery:tile_1_0-cotter-touring-estate-wagon-2009-silver,
         scenery:tile_1_0-cotter-buddy-border-collie,
         scenery:tile_1_0-cotter-cacatua-galerita,
         scenery:tile_1_0-cotter-callocephalon-fimbriatum,
@@ -2512,7 +2512,7 @@ tile:tile_1_0 a wt:TerrainTile ;
         scenery:tile_1_0-cotter-malurus-cyaneus-male,
         scenery:tile_1_0-cotter-offgrid-solar-battery-station,
         scenery:tile_1_0-cotter-osphranter-rufus,
-        scenery:tile_1_0-cotter-peugeot-306-cabriolet-red,
+        scenery:tile_1_0-cotter-compact-cabriolet-1998-red,
         scenery:tile_1_0-cotter-phascolarctos-cinereus,
         scenery:tile_1_0-cotter-platycercus-elegans,
         scenery:tile_1_0-cotter-platycercus-eximius,
@@ -2520,13 +2520,13 @@ tile:tile_1_0 a wt:TerrainTile ;
         scenery:tile_1_0-cotter-ptilonorhynchus-violaceus,
         scenery:tile_1_0-cotter-rover-field-utility-4wd,
         scenery:tile_1_0-cotter-strepera-graculina,
-        scenery:tile_1_0-cotter-subaru-liberty-wagon-1996-white,
+        scenery:tile_1_0-cotter-awd-estate-wagon-1996-white,
         scenery:tile_1_0-cotter-tachyglossus-aculeatus,
         scenery:tile_1_0-cotter-themeda-triandra,
         scenery:tile_1_0-cotter-touring-campervan,
         scenery:tile_1_0-cotter-trichoglossus-moluccanus,
         scenery:tile_1_0-cotter-trichosurus-vulpecula,
-        scenery:tile_1_0-cotter-volvo-xc70-2006-grey,
+        scenery:tile_1_0-cotter-crosscountry-estate-wagon-2006-grey,
         scenery:tile_1_0-cotter-vombatus-ursinus,
         scenery:tile_1_0-cotter-wallabia-bicolor,
         scenery:tile_1_0-player-explorer-female,

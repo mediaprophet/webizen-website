@@ -153,6 +153,9 @@ fn reports_full_gis_chunk_capabilities() {
     assert!(caps.pmtiles_zstd);
     assert!(caps.lidar_laz);
     assert!(caps.cog_geotiff);
+    assert!(caps.geotiff_utf8_utf16_text);
+    assert!(caps.jpeg2000_jp2);
+    assert!(caps.landxml);
     assert!(caps.dem_hydrology);
 }
 
@@ -229,4 +232,80 @@ fn inspects_valid_cog_geotiff_and_rejects_out_of_bounds_tiles() {
 
     // Non-TIFF header MUST fail closed
     assert!(inspect_cog_geotiff_impl(b"NOT_A_TIFF").is_err());
+}
+
+#[test]
+fn decodes_utf8_utf16_geotiff_jpeg2000_and_landxml() {
+    use super::cog::inspect_cog_geotiff_impl;
+    use super::raster_codecs::{
+        decode_geotiff_tile_impl, decode_jpeg2000_impl, inspect_jpeg2000_impl,
+        inspect_tiff_text_tag_utf8_utf16,
+    };
+    use locus_geospatial_codecs::geotiff::{encode_geotiff_cog, GeoKeyValue, GeoTiffMetadata};
+    use locus_geospatial_codecs::jpeg2000::{encode_jp2, J2kEncodeOptions, Jp2ColorSpace};
+    use locus_geospatial_codecs::tiff::{
+        ByteOrder, CompressionScheme, ExtraTag, Photometric, Predictor, SampleFormat,
+        TiffEncodeOptions, TiffFieldType,
+    };
+
+    let mut meta = GeoTiffMetadata::north_up(4326, true, 148.9, -35.3, 0.01, 0.01, Some(-9999.0));
+    meta.geo_keys.insert(1026, GeoKeyValue::Text("Cotter — UTF-8/UTF-16".into()));
+    let mut utf16_payload = vec![0xFFu8, 0xFEu8];
+    for unit in "Tokyo 東京\0".encode_utf16() {
+        utf16_payload.extend_from_slice(&unit.to_le_bytes());
+    }
+    let opts = TiffEncodeOptions {
+        byte_order: ByteOrder::Little,
+        bigtiff: false,
+        width: 4,
+        height: 4,
+        samples_per_pixel: 1,
+        bits_per_sample: 32,
+        sample_format: SampleFormat::Float,
+        photometric: Photometric::BlackIsZero,
+        compression: CompressionScheme::None,
+        predictor: Predictor::None,
+        tile_size: Some((4, 4)),
+        extra_tags: vec![ExtraTag {
+            tag: 270,
+            field_type: TiffFieldType::Byte,
+            count: utf16_payload.len() as u64,
+            payload: utf16_payload,
+        }],
+    };
+    let samples: Vec<u8> = (0..16).flat_map(|i| (480.0f32 + i as f32).to_le_bytes()).collect();
+    let cog = encode_geotiff_cog(&samples, &[], &opts, &meta).expect("encode UTF-8/UTF-16 COG");
+    let insp = inspect_cog_geotiff_impl(&cog).expect("inspect COG");
+    assert!(insp.ifds[0].has_utf16_text_tag);
+    assert!(insp.ifds[0].geo_text_citations.iter().any(|c| c.contains("Cotter")));
+    let decoded = decode_geotiff_tile_impl(&cog, 0).expect("decode COG");
+    assert_eq!(decoded.band0_f32.len(), 16);
+    assert!(decoded.geotiff_citations.iter().any(|c| c.contains("Cotter")));
+    let desc = inspect_tiff_text_tag_utf8_utf16(&cog, 270)
+        .expect("read tag 270")
+        .expect("present");
+    assert!(desc.contains("Tokyo 東京"), "unexpected tag 270 text: {desc}");
+
+    let jp2 = encode_jp2(
+        &[120u8; 4 * 4 * 3],
+        &J2kEncodeOptions {
+            width: 4,
+            height: 4,
+            num_components: 3,
+            bit_depth: 8,
+            decomposition_levels: 1,
+            color_space: Jp2ColorSpace::Srgb,
+            ..Default::default()
+        },
+    )
+    .expect("encode JP2");
+    let jp2_info = inspect_jpeg2000_impl(&jp2).expect("inspect JP2");
+    assert!(jp2_info.is_jp2_container && jp2_info.width == 4 && jp2_info.height == 4);
+    let jp2_img = decode_jpeg2000_impl(&jp2, None).expect("decode JP2");
+    assert_eq!(jp2_img.rgba8.len(), 4 * 4 * 4);
+
+    let xml = br#"<LandXML><Surfaces><Surface name="G"><Definition surfType="TIN"><Pnts><P id="1">0 0 1</P><P id="2">1 0 1</P><P id="3">0 1 2</P></Pnts><Faces><F>1 2 3</F></Faces></Definition></Surface></Surfaces></LandXML>"#;
+    let lx = decode_landxml_summary_impl(xml).expect("decode LandXML");
+    assert_eq!((lx.surface_count, lx.total_vertices, lx.total_faces), (1, 3, 1));
+    assert!(decode_landxml_summary_impl(b"<empty/>").is_err());
 }

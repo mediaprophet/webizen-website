@@ -11,7 +11,7 @@ loadout:tim-field-camp
     rel:anchoredAtPlace place:field-studio ;
     rel:separableFromPlace true ;
     rel:hasVehicle asset:car-passat-b7 ;
-    rel:hasCamper asset:jayco-1980s-vintage-camper ;
+    rel:hasCamper asset:vintage-windup-camper-1980s ;
     rel:hasCommsUnit asset:starlink-mini ;
     rel:hasPowerArray asset:solar-array-two, asset:solar-array-three ;
     rel:starlinkMountRule "seated_flush_on_unpacked_jayco_roof_stowed_when_packed" ;
@@ -22,8 +22,8 @@ asset:car-passat-b7
     rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" ;
     rel:role "UserOwnedVehicle" .
 
-asset:jayco-1980s-vintage-camper
-    rel:hmcArchiveUrl "/poiesis/jayco-vintage-windup-camper/dist/jayco-vintage-windup-camper.hmc" ;
+asset:vintage-windup-camper-1980s
+    rel:hmcArchiveUrl "/poiesis/vintage-windup-camper-1980s/dist/vintage-windup-camper-1980s.hmc" ;
     rel:role "UserOwnedCamper" .
 
 asset:starlink-mini

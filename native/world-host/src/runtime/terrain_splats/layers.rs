@@ -281,10 +281,10 @@ pub fn to_portal_terrain_material_config(
         cliff_slope_end_deg: 52.0,
         cliff_layer_index: TerrainLayerSlot::GraniteCliffTriplanar as usize,
         water_level_y,
-        wet_band_height: 1.25,
+        wet_band_height: 0.95,
         wetness_enabled: true,
         wet_albedo_scale: 0.44,
-        wet_roughness: 0.14,
+        wet_roughness: 0.28,
         triplanar_sharpness: 4.5,
         layers,
     }
@@ -422,11 +422,6 @@ pub fn build_procedural_8layer_terrain_textures(
         let mut alb = Vec::with_capacity(dim * dim * 4);
         let mut nrm = Vec::with_capacity(dim * dim * 4);
         let mut orm = Vec::with_capacity(dim * dim * 4);
-        let base_rgb = [
-            desc.tint_and_roughness[0],
-            desc.tint_and_roughness[1],
-            desc.tint_and_roughness[2],
-        ];
         let base_rough = desc.tint_and_roughness[3];
         let relief_strength = match layer {
             6 | 7 => 2.15,
@@ -452,8 +447,9 @@ pub fn build_procedural_8layer_terrain_textures(
                 nx *= inv;
                 ny *= inv;
                 nz *= inv;
-                let shade = 0.78 + 0.38 * h;
+                let shade = 0.72 + 0.34 * h;
                 // Subtle geological/botanical hue modulation breaks up flat paint patches.
+                // Encode neutral luminance detail so terrain.wgsl applies tint_and_roughness once.
                 let (wr, wg, wb) = match layer {
                     2 => (1.0 + 0.14 * m, 1.0 + 0.03 * m - 0.06 * (1.0 - h), 0.90 + 0.12 * (1.0 - m)),
                     3 => (1.0 + 0.18 * m, 1.0 + 0.04 * m, 0.88 - 0.06 * m),
@@ -463,7 +459,7 @@ pub fn build_procedural_8layer_terrain_textures(
                 };
                 let tints = [wr, wg, wb];
                 for c in 0..3 {
-                    let lin = (base_rgb[c] * shade * tints[c]).clamp(0.02, 0.98);
+                    let lin = (shade * tints[c]).clamp(0.08, 0.99);
                     let srgb = lin.powf(1.0 / 2.2);
                     alb.push((srgb * 255.0).round().clamp(0.0, 255.0) as u8);
                 }

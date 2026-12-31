@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Unit tests for WebGPU timeout bounds, fallback policy decisions, and boot phase telemetry.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::*;
 
@@ -27,21 +26,26 @@ fn forced_webgl2_switch_triggers_only_on_explicit_webgl2_request() {
 
 #[test]
 fn webgpu_timeout_defaults_and_clamps_within_bounds() {
-    assert_eq!(default_webgpu_timeout_ms(), 3_500);
+    assert_eq!(default_webgpu_timeout_ms(), 8_000);
     assert_eq!(clamp_webgpu_timeout_ms(0), 500);
     assert_eq!(clamp_webgpu_timeout_ms(499), 500);
     assert_eq!(clamp_webgpu_timeout_ms(500), 500);
-    assert_eq!(clamp_webgpu_timeout_ms(3_500), 3_500);
+    assert_eq!(clamp_webgpu_timeout_ms(8_000), 8_000);
     assert_eq!(clamp_webgpu_timeout_ms(10_000), 10_000);
     assert_eq!(clamp_webgpu_timeout_ms(20_000), 10_000);
     assert_eq!(clamp_webgpu_timeout_ms(u32::MAX), 10_000);
 
-    assert_eq!(parse_webgpu_timeout_ms(""), 3_500);
+    assert_eq!(parse_webgpu_timeout_ms(""), 8_000);
     assert_eq!(parse_webgpu_timeout_ms("?webgpu-timeout=250"), 500);
     assert_eq!(parse_webgpu_timeout_ms("?ewm=1&webgpu-timeout=4200"), 4_200);
     assert_eq!(parse_webgpu_timeout_ms("?webgpu-timeout=99999"), 10_000);
-    assert_eq!(parse_webgpu_timeout_ms("?webgpu-timeout=invalid"), 3_500);
+    assert_eq!(parse_webgpu_timeout_ms("?webgpu-timeout=invalid"), 8_000);
 
+    assert_eq!(WEBGPU_INIT_COLD_BUDGET_MS, 45_000);
+    assert_eq!(MAX_PORTAL_INIT_TIMEOUT_MS, 45_000);
+    assert_eq!(clamp_portal_init_timeout_ms(45_000), 45_000);
+    assert_eq!(clamp_portal_init_timeout_ms(60_000), 45_000);
+    assert_eq!(remaining_init_timeout_ms(45_000, 1_500.0), 43_500);
     assert_eq!(remaining_init_timeout_ms(3_500, 120.0), 3_380);
     assert_eq!(remaining_init_timeout_ms(3_500, 3_400.0), 500);
     assert_eq!(remaining_init_timeout_ms(3_500, f64::NAN), 3_500);
@@ -51,7 +55,7 @@ fn webgpu_timeout_defaults_and_clamps_within_bounds() {
 fn boot_fallback_policy_honours_forced_backend_overrides() {
     let default_policy = BootFallbackPolicy::from_query("", None);
     assert_eq!(default_policy.requested_backend, "webgpu-or-webgl2");
-    assert_eq!(default_policy.webgpu_timeout_ms, 3_500);
+    assert_eq!(default_policy.webgpu_timeout_ms, 8_000);
     assert!(default_policy.should_probe_webgpu());
     assert!(default_policy.allow_webgl2_fallback);
 

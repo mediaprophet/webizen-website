@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Guided Ecological Tour Stops, Field Guide Discovery state,
 //! deterministic solar/lunar ephemeris 6-band Rayleigh/Mie/Ozone atmosphere,
 //! bitemporal Strata 0-3 clock, and Streaming Status Pill formatter.
@@ -65,10 +65,10 @@ pub const ECOLOGICAL_TOUR_STOPS: &[EcologicalTourStop] = &[
     },
     EcologicalTourStop {
         id: "earth-solar-orbit", title: "Earth & Solar Orbit", zone_label: "Solar System · 12,500 km",
-        target: [0.0, 12_500_000.0, 0.0], yaw: 0.65, pitch: 0.42, zoom: 18.0,
+        target: [0.0, 12_500_000.0, 0.0], yaw: 0.0, pitch: 0.22, zoom: 18.0,
         movement_mode: "fly", activate_rhizosphere: false, ocs_regime: "HeliocentricIcrf",
         altitude_m: Some(12_500_000.0), focus_species_slug: None,
-        summary_en_au: "Earth globe and Solar System vantage — explore Earth, Moon, Sun, Mars, Jupiter, Saturn, and Starman.",
+        summary_en_au: "Earth globe and Solar System vantage — explore Earth, Moon, Sun, Mars, Jupiter, Saturn, and the Orbital Roadster exhibit.",
     },
 ];
 
@@ -105,26 +105,29 @@ pub fn find_tour_stop(id: &str) -> Option<&'static EcologicalTourStop> {
     ECOLOGICAL_TOUR_STOPS.iter().find(|stop| stop.id == canonical)
 }
 
-pub const TOTAL_INTENTECO_SPECIES: usize = 17;
-pub const DEFAULT_FLORA_SPECIES: usize = 11;
-pub const DEFAULT_FAUNA_SPECIES: usize = 6;
-
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FieldGuideDiscovery { pub discovered: BTreeSet<String>, pub total_species: usize }
-impl Default for FieldGuideDiscovery { fn default() -> Self { Self::new(TOTAL_INTENTECO_SPECIES) } }
 impl FieldGuideDiscovery {
     pub fn new(total_species: usize) -> Self {
-        Self { discovered: BTreeSet::new(), total_species: if total_species == 0 { TOTAL_INTENTECO_SPECIES } else { total_species } }
+        Self { discovered: BTreeSet::new(), total_species }
     }
-    pub fn set_total_species(&mut self, total: usize) { if total > 0 { self.total_species = total; } }
+    pub fn set_total_species(&mut self, total: usize) { self.total_species = total; }
     pub fn mark_discovered(&mut self, slug: &str) -> bool {
         let clean = slug.trim();
         if clean.is_empty() { return false; }
         self.discovered.insert(clean.to_string())
     }
     pub fn is_discovered(&self, slug: &str) -> bool { self.discovered.contains(slug.trim()) }
-    pub fn discovered_count(&self) -> usize { self.discovered.len().min(self.total_species) }
-    pub fn badge_label(&self) -> String { format!("Discovered {} / {} species", self.discovered_count(), self.total_species) }
+    pub fn discovered_count(&self) -> usize {
+        if self.total_species == 0 { 0 } else { self.discovered.len().min(self.total_species) }
+    }
+    pub fn badge_label(&self) -> String {
+        if self.total_species == 0 {
+            "Loading species catalog…".to_string()
+        } else {
+            format!("Discovered {} / {} species", self.discovered_count(), self.total_species)
+        }
+    }
 }
 
 pub const ORBITAL_STARFIELD_ALTITUDE_M: f64 = 10_000.0;
@@ -435,13 +438,15 @@ mod ephemeris_tests {
         assert!(omeo_1834.is_coherent() && omeo_1834.stratum3_earthworks_mode03_weight_01 == 0.0);
         #[cfg(feature = "qualia-runtime")]
         {
-            let src = include_str!("../../../../../../site/world/time-of-day.vibe");
+            let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+            let src = std::fs::read_to_string(root.join("site/world/time-of-day.vibe"))
+                .expect("read site/world/time-of-day.vibe");
             let mut host = qualia_core_db::vibe_host::PoetSnapshot::default();
-            let mv = crate::policy::evaluate(&mut host, src, "ephemeris_atmosphere",
+            let mv = crate::policy::evaluate(&mut host, &src, "ephemeris_atmosphere",
                 &[serde_json::json!(COTTER_DEFAULT_LAT_DEG), serde_json::json!(COTTER_DEFAULT_LON_DEG), serde_json::json!(REF_UTC_MIDDAY_S), serde_json::json!(0.18)]).unwrap();
             assert!(mv["sun_elevation_deg"].as_f64().unwrap() > 50.0);
             assert!(mv["turbidity"].as_f64().unwrap() > 1.0);
-            let sv = crate::policy::evaluate(&mut host, src, "bitemporal_strata_policy",
+            let sv = crate::policy::evaluate(&mut host, &src, "bitemporal_strata_policy",
                 &[serde_json::json!(strata.valid_time_tai_s as f64), serde_json::json!(strata.tx_time_s as f64), serde_json::json!(strata.branch_q as f64)]).unwrap();
             assert_eq!(sv["coherent"].as_bool(), Some(true));
         }

@@ -3,7 +3,7 @@
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use super::origin::ScaleRegime;
+use super::origin::{OcsCosmicRegime, ScaleRegime};
 use crate::runtime::catalog::{ColocatedLayer, Place};
 use vibe::cosmic::cb_usri::HierarchyLevel;
 use vibe::cosmic::colocated::{CoLocatedLayer, CoLocatedStack};
@@ -128,6 +128,29 @@ pub const fn ocs_hierarchy_label(regime: ScaleRegime) -> &'static str {
         HierarchyLevel::L5 => "OCS L5",
         HierarchyLevel::L6 => "OCS L6",
         HierarchyLevel::L7 => "OCS L7",
+        HierarchyLevel::L9 => "OCS L9",
+        _ => "OCS",
+    }
+}
+
+/// Canonical OCS v2.2.0 hierarchy level across all 6 regimes (`LocalEnu` .. `GalacticMilkyWay`).
+pub const fn ocs_cosmic_hierarchy_level(regime: OcsCosmicRegime) -> HierarchyLevel {
+    match regime {
+        OcsCosmicRegime::LocalEnu => HierarchyLevel::L6,
+        OcsCosmicRegime::PlanetaryOrbit => HierarchyLevel::L5,
+        OcsCosmicRegime::CisLunar | OcsCosmicRegime::Heliocentric => HierarchyLevel::L7,
+        OcsCosmicRegime::Interstellar => HierarchyLevel::L8,
+        OcsCosmicRegime::GalacticMilkyWay => HierarchyLevel::L9,
+    }
+}
+
+/// Short human-readable OCS hierarchy badge across all 6 cosmic regimes.
+pub const fn ocs_cosmic_hierarchy_label(regime: OcsCosmicRegime) -> &'static str {
+    match ocs_cosmic_hierarchy_level(regime) {
+        HierarchyLevel::L5 => "OCS L5",
+        HierarchyLevel::L6 => "OCS L6",
+        HierarchyLevel::L7 => "OCS L7",
+        HierarchyLevel::L8 => "OCS L8",
         HierarchyLevel::L9 => "OCS L9",
         _ => "OCS",
     }

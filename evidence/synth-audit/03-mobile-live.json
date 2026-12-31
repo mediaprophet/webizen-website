@@ -1,0 +1,108 @@
+{
+  "schema": "synth.audit-receipt/v1",
+  "name": "check-http://127.0.0.1:48123/?ewm=1&backend=webgl2",
+  "generated_at": "2026-12-30T10:07:02.9924904Z",
+  "human_review_status": "PENDING_HUMAN_REVIEW",
+  "passed": true,
+  "assertions_passed": 3,
+  "steps": [
+    {
+      "index": 0,
+      "capability": "audit.browser.goto",
+      "passed": true,
+      "detail": {
+        "url": "http://127.0.0.1:48123/?ewm=1&backend=webgl2"
+      }
+    },
+    {
+      "index": 1,
+      "capability": "audit.browser.wait_attribute",
+      "passed": true,
+      "detail": {
+        "attribute": "data-rendered-frames",
+        "expected": null,
+        "selector": "canvas"
+      }
+    },
+    {
+      "index": 2,
+      "capability": "audit.browser.system_gpu",
+      "passed": true,
+      "detail": {
+        "devices": [
+          {
+            "deviceId": 11608,
+            "deviceString": "NVIDIA GeForce RTX 5070 Laptop GPU",
+            "driverVendor": "NVIDIA",
+            "driverVersion": "32.0.16.2114",
+            "revision": 161,
+            "subSysId": 2369720380,
+            "vendorId": 4318,
+            "vendorString": ""
+          },
+          {
+            "deviceId": 42888,
+            "deviceString": "Intel(R) UHD Graphics",
+            "driverVendor": "Intel",
+            "driverVersion": "32.0.101.7092",
+            "revision": 4,
+            "subSysId": 2369720380,
+            "vendorId": 32902,
+            "vendorString": ""
+          },
+          {
+            "deviceId": 140,
+            "deviceString": "Microsoft Basic Render Driver",
+            "driverVendor": "Microsoft",
+            "driverVersion": "10.0.26100.10248",
+            "revision": 0,
+            "subSysId": 0,
+            "vendorId": 5140,
+            "vendorString": ""
+          }
+        ],
+        "gl_renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.2114)",
+        "software_rasterizer": false
+      }
+    },
+    {
+      "index": 3,
+      "capability": "audit.browser.assert_scene",
+      "passed": true,
+      "detail": {
+        "sha256": "3597cf42f9377dbcab697fe3044e2ce65ebe6a82d222b6d9af25e4c8ed63c9df",
+        "stats": {
+          "bytes": 436856,
+          "height": 1688,
+          "mean_luma": 70.45,
+          "mean_rgb": [
+            63.62,
+            72.75,
+            67.86
+          ],
+          "non_zero_alpha_ratio": 1.0,
+          "shannon_entropy_bits": 4.604,
+          "sky_r_over_b": 0.7476,
+          "sky_rgb": [
+            57.72,
+            73.53,
+            77.21
+          ],
+          "std_luma": 35.26,
+          "unique_colors": 23865,
+          "width": 780
+        }
+      }
+    }
+  ],
+  "soft_checks": [],
+  "result": {
+    "console_errors": 0,
+    "console_warnings": 2,
+    "external_requests": 0,
+    "failed_requests": 0,
+    "http_errors": 0,
+    "page_errors": 0
+  },
+  "structured_failure": null
+}

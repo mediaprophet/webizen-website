@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
 use super::super::instances::Placement;
 use super::super::knowledge::QuinIndex;
@@ -127,34 +127,16 @@ fn iso_skid_6bay_seating_and_thermal_bus_balance() {
 }
 
 #[test]
-fn actuation_vibe_parses_safely_without_module_header() {
-    let src = r#"
-// Actuation clips for river-pontoon
-fn clamp01(x) {
-    if x < 0.0 { return 0.0; }
-    if x > 1.0 { return 1.0; }
-    return x;
-}
-fn evaluate_actuation_state(actuation_0, actuation_1, wear_01, power_soc_01, time_s) {
-    let two_pi = 6.283185307179586;
-    let f0 = 2.2;
-    return {
-        modal_freq_hz: f0,
-        active_clip: "bob_wave",
-        available_clips: ["bob_wave","mooring_creak"],
-        primary_actuation_rad: clamp01(actuation_0) * 0.85,
-        secondary_actuation_rad: clamp01(actuation_1) * 0.45,
-        structural_vibration_m: 0.0028 * math.sin(two_pi * f0 * time_s),
-        surface_weathering_factor: clamp01(wear_01),
-        bus_power_active: clamp01(power_soc_01) > 0.05,
-        ground_y: 0.0,
-        collision_response: "yield_then_stop"
-    };
-}
-let sample = evaluate_actuation_state(0.30, 0.18, 0.12, 0.84, 1.0);
-"#;
+fn actuation_vibe_evaluates_typed_json_descriptor_without_string_scraping() {
+    let descriptor_json = r#"{
+        "modal_freq_hz": 2.2,
+        "active_clip": "bob_wave",
+        "available_clips": ["bob_wave", "mooring_creak"],
+        "ground_y": 0.0,
+        "collision_response": "yield_then_stop"
+    }"#;
     let mut host = PoetSnapshot::default();
-    let st = evaluate_actuation_vibe(Some(&mut host), src, 0.30, 0.18, 0.12, 0.84, 0.25);
+    let st = evaluate_actuation_vibe(Some(&mut host), descriptor_json, 0.30, 0.18, 0.12, 0.84, 0.25);
     assert!((st.modal_freq_hz - 2.2).abs() < 1e-6);
     assert_eq!(st.active_clip, "bob_wave");
     assert_eq!(st.available_clips, vec!["bob_wave", "mooring_creak"]);

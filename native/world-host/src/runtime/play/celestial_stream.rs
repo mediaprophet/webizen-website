@@ -32,6 +32,19 @@ pub(super) fn request_celestial_stream(state: &Shared, w: &World) {
             return;
         }
         let mut missing: Vec<Asset> = Vec::new();
+        for spec in super::super::celestial_bodies::bodies_for_regime(regime) {
+            if !celestial_has_id(w, spec.mesh_id) {
+                let mut asset = spec.to_scene_asset();
+                if VerifiedSha256::from_hex(&asset.sha256).is_err() {
+                    if let Some(sha) = resolve_verified_celestial_sha(w, spec.instance_id, &asset.url).or_else(|| resolve_verified_celestial_sha(w, spec.mesh_id, &asset.url)) {
+                        asset.sha256 = sha.to_hex();
+                    } else {
+                        continue;
+                    }
+                }
+                missing.push(asset);
+            }
+        }
         if super::super::space_taxi::is_boarded()
             && !celestial_has_id(w, super::super::space_taxi::PLAYABLE_SLUG)
         {
@@ -150,27 +163,12 @@ pub(super) fn request_celestial_stream(state: &Shared, w: &World) {
                 }
             }
         }
-        for spec in super::super::celestial_bodies::bodies_for_regime(regime) {
-            if spec.mesh_id != super::super::celestial_bodies::MESH_EARTH_ATMOSPHERE
-                && !celestial_has_id(w, spec.mesh_id)
-            {
-                let mut asset = spec.to_scene_asset();
-                if VerifiedSha256::from_hex(&asset.sha256).is_err() {
-                    if let Some(sha) = resolve_verified_celestial_sha(w, spec.instance_id, &asset.url).or_else(|| resolve_verified_celestial_sha(w, spec.mesh_id, &asset.url)) {
-                        asset.sha256 = sha.to_hex();
-                    } else {
-                        continue;
-                    }
-                }
-                missing.push(asset);
-            }
-        }
         let attempted = PLAY_BRIDGE.with(|b| b.borrow().celestial_stream_attempted.clone());
         missing.retain(|a| !attempted.contains(&a.id));
         if missing.is_empty() {
             return;
         }
-        const MAX_CELESTIAL_BATCH: usize = 4;
+        const MAX_CELESTIAL_BATCH: usize = 10;
         if missing.len() > MAX_CELESTIAL_BATCH {
             missing.truncate(MAX_CELESTIAL_BATCH);
         }
@@ -206,6 +204,11 @@ pub(super) fn request_celestial_stream(state: &Shared, w: &World) {
                     }
                     Err(error) => web_sys::console::warn_1(&error),
                 }
+            }
+            if let Ok(mut w) = s.try_borrow_mut() {
+                let clock_s = PLAY_BRIDGE.with(|b| b.borrow().space_clock_s);
+                let _ = apply_celestial_scene_placements(&mut w, clock_s);
+                flush_resident_instances(&mut w);
             }
             PLAY_BRIDGE.with(|b| b.borrow_mut().celestial_stream_inflight = false);
         });

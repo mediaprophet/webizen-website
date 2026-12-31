@@ -165,11 +165,11 @@
     skos:exactMatch uat:mars ;
     skos:broader uat:solar-system-planets .
 
-<did:q42:cosmos:starman-roadster>
+<did:q42:cosmos:orbital-roadster-exhibit>
     a ocs:OcsFrameNode, ocs:HistoricalExhibit, ocs:HorizonsPackedOrigin ;
     rdfs:label "Starman Roadster exhibit (heliocentric dummy-payload homage)" ;
     ocs:scaleRegime "HeliocentricIcrf" ;
-    ocs:usri "urn:omni:v1:physical:observable:standard:sol:starman-roadster" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:sol:orbital-roadster-exhibit" ;
     ocs:parentFrame <did:q42:cosmos:sun> ;
     ocs:jplTargetId "-143205" ;
     ocs:jplCentre "500@10" ;

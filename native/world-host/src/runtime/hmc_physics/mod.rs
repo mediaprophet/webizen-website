@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Self-Contained `.hmc` / `.q42` Physics, Water Buoyancy, Collision, ISO-Skid BayBus & Actuation Engine (`WP-C`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //! Licensed under Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0).
 //!
 //! Pure-Rust deterministic simulation for Community Grounds / Poiesis made-world artefacts
@@ -38,8 +37,9 @@ mod tests_world;
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub(crate) use live_placements::apply_physics_placements_to_assets;
 pub use live_runtime::{
-    raycast_camera_obb_distance, register_live_hmc_collider, remove_live_hmc_collider,
-    reset_live_epoch_fractures, resolve_walker_obb_and_deck, step_pontoon_and_sway,
+    evaluate_live_zone_policy, ingest_live_water_emf, raycast_camera_obb_distance,
+    register_live_hmc_collider, remove_live_hmc_collider, reset_live_epoch_fractures,
+    resolve_walker_obb_and_deck, step_pontoon_and_sway,
 };
 pub use rdf_spec::extract_all_artefact_specs;
 pub use types::{

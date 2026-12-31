@@ -1,0 +1,274 @@
+# Webizen Open Earth — Composable Default-Deny Geospatial Layer Catalog (9 Layers)
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+# Human rights & moral rights preserved (UDHR Art. 27(2) / ICESCR Art. 15(1)(c)).
+# Zero external requests pre-consent; federated decentralised mirrors only (no Cloudflare R2).
+# Review status: PENDING_HUMAN_REVIEW
+
+@prefix gis:     <https://ns.civics.au/geospatial#> .
+@prefix qdb:     <https://ns.civics.au/qualiadb/core#> .
+@prefix qfmt:    <https://ns.civics.au/qualiadb/formats#> .
+@prefix webizen: <https://ns.civics.au/webizen/fiduciary#> .
+@prefix hro:     <https://ns.civics.au/human-rights-odrl#> .
+@prefix geo:     <http://www.opengis.net/ont/geosparql#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+
+<https://data.webizen.au/gis/layer-catalog/v1> a gis:LayerCatalog ;
+    dcterms:title "Webizen Open Earth Composable Geospatial Layer Catalog" ;
+    dcterms:creator "Timothy Charles Holborn" ;
+    dcterms:license <https://creativecommons.org/licenses/by-nc-nd/4.0/> ;
+    gis:schemaVersion "webizen.geospatial-layers/v1" ;
+    gis:defaultExternalConsent "deny" ;
+    gis:preConsentExternalRequests "0"^^xsd:integer ;
+    gis:layerCount "9"^^xsd:integer ;
+    gis:federationMode "decentralised-mirrors" ;
+    gis:bitemporalClock <https://data.webizen.au/gis/clock/bitemporal-1788-2050> ;
+    gis:humanReviewStatus "PENDING_HUMAN_REVIEW" ;
+    gis:multiScaleLayer "L0Continuum" , "L1RigidArticulatedPgaXpbd" , "L2SoftBodyFluid" , "L3MolecularChemical" , "L4CellularBiological" , "L5EcologicalGeomorphic" , "L6QuantumPhysics" ;
+    gis:hasLayer <https://ns.civics.au/geospatial/layers/osm-vector> ,
+        <https://ns.civics.au/geospatial/layers/satellite-aerial> ,
+        <https://ns.civics.au/geospatial/layers/topo-contours> ,
+        <https://ns.civics.au/geospatial/layers/hydrology> ,
+        <https://ns.civics.au/geospatial/layers/slga-soils> ,
+        <https://ns.civics.au/geospatial/layers/biosphere-ala-gbif> ,
+        <https://ns.civics.au/geospatial/layers/civic-choropleths> ,
+        <https://ns.civics.au/geospatial/layers/civics-custodianship> ,
+        <https://ns.civics.au/geospatial/layers/bitemporal-strata> .
+
+<https://ns.civics.au/geospatial/layers/osm-vector> a gis:ComposableEarthLayer ;
+    gis:layerId "osm-vector" ;
+    gis:layerOrder "1"^^xsd:integer ;
+    dcterms:title "OSM Vector (Streets, Buildings, POIs, Waterways)" ;
+    rdfs:comment "Global multi-zoom vector geometry covering streets, building footprints, points of interest, and waterways delivered as MVT tiles or PMTiles v3 byte-range archives." ;
+    gis:format "mvt-pmtiles" ;
+    gis:crs "EPSG:3857" ;
+    gis:drapeMode "gpu-vector-overlay" ;
+    gis:requiresConsent "true"^^xsd:boolean ;
+    gis:defaultEnabled "false"^^xsd:boolean ;
+    gis:preConsentExternalRequests "0"^^xsd:integer ;
+    gis:minZoom "0"^^xsd:integer ;
+    gis:maxZoom "20"^^xsd:integer ;
+    gis:defaultOpacity "0.90"^^xsd:double ;
+    gis:temporalMinYear "1788"^^xsd:integer ;
+    gis:temporalMaxYear "2050"^^xsd:integer ;
+    gis:multiScaleLayer "L0Continuum" , "L1RigidArticulatedPgaXpbd" , "L5EcologicalGeomorphic" ;
+    gis:allowedOrigin "https://tiles.openfreemap.org" , "https://tile.openstreetmap.org" , "https://overpass-api.de" , "https://mirrors.civics.au" ;
+    gis:localFallbackPath "/data/ewm/datasets/regional-packs/cotter/vectors.pmtiles" ;
+    gis:attribution "OpenStreetMap contributors" ;
+    dcterms:license "ODbL-1.0" ;
+    gis:hostDisclosure "Connects only after explicit human-agency opt-in; sends tile z/x/y coordinates or byte-range offsets without cookies or tracking." ;
+    gis:humanReviewStatus "PENDING_HUMAN_REVIEW" .
+
+<https://ns.civics.au/geospatial/layers/satellite-aerial> a gis:ComposableEarthLayer ;
+    gis:layerId "satellite-aerial" ;
+    gis:layerOrder "2"^^xsd:integer ;
+    dcterms:title "Satellite & Aerial Imagery (COG / WMTS / JP2)" ;
+    rdfs:comment "Earth observation and aerial orthophoto tiles decoded via Cloud Optimized GeoTIFF, OGC WMTS, and JPEG 2000 wavelet pipelines with federated mirror failover." ;
+    gis:format "cog-wmts-jp2" ;
+    gis:crs "EPSG:3857" ;
+    gis:drapeMode "gpu-raster-drape" ;
+    gis:requiresConsent "true"^^xsd:boolean ;
+    gis:defaultEnabled "false"^^xsd:boolean ;
+    gis:preConsentExternalRequests "0"^^xsd:integer ;
+    gis:minZoom "0"^^xsd:integer ;
+    gis:maxZoom "19"^^xsd:integer ;
+    gis:defaultOpacity "0.85"^^xsd:double ;
+    gis:temporalMinYear "1972"^^xsd:integer ;
+    gis:temporalMaxYear "2050"^^xsd:integer ;
+    gis:multiScaleLayer "L0Continuum" , "L5EcologicalGeomorphic" ;
+    gis:allowedOrigin "https://sentinel-cogs.s3.us-west-2.amazonaws.com" , "https://services.ga.gov.au" , "https://data.actmapi.act.gov.au" , "https://mirrors.civics.au" ;
+    gis:attribution "ESA Copernicus Sentinel / Geoscience Australia / ACTmapi" ;
+    dcterms:license "CC BY 4.0" ;
+    gis:hostDisclosure "Connects only after explicit opt-in consent; sends viewport bounding box or HTTP 206 COG tile ranges with zero tracking." ;
+    gis:humanReviewStatus "PENDING_HUMAN_REVIEW" .
+
+<https://ns.civics.au/geospatial/layers/topo-contours> a gis:ComposableEarthLayer ;
+    gis:layerId "topo-contours" ;
+    gis:layerOrder "3"^^xsd:integer ;
+    dcterms:title "Topography, Hillshade & GPU Elevation Contours" ;
+    rdfs:comment "Multi-zoom DEM elevation tiles, Horn slope and aspect hillshade, and real-time GPU elevation contours over WGS84 / GDA2020 terrain." ;
+    gis:format "dem-hillshade-contours" ;
+    gis:crs "EPSG:4326" ;
+    gis:drapeMode "gpu-contour-hillshade" ;
+    gis:requiresConsent "true"^^xsd:boolean ;
+    gis:defaultEnabled "false"^^xsd:boolean ;
+    gis:preConsentExternalRequests "0"^^xsd:integer ;
+    gis:minZoom "0"^^xsd:integer ;
+    gis:maxZoom "18"^^xsd:integer ;
+    gis:defaultOpacity "0.75"^^xsd:double ;
+    gis:temporalMinYear "1788"^^xsd:integer ;
+    gis:temporalMaxYear "2050"^^xsd:integer ;
+    gis:multiScaleLayer "L0Continuum" , "L5EcologicalGeomorphic" ;
+    gis:allowedOrigin "https://s3.amazonaws.com" , "https://services.ga.gov.au" , "https://mirrors.civics.au" ;
+    gis:localFallbackPath "/data/ewm/gis/cotter-dem-tiles.json" ;
+    gis:attribution "Copernicus GLO-30 / Mapzen Terrain Tiles / Geoscience Australia" ;
+    dcterms:license "CC BY 4.0" ;
+    gis:hostDisclosure "Connects only after explicit opt-in consent; sends slippy elevation tile z/x/y coordinates without cookies or tracking." ;
+    gis:humanReviewStatus "PENDING_HUMAN_REVIEW" .
+
+<https://ns.civics.au/geospatial/layers/hydrology> a gis:ComposableEarthLayer ;
+    gis:layerId "hydrology" ;
+    gis:layerOrder "4"^^xsd:integer ;
+    dcterms:title "Hydrology (River Basins, Catchments, Wetlands)" ;
+    rdfs:comment "Continental and local drainage basins, river reaches, sub-catchments, flow accumulation vectors, and ephemeral wetland surfaces coupled to bitemporal discharge." ;
+    gis:format "hydrology-basin-catchment" ;
+    gis:crs "EPSG:4326" ;
+    gis:drapeMode "gpu-hydrology-surface" ;
+    gis:requiresConsent "true"^^xsd:boolean ;
+    gis:defaultEnabled "false"^^xsd:boolean ;
+    gis:preConsentExternalRequests "0"^^xsd:integer ;
+    gis:minZoom "0"^^xsd:integer ;
+    gis:maxZoom "18"^^xsd:integer ;
+    gis:defaultOpacity "0.82"^^xsd:double ;
+    gis:temporalMinYear "1788"^^xsd:integer ;
+    gis:temporalMaxYear "2050"^^xsd:integer ;
+    gis:multiScaleLayer "L2SoftBodyFluid" , "L5EcologicalGeomorphic" ;
+    gis:allowedOrigin "https://services.ga.gov.au" , "https://data.bom.gov.au" , "https://mirrors.civics.au" ;
+    gis:localFallbackPath "/data/ewm/datasets/cotter-gis/actmapi_cotter_water_poly.geojson" ;
+    gis:attribution "Geoscience Australia / Bureau of Meteorology / ACTmapi" ;
+    dcterms:license "CC BY 4.0" ;
+    gis:hostDisclosure "Connects only after explicit opt-in consent; sends catchment bounding box queries with zero cookies or tracking." ;
+    gis:humanReviewStatus "PENDING_HUMAN_REVIEW" .
+
+<https://ns.civics.au/geospatial/layers/slga-soils> a gis:ComposableEarthLayer ;
+    gis:layerId "slga-soils" ;
+    gis:layerOrder "5"^^xsd:integer ;
+    dcterms:title "SLGA 6-Horizon Soils" ;
+    rdfs:comment "Soil and Landscape Grid of Australia six-depth horizon profiles (0-5, 5-15, 15-30, 30-60, 60-100, 100-200 cm) including clay, sand, pH, bulk density, and organic carbon." ;
+    gis:format "slga-6-horizon" ;
+    gis:crs "EPSG:7844" ;
+    gis:drapeMode "gpu-subsurface-strata" ;
+    gis:requiresConsent "true"^^xsd:boolean ;
+    gis:defaultEnabled "false"^^xsd:boolean ;
+    gis:preConsentExternalRequests "0"^^xsd:integer ;
+    gis:minZoom "2"^^xsd:integer ;
+    gis:maxZoom "16"^^xsd:integer ;
+    gis:defaultOpacity "0.70"^^xsd:double ;
+    gis:temporalMinYear "1788"^^xsd:integer ;
+    gis:temporalMaxYear "2050"^^xsd:integer ;
+    gis:multiScaleLayer "L3MolecularChemical" , "L5EcologicalGeomorphic" , "L6QuantumPhysics" ;
+    gis:allowedOrigin "https://www.asris.csiro.au" , "https://esoil.io" , "https://mirrors.civics.au" ;
+    gis:localFallbackPath "/data/ewm/datasets/cotter-gis/actmapi_cotter_soil_landscapes.geojson" ;
+    gis:attribution "CSIRO Soil and Landscape Grid of Australia (SLGA)" ;
+    dcterms:license "CC BY 4.0" ;
+    gis:hostDisclosure "Connects only after explicit opt-in consent; sends bounded soil grid queries without cookies or tracking." ;
+    gis:humanReviewStatus "PENDING_HUMAN_REVIEW" .
+
+<https://ns.civics.au/geospatial/layers/biosphere-ala-gbif> a gis:ComposableEarthLayer ;
+    gis:layerId "biosphere-ala-gbif" ;
+    gis:layerOrder "6"^^xsd:integer ;
+    dcterms:title "Biosphere Species Occurrences (ALA / GBIF)" ;
+    rdfs:comment "Verified biodiversity occurrence records and taxon ranges from the Atlas of Living Australia and Global Biodiversity Information Facility linked to intenteco embodiments." ;
+    gis:format "ala-gbif-occurrences" ;
+    gis:crs "EPSG:4326" ;
+    gis:drapeMode "gpu-instanced-occurrences" ;
+    gis:requiresConsent "true"^^xsd:boolean ;
+    gis:defaultEnabled "false"^^xsd:boolean ;
+    gis:preConsentExternalRequests "0"^^xsd:integer ;
+    gis:minZoom "0"^^xsd:integer ;
+    gis:maxZoom "18"^^xsd:integer ;
+    gis:defaultOpacity "0.88"^^xsd:double ;
+    gis:temporalMinYear "1788"^^xsd:integer ;
+    gis:temporalMaxYear "2050"^^xsd:integer ;
+    gis:multiScaleLayer "L4CellularBiological" , "L5EcologicalGeomorphic" ;
+    gis:allowedOrigin "https://biocache-ws.ala.org.au" , "https://api.gbif.org" , "https://mirrors.civics.au" ;
+    gis:localFallbackPath "/data/ewm/datasets/raw/ala_corridor_target_taxa.json" ;
+    gis:attribution "Atlas of Living Australia (ALA) / GBIF contributors" ;
+    dcterms:license "CC BY 4.0 / CC0 1.0" ;
+    gis:hostDisclosure "Connects only after explicit opt-in consent; sends bounded WGS84 species occurrence queries without user identifiers." ;
+    gis:humanReviewStatus "PENDING_HUMAN_REVIEW" .
+
+<https://ns.civics.au/geospatial/layers/civic-choropleths> a gis:ComposableEarthLayer ;
+    gis:layerId "civic-choropleths" ;
+    gis:layerOrder "7"^^xsd:integer ;
+    dcterms:title "Civic Spatial Choropleths (ABS / OECD / WorldBank / WHO / WellFair)" ;
+    rdfs:comment "Spatial boundary polygons joined to statistical RDF Data Cubes from ABS ASGS, OECD, World Bank WDI, WHO Global Health Observatory, and WellFair indicators." ;
+    gis:format "civic-choropleth-polygon" ;
+    gis:crs "EPSG:4326" ;
+    gis:drapeMode "gpu-choropleth-polygon" ;
+    gis:requiresConsent "true"^^xsd:boolean ;
+    gis:defaultEnabled "false"^^xsd:boolean ;
+    gis:preConsentExternalRequests "0"^^xsd:integer ;
+    gis:minZoom "0"^^xsd:integer ;
+    gis:maxZoom "14"^^xsd:integer ;
+    gis:defaultOpacity "0.65"^^xsd:double ;
+    gis:temporalMinYear "1901"^^xsd:integer ;
+    gis:temporalMaxYear "2050"^^xsd:integer ;
+    gis:multiScaleLayer "L0Continuum" , "L5EcologicalGeomorphic" ;
+    gis:allowedOrigin "https://data.api.abs.gov.au" , "https://sdmx.oecd.org" , "https://api.worldbank.org" , "https://ghoapi.azureedge.net" , "https://data.wellfair.org.au" , "https://mirrors.civics.au" ;
+    gis:localFallbackPath "/data/ewm/abs/abs-erp-asgs2021-act-sa2.q42" ;
+    gis:attribution "ABS / OECD / World Bank / WHO GHO / WellFair" ;
+    dcterms:license "CC BY 4.0" ;
+    gis:hostDisclosure "Each statistical origin requires explicit per-origin opt-in consent; sends non-personal indicator and boundary codes only." ;
+    gis:humanReviewStatus "PENDING_HUMAN_REVIEW" .
+
+<https://ns.civics.au/geospatial/layers/civics-custodianship> a gis:ComposableEarthLayer ;
+    gis:layerId "civics-custodianship" ;
+    gis:layerOrder "8"^^xsd:integer ;
+    dcterms:title "Civics Custodianship Charters & SHACL Social Bookmarks" ;
+    rdfs:comment "People-led civics custodianship charters, sanctuary stewardship notices, moral rights provenance attributions, and SHACL-validated social bookmarks anchored to geographic places." ;
+    gis:format "shacl-charter-bookmark" ;
+    gis:crs "EPSG:4326" ;
+    gis:drapeMode "gpu-shacl-overlay" ;
+    gis:requiresConsent "true"^^xsd:boolean ;
+    gis:defaultEnabled "false"^^xsd:boolean ;
+    gis:preConsentExternalRequests "0"^^xsd:integer ;
+    gis:minZoom "0"^^xsd:integer ;
+    gis:maxZoom "20"^^xsd:integer ;
+    gis:defaultOpacity "0.92"^^xsd:double ;
+    gis:temporalMinYear "1788"^^xsd:integer ;
+    gis:temporalMaxYear "2050"^^xsd:integer ;
+    gis:multiScaleLayer "L0Continuum" , "L5EcologicalGeomorphic" ;
+    gis:allowedOrigin "https://ns.civics.au" , "https://data.webizen.au" , "https://mirrors.civics.au" ;
+    gis:localFallbackPath "/data/ewm/plenum-world-index.q42" ;
+    gis:attribution "Webizen Civics Commons / Participating Custodians (UDHR Art. 27 / ICESCR Art. 15)" ;
+    dcterms:license "CC BY-NC-ND 4.0 / Permissive Commons" ;
+    gis:hostDisclosure "Connects only after explicit opt-in consent to federated charter and SHACL bookmark mirrors; respects human dignity and privacy." ;
+    gis:humanReviewStatus "PENDING_HUMAN_REVIEW" .
+
+<https://ns.civics.au/geospatial/layers/bitemporal-strata> a gis:ComposableEarthLayer ;
+    gis:layerId "bitemporal-strata" ;
+    gis:layerOrder "9"^^xsd:integer ;
+    dcterms:title "Bitemporal Earth Strata Clock (1788-2050)" ;
+    rdfs:comment "Four-stratum bitemporal overlay coupling historical surveys, modern civic infrastructure, hydrological flux, ecological fire recovery, and 2026-2050 projected futures." ;
+    gis:format "bitemporal-4-stratum" ;
+    gis:crs "EPSG:4326" ;
+    gis:drapeMode "gpu-bitemporal-clock" ;
+    gis:requiresConsent "true"^^xsd:boolean ;
+    gis:defaultEnabled "false"^^xsd:boolean ;
+    gis:preConsentExternalRequests "0"^^xsd:integer ;
+    gis:minZoom "0"^^xsd:integer ;
+    gis:maxZoom "20"^^xsd:integer ;
+    gis:defaultOpacity "0.80"^^xsd:double ;
+    gis:temporalMinYear "1788"^^xsd:integer ;
+    gis:temporalMaxYear "2050"^^xsd:integer ;
+    gis:stratum "DeepTimePre1788" , "Colonial1788_1900" , "CivicModern1901_2025" , "ProjectedFutures2026_2050" ;
+    gis:multiScaleLayer "L0Continuum" , "L1RigidArticulatedPgaXpbd" , "L2SoftBodyFluid" , "L5EcologicalGeomorphic" ;
+    gis:allowedOrigin "https://data.webizen.au" , "https://services.ga.gov.au" , "https://mirrors.civics.au" ;
+    gis:localFallbackPath "/data/ewm/history-exhibit-01/exhibit_01_world_v24.q42" ;
+    gis:attribution "Webizen Bitemporal Earth Clock / Geoscience Australia" ;
+    dcterms:license "CC BY-NC-ND 4.0 / CC BY 4.0" ;
+    gis:hostDisclosure "Connects only after explicit opt-in consent when fetching historical raster plates outside same-origin archives." ;
+    gis:humanReviewStatus "PENDING_HUMAN_REVIEW" .
+
+<https://data.webizen.au/gis/clock/bitemporal-1788-2050> a gis:BitemporalStratumClock ;
+    dcterms:title "Four-Stratum Bitemporal Earth Clock (1788-2050)" ;
+    gis:temporalMinYear "1788"^^xsd:integer ;
+    gis:temporalMaxYear "2050"^^xsd:integer ;
+    gis:defaultYear "2026"^^xsd:integer ;
+    gis:stratum "DeepTimePre1788" , "Colonial1788_1900" , "CivicModern1901_2025" , "ProjectedFutures2026_2050" ;
+    gis:deepTimeLabel "Deep Time & Pre-1788 Custodial Country" ;
+    gis:colonialLabel "1788-1900 Colonial Mapping & Pastoral Surveys" ;
+    gis:civicModernLabel "1901-2025 Civic Infrastructure & Measured Surveys" ;
+    gis:projectedLabel "2026-2050 Projected Ecological & Commons Futures" .
+
+<https://ns.civics.au/geospatial/shapes/DefaultDenyLayerShape> a sh:NodeShape ;
+    sh:targetClass gis:ComposableEarthLayer ;
+    dcterms:title "Default-Deny Consent Invariant for Open Earth Layers" ;
+    sh:description "Every composable Open Earth layer MUST require explicit human-agency opt-in consent, start disabled, and issue zero external requests before consent." ;
+    gis:enforcesRequiresConsent "true"^^xsd:boolean ;
+    gis:enforcesDefaultEnabled "false"^^xsd:boolean ;
+    gis:enforcesPreConsentExternalRequests "0"^^xsd:integer .

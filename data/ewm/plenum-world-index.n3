@@ -638,12 +638,12 @@
     plenum:osmSurveyed true ;
     dcterms:source "OpenStreetMap ODbL-1.0" .
 
-<qualia://plenum/zone/telstra-tower-black-mountain> a plenum:SpatialZone ;
-    plenum:zoneId "telstra-tower-black-mountain" ;
+<qualia://plenum/zone/black-mountain-comms-tower> a plenum:SpatialZone ;
+    plenum:zoneId "black-mountain-comms-tower" ;
     rdfs:label "Telstra Tower Black Mountain (OSM Surveyed)" ;
     plenum:zoneCategory "canberra_cityscape_precinct" ;
     plenum:regionGroup "Canberra Civic & Hackathon Spine" ;
-    plenum:relativeDir "/poiesis/telstra-tower-black-mountain" ;
+    plenum:relativeDir "/poiesis/black-mountain-comms-tower" ;
     geo:lat -35.2756 ;
     geo:long 149.0986 ;
     geo:alt 812.0 ;
@@ -2718,8 +2718,8 @@
     plenum:motorClip "active", "rest", "sway" ;
     plenum:sha256 "1d09cf5942f5144714f484bb3a517ac7a077ad1c96d5190b974e7ac473ea468c" .
 
-<qualia://plenum/skl1-model/audi-a4-avant-2009-silver> a plenum:Skl1NeuralArchetype ;
-    plenum:slug "audi-a4-avant-2009-silver" ;
+<qualia://plenum/skl1-model/touring-estate-wagon-2009-silver> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "touring-estate-wagon-2009-silver" ;
     plenum:catalog "poiesis" ;
     plenum:archetype "vehicle" ;
     plenum:jointCount 6 ;
@@ -3537,8 +3537,8 @@
     plenum:motorClip "active", "rest", "play", "walk" ;
     plenum:sha256 "d92688f4bca45079dcc053c4633b34309fae94fccb808608bbc3d13855b01693" .
 
-<qualia://plenum/skl1-model/peugeot-306-cabriolet-red> a plenum:Skl1NeuralArchetype ;
-    plenum:slug "peugeot-306-cabriolet-red" ;
+<qualia://plenum/skl1-model/compact-cabriolet-1998-red> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "compact-cabriolet-1998-red" ;
     plenum:catalog "poiesis" ;
     plenum:archetype "vehicle" ;
     plenum:jointCount 6 ;
@@ -3726,8 +3726,8 @@
     plenum:motorClip "active", "rest", "play", "flight" ;
     plenum:sha256 "5153d64ab71cd1e20b920cfc44162065ec6aa7e201e154e4adb5ef889b0df8bb" .
 
-<qualia://plenum/skl1-model/subaru-liberty-wagon-1996-white> a plenum:Skl1NeuralArchetype ;
-    plenum:slug "subaru-liberty-wagon-1996-white" ;
+<qualia://plenum/skl1-model/awd-estate-wagon-1996-white> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "awd-estate-wagon-1996-white" ;
     plenum:catalog "poiesis" ;
     plenum:archetype "vehicle" ;
     plenum:jointCount 6 ;
@@ -3870,8 +3870,8 @@
     plenum:motorClip "active", "rest", "play", "flight" ;
     plenum:sha256 "e2733c539be711e0cf6763520a411cea9db72583f791fc65e9513d35db47bd08" .
 
-<qualia://plenum/skl1-model/volvo-xc70-2006-grey> a plenum:Skl1NeuralArchetype ;
-    plenum:slug "volvo-xc70-2006-grey" ;
+<qualia://plenum/skl1-model/crosscountry-estate-wagon-2006-grey> a plenum:Skl1NeuralArchetype ;
+    plenum:slug "crosscountry-estate-wagon-2006-grey" ;
     plenum:catalog "poiesis" ;
     plenum:archetype "vehicle" ;
     plenum:jointCount 6 ;

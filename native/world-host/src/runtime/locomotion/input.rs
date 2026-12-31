@@ -216,7 +216,6 @@ pub fn tap_terrain_at(
 }
 
 /// Integrator/ui: consume movement keys when in Walk/Fly or unhitched/play-mode Observe steer.
-#[allow(dead_code)]
 pub fn keydown(w: &mut super::super::World, key: &str) -> bool {
     keydown_mods(w, key, false, false)
 }

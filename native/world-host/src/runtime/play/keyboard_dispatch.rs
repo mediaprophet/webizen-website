@@ -198,6 +198,36 @@ pub(super) fn install_keyboard_listeners(state: &Shared, win: &web_sys::Window) 
         }
 
         if !is_vehicle_active() {
+            // In ObserveOrbit, keep the visitor in ObserveOrbit: WASD smoothly pans the orbit
+            // camera across the terrain (Shift = 2.5x speed) instead of hijacking into WalkExplore!
+            // Arrow keys & +/- are handled by input/keyboard.rs.
+            if current_mode() == MovementMode::ObserveOrbit {
+                let speed = if k.shift_key() { 115.0 } else { 46.0 };
+                let pan = match code.as_str() {
+                    "KeyW" => Some((0.0, speed)),
+                    "KeyS" => Some((0.0, -speed)),
+                    "KeyA" => Some((speed, 0.0)),
+                    "KeyD" => Some((-speed, 0.0)),
+                    _ => None,
+                };
+                if let Some((dx, dy)) = pan {
+                    k.prevent_default();
+                    if let Ok(mut w) = s.try_borrow_mut() {
+                        if let Err(err) = camera_input(&mut w, "pan", dx, dy) {
+                            show_error(err);
+                        }
+                    }
+                    return;
+                }
+                if code == "KeyQ" {
+                    k.prevent_default();
+                    if let Ok(mut w) = s.try_borrow_mut() {
+                        let _ = camera_input(&mut w, "zoom", 0.0, 95.0);
+                    }
+                    return;
+                }
+                return;
+            }
             // Authoritative capture-phase on-foot Explorer controls (works even if a HUD button has focus!).
             let is_move_key = matches!(
                 code.as_str(),
@@ -209,9 +239,6 @@ pub(super) fn install_keyboard_listeners(state: &Shared, win: &web_sys::Window) 
             );
             if is_move_key || is_posture_key {
                 if let Ok(mut w) = s.try_borrow_mut() {
-                    if is_move_key && current_mode() == MovementMode::ObserveOrbit {
-                        super::super::locomotion::ensure_walk_mode(&mut w);
-                    }
                     let token = if !code.is_empty() { code.as_str() } else { key.as_str() };
                     if super::super::locomotion::keydown_mods(&mut w, token, k.shift_key(), k.ctrl_key()) {
                         k.prevent_default();

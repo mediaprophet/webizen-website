@@ -1,0 +1,126 @@
+{
+  "schema": "webizen.cotter-dem-tiles/v1",
+  "region_id": "cotter",
+  "tiles": [
+    {
+      "tile_id": "tile_m2_m1",
+      "grid_ij": [
+        -2,
+        -1
+      ],
+      "origin_enu_m": [
+        -2000.0,
+        -1000.0
+      ],
+      "spacing_m": 4.0,
+      "grid_side": 251,
+      "local_url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m2_m1.f32",
+      "external_url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m2_m1.f32"
+    },
+    {
+      "tile_id": "tile_m1_m1",
+      "grid_ij": [
+        -1,
+        -1
+      ],
+      "origin_enu_m": [
+        -1000.0,
+        -1000.0
+      ],
+      "spacing_m": 4.0,
+      "grid_side": 251,
+      "local_url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m1_m1.f32",
+      "external_url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m1_m1.f32"
+    },
+    {
+      "tile_id": "tile_0_m1",
+      "grid_ij": [
+        0,
+        -1
+      ],
+      "origin_enu_m": [
+        0.0,
+        -1000.0
+      ],
+      "spacing_m": 4.0,
+      "grid_side": 251,
+      "local_url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_0_m1.f32",
+      "external_url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_0_m1.f32"
+    },
+    {
+      "tile_id": "tile_1_m1",
+      "grid_ij": [
+        1,
+        -1
+      ],
+      "origin_enu_m": [
+        1000.0,
+        -1000.0
+      ],
+      "spacing_m": 4.0,
+      "grid_side": 251,
+      "local_url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_1_m1.f32",
+      "external_url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_1_m1.f32"
+    },
+    {
+      "tile_id": "tile_m2_0",
+      "grid_ij": [
+        -2,
+        0
+      ],
+      "origin_enu_m": [
+        -2000.0,
+        0.0
+      ],
+      "spacing_m": 4.0,
+      "grid_side": 251,
+      "local_url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m2_0.f32",
+      "external_url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m2_0.f32"
+    },
+    {
+      "tile_id": "tile_m1_0",
+      "grid_ij": [
+        -1,
+        0
+      ],
+      "origin_enu_m": [
+        -1000.0,
+        0.0
+      ],
+      "spacing_m": 4.0,
+      "grid_side": 251,
+      "local_url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m1_0.f32",
+      "external_url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m1_0.f32"
+    },
+    {
+      "tile_id": "tile_0_0",
+      "grid_ij": [
+        0,
+        0
+      ],
+      "origin_enu_m": [
+        0.0,
+        0.0
+      ],
+      "spacing_m": 4.0,
+      "grid_side": 251,
+      "local_url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_0_0.f32",
+      "external_url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_0_0.f32"
+    },
+    {
+      "tile_id": "tile_1_0",
+      "grid_ij": [
+        1,
+        0
+      ],
+      "origin_enu_m": [
+        1000.0,
+        0.0
+      ],
+      "spacing_m": 4.0,
+      "grid_side": 251,
+      "local_url": "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_1_0.f32",
+      "external_url": "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_1_0.f32"
+    }
+  ]
+}

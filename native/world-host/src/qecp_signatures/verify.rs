@@ -1,51 +1,32 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Strict fail-closed QECP dual signature verification (`Ed25519` AND `ML-DSA-87`/`65`)
-//! with pinned runtime-identity trust anchors.
+//! with immutable root trust anchor and two-tier delegation certificate verification.
 
 use super::alg::{
     QecpManifestEnvelope, QecpSignatureAlg, ED25519_PK_LEN, ED25519_SIG_LEN,
     QECP_CTX_RUNTIME_IDENTITY,
 };
-use super::helpers::{
-    build_domain_digest, build_ed25519_preimage, decode_hex, encode_hex, validate_context,
+use super::cert::{
+    verify_root_pinned_envelope, QecpDelegationCert, IMMUTABLE_ROOT_TRUST_ANCHOR,
+    QECP_SCOPE_RUNTIME_IDENTITY,
 };
+use super::helpers::{build_domain_digest, build_ed25519_preimage, decode_hex, validate_context};
 use ed25519_dalek::{Signature as Ed25519Signature, VerifyingKey};
 use ml_dsa::{
     EncodedSignature, EncodedVerifyingKey, MlDsa65, MlDsa87, Signature as MlDsaSignature,
     VerifyingKey as MlDsaVerifyingKey,
 };
-use sha2::{Digest, Sha256};
 
-const DEFAULT_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX: &str =
-    "4f9f1d808526bc440f694e3272855b4511e8ebf405c717ed143c8c810bffe483";
-const DEFAULT_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256: &str =
-    "16ff4bac27d77bd1d12bb4653d41473dd0b0c091cfb005506556358259cdc334";
-
-/// Pinned Ed25519 public key (32 bytes hex) trusted to sign `runtime-identity.q42.yaml`.
-/// Release CI builds using `WEBIZEN_QECP_SIGNING_SEED` inject the synchronized pin at
-/// compile time via `WEBIZEN_TRUSTED_RUNTIME_ED25519_PUBKEY_HEX` (or `*_PK_HEX`).
+/// Immutable root trust anchor Ed25519 public key (32 bytes hex).
+/// Leaf keys are rotated exclusively via signed `QecpDelegationCert` documents — never `option_env!`.
 pub const TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX: &str =
-    match option_env!("WEBIZEN_TRUSTED_RUNTIME_ED25519_PUBKEY_HEX") {
-        Some(v) => v,
-        None => match option_env!("WEBIZEN_TRUSTED_RUNTIME_ED25519_PK_HEX") {
-            Some(v) => v,
-            None => DEFAULT_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX,
-        },
-    };
+    IMMUTABLE_ROOT_TRUST_ANCHOR.ed25519_pubkey_hex;
 
-/// Pinned SHA-256 digest (hex) of the 2592-byte ML-DSA-87 public key trusted for `runtime-identity.q42.yaml`.
-/// Release CI builds using `WEBIZEN_QECP_SIGNING_SEED` inject the synchronized pin at
-/// compile time via `WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PUBKEY_SHA256` (or `*_PK_SHA256`).
+/// Immutable root trust anchor SHA-256 digest (hex) of the 2592-byte ML-DSA-87 public key.
 pub const TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256: &str =
-    match option_env!("WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PUBKEY_SHA256") {
-        Some(v) => v,
-        None => match option_env!("WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PK_SHA256") {
-            Some(v) => v,
-            None => DEFAULT_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256,
-        },
-    };
+    IMMUTABLE_ROOT_TRUST_ANCHOR.mldsa87_pubkey_sha256;
 
-fn ct_eq_ascii_hex(a: &str, b: &str) -> bool {
+pub(super) fn ct_eq_ascii_hex(a: &str, b: &str) -> bool {
     let ab = a.trim().as_bytes();
     let bb = b.trim().as_bytes();
     if ab.len() != bb.len() || ab.is_empty() {
@@ -182,43 +163,33 @@ pub fn verify_manifest_envelope(
     )
 }
 
-/// Verify a `runtime-identity.q42.yaml` `QecpManifestEnvelope` against BOTH the pinned
-/// `TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX` and `TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256`
-/// trust anchors, rejecting arbitrary attacker-self-signed public keys fail-closed.
+/// Verify a `runtime-identity.q42.yaml` `QecpManifestEnvelope` directly against the immutable
+/// root trust anchor (fail-closed if unprovisioned or mismatched).
 pub fn verify_pinned_runtime_identity_envelope(
     envelope: &QecpManifestEnvelope,
     payload: &[u8],
 ) -> Result<QecpSignatureAlg, String> {
-    let alg = QecpSignatureAlg::parse(&envelope.signature_alg)?;
-    if alg != QecpSignatureAlg::Ed25519MlDsa87 {
-        return Err(format!(
-            "Refused runtime-identity signature_alg '{}': pinned hybrid 'ed25519+ml-dsa-87' required",
-            envelope.signature_alg
-        ));
-    }
-    let pk_bytes = decode_hex(&envelope.public_key_hex)
-        .map_err(|e| format!("Invalid QECP public_key_hex: {e}"))?;
-    if pk_bytes.len() != alg.combined_pk_len() {
-        return Err(format!(
-            "Invalid runtime-identity public key length: got {}, expected {}",
-            pk_bytes.len(),
-            alg.combined_pk_len()
-        ));
-    }
-    let (ed_pk, ml_pk) = pk_bytes.split_at(ED25519_PK_LEN);
-    let ed_pk_hex = encode_hex(ed_pk);
-    if !ct_eq_ascii_hex(&ed_pk_hex, TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX) {
-        return Err(
-            "Refused untrusted QECP runtime-identity Ed25519 public key (pin mismatch; fail-closed)"
-                .to_string(),
-        );
-    }
-    let ml_pk_sha = encode_hex(Sha256::digest(ml_pk).as_slice());
-    if !ct_eq_ascii_hex(&ml_pk_sha, TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256) {
-        return Err(
-            "Refused untrusted QECP runtime-identity ML-DSA-87 public key (pin mismatch; fail-closed)"
-                .to_string(),
-        );
-    }
-    verify_manifest_envelope(envelope, QECP_CTX_RUNTIME_IDENTITY, payload)
+    verify_root_pinned_envelope(
+        &IMMUTABLE_ROOT_TRUST_ANCHOR,
+        envelope,
+        QECP_CTX_RUNTIME_IDENTITY,
+        payload,
+    )
+}
+
+/// Verify a `runtime-identity.q42.yaml` `QecpManifestEnvelope` signed by a rotated leaf key
+/// carrying a two-tier `QecpDelegationCert` rooted at `IMMUTABLE_ROOT_TRUST_ANCHOR`.
+pub fn verify_delegated_runtime_identity_envelope(
+    envelope: &QecpManifestEnvelope,
+    cert: &QecpDelegationCert,
+    payload: &[u8],
+    now_unix: Option<i64>,
+) -> Result<QecpSignatureAlg, String> {
+    cert.verify_delegated_envelope_default(
+        envelope,
+        QECP_SCOPE_RUNTIME_IDENTITY,
+        QECP_CTX_RUNTIME_IDENTITY,
+        payload,
+        now_unix,
+    )
 }

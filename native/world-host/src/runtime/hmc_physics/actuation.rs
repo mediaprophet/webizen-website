@@ -1,4 +1,6 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Typed VibeScript zone & actuation evaluator backed by `crate::policy::evaluate`
+//! and `serde_json` descriptors (zero fragile source string-scraping).
 
 use crate::policy::evaluate;
 use qualia_core_db::vibe_host::PoetSnapshot;
@@ -6,10 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value as JsonValue;
 use std::f64::consts::TAU;
 
-// ---------------------------------------------------------------------------
-// VibeScript Zone & Actuation Evaluation
-// ---------------------------------------------------------------------------
-
+/// Typed runtime actuation state evaluated from VibeScript or structured JSON descriptors.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ActuationState {
     pub modal_freq_hz: f64,
@@ -61,56 +60,12 @@ pub fn evaluate_zone_vibe(
     evaluate(host, source, fn_name, args)
 }
 
-fn extract_quoted_field(source: &str, key: &str) -> Option<String> {
-    let needle = format!("{key}:");
-    let idx = source.find(&needle)?;
-    let rest = source[idx + needle.len()..].trim_start();
-    let after_quote = rest.strip_prefix('"')?;
-    let end = after_quote.find('"')?;
-    Some(after_quote[..end].to_string())
-}
-
-fn extract_quoted_array_field(source: &str, key: &str) -> Vec<String> {
-    let needle = format!("{key}:");
-    let Some(idx) = source.find(&needle) else {
-        return Vec::new();
-    };
-    let rest = source[idx + needle.len()..].trim_start();
-    let Some(after_open) = rest.strip_prefix('[') else {
-        return Vec::new();
-    };
-    let Some(close) = after_open.find(']') else {
-        return Vec::new();
-    };
-    let inner = &after_open[..close];
-    let mut out = Vec::new();
-    let mut rest_items = inner;
-    while let Some(q0) = rest_items.find('"') {
-        let after = &rest_items[q0 + 1..];
-        let Some(q1) = after.find('"') else {
-            break;
-        };
-        out.push(after[..q1].to_string());
-        rest_items = &after[q1 + 1..];
-    }
-    out
-}
-
-fn extract_number_after(source: &str, marker: &str) -> Option<f64> {
-    let idx = source.find(marker)?;
-    let rest = source[idx + marker.len()..].trim_start();
-    let token: String = rest
-        .chars()
-        .take_while(|c| c.is_ascii_digit() || *c == '.' || *c == '-' || *c == '+')
-        .collect();
-    token.parse::<f64>().ok().filter(|v| v.is_finite())
-}
-
 fn actuation_from_json(val: &JsonValue, fallback_time_s: f64) -> Option<ActuationState> {
     let obj = val.as_object()?;
     let modal_freq_hz = obj
         .get("modal_freq_hz")
         .and_then(JsonValue::as_f64)
+        .filter(|v| v.is_finite())
         .unwrap_or(2.2);
     let active_clip = obj
         .get("active_clip")
@@ -185,10 +140,10 @@ fn actuation_from_json(val: &JsonValue, fallback_time_s: f64) -> Option<Actuatio
     })
 }
 
-/// Safely evaluate `source/actuation.vibe` with zero panic or syntax failure:
-/// - If `host` is supplied and `source` declares a `module ...;` header, runs `crate::policy::evaluate`.
-/// - Otherwise safely parses `actuation.vibe` (which uses `math.sin(...)` without a `module` header)
-///   and evaluates `modal_freq_hz`, `active_clip`, `available_clips`, and `structural_vibration_m`.
+/// Evaluate actuation state using typed VibeScript evaluation (`crate::policy::evaluate`)
+/// or structured JSON descriptor deserialization (`ActuationState`).
+/// When neither a module-headed VibeScript nor a valid JSON descriptor is provided, returns
+/// safe typed defaults scaled by the sanitized actuation inputs (no regex or string-scraping).
 pub fn evaluate_actuation_vibe(
     host: Option<&mut PoetSnapshot>,
     source: &str,
@@ -221,10 +176,12 @@ pub fn evaluate_actuation_vibe(
     let t = if time_s.is_finite() { time_s } else { 0.0 };
 
     if let Some(h) = host {
-        let has_module = source
-            .lines()
-            .any(|l| l.trim_start().starts_with("module "));
-        if has_module {
+        let trimmed = source.trim_start();
+        if trimmed.starts_with("module ")
+            || source
+                .lines()
+                .any(|l| l.trim_start().starts_with("module "))
+        {
             let args = [
                 JsonValue::from(a0),
                 JsonValue::from(a1),
@@ -240,40 +197,24 @@ pub fn evaluate_actuation_vibe(
         }
     }
 
-    let modal_freq_hz = extract_number_after(source, "let f0 =")
-        .or_else(|| extract_number_after(source, "modal_freq_hz:"))
-        .unwrap_or(2.2);
-    let vib_amp = extract_number_after(source, "structural_vibration_m:").unwrap_or(0.0028);
-    let active_clip = extract_quoted_field(source, "active_clip").unwrap_or_else(|| "idle".into());
-    let mut available_clips = extract_quoted_array_field(source, "available_clips");
-    if available_clips.is_empty() {
-        available_clips.push(active_clip.clone());
+    if let Ok(val) = serde_json::from_str::<JsonValue>(source) {
+        if let Some(mut parsed) = actuation_from_json(&val, t) {
+            parsed.primary_actuation_rad = a0 * 0.85;
+            parsed.secondary_actuation_rad = a1 * 0.45;
+            parsed.surface_weathering_factor = wear;
+            parsed.bus_power_active = soc > 0.05;
+            return parsed;
+        }
     }
-    let ground_y = extract_number_after(source, "ground_y:").unwrap_or(0.0);
-    let pathway = extract_quoted_field(source, "pathway").unwrap_or_default();
-    let mount = extract_quoted_field(source, "mount").unwrap_or_else(|| "fixed".into());
-    let collision_response =
-        extract_quoted_field(source, "collision_response").unwrap_or_else(|| "static_stop".into());
 
-    let has_thermal_bus = source.contains("thermal_bus_active:");
-    let has_hydrogen = source.contains("hydrogen_flow:");
-    let has_syn_diesel = source.contains("syn_diesel_out:");
-
+    let modal_freq_hz = 2.2;
     ActuationState {
         modal_freq_hz,
-        active_clip,
-        available_clips,
         primary_actuation_rad: a0 * 0.85,
         secondary_actuation_rad: a1 * 0.45,
-        structural_vibration_m: vib_amp * (TAU * modal_freq_hz * t).sin(),
+        structural_vibration_m: 0.0028 * (TAU * modal_freq_hz * t).sin(),
         surface_weathering_factor: wear,
         bus_power_active: soc > 0.05,
-        thermal_bus_active: has_thermal_bus && a1 > 0.08,
-        hydrogen_flow: has_hydrogen && a1 > 0.08,
-        syn_diesel_out: has_syn_diesel && a0 > 0.12,
-        pathway,
-        ground_y,
-        mount,
-        collision_response,
+        ..ActuationState::default()
     }
 }

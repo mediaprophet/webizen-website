@@ -25,12 +25,12 @@ fn default_webizen_cosmos_tree_spans_all_four_regimes() {
     assert_eq!(chain[3].id, "did:q42:cosmos:sun");
     assert_eq!(chain[4].id, "did:q42:cosmos:milky-way");
     let starman = tree
-        .get("did:q42:cosmos:starman-roadster")
+        .get("did:q42:cosmos:orbital-roadster-exhibit")
         .expect("SPACE-04 Starman node");
     assert_eq!(starman.parent_id.as_deref(), Some("did:q42:cosmos:sun"));
     assert_eq!(
         starman.usri,
-        "urn:omni:v1:physical:observable:standard:sol:starman-roadster"
+        "urn:omni:v1:physical:observable:standard:sol:orbital-roadster-exhibit"
     );
     let earth = tree.get("did:q42:cosmos:earth").expect("earth");
     assert!((earth.origin_world.x - 88_500_030_005.589_98).abs() < 1e-6);
@@ -171,7 +171,7 @@ fn healpix_and_planetary_atmospheric_layers_match_ocs_v220() {
     assert!(z_h.starts_with("OCS L7 · HPX #"));
     assert!(z_h.ends_with(" · Sol Sector"));
 
-    let (h_g, z_g) = format_cosmic_compass(ScaleRegime::GalacticCosmos, 0.0, 0.0, 2.0e12);
+    let (h_g, z_g) = format_cosmic_compass(ScaleRegime::GalacticCosmos, 0.0, 0.0, 2.0e16);
     assert!(h_g.starts_with("Gal l "));
     assert!(z_g.starts_with("OCS L9 · HPX #"));
     assert!(z_g.ends_with(" · Galactic"));
@@ -199,7 +199,7 @@ fn cosmos_taxi_and_orbital_q42_volumes_admit_into_poet_snapshot_and_merge_tree()
         ("did:q42:cosmos:earth", "urn:omni:v1:physical:observable:standard:earth:wgs84"),
         ("did:q42:cosmos:moon", "urn:omni:v1:physical:observable:standard:moon:icrf"),
         ("did:q42:cosmos:mars", "urn:omni:v1:physical:observable:standard:mars:icrf"),
-        ("did:q42:cosmos:starman-roadster", "urn:omni:v1:physical:observable:standard:sol:starman-roadster"),
+        ("did:q42:cosmos:orbital-roadster-exhibit", "urn:omni:v1:physical:observable:standard:sol:orbital-roadster-exhibit"),
     ] {
         let node = tree.get(did).unwrap_or_else(|| panic!("missing {did} in merged OcsFrameTree"));
         assert_eq!(node.usri, expected_usri);

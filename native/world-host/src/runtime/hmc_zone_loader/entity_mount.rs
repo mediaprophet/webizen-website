@@ -66,7 +66,11 @@ pub(super) fn resolve_or_extract_hmc_physics_spec(
     if !q42_volumes.is_empty() {
         let mut scratch_host = qualia_core_db::vibe_host::PoetSnapshot::default();
         for (key, q42_bytes) in q42_volumes {
-            let _ = admit(&mut scratch_host, q42_bytes, id, key);
+            if let Err(e) = admit(&mut scratch_host, q42_bytes, id, key) {
+                web_sys::console::warn_1(&super::super::err(format!(
+                    "physics spec q42 admission warning for {id}::{key}: {e}"
+                )));
+            }
         }
         if let Ok(idx) = QuinIndex::from_host(&scratch_host) {
             let mut extracted = extract_all_artefact_specs(&idx);
@@ -198,7 +202,11 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_entity_batched(
     if !pkg.q42_volumes.is_empty() {
         if let Ok(mut w) = state.try_borrow_mut() {
             for (key, q42_bytes) in &pkg.q42_volumes {
-                let _ = w.host.admit_q42_slice(q42_bytes, owner_id, key, None, true);
+                w.host
+                    .admit_q42_slice(q42_bytes, owner_id, key, None, true)
+                    .map_err(|e| {
+                        super::super::err(format!("q42 admission failed for {id}::{key}: {e}"))
+                    })?;
             }
         }
         pkg.q42_volumes.clear();
@@ -215,36 +223,61 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_entity_batched(
         pkg.vbc1_controllers.clear();
     }
 
+    let primary_tex_refs = pkg
+        .primary_10d
+        .as_ref()
+        .map(|(_, bytes)| crate::runtime::textures::collect_material_texture_refs(bytes))
+        .unwrap_or_default();
+
     if !pkg.texture_ktx2_prefixes.is_empty() {
         let ktx_batch: Vec<([u8; 32], &'static str, u8, f32, Vec<u8>)> = pkg
             .texture_ktx2_prefixes
             .drain(..)
-            .map(|(key, _mip, bytes)| {
-                let lower = key.to_ascii_lowercase();
-                let role = if lower.contains("normal") {
-                    1_u8
-                } else if lower.contains("orm") || lower.contains("rough") {
-                    2_u8
-                } else if lower.contains("foliage") || lower.contains("leaf") {
-                    3_u8
-                } else {
-                    0_u8
-                };
+            .filter_map(|(key, _mip, bytes)| {
                 let digest: [u8; 32] = Sha256::digest(&bytes).into();
-                (digest, "image/ktx2", role, 0.45, bytes)
+                if crate::runtime::textures::is_texture_resident(&digest) {
+                    return None;
+                }
+                let mat_ref = primary_tex_refs.iter().find(|(d, _, _)| *d == digest)?;
+                let _ = key;
+                Some((digest, "image/ktx2", mat_ref.1, mat_ref.2.clamp(0.0, 1.0), bytes))
             })
             .collect();
-        if let Err(reason) = hydrate_encoded_textures_time_sliced(ktx_batch, state).await {
-            web_sys::console::error_1(&super::super::err(reason.clone()));
-            if let Ok(mut w) = state.try_borrow_mut() {
-                w.receipt["texture_admission_error"] = serde_json::json!(reason);
+        if !ktx_batch.is_empty() {
+            if let Err(reason) = hydrate_encoded_textures_time_sliced(ktx_batch, state).await {
+                web_sys::console::warn_1(&super::super::err(format!(
+                    "optional KTX2 texture batch skipped for {id}: {reason}"
+                )));
+                if let Ok(mut w) = state.try_borrow_mut() {
+                    w.receipt["texture_admission_warning"] = serde_json::json!(reason);
+                }
             }
-            return Err(super::super::err(reason));
         }
     }
 
     let mut did_mount = false;
     if let Some((entry_key, payload_10d)) = pkg.primary_10d.take() {
+        let mut mat_batch = Vec::new();
+        for (dig, role, cutoff) in primary_tex_refs {
+            if dig == [0u8; 32] || crate::runtime::textures::is_texture_resident(&dig) { continue; }
+            for tex_url in crate::cartridge_bridge::cartridge_texture_candidates(&dig) {
+                if let Ok(tex_bytes) = super::super::bytes(&tex_url, 16 * 1024 * 1024).await {
+                    if Sha256::digest(&tex_bytes).as_slice() == dig.as_slice() {
+                        let mime = if tex_bytes.starts_with(b"\xabKTX 20\xbb\r\n\x1a\n") { "image/ktx2" }
+                            else if tex_bytes.starts_with(&[0xff, 0xd8, 0xff]) { "image/jpeg" }
+                            else { "image/png" };
+                        let safe_cut = cutoff.clamp(0.0, 1.0);
+                        mat_batch.push((dig, mime, role, safe_cut, tex_bytes));
+                        break;
+                    }
+                }
+            }
+        }
+        if !mat_batch.is_empty() {
+            if let Err(reason) = hydrate_encoded_textures_time_sliced(mat_batch, state).await {
+                web_sys::console::warn_1(&super::super::err(format!("material texture hydration skipped for {id}: {reason}")));
+            }
+        }
         let payload_len = payload_10d.len();
         let payload_digest = VerifiedSha256::compute(&payload_10d);
         register_placements_in_live_physics(id, &physics_spec, &placements);
@@ -282,14 +315,26 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_entity_batched(
         pkg.admitted_receipt = Some(admitted_receipt);
 
         let raw_slug = id.strip_prefix("cg-kit-").unwrap_or(id);
-        let _ = verify_hmc_bundle_bytes_live(
+        match verify_hmc_bundle_bytes_live(
             raw_slug,
             &pkg.header_bytes,
             pkg.transferred_bytes as u64,
             pkg.total_bundle_bytes,
             "same-origin",
             None,
-        );
+        ) {
+            Ok(_) => {}
+            Err(crate::runtime::federation::MerkleRangeError::SignatureVerificationFailed) => {
+                web_sys::console::warn_1(&super::super::err(format!(
+                    "hmc local preview unsigned for {raw_slug} (no issuer verifying key)"
+                )));
+            }
+            Err(e) => {
+                return Err(super::super::err(format!(
+                    "hmc verification failed for {raw_slug}: {e}"
+                )));
+            }
+        }
 
         crate::runtime::play::record_plenum_slab_mount(
             &format!("{id}::{entry_key}"),
@@ -340,10 +385,18 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_zone(
         total_q42_bytes = total_q42_bytes.saturating_add(q42_bytes.len());
         q42_digest_input.extend_from_slice(VerifiedSha256::compute(q42_bytes).as_bytes());
         if !has_place_vol || key.to_ascii_lowercase().contains("place") {
-            let _ = admit(&mut temp_host, q42_bytes, owner_id, key);
+            admit(&mut temp_host, q42_bytes, owner_id, key).map_err(|e| {
+                super::super::err(format!("zone q42 admission failed for {zone_id}::{key}: {e}"))
+            })?;
         }
         if let Ok(mut w) = state.try_borrow_mut() {
-            let _ = w.host.admit_q42_slice(q42_bytes, owner_id, key, None, true);
+            w.host
+                .admit_q42_slice(q42_bytes, owner_id, key, None, true)
+                .map_err(|e| {
+                    super::super::err(format!(
+                        "zone host q42 admission failed for {zone_id}::{key}: {e}"
+                    ))
+                })?;
         }
     }
     let zone_digest = if q42_digest_input.is_empty() {
@@ -357,14 +410,26 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_zone(
         None,
         AdmittedAssetReceipt::uploaded(zone_digest.to_hex(), total_q42_bytes),
     );
-    let _ = verify_hmc_bundle_bytes_live(
+    match verify_hmc_bundle_bytes_live(
         zone_id,
         &pkg.header_bytes,
         pkg.transferred_bytes as u64,
         pkg.total_bundle_bytes,
         "same-origin",
         None,
-    );
+    ) {
+        Ok(_) => {}
+        Err(crate::runtime::federation::MerkleRangeError::SignatureVerificationFailed) => {
+            web_sys::console::warn_1(&super::super::err(format!(
+                "zone hmc local preview unsigned for {zone_id} (no issuer verifying key)"
+            )));
+        }
+        Err(e) => {
+            return Err(super::super::err(format!(
+                "zone hmc verification failed for {zone_id}: {e}"
+            )));
+        }
+    }
     if !pkg.vibe_scripts.is_empty() {
         let mut dw = host_slot.borrow_mut();
         for (key, src) in &pkg.vibe_scripts {

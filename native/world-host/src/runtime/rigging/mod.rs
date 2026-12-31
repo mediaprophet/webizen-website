@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
-//! Live `SKL2` GPU skinning palette (`>= 2,048` joints across WebGPU SSBO & WebGL2 `RGBA32F`)
+//! Live `SKL2` GPU skinning palette (`4,096` joints across WebGPU SSBO & WebGL2 `RGBA32F`)
 //! and 13/13 Explorer IK + vehicle-exit joint-reset controller (`SOTA-10`, `REQ-RIG-01`, `REQ-RIG-02`).
 
 pub mod explorer_ik;
@@ -17,9 +17,9 @@ pub use explorer_ik::{
     FootContactPair, FootGroundContact, EXPLORER_IK_JOINTS, VEHICLE_EXIT_RESET_JOINTS,
 };
 pub use skl2_palette::{
-    bone_palette_texel_coords, build_canonical_skl2_payload, build_crowd_mesh_geometry,
-    pack_bone_palette_rgba32f, Skl2ActorSlotRecord, Skl2GpuPaletteRegistry, Skl2PaletteBackend,
-    Skl2PalettePlan, Skl2RiggingTelemetry, BONE_PALETTE_TEX_HEIGHT, BONE_PALETTE_TEX_WIDTH,
+    bone_palette_texel_coords, build_canonical_skl2_payload, pack_bone_palette_rgba32f,
+    Skl2ActorSlotRecord, Skl2GpuPaletteRegistry, Skl2PaletteBackend, Skl2PalettePlan,
+    Skl2RiggingTelemetry, BONE_PALETTE_TEX_HEIGHT, BONE_PALETTE_TEX_WIDTH,
     MAX_SKIN_PALETTE_JOINTS, MIN_SKIN_PALETTE_JOINTS,
 };
 
@@ -87,37 +87,173 @@ pub fn step_skl2_palette(dt_s: f64) -> usize {
 }
 
 #[cfg(target_arch = "wasm32")]
+const CROWD_SOURCE_PRIORITY: &[&str] = &[
+    "macropus-giganteus",
+    "explorer-male",
+    "explorer-female",
+    "anas-superciliosa",
+    "vombatus-ursinus",
+    "ornithorhynchus-anatinus",
+    "cacatua-galerita",
+    "gymnorhina-tibicen",
+    "dacelo-novaeguineae",
+    "maccullochella-peelii",
+    "phascolarctos-cinereus",
+];
+
+#[cfg(target_arch = "wasm32")]
+thread_local! {
+    static RESIDENT_CROWD_SOURCE: RefCell<Option<(String, Vec<u8>)>> = const { RefCell::new(None) };
+    static CROWD_CACHE_WARM_IN_FLIGHT: RefCell<bool> = const { RefCell::new(false) };
+}
+
+#[cfg(target_arch = "wasm32")]
+fn is_preferred_crowd_id(id: &str) -> Option<usize> {
+    let lower = id.to_ascii_lowercase();
+    CROWD_SOURCE_PRIORITY
+        .iter()
+        .position(|slug| lower.contains(slug))
+}
+
+/// Cache preferred articulated fauna/humanoid `.10d` bytes streamed during EWM catchment fetch
+/// so `spawn_skl2_crowd_on_portal` spawns real `.10d` rigs immediately with zero extra HTTP.
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn cache_resident_crowd_10d_bytes(id: &str, raw_10d: &[u8]) {
+    if raw_10d.len() < 64 { return; }
+    let Some(new_rank) = is_preferred_crowd_id(id) else { return; };
+    RESIDENT_CROWD_SOURCE.with(|cell| {
+        let mut slot = cell.borrow_mut();
+        let replace = match slot.as_ref() {
+            Some((existing_id, _)) => new_rank < is_preferred_crowd_id(existing_id).unwrap_or(usize::MAX),
+            None => true,
+        };
+        if replace {
+            *slot = Some((id.to_string(), raw_10d.to_vec()));
+        }
+    });
+}
+
+#[cfg(target_arch = "wasm32")]
+fn warm_crowd_source_from_local_cache(w: &crate::runtime::World) {
+    let already_have = RESIDENT_CROWD_SOURCE.with(|c| c.borrow().is_some());
+    if already_have || CROWD_CACHE_WARM_IN_FLIGHT.with(|f| *f.borrow()) {
+        return;
+    }
+    let mut best: Option<(usize, String, String, String)> = None;
+    for asset in &w.scene.assets {
+        let Some(rank) = is_preferred_crowd_id(&asset.id) else { continue };
+        if asset.sha256.len() != 64 { continue; }
+        if best.as_ref().is_none_or(|b| rank < b.0) {
+            best = Some((rank, asset.id.clone(), asset.url.clone(), asset.sha256.clone()));
+        }
+    }
+    let Some((_, id, url, sha)) = best else { return };
+    CROWD_CACHE_WARM_IN_FLIGHT.with(|f| *f.borrow_mut() = true);
+    wasm_bindgen_futures::spawn_local(async move {
+        let sha_key = format!("/packages/by-sha256/{}", sha.trim().to_ascii_lowercase());
+        let cached = match crate::runtime::stream::cache::cache_get_verified(&sha_key, &sha).await {
+            Some(bytes) => Some(bytes),
+            None => crate::runtime::stream::cache::cache_get_verified(&url, &sha).await,
+        };
+        if let Some(raw) = cached {
+            RESIDENT_CROWD_SOURCE.with(|c| *c.borrow_mut() = Some((id, raw)));
+        }
+        CROWD_CACHE_WARM_IN_FLIGHT.with(|f| *f.borrow_mut() = false);
+    });
+}
+
+#[cfg(target_arch = "wasm32")]
+fn load_articulated_crowd_source_mesh(
+    w: &crate::runtime::World,
+) -> Option<(String, qualia_core_db::render::portal::slot_residency::SlotMeshData)> {
+    use qualia_core_db::render::portal::slot_residency::decode_10d_to_slot_mesh;
+
+    let mut ranked: Vec<(usize, String, Vec<u8>)> = Vec::new();
+    if let Some(arr) = w.resident_js_assets.as_ref() {
+        for idx in 0..arr.length() {
+            let item = arr.get(idx);
+            let Some(id) = js_sys::Reflect::get(&item, &"id".into())
+                .ok()
+                .and_then(|v| v.as_string())
+            else {
+                continue;
+            };
+            let Ok(bytes_val) = js_sys::Reflect::get(&item, &"bytes".into()) else { continue };
+            let raw = js_sys::Uint8Array::new(&bytes_val).to_vec();
+            if raw.len() < 64 { continue; }
+            let rank = is_preferred_crowd_id(&id).unwrap_or(usize::MAX);
+            ranked.push((rank, id, raw));
+        }
+        ranked.sort_by_key(|(rank, _, _)| *rank);
+    }
+    for (rank, id, mut raw) in ranked {
+        let Ok(mesh) = decode_10d_to_slot_mesh(&mut raw, [1.0, 1.0, 1.0, 1.0], 0) else {
+            continue;
+        };
+        let has_rig = mesh.skl2_payload.is_some()
+            || crate::runtime::stream::slot_sync::has_valid_skin_weights(&mesh.skin_morph);
+        if !mesh.positions.is_empty() && mesh.indices.len() >= 3 && (rank < usize::MAX || has_rig) {
+            return Some((id, mesh));
+        }
+    }
+    let cached = RESIDENT_CROWD_SOURCE.with(|c| c.borrow().clone());
+    if let Some((id, mut raw)) = cached {
+        if let Ok(mesh) = decode_10d_to_slot_mesh(&mut raw, [1.0, 1.0, 1.0, 1.0], 0) {
+            if !mesh.positions.is_empty() && mesh.indices.len() >= 3 {
+                return Some((id, mesh));
+            }
+        }
+    }
+    None
+}
+
+#[cfg(target_arch = "wasm32")]
 pub(crate) fn spawn_skl2_crowd_on_portal(
     w: &mut crate::runtime::World,
     actor_count: usize,
     joints_per_actor: usize,
 ) -> Result<Skl2RiggingTelemetry, String> {
-    use qualia_core_db::container_10d::{MaterialRecord, SubmeshRange};
-    use qualia_core_db::q_hash;
     use qualia_core_db::render::portal::slot_residency::{
         skl2_runtime::build_skl2_skin_morph_vertices, SlotMeshData, SlotTransform,
     };
 
+    let Some((species_slug, base_mesh)) = load_articulated_crowd_source_mesh(w) else {
+        warm_crowd_source_from_local_cache(w);
+        return Err("no resident articulated SKL2 asset bytes available for crowd spawn".into());
+    };
     let jpa = joints_per_actor.clamp(8, 28);
-    let clamped_count = actor_count.clamp(1, 144).min(MAX_SKIN_PALETTE_JOINTS / jpa);
+    let tris: Vec<[u32; 3]> = base_mesh
+        .indices
+        .chunks_exact(3)
+        .map(|c| [c[0], c[1], c[2]])
+        .collect();
+    let template_payload = base_mesh
+        .skl2_payload
+        .clone()
+        .unwrap_or_else(|| build_canonical_skl2_payload(&species_slug, jpa));
+    let actor_joints = template_payload.joints.len().max(1);
+    let clamped_count = actor_count
+        .clamp(1, 144)
+        .min(MAX_SKIN_PALETTE_JOINTS / actor_joints);
+    if clamped_count == 0 {
+        return Err("articulated SKL2 asset joint count exceeds 4096-joint GPU palette".into());
+    }
+    let template_skin = if base_mesh.skl2_payload.is_some()
+        && crate::runtime::stream::slot_sync::has_valid_skin_weights(&base_mesh.skin_morph)
+    {
+        base_mesh.skin_morph.clone()
+    } else {
+        build_skl2_skin_morph_vertices(&template_payload, &base_mesh.positions, &tris, 0)
+    };
     let portal_json = w.portal.skl2_gpu_skinning_telemetry_json();
     let is_webgl2 = serde_json::from_str::<serde_json::Value>(&portal_json)
         .ok()
         .and_then(|v| v["backend"].as_str().map(|s| s.contains("webgl2")))
         .unwrap_or(false);
     let plan = if is_webgl2 {
-        Skl2PalettePlan::for_limits(MIN_SKIN_PALETTE_JOINTS, 0, 2_048)?
+        Skl2PalettePlan::for_limits(MIN_SKIN_PALETTE_JOINTS, 0, 4_096)?
     } else {
         Skl2PalettePlan::for_limits(MIN_SKIN_PALETTE_JOINTS, 1 << 24, 4_096)?
-    };
-    let (positions, colors, normals, tangents, uvs, tris) = build_crowd_mesh_geometry(jpa);
-    let indices: Vec<u32> = tris.iter().flatten().copied().collect();
-    let mat = MaterialRecord::legacy_default();
-    let range = SubmeshRange {
-        first_index: 0,
-        index_count: indices.len() as u32,
-        material_id: mat.id,
-        semantic_id: q_hash("skl2-crowd-actor"),
     };
     let anchor = w.camera.target;
     let cols = (clamped_count as f32).sqrt().ceil().max(1.0) as usize;
@@ -127,21 +263,20 @@ pub(crate) fn spawn_skl2_crowd_on_portal(
     });
     for idx in 0..clamped_count {
         let slot_id = format!("skl2-crowd-{idx:03}");
-        let payload = build_canonical_skl2_payload(&slot_id, jpa);
-        let skin_morph = build_skl2_skin_morph_vertices(&payload, &positions, &tris, 0);
+        let payload = template_payload.clone();
         let mesh = SlotMeshData {
-            positions: positions.clone(),
-            colors: colors.clone(),
-            normals: normals.clone(),
-            tangents: tangents.clone(),
-            uvs: uvs.clone(),
-            indices: indices.clone(),
-            material_ids: vec![mat.id],
-            materials: vec![mat],
-            submesh_ranges: vec![range],
-            skin_morph,
+            positions: base_mesh.positions.clone(),
+            colors: base_mesh.colors.clone(),
+            normals: base_mesh.normals.clone(),
+            tangents: base_mesh.tangents.clone(),
+            uvs: base_mesh.uvs.clone(),
+            indices: base_mesh.indices.clone(),
+            material_ids: base_mesh.material_ids.clone(),
+            materials: base_mesh.materials.clone(),
+            submesh_ranges: base_mesh.submesh_ranges.clone(),
+            skin_morph: template_skin.clone(),
             skl2_payload: Some(payload.clone()),
-            lod_level: 0,
+            lod_level: base_mesh.lod_level,
         };
         w.portal
             .add_mesh_slot(&slot_id, mesh)
@@ -162,10 +297,13 @@ pub(crate) fn spawn_skl2_crowd_on_portal(
             )
             .map_err(|e| format!("set_slot_instances({slot_id}): {e}"))?;
         RIGGING_STATE.with(|s| {
-            let _ = s
-                .borrow_mut()
-                .palette
-                .register_actor(&slot_id, "macropus-giganteus", payload);
+            let _ = s.borrow_mut().palette.register_actor_with_mesh(
+                &slot_id,
+                &species_slug,
+                payload,
+                &base_mesh.positions,
+                &tris,
+            );
         });
     }
     Ok(publish_live_rigging_telemetry(w))
@@ -196,9 +334,15 @@ pub(crate) fn query_portal_rigging_telemetry(w: &crate::runtime::World) -> Skl2R
         };
         t.palette_tex_dims = [tex_w, tex_h];
         t.active_skl2_joints = portal_joints;
-        // 4 RGBA32F texels per 4x4 bone matrix (256 x 32 / 4 = 2,048 joints; `webgl2_skinning.rs`).
+        // 4 RGBA32F texels per 4x4 matrix on `anatomy_webgl2` (`256 x 64 / 4 = 4,096`);
+        // 2 RGBA32F texels per dual-quat motor on `portal_gpu` (`256 x 32 / 2 = 4,096`).
         t.palette_joint_capacity = if tex_w > 0 && tex_h > 0 {
-            (tex_w.saturating_mul(tex_h)) / 4
+            let texels = tex_w.saturating_mul(tex_h);
+            if texels / 4 >= MAX_SKIN_PALETTE_JOINTS as u32 {
+                texels / 4
+            } else {
+                texels / 2
+            }
         } else if active {
             MAX_SKIN_PALETTE_JOINTS as u32
         } else {

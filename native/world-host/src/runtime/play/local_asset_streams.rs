@@ -175,9 +175,9 @@ pub(super) fn request_local_jayco_stream(state: &Shared, w: &mut World) {
     if super::super::locomotion::current_regime() != ScaleRegime::LocalEnu {
         return;
     }
-    const JAYCO_ID: &str = "jayco-1980s-vintage-camper";
+    const JAYCO_ID: &str = "vintage-windup-camper-1980s";
     const JAYCO_URL: &str =
-        "/poiesis/jayco-vintage-windup-camper/dist/variants/jayco-1980s-vintage-camper-36903009079c.10d";
+        "/poiesis/vintage-windup-camper-1980s/dist/variants/vintage-windup-camper-1980s-36903009079c.10d";
 
     if w.resident_js_assets.is_none() && w.ewm.is_none() {
         return;
@@ -241,7 +241,7 @@ pub(super) fn request_local_jayco_stream(state: &Shared, w: &mut World) {
         colour: [1.0, 1.0, 1.0, 1.0],
         sha256: jayco_sha.to_hex(),
         placements: vec![super::super::instances::Placement {
-            id: "camp-jayco-1980s-vintage-camper".to_string(),
+            id: "camp-vintage-windup-camper-1980s".to_string(),
             translation: [jayco_x, camper_ground_y, jayco_z],
             rotation: [0.0, 0.0, 0.0, 1.0],
             scale: [1.0, 1.0, 1.0],
@@ -292,8 +292,13 @@ pub(super) fn request_local_explorer_stream(state: &Shared, w: &World) {
     let mut missing: Vec<Asset> = Vec::new();
     for (slug, url) in EXPLORERS {
         let has_scene_asset = w.scene.assets.iter().any(|a| a.id == slug);
-        let mounted = if w.resident_js_assets.is_some() {
-            has_scene_asset && super::super::dynamic_world::resident_has_id(w, slug)
+        let in_dynamic = PLAY_BRIDGE.with(|b| {
+            b.borrow().dynamic_world.borrow().dynamic_assets.contains_key(slug)
+        });
+        let mounted = if w.ewm.is_some() {
+            has_scene_asset || in_dynamic
+        } else if w.resident_js_assets.is_some() {
+            (has_scene_asset && super::super::dynamic_world::resident_has_id(w, slug)) || in_dynamic
         } else {
             has_scene_asset
         };

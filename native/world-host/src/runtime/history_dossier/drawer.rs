@@ -1,6 +1,5 @@
-//! Story, 11 GIS archival maps, epistemic claims, cast, and 12-tile Copernicus drawer DOM.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Story, archival GIS maps, epistemic claims, cast, and 12-tile Copernicus drawer DOM.
 
 use super::super::*;
 use super::data::{
@@ -143,6 +142,13 @@ pub(super) fn mount_story_drawer_dom(
             let live_plates = resolve_archival_plates();
             if let Some(c) = doc().get_element_by_id("history-story-content") {
                 c.set_inner_html("");
+                if live_plates.is_empty() {
+                    if let Ok(empty) = doc().create_element("p") {
+                        let _ = empty.set_attribute("style", "padding:12px;border-radius:10px;background:rgba(255,255,255,0.05);color:#cbd5e1;font-size:12px;");
+                        empty.set_text_content(Some("No archival GIS plates mounted yet. Load the Australian History 1834 cartridge (.q42.yaml) to inspect plates."));
+                        let _ = c.append_child(&empty);
+                    }
+                }
                 for plate in live_plates {
                     if let Ok(fig) = doc().create_element("figure") {
                         let _ = fig.set_attribute("style", "margin:0 0 12px;padding:9px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);");

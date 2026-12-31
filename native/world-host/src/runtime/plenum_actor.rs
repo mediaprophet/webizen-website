@@ -7,8 +7,6 @@
 //! - Tier 1 (Pre-Compiled `"VBC1"` Bytecode SoA): compiles `.hmc` `actuation.vibe` once on mount,
 //!   caches `Arc<Chunk>`, and executes pure state transitions with deterministic step metering.
 
-#![allow(dead_code)]
-
 use std::collections::BTreeMap;
 use std::sync::Arc;
 

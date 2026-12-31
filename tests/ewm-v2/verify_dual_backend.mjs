@@ -6,6 +6,7 @@
 // and assertions_passed >= 1 receipt output (ENF-03, ENF-05).
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -30,6 +31,52 @@ const { PNG } = resolvePngJs();
 const EVIDENCE_DIR = path.join(ROOT, "evidence", "ewm-v2");
 const CHROME_PATH = resolveChromeExecutable();
 const DIFF_RATIO_THRESHOLD = 0.005;
+const MIN_HARDWARE_FPS = 60;
+const GATE_WAVE0 = process.argv.includes("--gate-wave0");
+const STRICT_MODE = !GATE_WAVE0;
+const SOFTWARE_ADAPTER_RE = /swiftshader|llvmpipe|softpipe|subzero/i;
+
+function computeWasmSha256() {
+  const wasmPath = path.join(ROOT, "site", "pkg", "native-world", "webizen_world_bg.wasm");
+  assert.ok(fs.existsSync(wasmPath), `Missing WASM artifact: ${wasmPath}`);
+  return crypto.createHash("sha256").update(fs.readFileSync(wasmPath)).digest("hex");
+}
+
+function scanCartridgesForRawGithub() {
+  const dir = path.join(ROOT, "data", "ewm", "cartridges");
+  if (!fs.existsSync(dir)) return [];
+  const hits = [];
+  for (const name of fs.readdirSync(dir)) {
+    if (!name.endsWith(".yaml")) continue;
+    const fp = path.join(dir, name);
+    const txt = fs.readFileSync(fp, "utf8");
+    const count = (txt.match(/raw\.githubusercontent\.com/g) || []).length;
+    if (count > 0) hits.push({ file: `data/ewm/cartridges/${name}`, count });
+  }
+  return hits;
+}
+
+function isExternalUrl(rawUrl, baseUrl) {
+  try {
+    const u = new URL(rawUrl);
+    if (u.protocol === "data:" || u.protocol === "blob:" || u.protocol === "about:") return false;
+    return u.origin !== new URL(baseUrl).origin;
+  } catch {
+    return false;
+  }
+}
+
+function recordCheck(waveResults, name, passed, detail) {
+  const entry = { check: name, passed: Boolean(passed), detail };
+  waveResults.push(entry);
+  if (!passed) {
+    if (STRICT_MODE) {
+      assert.fail(`[STRICT] ${name}: ${detail}`);
+    } else {
+      console.error(`[WAVE0-OPEN-FAILURE] ${name}: ${detail}`);
+    }
+  }
+}
 
 function analyzePngBuffer(buf, label) {
   const png = PNG.sync.read(buf);
@@ -131,11 +178,18 @@ async function runProfile({
   const pageErrors = [];
   const allResponses = [];
   const httpErrors = [];
+  const externalRequests = [];
+  const waveResults = [];
 
   try {
     const context = await browser.newContext(contextOptions);
     const page = await context.newPage();
 
+    page.on("request", (req) => {
+      if (isExternalUrl(req.url(), baseUrl)) {
+        externalRequests.push({ method: req.method(), url: req.url() });
+      }
+    });
     page.on("console", (msg) => {
       consoleLogs.push({ type: msg.type(), text: msg.text() });
     });
@@ -156,7 +210,8 @@ async function runProfile({
       }
     });
 
-    const targetUrl = `${baseUrl}/?ewm=1&backend=${encodeURIComponent(requestedBackend)}`;
+    const timeoutParam = requestedBackend === "webgpu" ? "&webgpu-timeout=10000" : "";
+    const targetUrl = `${baseUrl}/?ewm=1&backend=${encodeURIComponent(requestedBackend)}${timeoutParam}`;
     await page.goto(targetUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
 
     await page.waitForFunction(
@@ -184,20 +239,29 @@ async function runProfile({
 
     await page.waitForTimeout(1000);
 
-    // 1. Capture BEFORE-input canvas PNG
+    // 1. Capture BEFORE-input canvas PNG + live camera state without ?diag=1
     const beforeStem = screenshotName.replace(/\.png$/i, "-before.png");
     const beforePath = path.join(EVIDENCE_DIR, beforeStem);
     const beforeBuf = await page.screenshot({ path: beforePath, fullPage: false });
     const beforeStats = analyzePngBuffer(beforeBuf, `${name}:before`);
+    const camBefore = await page.evaluate(() => {
+      const c = window.__webizenNativeWorld?.camera;
+      return c ? { yaw: Number(c.yaw), pitch: Number(c.pitch), zoom: Number(c.zoom), target: Array.isArray(c.target) ? [...c.target] : null } : null;
+    });
 
-    // 2. Dispatch genuine camera + locomotion/vehicle input on #native-world
+    // 2. Dispatch genuine camera + locomotion/vehicle input inside the active viewport on #native-world
+    const vp = page.viewportSize() || { width: 1280, height: 720 };
+    const dragX = Math.round(vp.width * 0.5);
+    const dragY = Math.round(vp.height * 0.5);
+    const dragDx = Math.max(40, Math.round(vp.width * 0.14));
     await page.locator("#native-world").focus();
     await page.keyboard.down("ArrowRight");
     await page.keyboard.down("w");
-    await page.mouse.move(720, 450);
+    await page.mouse.move(dragX, dragY);
     await page.mouse.down();
-    await page.mouse.move(880, 410, { steps: 10 });
+    await page.mouse.move(Math.min(vp.width - 10, dragX + dragDx), Math.max(10, dragY - 40), { steps: 10 });
     await page.mouse.up();
+    await page.mouse.wheel(0, -180);
     await page.waitForTimeout(900);
     await page.keyboard.up("w");
     await page.keyboard.up("ArrowRight");
@@ -208,6 +272,74 @@ async function runProfile({
     const afterBuf = await page.screenshot({ path: afterPath, fullPage: false });
     const screenshotStats = analyzePngBuffer(afterBuf, `${name}:after`);
     const diff_ratio = Number(computePngBufferDiffRatio(beforeBuf, afterBuf).toFixed(5));
+    const camAfter = await page.evaluate(() => {
+      const c = window.__webizenNativeWorld?.camera;
+      return c ? { yaw: Number(c.yaw), pitch: Number(c.pitch), zoom: Number(c.zoom), target: Array.isArray(c.target) ? [...c.target] : null } : null;
+    });
+    const cameraDeltas = camBefore && camAfter && Array.isArray(camBefore.target) && Array.isArray(camAfter.target)
+      ? {
+          yaw: Math.abs(camAfter.yaw - camBefore.yaw),
+          pitch: Math.abs(camAfter.pitch - camBefore.pitch),
+          zoom: Math.abs(camAfter.zoom - camBefore.zoom),
+          target: Math.hypot(
+            camAfter.target[0] - camBefore.target[0],
+            camAfter.target[1] - camBefore.target[1],
+            camAfter.target[2] - camBefore.target[2]
+          ),
+        }
+      : { yaw: 0, pitch: 0, zoom: 0, target: 0 };
+
+    // Sample hardware rAF FPS and GPU adapter identity
+    const gpuProbe = await page.evaluate(async () => {
+      let webglRenderer = "";
+      try {
+        const tmp = document.createElement("canvas");
+        const gl = tmp.getContext("webgl2");
+        if (gl) {
+          const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+          webglRenderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : String(gl.getParameter(gl.RENDERER) || "");
+        }
+      } catch {
+        webglRenderer = "";
+      }
+      let webgpuAdapter = "";
+      try {
+        if (navigator.gpu) {
+          const ad = await navigator.gpu.requestAdapter();
+          const info = ad?.info || null;
+          if (info) {
+            webgpuAdapter = [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(" ");
+          }
+        }
+      } catch {
+        webgpuAdapter = "";
+      }
+      const w = window.__webizenNativeWorld || {};
+      const reportedAdapter = String(w.gpu_adapter || w.adapter || w.graphics_initialisation?.adapter || "");
+      const times = [];
+      let last = null;
+      await new Promise((resolve) => {
+        function step(now) {
+          if (last !== null) times.push(now - last);
+          last = now;
+          if (times.length >= 24) resolve();
+          else requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+      const avgMs = times.reduce((a, b) => a + b, 0) / Math.max(1, times.length);
+      const rig = typeof window.__webizenGetRiggingTelemetry === "function" ? window.__webizenGetRiggingTelemetry() : null;
+      return {
+        adapterString: [reportedAdapter, webgpuAdapter, webglRenderer].filter(Boolean).join(" | "),
+        fps_avg: Number((1000 / Math.max(0.1, avgMs)).toFixed(1)),
+        avg_ms: Number(avgMs.toFixed(2)),
+        cooked_10d_meshes: Number(w.upload?.cooked_10d_meshes ?? w.cooked_10d_meshes ?? w.scene?.cooked_10d_meshes ?? 0),
+        palette_uploads: Number(rig?.palette_uploads ?? w.palette_uploads ?? w.scene?.palette_uploads ?? 0),
+        m64_cells: Number(w.m64_cells ?? w.upload?.m64_cells ?? w.scene?.m64_cells ?? w.ewm_catchment?.m64_cells ?? 0),
+        bone_stretch: Number(rig?.max_bone_stretch ?? rig?.bone_length_stretch ?? w.max_bone_stretch ?? 0),
+        field_guide_count: Number(window.__webizenFieldGuide?.entries?.length ?? w.field_guide?.count ?? w.species_catalog_count ?? 0),
+      };
+    });
 
     // 4. Exercise LRU eviction contract: afterEvicted > beforeEvicted (GATE-04)
     const eviction = await page.evaluate(() => {
@@ -251,12 +383,48 @@ async function runProfile({
         const joy = document.getElementById("native-touch-joystick");
         const bar = document.getElementById("native-mode-bar");
         const canvas = document.getElementById("native-world");
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const scale = 2;
+        const gw = Math.ceil(vw / scale);
+        const gh = Math.ceil(vh / scale);
+        const grid = new Uint8Array(gw * gh);
+        const selectors = [
+          "#native-mode-bar",
+          "#native-explore-dock",
+          "#webizen-explorer-bar",
+          "#webizen-hud-radar-root",
+          "#webizen-civics-launcher",
+          "#ow-dock",
+          "#native-touch-joystick",
+          "#native-world-status",
+          ".native-pill",
+        ];
+        for (const sel of selectors) {
+          for (const el of document.querySelectorAll(sel)) {
+            const cs = window.getComputedStyle(el);
+            if (cs.display === "none" || cs.visibility === "hidden" || el.hidden || Number(cs.opacity) === 0) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width <= 1 || r.height <= 1) continue;
+            const x0 = Math.max(0, Math.floor(r.left / scale));
+            const y0 = Math.max(0, Math.floor(r.top / scale));
+            const x1 = Math.min(gw, Math.ceil(r.right / scale));
+            const y1 = Math.min(gh, Math.ceil(r.bottom / scale));
+            for (let y = y0; y < y1; y++) {
+              const row = y * gw;
+              for (let x = x0; x < x1; x++) grid[row + x] = 1;
+            }
+          }
+        }
+        let covered = 0;
+        for (let i = 0; i < grid.length; i++) covered += grid[i];
         return {
           hasTouchJoystick: Boolean(joy),
           hasModeBar: Boolean(bar),
           canvasRect: canvas ? canvas.getBoundingClientRect().toJSON() : null,
-          innerWidth: window.innerWidth,
-          innerHeight: window.innerHeight,
+          innerWidth: vw,
+          innerHeight: vh,
+          hudChromeAreaRatio: Number((covered / grid.length).toFixed(4)),
         };
       });
     }
@@ -334,6 +502,32 @@ async function runProfile({
     );
     bump();
 
+    // Live camera deltas without ?diag=1
+    assert.ok(camBefore && camAfter, `[${name}] live window.__webizenNativeWorld.camera missing without ?diag=1`);
+    assert.ok(
+      cameraDeltas.yaw > 1e-4 && cameraDeltas.pitch > 1e-4 && cameraDeltas.zoom > 1e-4 && cameraDeltas.target > 1e-4,
+      `[${name}] expected live camera yaw/pitch/zoom/target deltas without ?diag=1, got ${JSON.stringify(cameraDeltas)}`
+    );
+    bump();
+
+    // Hardware adapter & 60 FPS floor (strict fail-closed on SwiftShader/llvmpipe)
+    const isSoftware = SOFTWARE_ADAPTER_RE.test(gpuProbe.adapterString);
+    recordCheck(waveResults, `${name}:hardware_adapter`, !isSoftware, `adapter=${gpuProbe.adapterString || "unknown"}`);
+    recordCheck(waveResults, `${name}:fps_60`, gpuProbe.fps_avg >= MIN_HARDWARE_FPS, `fps_avg=${gpuProbe.fps_avg} < ${MIN_HARDWARE_FPS}`);
+    recordCheck(waveResults, `${name}:cooked_10d_meshes`, gpuProbe.cooked_10d_meshes > 0, `cooked_10d_meshes=${gpuProbe.cooked_10d_meshes}`);
+    recordCheck(waveResults, `${name}:palette_uploads`, gpuProbe.palette_uploads > 0, `palette_uploads=${gpuProbe.palette_uploads}`);
+    recordCheck(waveResults, `${name}:m64_cells`, gpuProbe.m64_cells > 0, `m64_cells=${gpuProbe.m64_cells}`);
+    recordCheck(waveResults, `${name}:bone_stretch`, gpuProbe.bone_stretch > 0 && gpuProbe.bone_stretch <= 1.15, `bone_stretch=${gpuProbe.bone_stretch}`);
+    recordCheck(waveResults, `${name}:field_guide_populated`, gpuProbe.field_guide_count > 0, `field_guide_count=${gpuProbe.field_guide_count}`);
+    if (interactMobile && mobileChecks) {
+      recordCheck(
+        waveResults,
+        `${name}:mobile_hud_chrome_lt_25pct`,
+        mobileChecks.hudChromeAreaRatio < 0.25,
+        `hudChromeAreaRatio=${mobileChecks.hudChromeAreaRatio}`
+      );
+    }
+
     assert.equal(
       eviction.supported,
       true,
@@ -362,6 +556,13 @@ async function runProfile({
       bump();
     }
 
+    assert.equal(
+      externalRequests.length,
+      0,
+      `[${name}] external requests detected at end of run: ${JSON.stringify(externalRequests.slice(0, 10))}`
+    );
+    bump();
+
     const status206 = allResponses.filter((r) => r.status === 206).length;
     const status200 = allResponses.filter((r) => r.status === 200).length;
 
@@ -370,6 +571,10 @@ async function runProfile({
       requested_backend,
       ...state,
       diff_ratio,
+      cameraDeltas,
+      gpuProbe,
+      waveResults,
+      externalRequests,
       eviction,
       mobileChecks,
       beforeScreenshot: beforeStem,
@@ -401,6 +606,7 @@ async function main() {
   }
   const server = spawn(resolvePythonCommand(), serverArgs, {
     cwd: ROOT,
+    env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
     stdio: ["ignore", "pipe", "pipe"],
   });
 
@@ -456,10 +662,33 @@ async function main() {
     const totalAssertions = p1.assertions_passed + p2.assertions_passed + p3.assertions_passed;
     assert.ok(totalAssertions >= 1, "Expected assertions_passed >= 1");
 
+    const wasm_sha256 = computeWasmSha256();
+    const rawGithubCartridgeHits = scanCartridgesForRawGithub();
+    const rootWaveResults = [];
+    recordCheck(
+      rootWaveResults,
+      "cartridges:zero_raw_githubusercontent",
+      rawGithubCartridgeHits.length === 0,
+      `hits=${JSON.stringify(rawGithubCartridgeHits)}`
+    );
+    const wave_failures = [
+      ...rootWaveResults.filter((r) => !r.passed),
+      ...p1.waveResults.filter((r) => !r.passed),
+      ...p2.waveResults.filter((r) => !r.passed),
+      ...p3.waveResults.filter((r) => !r.passed),
+    ];
+
     const report = {
       schema: "webizen.ewm-v2.dual-backend-receipt/v1",
       timestamp: new Date().toISOString(),
       art_approval: "PENDING_HUMAN_REVIEW",
+      wasm_sha256,
+      gate_wave0_mode: GATE_WAVE0,
+      strict_mode: STRICT_MODE,
+      min_hardware_fps: MIN_HARDWARE_FPS,
+      raw_github_cartridge_hits: rawGithubCartridgeHits,
+      wave_checks: rootWaveResults,
+      wave_failures,
       serverUrl: baseUrl,
       assertions_passed: totalAssertions,
       profiles: [p1, p2, p3],

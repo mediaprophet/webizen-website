@@ -1,5 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Webizen Plenum (`webizen-plenum`) Host Fiduciary Safety Supervisor &
 //! Epistemic Manifold Quarantine (Phase E).
 //!
@@ -7,8 +6,6 @@
 //! epistemic isolation, pre-GPU zero-leakage credential gating, photosensitive
 //! luminance clamping, acoustic SPL limiting, and immutable `SafeExit` preemption
 //! cannot be bypassed, delayed, or overridden by untrusted `.hmc` content.
-
-#![allow(dead_code)]
 
 mod bounds;
 mod manifold_gate;

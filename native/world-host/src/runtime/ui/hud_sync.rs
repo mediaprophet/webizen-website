@@ -1,6 +1,5 @@
-//! Dynamic HUD synchronization loop for compass, minimap, context prompt, and Star Taxi status.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Dynamic HUD synchronization loop for compass, minimap, context prompt, live weather, and Star Taxi status.
 
 use super::super::*;
 use super::compass::{
@@ -13,10 +12,70 @@ use super::mode_bar::sync_mode_ui;
 use super::star_taxi_overlay::overlay_star_taxi_cabin_hud;
 use super::state::{
     clean_label, is_driving_now, normalize_play_toggle_label, read_js_bool, read_js_f64,
-    read_js_string, read_window_global, sync_minimap_visibility, TopDrawer, HUD_UI,
+    read_js_string, read_window_global, sync_minimap_visibility, TopDrawer, CELESTIAL_SKY, HUD_UI,
 };
 use super::stats_drawer::sync_stats_drawer;
 use super::vehicle_hud_sync::sync_vehicle_cluster_telemetry;
+
+fn parse_live_weather_regime(raw: &str) -> Option<super::super::celestial_sky::WeatherRegime> {
+    use super::super::celestial_sky::WeatherRegime;
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "clear" | "clear-cirrus" | "clear_cirrus" | "cirrus" => Some(WeatherRegime::ClearCirrus),
+        "fair" | "cumulus" | "fair-cumulus" | "fair_cumulus" => Some(WeatherRegime::FairCumulus),
+        "overcast" | "stratus" | "overcast-stratus" => Some(WeatherRegime::OvercastStratus),
+        "rain" | "squall" | "squall-rain" | "squall_rain" => Some(WeatherRegime::SquallRain),
+        "storm" | "thunderstorm" => Some(WeatherRegime::Thunderstorm),
+        _ => None,
+    }
+}
+
+fn sync_live_weather_sky(w: &mut World, stamp_ms: f64) {
+    use super::super::celestial_sky::{GroundAtmosphere, SkyTickInput, WeatherRegime};
+    let explicit_raw = read_js_string(&read_window_global("__webizenWeatherRegime"), "regime")
+        .or_else(|| read_window_global("__webizenWeatherRegime").as_string())
+        .or_else(|| w.receipt.get("weather_regime").and_then(Value::as_str).map(str::to_string));
+    let desired = explicit_raw
+        .as_deref()
+        .and_then(parse_live_weather_regime)
+        .unwrap_or(WeatherRegime::FairCumulus);
+    let regime_now = super::super::locomotion::current_regime();
+    let alt_m = current_altitude_m(w);
+    if regime_now != super::super::ocs_frames::ScaleRegime::LocalEnu {
+        return;
+    }
+    let frame = CELESTIAL_SKY.with(|cell| {
+        let mut s = cell.borrow_mut();
+        s.set_weather_regime(desired);
+        s.tick_with_weather(
+            SkyTickInput {
+                boarded: false,
+                regime: regime_now,
+                altitude_m: alt_m,
+                reduced_motion: w.reduced,
+                ground: GroundAtmosphere {
+                    sun: crate::boot_policy::DAYLIGHT_SUN_DEFAULT,
+                    ..GroundAtmosphere::midday()
+                },
+                ..SkyTickInput::default()
+            },
+            stamp_ms * 0.001,
+        )
+    });
+    if let Some(ws) = frame.weather {
+        w.portal.set_lighting(frame.sun[0], frame.sun[1], frame.sun[2], frame.sun[3], frame.sun[4]);
+        // Only override clear colour outside LocalEnu so WebGL2 keeps its analytic sky shader.
+        if crate::runtime::locomotion::current_regime() != crate::runtime::ocs_frames::ScaleRegime::LocalEnu {
+            w.portal.set_clear_color(frame.clear_color[0], frame.clear_color[1], frame.clear_color[2], frame.clear_color[3]);
+        }
+        w.receipt["weather_active"] = json!({
+            "regime": ws.regime.label_en_au(),
+            "cirrus_coverage": ws.clouds.cirrus_coverage,
+            "cumulus_coverage": ws.clouds.cumulus_coverage,
+            "cumulonimbus_density": ws.clouds.cumulonimbus_density,
+            "rain_intensity": ws.rain_intensity,
+        });
+    }
+}
 
 pub(super) fn sync_dynamic_hud(state: &Shared) {
     let ewm = read_window_global("__webizenEwmState");
@@ -272,6 +331,20 @@ pub(super) fn sync_dynamic_hud(state: &Shared) {
             sync_vehicle_cluster_telemetry(&mut st, &veh, craft_flying, pitch_rad);
         }
     });
+    if is_driving {
+        let h_rad = bearing_deg.to_radians();
+        let tr_rad = read_js_f64(&veh, "trailer_yaw_deg").map(f64::to_radians).unwrap_or(h_rad);
+        let rig_idx = read_js_f64(&veh, "rig_index").unwrap_or(0.0).clamp(0.0, 2.0) as u8;
+        let _ = super::super::drive_region::evaluate_8_point_contacts_live(
+            rig_idx, veh_x, veh_z, h_rad, tr_rad,
+        );
+    }
+    if !is_space {
+        let spd = read_js_f64(&veh, "speed_kmh").unwrap_or(0.0) / 3.6;
+        let _ = super::super::journal::q42j_session::commit_live_waypoint(
+            cur_x, safe_alt, cur_z, spd,
+        );
+    }
     super::vibe_hud::sync_vibe_hud_layout(state, false);
 }
 
@@ -298,10 +371,11 @@ pub(super) fn start_hud_sync_loop(state: &Shared) -> Result<(), JsValue> {
                 false
             }
         };
-        if due {
+            if due {
             sync_dynamic_hud(&s);
             overlay_star_taxi_cabin_hud();
             if let Ok(mut w) = s.try_borrow_mut() {
+                sync_live_weather_sky(&mut w, stamp);
                 overlay_celestial_sky(&mut w);
             }
         }

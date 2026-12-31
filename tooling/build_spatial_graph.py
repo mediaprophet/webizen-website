@@ -43,10 +43,10 @@ FORBIDDEN_VOCAB_RE = re.compile(("sov" + "ereign"), re.I)
 # to their owning standalone repository (`(domain, slug)`).
 LEAF_OWNER_BY_ID: list[tuple[str, str, str]] = [
     ("car-passat-b7--", "poiesis", "station-wagon-field-car"),
-    ("vintage-windup-camper--", "poiesis", "jayco-vintage-windup-camper"),
+    ("vintage-windup-camper--", "poiesis", "vintage-windup-camper-1980s"),
     ("solar-array-three--", "poiesis", "portable-folding-solar-array"),
     ("solar-array-two--", "poiesis", "portable-folding-solar-array"),
-    ("starlink-mini--", "poiesis", "starlink-mini-field-terminal"),
+    ("starlink-mini--", "poiesis", "portable-leo-field-terminal"),
     ("field-studio-operator-", "poiesis", "field-studio-explorer-kit"),
     ("canopy--", "poiesis", "canopy-timber-pavilion"),
     ("tidal-vessel--", "poiesis", "tidal-vessel-sculpture"),
@@ -80,11 +80,11 @@ WHOLE_ASSET_OWNER: dict[str, tuple[str, str]] = {
     "cotter-camp-route-marker": ("poiesis", "camp-route-marker"),
     "cotter-rover-field-utility-4wd": ("poiesis", "rover-field-utility-4wd"),
     "cotter-touring-campervan": ("poiesis", "touring-campervan"),
-    "cotter-audi-a4-avant-2009-silver": ("poiesis", "audi-a4-avant-2009-silver"),
-    "cotter-peugeot-306-cabriolet-red": ("poiesis", "peugeot-306-cabriolet-red"),
-    "cotter-subaru-liberty-wagon-1996-white": ("poiesis", "subaru-liberty-wagon-1996-white"),
-    "cotter-volvo-xc70-2006-grey": ("poiesis", "volvo-xc70-2006-grey"),
-    "jayco-1980s-vintage-camper": ("poiesis", "jayco-vintage-windup-camper"),
+    "cotter-touring-estate-wagon-2009-silver": ("poiesis", "touring-estate-wagon-2009-silver"),
+    "cotter-compact-cabriolet-1998-red": ("poiesis", "compact-cabriolet-1998-red"),
+    "cotter-awd-estate-wagon-1996-white": ("poiesis", "awd-estate-wagon-1996-white"),
+    "cotter-crosscountry-estate-wagon-2006-grey": ("poiesis", "crosscountry-estate-wagon-2006-grey"),
+    "vintage-windup-camper-1980s": ("poiesis", "vintage-windup-camper-1980s"),
     "lush-casuarina-cunninghamiana": ("eco-intent", "casuarina-cunninghamiana"),
     "lush-anas-superciliosa": ("eco-intent", "anas-superciliosa"),
     "cotter-buddy-border-collie": ("eco-intent", "canis-lupus-familiaris-border-collie"),
@@ -301,7 +301,7 @@ def build_url_map_and_relocate() -> tuple[dict[str, dict[str, Any]], set[tuple[s
     register_copy("/production/holographic-v2/aa2993454a4e8728c7b7c5f974c6449379814e05d25b6ac885b16d2c3deec783.10d", "eco-intent", "cotter-bend-river", "dist/variants/aa2993454a4e8728c7b7c5f974c6449379814e05d25b6ac885b16d2c3deec783.10d")
     register_upgraded("/production/lush-woodland/water.bin", "eco-intent", "cotter-bend-river", "dist/variants/lush-woodland-water.hmc")
 
-    for fname in ("passat-ion-plume.10d", "passat-mib-pods.10d", "passat-nav-guide.10d", "passat-warp-bubble.10d"):
+    for fname in ("touring-wagon-ion-plume.10d", "touring-wagon-mib-pods.10d", "touring-wagon-nav-guide.10d", "touring-wagon-warp-bubble.10d"):
         register_copy(f"/production/space-camp/{fname}", "poiesis", "station-wagon-field-car", f"dist/variants/{fname}")
 
     register_copy("/production/space-camp/ocs-booster-plume.10d", "poiesis", "ocs-star-taxi", "dist/variants/ocs-booster-plume.10d")
@@ -310,7 +310,7 @@ def build_url_map_and_relocate() -> tuple[dict[str, dict[str, Any]], set[tuple[s
     register_copy("/production/space-camp/celestial-earth-atmosphere.10d", "eco-intent", "celestial-earth", "dist/variants/celestial-earth-atmosphere.10d")
     register_copy("/production/cotter-drive/assets/explorer-male-v3-skl1-8645eee1a005.10d", "poiesis", "field-studio-explorer-kit", "dist/variants/explorer-male-v3-skl1-8645eee1a005.10d")
     register_copy("/production/cotter-drive/assets/explorer-female-v3-skl1-dcdeb30eca08.10d", "poiesis", "field-studio-explorer-kit", "dist/variants/explorer-female-v3-skl1-dcdeb30eca08.10d")
-    register_copy("/production/cotter-drive/assets/jayco-1980s-vintage-camper-36903009079c.10d", "poiesis", "jayco-vintage-windup-camper", "dist/variants/jayco-1980s-vintage-camper-36903009079c.10d")
+    register_copy("/production/cotter-drive/assets/vintage-windup-camper-1980s-36903009079c.10d", "poiesis", "vintage-windup-camper-1980s", "dist/variants/vintage-windup-camper-1980s-36903009079c.10d")
 
     # 2. Space-camp celestial bodies, orbital traffic & star taxi -> upgraded standalone repos
     space_camp_slugs = [
@@ -324,7 +324,7 @@ def build_url_map_and_relocate() -> tuple[dict[str, dict[str, Any]], set[tuple[s
         "celestial-saturn",
         "earth-magnetosphere",
         "ocs-star-taxi",
-        "starman-roadster-exhibit",
+        "orbital-roadster-exhibit",
         "orbital-habitat",
         "orbital-comms-sat",
         "orbital-eo-sat",
@@ -394,9 +394,9 @@ def build_url_map_and_relocate() -> tuple[dict[str, dict[str, Any]], set[tuple[s
             fname = Path(old_url).name
             register_copy(old_url, "poiesis", "field-studio-explorer-kit", f"dist/variants/{fname}")
             return
-        if aid == "jayco-1980s-vintage-camper":
+        if aid == "vintage-windup-camper-1980s":
             fname = Path(old_url).name
-            register_copy(old_url, "poiesis", "jayco-vintage-windup-camper", f"dist/variants/{fname}")
+            register_copy(old_url, "poiesis", "vintage-windup-camper-1980s", f"dist/variants/{fname}")
             return
         for prefix, dom, slug in LEAF_OWNER_BY_ID:
             if aid == prefix or aid.startswith(prefix):
@@ -585,7 +585,7 @@ def migrate_fields_and_plenum_registries(url_map: dict[str, dict[str, Any]], tou
             "cockatoo-screech.wav": ("eco-intent", "cacatua-galerita"),
             "raven-caw.wav": ("eco-intent", "corvus-coronoides"),
             "buddy-greet.wav": ("eco-intent", "canis-lupus-familiaris-border-collie"),
-            "era-car-idle.wav": ("poiesis", "peugeot-306-cabriolet-red"),
+            "era-car-idle.wav": ("poiesis", "compact-cabriolet-1998-red"),
         }
         wav_url_replacements: dict[str, str] = {}
         for cue in adata.get("cues", []):
@@ -741,77 +741,86 @@ def rebuild_community_grounds_zone(url_map: dict[str, dict[str, Any]], touched_r
 
 
 def author_and_compile_realms(url_map: dict[str, dict[str, Any]]) -> dict[str, Any]:
-    """Author zero-JSON public realm `.n3` ontologies under `data/ewm/realms/` and compile `.q42` volumes."""
+    """Author compact delta realm `.n3` ontologies referencing `base-realm.n3` and compile full `.q42` volumes."""
     realms_dir = DATA_EWM / "realms"
     realms_dir.mkdir(parents=True, exist_ok=True)
     results: dict[str, Any] = {}
 
-    # 1. field-studio-camp.n3 & public-field-atlas.n3 from upgraded woodland scene graph (zero /production/ paths)
+    # Shared upgraded woodland scene graph stored once in base-realm.n3 (zero /production/ paths)
     src_scene_ttl = PROD_DIR / "lush-woodland/scene.ttl"
-    existing_realm_n3 = realms_dir / "field-studio-camp.n3"
+    base_realm_n3 = realms_dir / "base-realm.n3"
+    existing_realm_n3 = base_realm_n3 if base_realm_n3.is_file() else realms_dir / "field-studio-camp.n3"
     raw_scene = (src_scene_ttl if src_scene_ttl.is_file() else existing_realm_n3).read_text(encoding="utf-8")
     upgraded_scene = rewrite_subject_triples_text(raw_scene, url_map)
     if "/production/" in upgraded_scene:
         leftovers = sorted(set(re.findall(r"/production/[^\s\">]+", upgraded_scene)))
-        raise RuntimeError(f"Unrewritten /production/ paths in field-studio-camp.n3: {leftovers}")
+        raise RuntimeError(f"Unrewritten /production/ paths in base-realm.n3: {leftovers}")
 
-    header = (
-        "# Zero-JSON Public Realm Scene Volume — Field Studio Camp & Riparian Woodland\n"
-        "# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0\n"
-    )
-    field_n3 = realms_dir / "field-studio-camp.n3"
-    field_q42 = realms_dir / "field-studio-camp.q42"
-    field_n3.write_text(header + upgraded_scene.lstrip("#"), encoding="utf-8", newline="\n")
-    results["field-studio-camp"] = compile_facts_via_q42_web(field_n3, field_q42)
+    if upgraded_scene.lstrip().startswith("# Copyright"):
+        base_content = upgraded_scene
+    else:
+        base_content = "# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0\n" + upgraded_scene
+    if not base_content.endswith("\n"):
+        base_content += "\n"
+    base_realm_n3.write_text(base_content, encoding="utf-8", newline="\n")
+    base_line_count = len(base_content.splitlines())
+    base_sha256 = hashlib.sha256(base_realm_n3.read_bytes()).hexdigest()
 
-    # 2. public-field-atlas.n3 -> public-field-atlas.q42 (default anonymous website entry realm)
-    pub_n3 = realms_dir / "public-field-atlas.n3"
-    pub_q42 = realms_dir / "public-field-atlas.q42"
-    pub_meta = (
-        "# Zero-JSON Public Spatial Field Atlas Realm — qualia://spatial/webizen\n"
-        "# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0\n"
-        "<qualia://spatial/webizen/realm/public-field-atlas> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .\n"
-        '<qualia://spatial/webizen/realm/public-field-atlas> <http://www.w3.org/2000/01/rdf-schema#label> "Webizen Public Spatial Field Atlas" .\n'
-        '<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#spatialGraphVolume> "/data/ewm/spatial-graph.q42" .\n'
-        '<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#defaultZone> <qualia://spatial/webizen/field-studio/riparian-creek> .\n'
-        '<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .\n'
-        '<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#sanctuaryStagingMount> <sanctuary://qap/staging/collected> .\n'
-    )
-    pub_n3.write_text(pub_meta + upgraded_scene, encoding="utf-8", newline="\n")
-    results["public-field-atlas"] = compile_facts_via_q42_web(pub_n3, pub_q42)
+    realm_deltas: list[tuple[str, str]] = [
+        (
+            "field-studio-camp",
+            "# Zero-JSON Public Realm Scene Volume — Field Studio Camp & Riparian Woodland\n",
+        ),
+        (
+            "public-field-atlas",
+            "# Zero-JSON Public Spatial Field Atlas Realm — qualia://spatial/webizen\n"
+            "<qualia://spatial/webizen/realm/public-field-atlas> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .\n"
+            '<qualia://spatial/webizen/realm/public-field-atlas> <http://www.w3.org/2000/01/rdf-schema#label> "Webizen Public Spatial Field Atlas" .\n'
+            '<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#spatialGraphVolume> "/data/ewm/spatial-graph.q42" .\n'
+            '<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#defaultZone> <qualia://spatial/webizen/field-studio/riparian-creek> .\n'
+            '<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .\n'
+            '<qualia://spatial/webizen/realm/public-field-atlas> <https://webizen.au/ontology/ocs#sanctuaryStagingMount> <sanctuary://qap/staging/collected> .\n',
+        ),
+        (
+            "cotter-community-grounds",
+            "# Zero-JSON Public Realm — Cotter Corridor & Community Grounds (5-Epoch REQ-CIVICS-001)\n"
+            "<qualia://spatial/webizen/realm/cotter-community-grounds> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .\n"
+            '<qualia://spatial/webizen/realm/cotter-community-grounds> <http://www.w3.org/2000/01/rdf-schema#label> "Cotter Corridor & Community Grounds Realm" .\n'
+            '<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#spatialGraphVolume> "/data/ewm/spatial-graph.q42" .\n'
+            '<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#defaultZone> <qualia://spatial/webizen/cotter-corridor/community-grounds> .\n'
+            '<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#zoneBundleUrl> "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .\n'
+            '<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .\n',
+        ),
+        (
+            "heliosphere-tour",
+            "# Zero-JSON Public Realm — Heliosphere & Planetary ICRF Tour\n"
+            "<qualia://spatial/webizen/realm/heliosphere-tour> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .\n"
+            '<qualia://spatial/webizen/realm/heliosphere-tour> <http://www.w3.org/2000/01/rdf-schema#label> "Heliosphere & Planetary ICRF Tour Realm" .\n'
+            '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#spatialGraphVolume> "/data/ewm/spatial-graph.q42" .\n'
+            '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#defaultZone> <qualia://spatial/webizen/heliosphere/earth-orbit> .\n'
+            '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#orbitalCatalogVolume> "/data/ewm/space-camp/orbital-catalog.q42" .\n'
+            '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#spaceWeatherVolume> "/data/ewm/space-camp/space-weather-coupling.q42" .\n'
+            '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .\n',
+        ),
+    ]
 
-    # 3. cotter-community-grounds.n3 -> cotter-community-grounds.q42
-    cg_n3 = realms_dir / "cotter-community-grounds.n3"
-    cg_q42 = realms_dir / "cotter-community-grounds.q42"
-    cg_meta = (
-        "# Zero-JSON Public Realm — Cotter Corridor & Community Grounds (5-Epoch REQ-CIVICS-001)\n"
-        "# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0\n"
-        "<qualia://spatial/webizen/realm/cotter-community-grounds> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .\n"
-        '<qualia://spatial/webizen/realm/cotter-community-grounds> <http://www.w3.org/2000/01/rdf-schema#label> "Cotter Corridor & Community Grounds Realm" .\n'
-        '<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#spatialGraphVolume> "/data/ewm/spatial-graph.q42" .\n'
-        '<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#defaultZone> <qualia://spatial/webizen/cotter-corridor/community-grounds> .\n'
-        '<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#zoneBundleUrl> "/poiesis/community-grounds-kit/dist/zones/community-grounds.hmc" .\n'
-        '<qualia://spatial/webizen/realm/cotter-community-grounds> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .\n'
-    )
-    cg_n3.write_text(cg_meta + upgraded_scene, encoding="utf-8", newline="\n")
-    results["cotter-community-grounds"] = compile_facts_via_q42_web(cg_n3, cg_q42)
+    # Write compact delta `.n3` files on disk, but compile each `.q42` from base_content + delta.
+    with tempfile.TemporaryDirectory(prefix="webizen_realm_compile_") as tmp_dir:
+        tmp_path = Path(tmp_dir)
+        for slug, delta_meta in realm_deltas:
+            delta_n3 = (
+                "# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0\n"
+                f"# Compact realm delta graph; base shared triples live in base-realm.n3 ({base_line_count} lines, sha256:{base_sha256}).\n"
+                f'<qualia://spatial/webizen/realm/{slug}> <https://webizen.au/ontology/ocs#extendsBaseGraph> "/data/ewm/realms/base-realm.n3" .\n'
+                f"{delta_meta}"
+            )
+            realm_n3 = realms_dir / f"{slug}.n3"
+            realm_q42 = realms_dir / f"{slug}.q42"
+            realm_n3.write_text(delta_n3, encoding="utf-8", newline="\n")
 
-    # 4. heliosphere-tour.n3 -> heliosphere-tour.q42
-    helio_n3 = realms_dir / "heliosphere-tour.n3"
-    helio_q42 = realms_dir / "heliosphere-tour.q42"
-    helio_meta = (
-        "# Zero-JSON Public Realm — Heliosphere & Planetary ICRF Tour\n"
-        "# Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0\n"
-        "<qualia://spatial/webizen/realm/heliosphere-tour> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://webizen.au/ontology/ocs#PublicRealm> .\n"
-        '<qualia://spatial/webizen/realm/heliosphere-tour> <http://www.w3.org/2000/01/rdf-schema#label> "Heliosphere & Planetary ICRF Tour Realm" .\n'
-        '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#spatialGraphVolume> "/data/ewm/spatial-graph.q42" .\n'
-        '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#defaultZone> <qualia://spatial/webizen/heliosphere/earth-orbit> .\n'
-        '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#orbitalCatalogVolume> "/data/ewm/space-camp/orbital-catalog.q42" .\n'
-        '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#spaceWeatherVolume> "/data/ewm/space-camp/space-weather-coupling.q42" .\n'
-        '<qualia://spatial/webizen/realm/heliosphere-tour> <https://webizen.au/ontology/ocs#anonymousWebsiteAccess> "true" .\n'
-    )
-    helio_n3.write_text(helio_meta + upgraded_scene, encoding="utf-8", newline="\n")
-    results["heliosphere-tour"] = compile_facts_via_q42_web(helio_n3, helio_q42)
+            merged_n3 = tmp_path / f"{slug}.n3"
+            merged_n3.write_text(delta_n3 + base_content, encoding="utf-8", newline="\n")
+            results[slug] = compile_facts_via_q42_web(merged_n3, realm_q42)
 
     return results
 
@@ -837,7 +846,7 @@ def author_and_compile_construct_graph() -> dict[str, Any]:
         ("heliosphere/mars", "M0", "/intenteco/celestial-mars/dist/celestial-mars.hmc", "/realms/heliosphere-tour.vibe", "/data/ewm/realms/heliosphere-tour.q42", [-72391939208.31, 208026428048.87, 97369318095.57], 0.0, "HeliocentricIcrf", "present", "Empirical", 5000000000.0, "Mars (JPL 499)"),
         ("heliosphere/jupiter", "M0", "/intenteco/celestial-jupiter/dist/celestial-jupiter.hmc", "/realms/heliosphere-tour.vibe", "/data/ewm/realms/heliosphere-tour.q42", [-560795605487.64, 514290106885.72, 234089644457.49], 0.0, "HeliocentricIcrf", "present", "Empirical", 25000000000.0, "Jupiter (JPL 599)"),
         ("heliosphere/saturn", "M0", "/intenteco/celestial-saturn/dist/celestial-saturn.hmc", "/realms/heliosphere-tour.vibe", "/data/ewm/realms/heliosphere-tour.q42", [1375309264216.08, 300767025613.41, 65000023618.90], 0.0, "HeliocentricIcrf", "present", "Empirical", 25000000000.0, "Saturn (JPL 699)"),
-        ("heliosphere/starman", "M0", "/poiesis/starman-roadster-exhibit/dist/starman-roadster-exhibit.hmc", "/realms/heliosphere-tour.vibe", "/data/ewm/realms/heliosphere-tour.q42", [198522702615.15, 58694433521.34, 29199239553.39], 0.0, "HeliocentricIcrf", "present", "Fictional", 1000000000.0, "Starman Roadster Exhibit (JPL -143205)"),
+        ("heliosphere/starman", "M0", "/poiesis/orbital-roadster-exhibit/dist/orbital-roadster-exhibit.hmc", "/realms/heliosphere-tour.vibe", "/data/ewm/realms/heliosphere-tour.q42", [198522702615.15, 58694433521.34, 29199239553.39], 0.0, "HeliocentricIcrf", "present", "Fictional", 1000000000.0, "Starman Roadster Exhibit (JPL -143205)"),
     ]
 
     # Update spatial-directory.n3 -> spatial-directory.q42 (zero /production/ paths)

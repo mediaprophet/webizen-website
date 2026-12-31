@@ -198,8 +198,8 @@ fn friendly_usri_display(raw_usri: &str) -> &'static str {
         "Reference Body · Moon (Luna)"
     } else if raw_usri.contains("sun:icrf") {
         "Reference Body · Sun (Sol)"
-    } else if raw_usri.contains("starman-roadster") {
-        "Reference Body · Starman Exhibit"
+    } else if raw_usri.contains("orbital-roadster-exhibit") {
+        "Reference Body · Orbital Roadster Exhibit"
     } else if raw_usri.contains("mars:icrf") {
         "Reference Body · Mars"
     } else if raw_usri.contains("cosmos:galactic") {

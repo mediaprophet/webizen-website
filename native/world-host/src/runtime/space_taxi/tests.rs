@@ -330,7 +330,7 @@ fn camp_to_heliocentric_walkthrough_and_alight_executes_real_session() {
         "did:q42:cosmos:sun",
         "did:q42:cosmos:earth",
         "did:q42:cosmos:moon",
-        "did:q42:cosmos:starman-roadster",
+        "did:q42:cosmos:orbital-roadster-exhibit",
     ] {
         let node = tree.get(did).unwrap_or_else(|| panic!("missing {did}"));
         let rel = rebase_to_camera_f32(node.origin_world, &origin);
@@ -365,9 +365,9 @@ fn repeated_board_galactic_flight_and_alight_preserves_camp_pad_and_receipt_inte
         assert!(!session.pending_cabin_snap());
         assert!((snap.zoom - CHASE_ZOOM).abs() < 1e-6);
 
-        // Ascend through PlanetaryWgs84 -> HeliocentricIcrf -> GalacticCosmos.
-        core.pos = [TAXI_PARK_X, 2.0e14, TAXI_PARK_Z];
-        core.eye_y = 2.0e14;
+        // Ascend through PlanetaryWgs84 -> HeliocentricIcrf -> GalacticCosmos (>= 1.0e16 m).
+        core.pos = [TAXI_PARK_X, 2.0e16, TAXI_PARK_Z];
+        core.eye_y = 2.0e16;
         core.regime = select_regime_for_altitude_m(core.pos[1]);
         assert_eq!(core.regime, ScaleRegime::GalacticCosmos);
         session.note_pose(&core);
@@ -384,5 +384,29 @@ fn repeated_board_galactic_flight_and_alight_preserves_camp_pad_and_receipt_inte
         assert!(!alight.camera_parented_to_cabin);
         assert!(planar_distance(core.pos[0], core.pos[2], original_pad[0], original_pad[2]) < 0.05);
     }
+}
+
+#[test]
+fn log_warp_speed_law_spans_suborbital_to_kiloparsec_and_clears_on_alight() {
+    use crate::runtime::stellar_octree::{KILOPARSEC_M, MIN_WARP_SPEED_MPS, SPEED_OF_LIGHT_MPS};
+    let mut session = SpaceTaxiSession::new();
+    let mut core = walk_near_taxi();
+    session.try_board(&mut core, false).expect("board");
+
+    let v_low = session.set_warp_speed_from_slider(0.0);
+    let v_mid = session.set_warp_speed_from_slider(0.5);
+    let v_high = session.set_warp_speed_from_slider(1.0);
+    assert!((v_low - MIN_WARP_SPEED_MPS).abs() < 1e-6);
+    assert!(v_mid > SPEED_OF_LIGHT_MPS);
+    assert!(v_high > KILOPARSEC_M);
+    assert!(session.warp_speed_label().contains("kpc/s"));
+
+    session.set_warp_throttle(0.95);
+    let interstellar_v = session.compute_warp_speed_mps(1.339 * 3.085_677_58e16, true);
+    assert!(interstellar_v > SPEED_OF_LIGHT_MPS);
+
+    session.try_alight(&mut core).expect("alight");
+    assert_eq!(session.warp_throttle(), 0.0);
+    assert_eq!(session.last_warp_speed_mps(), 0.0);
 }
 

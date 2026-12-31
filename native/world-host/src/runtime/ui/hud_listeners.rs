@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Global window/document HUD keyboard shortcuts, custom event bindings, and region nav clicks.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::*;
 use super::anatomy_drawer::{apply_anatomy_state, set_anatomy_drawer_open};
@@ -171,10 +170,23 @@ pub(super) fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
         let Some(target) = e.target().and_then(|t| t.dyn_into::<Element>().ok()) else {
             return;
         };
+        let is_pointer_click = e
+            .dyn_ref::<MouseEvent>()
+            .map(|m| m.detail() > 0)
+            .unwrap_or(false);
+        let mut inside_orb = false;
+        let mut clicked_button: Option<Element> = None;
         let mut cur = Some(target);
         while let Some(el) = cur {
+            if el.id() == "native-radial-orb" {
+                inside_orb = true;
+            }
+            if clicked_button.is_none() && el.tag_name().eq_ignore_ascii_case("BUTTON") {
+                clicked_button = Some(el.clone());
+            }
             if let Some(region_slug) = el.get_attribute("data-region-nav") {
                 e.prevent_default();
+                super::radial_orb::close_radial_orb();
                 set_active_top_drawer(None, false);
                 set_atlas_drawer_open(false);
                 #[cfg(target_arch = "wasm32")]
@@ -189,12 +201,34 @@ pub(super) fn install_hud_listeners(state: &Shared) -> Result<(), JsValue> {
             if el.tag_name().eq_ignore_ascii_case("SUMMARY") {
                 if let Some(parent) = el.parent_element() {
                     if parent.id() == "native-proof-lab" && !parent.has_attribute("open") {
+                        super::radial_orb::close_radial_orb();
                         set_active_top_drawer(None, false);
                     }
                 }
                 return;
             }
             cur = el.parent_element();
+        }
+        if let Some(btn) = clicked_button {
+            if !inside_orb {
+                super::radial_orb::close_radial_orb();
+            }
+            if is_pointer_click && !inside_orb {
+                // Return keyboard focus to the canvas after pointer HUD clicks so Space/Enter
+                // never accidentally re-triggers the last-clicked toolbar button.
+                if let Ok(blur_fn) = js_sys::Reflect::get(&btn, &"blur".into())
+                    .and_then(|v| v.dyn_into::<js_sys::Function>())
+                {
+                    let _ = blur_fn.call0(&btn);
+                }
+                if let Some(canvas) = doc().get_element_by_id("native-world") {
+                    if let Ok(focus_fn) = js_sys::Reflect::get(&canvas, &"focus".into())
+                        .and_then(|v| v.dyn_into::<js_sys::Function>())
+                    {
+                        let _ = focus_fn.call0(&canvas);
+                    }
+                }
+            }
         }
     })?;
 

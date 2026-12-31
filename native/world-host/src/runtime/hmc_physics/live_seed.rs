@@ -1,15 +1,15 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
 use super::super::knowledge::QuinIndex;
 use super::super::locomotion::{terrain_height_at, catchment_river_x};
-use super::actuation::evaluate_actuation_vibe;
+use super::actuation::ActuationState;
 use super::rdf_spec::extract_all_artefact_specs;
 use super::skid_rack::{solve_skid_rack_bay_bus, BayModuleInput};
 use super::types::{
     ArtefactPhysicsSpec, CollisionResponse, MountKind, SubstrateKind, WaterRelation,
     COTTER_RIVER_WATERLINE_Y_M, DEFAULT_VEHICLE_MASS_KG, ISO_SKID_BAY_COUNT, ISO_SKID_BAY_PITCH_M,
 };
-use super::water_field::ZoneWaterField;
+use super::water_field::{WaterBasin, ZoneWaterField};
 use super::world::HmcPhysicsWorld;
 
 pub(super) struct LiveHmcPhysicsRuntime {
@@ -21,7 +21,20 @@ pub(super) struct LiveHmcPhysicsRuntime {
 
 impl LiveHmcPhysicsRuntime {
     pub(super) fn seeded_default() -> Self {
-        let mut world = HmcPhysicsWorld::with_water(ZoneWaterField::new());
+        let mut water = ZoneWaterField::new();
+        let rx0 = catchment_river_x(6.0);
+        // Register an explicit moored-channel basin for the default pontoon until DEM hydrology loads.
+        water.register_basin(WaterBasin {
+            id: "default-pontoon-channel".into(),
+            center_xz: [rx0, 6.0],
+            half_extents_xz: [6.0, 12.0],
+            yaw_rad: 0.0,
+            waterline_y: COTTER_RIVER_WATERLINE_Y_M,
+            max_depth_m: 1.4,
+            flow_xz: [0.0, 0.42],
+            wave_amp_m: 0.035,
+        });
+        let mut world = HmcPhysicsWorld::with_water(water);
 
         // Seed canonical QuinIndex specs so dual CURIE/IRI extraction, STEM rules, and enum
         // descriptors execute genuinely on live runtime startup.
@@ -69,20 +82,21 @@ impl LiveHmcPhysicsRuntime {
             index: seed_map,
             rows: 9,
         };
-        let rx0 = catchment_river_x(6.0);
         for mut spec in extract_all_artefact_specs(&seed_index) {
             if spec.mount == Some(MountKind::Fixed) {
                 let _rule = MountKind::Fixed.placement_rule();
             }
-            let act = evaluate_actuation_vibe(
-                None,
-                "let f0 = 2.2; active_clip: \"bob_wave\"",
-                0.25,
-                0.15,
-                0.05,
-                0.90,
-                0.0,
-            );
+            let act = ActuationState {
+                modal_freq_hz: 2.2,
+                active_clip: "bob_wave".to_string(),
+                available_clips: vec!["bob_wave".to_string()],
+                primary_actuation_rad: 0.25 * 0.85,
+                secondary_actuation_rad: 0.15 * 0.45,
+                surface_weathering_factor: 0.05,
+                bus_power_active: true,
+                collision_response: "yield_then_stop".to_string(),
+                ..ActuationState::default()
+            };
             spec.animation_clips = act.available_clips.clone();
             world.register_instance(
                 "river-pontoon",

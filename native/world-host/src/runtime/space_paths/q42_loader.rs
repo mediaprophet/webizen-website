@@ -1,10 +1,9 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Q42 QuinIndex loader for `space-paths.q42` charted routes and waypoints.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::player::{ChartedPath, Waypoint, INDEX_IRI, SCHEMA};
 use crate::runtime::knowledge::{QuinIndex, REL};
-use crate::runtime::ocs_frames::ScaleRegime;
+use crate::runtime::ocs_frames::{OcsGalacticPose64, ScaleRegime, PARSEC_M};
 
 const OCS: &str = "https://webizen.au/ontology/ocs#";
 const RDF_TYPE: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
@@ -93,6 +92,7 @@ fn load_waypoint(index: &QuinIndex, iri: &str) -> Result<Waypoint, String> {
         }
         _ => None,
     };
+    let galactic_pose = load_galactic_pose(index, iri);
     Ok(Waypoint {
         id,
         seq,
@@ -103,7 +103,49 @@ fn load_waypoint(index: &QuinIndex, iri: &str) -> Result<Waypoint, String> {
         altitude_m,
         card_token,
         enu,
+        galactic_pose,
     })
+}
+
+fn load_galactic_pose(index: &QuinIndex, iri: &str) -> Option<OcsGalacticPose64> {
+    if let (Some(cx), Some(cy), Some(cz)) = (
+        first_i64(index, iri, "galCellX"),
+        first_i64(index, iri, "galCellY"),
+        first_i64(index, iri, "galCellZ"),
+    ) {
+        let rx = first_f64(index, iri, "galResX_m").unwrap_or(0.0);
+        let ry = first_f64(index, iri, "galResY_m").unwrap_or(0.0);
+        let rz = first_f64(index, iri, "galResZ_m").unwrap_or(0.0);
+        return Some(OcsGalacticPose64::from_split([cx, cy, cz], [rx, ry, rz], 0.0));
+    }
+    if let (Some(xp), Some(yp), Some(zp)) = (
+        first_f64(index, iri, "hygX_pc"),
+        first_f64(index, iri, "hygY_pc"),
+        first_f64(index, iri, "hygZ_pc"),
+    ) {
+        return Some(OcsGalacticPose64::from_galactic_meters_approx(
+            [xp * PARSEC_M, yp * PARSEC_M, zp * PARSEC_M],
+            0.0,
+        ));
+    }
+    if let (Some(ix), Some(iy), Some(iz)) = (
+        first_f64(index, iri, "icrfX_m"),
+        first_f64(index, iri, "icrfY_m"),
+        first_f64(index, iri, "icrfZ_m"),
+    ) {
+        return Some(OcsGalacticPose64::from_local_enu_m([ix, iy, iz], 0.0));
+    }
+    None
+}
+
+fn first_f64(index: &QuinIndex, s: &str, local: &str) -> Option<f64> {
+    first_text(index, s, local)
+        .and_then(|v| v.parse::<f64>().ok())
+        .filter(|n| n.is_finite())
+}
+
+fn first_i64(index: &QuinIndex, s: &str, local: &str) -> Option<i64> {
+    first_text(index, s, local).and_then(|v| v.parse::<i64>().ok())
 }
 
 fn regime_from_str(s: &str) -> Option<ScaleRegime> {

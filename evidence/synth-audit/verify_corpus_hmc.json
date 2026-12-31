@@ -1,0 +1,31 @@
+{
+  "schema": "synth.audit-receipt/v1",
+  "name": "verify_corpus_hmc",
+  "generated_at": "2026-12-30T14:11:17.6229504Z",
+  "human_review_status": "PENDING_HUMAN_REVIEW",
+  "passed": false,
+  "assertions_passed": 0,
+  "steps": [
+    {
+      "index": 0,
+      "capability": "audit.preflight.hygiene",
+      "passed": false,
+      "detail": {
+        "category": "audit.preflight.hygiene",
+        "message": "hygiene check failed for '\\\\?\\C:\\github\\eco-intent': 531 findings",
+        "owning_hint": "world-host / application runtime",
+        "phase": "runtime",
+        "url": null
+      }
+    }
+  ],
+  "soft_checks": [],
+  "result": null,
+  "structured_failure": {
+    "phase": "runtime",
+    "category": "audit.preflight.hygiene",
+    "message": "hygiene check failed for '\\\\?\\C:\\github\\eco-intent': 531 findings",
+    "url": null,
+    "owning_hint": "world-host / application runtime"
+  }
+}

@@ -8,9 +8,11 @@ use serde::{Deserialize, Serialize};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
-pub(super) const CATCHMENT_ORIGIN_LAT_DEG: f64 = -35.29;
-pub(super) const CATCHMENT_ORIGIN_LON_DEG: f64 = 149.07;
-pub(super) const CATCHMENT_ORIGIN_ALT_M: f64 = 541.0;
+/// Neutral unloaded origin defaults; real WGS84 coordinates come from mounted cartridge data
+/// (`set_cartridge_origin_wgs84`, e.g. `data/ewm/cartridges/cotter-datum.q42.yaml`).
+pub(super) const CATCHMENT_ORIGIN_LAT_DEG: f64 = 0.0;
+pub(super) const CATCHMENT_ORIGIN_LON_DEG: f64 = 0.0;
+pub(super) const CATCHMENT_ORIGIN_ALT_M: f64 = 0.0;
 
 pub(super) const EXPLORER_TIM_SUBJECT_ID: &str = "explorer-tim";
 pub(super) const EXPLORER_TIM_SUBJECT_LABEL: &str = "Tim · Homo sapiens (Adult Male XY)";
@@ -18,41 +20,21 @@ pub(super) const EXPLORER_TIM_SUBJECT_LABEL: &str = "Tim · Homo sapiens (Adult 
 /// (zero hardcoded GitHub raw hostnames; `MEDIUM #4`).
 pub(super) const HUMANCENTRICHEALTH_RAW_BASE: &str = "/humancentrichealth";
 
-/// Sealed SHA-256 digests from `data/ewm/cartridges/clinical-anatomy.cartridge.q42.yaml`.
-const CLINICAL_ANATOMY_PINNED_DIGESTS: &[(&str, &str)] = &[
-    ("humancentrichealth-adult-male-hero", "d01aa03b91473b51739324490a5b209c1fd113fd88f7952abbb350591b5854aa"),
-    ("humancentrichealth-organ-heart", "9175947bdb3225feed5e6d98f23d86599da5f4edac119020a0ee1f979157be22"),
-    ("humancentrichealth-organ-brain", "b8ffbffc4f5c1d9ed4399a2d143654a958f619a6831b8e22fadecc1f15f13922"),
-    ("humancentrichealth-organ-lung-left", "89eb975df22fa552335839f9ae3cb5bd4efdb6332af21024400f584ddc1b3cb4"),
-    ("humancentrichealth-organ-lung-right", "b5cdc1c4851710518c8083ca17a576bae3524bdf9cad4ae58d260d50b23c69ad"),
-    ("humancentrichealth-organ-resp-lungs", "7fdc7207d309125e389d2ea779a95e7c40c9ce2427a4be8a62261860e80472ab"),
-    ("humancentrichealth-organ-liver", "cb09a15af91710df15a72d3c2fed2c47dbdac13c51c5d5a2c8e837ccacc5ab58"),
-    ("humancentrichealth-organ-kidney-left", "27b1b62aa0d20351aa7af0117eb89f14e7968fdb1f7c1cb13c7353b1cdc13df5"),
-    ("humancentrichealth-organ-kidney-right", "b5150f407e9d78fc427b282ae9c6af25d52c53b23c948987ea1112b9738a8080"),
-    ("humancentrichealth-organ-uro-kidney", "536a8b92ed49c385de2feb0a1befa07b9d5833d599e733d0a23c3da5f3b1a061"),
-    ("humancentrichealth-organ-spine", "10fb8d158312f506571e8f1220c37d4094781f72b5ee2f7aaa2f8a78b583d9f4"),
-    ("humancentrichealth-organ-ribcage", "6cf931d94375e44f7cf33792a541ea988d0eece3bcc8d1fe7fdbb3c3e557c995"),
-    ("humancentrichealth-organ-pelvis", "3f7913f4a25bcd6632f73f51357238c6440401f09c0cfa32aca1b22aeceefd1b"),
-];
-
 thread_local! {
     static CARTRIDGE_PIN_MAP: RefCell<BTreeMap<String, String>> = const { RefCell::new(BTreeMap::new()) };
     static CARTRIDGE_ORIGIN_WGS84: RefCell<Option<[f64; 3]>> = const { RefCell::new(None) };
 }
 
-#[allow(dead_code)]
 pub(crate) fn set_cartridge_pin_map(pins: BTreeMap<String, String>) {
     CARTRIDGE_PIN_MAP.with(|m| {
         *m.borrow_mut() = pins.into_iter().map(|(k, v)| (k, v.trim().to_ascii_lowercase())).collect();
     });
 }
 
-#[allow(dead_code)]
 pub(crate) fn clear_cartridge_pin_map() {
     CARTRIDGE_PIN_MAP.with(|m| m.borrow_mut().clear());
 }
 
-#[allow(dead_code)]
 pub(crate) fn set_cartridge_origin_wgs84(origin: Option<[f64; 3]>) {
     CARTRIDGE_ORIGIN_WGS84.with(|o| *o.borrow_mut() = origin);
 }
@@ -69,6 +51,7 @@ pub(crate) fn catchment_origin_wgs84() -> (f64, f64, f64) {
 }
 
 /// Fail-closed typed [`VerifiedSha256`] lookup for clinical organ `.10d` assets.
+/// Driven solely by mounted cartridge pins (`set_cartridge_pin_map`) and in-repo manifest digests.
 pub(crate) fn clinical_expected_verified_sha256(asset_id: &str) -> Option<VerifiedSha256> {
     let from_cartridge = CARTRIDGE_PIN_MAP
         .with(|m| m.borrow().get(asset_id).cloned())
@@ -76,13 +59,7 @@ pub(crate) fn clinical_expected_verified_sha256(asset_id: &str) -> Option<Verifi
     if from_cartridge.is_some() {
         return from_cartridge;
     }
-    if let Some(d) = crate::runtime::federation::resolve_in_repo_manifest_digest(asset_id, "") {
-        return Some(d);
-    }
-    CLINICAL_ANATOMY_PINNED_DIGESTS
-        .iter()
-        .find(|&&(id, _)| id == asset_id)
-        .and_then(|&(_, hex)| VerifiedSha256::from_hex(hex).ok())
+    crate::runtime::federation::resolve_in_repo_manifest_digest(asset_id, "")
 }
 
 pub(crate) fn clinical_expected_sha256(asset_id: &str) -> String {
@@ -365,8 +342,16 @@ mod peel_tests {
 
     #[test]
     fn five_scale_anatomy_and_verified_clinical_pins_fail_closed() {
+        let mut pins = BTreeMap::new();
+        pins.insert(
+            "humancentrichealth-organ-heart".to_string(),
+            "9175947bdb3225feed5e6d98f23d86599da5f4edac119020a0ee1f979157be22".to_string(),
+        );
+        set_cartridge_pin_map(pins);
         assert!(clinical_expected_verified_sha256("humancentrichealth-organ-heart").is_some());
         assert!(clinical_expected_verified_sha256("humancentrichealth-unknown-organ").is_none());
+        clear_cartridge_pin_map();
+        assert!(clinical_expected_verified_sha256("humancentrichealth-organ-heart").is_none());
         let regimes = vec![
             PathologyRegime::AdiposeHypertrophy { v_cell_pl: 420.0, rho_cell_per_mm3: 1850.0, retinacula_cutis_septa: true },
             PathologyRegime::DisplaceOnlyCyst { mode: "displace_only".into(), radius_mm: 8.0, phi_cavity_m: -0.02 },

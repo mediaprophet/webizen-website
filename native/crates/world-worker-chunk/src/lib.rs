@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 pub mod decode;
+pub mod ranged;
 
 #[cfg(test)]
 mod tests;
@@ -18,6 +19,7 @@ pub use decode::{
     MaterialSummary, MeshSummary, SectionSummary, TenDInspection, WorkerChunkInfo,
     FIELD_KIND_HOLOGRAPHIC_PHASE_SPACE, MAGIC_10D, MAGIC_HOLO, MAGIC_KTX2, MAGIC_MID2, MAGIC_QBDL,
 };
+pub use ranged::{verify_and_inspect_ranged_slice_impl, RangedSliceInspection};
 
 #[cfg(target_arch = "wasm32")]
 mod wasm_api {
@@ -47,6 +49,26 @@ mod wasm_api {
         to_js_value(&res)
     }
 
+    /// Verify SHA-256 fail-closed and validate bounds & header invariants for an HTTP `206` ranged slice.
+    #[wasm_bindgen]
+    pub fn verify_and_inspect_ranged_slice(
+        slice: &[u8],
+        expected_sha256: &str,
+        range_start: u64,
+        range_end: u64,
+        total_length: u64,
+    ) -> Result<JsValue, JsValue> {
+        let res = super::ranged::verify_and_inspect_ranged_slice_impl(
+            slice,
+            expected_sha256,
+            range_start,
+            range_end,
+            total_length,
+        )
+        .map_err(|e| JsValue::from_str(&e))?;
+        to_js_value(&res)
+    }
+
     /// Inspect a KTX 2.0 header, supercompression scheme, and mip level index.
     #[wasm_bindgen]
     pub fn inspect_ktx2(raw: &[u8]) -> Result<JsValue, JsValue> {
@@ -63,5 +85,6 @@ mod wasm_api {
 
 #[cfg(target_arch = "wasm32")]
 pub use wasm_api::{
-    inspect_ktx2, verify_and_inspect_10d, verify_and_inspect_hmc, worker_chunk_info,
+    inspect_ktx2, verify_and_inspect_10d, verify_and_inspect_hmc,
+    verify_and_inspect_ranged_slice, worker_chunk_info,
 };

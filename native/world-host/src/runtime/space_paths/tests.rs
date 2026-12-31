@@ -1,11 +1,14 @@
-//! Unit tests for charted USRI paths, FlyGlide climb guidance, and Q42 index loading.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Unit tests for charted USRI paths, FlyGlide climb guidance, split-precision
+//! `OcsGalacticPose64` route arcs, and Q42 index loading.
 
 use super::*;
 use crate::runtime::knowledge::{QuinIndex, REL};
 use crate::runtime::locomotion::{LocomotionCore, MovementMode};
-use crate::runtime::ocs_frames::{OcsFrameNode, OcsFrameTree, ScaleRegime, WorldPos64};
+use crate::runtime::ocs_frames::{
+    FloatingOrigin, OcsFrameNode, OcsFrameTree, OcsGalacticPose64, ScaleRegime, WorldPos64,
+    AU_M, DEFAULT_POSE_CELL_SIZE_M, HELIOCENTRIC_TO_GALACTIC_M, KILOPARSEC_M, PARSEC_M,
+};
 use std::collections::BTreeMap;
 
 fn wp(
@@ -28,6 +31,7 @@ fn wp(
         altitude_m,
         card_token: card.into(),
         enu,
+        galactic_pose: None,
     }
 }
 
@@ -75,8 +79,8 @@ fn sample_paths() -> Vec<ChartedPath> {
     let starman = wp(
         "wp-starman",
         3,
-        "did:q42:cosmos:starman-roadster",
-        "urn:omni:v1:physical:observable:standard:sol:starman-roadster",
+        "did:q42:cosmos:orbital-roadster-exhibit",
+        "urn:omni:v1:physical:observable:standard:sol:orbital-roadster-exhibit",
         ScaleRegime::HeliocentricIcrf,
         1_000.0,
         "Starman",
@@ -254,11 +258,12 @@ fn six_charted_paths_load_in_index_order_and_resolve_planets() {
         regime: ScaleRegime::HeliocentricIcrf,
         parent_id: Some("did:q42:cosmos:sun".into()),
         origin_world: WorldPos64::new(-5.0e11, 6.0e11, 1.0e10),
+        pose_galactic: None,
         velocity_m_s: None,
         geodetic_deg: None,
         radius_m: 69_911_000.0,
         min_altitude_m: 1.0e7,
-        max_altitude_m: 1.0e12,
+        max_altitude_m: HELIOCENTRIC_TO_GALACTIC_M,
     });
     tree.add_node(OcsFrameNode {
         id: "did:q42:cosmos:saturn".into(),
@@ -267,11 +272,12 @@ fn six_charted_paths_load_in_index_order_and_resolve_planets() {
         regime: ScaleRegime::HeliocentricIcrf,
         parent_id: Some("did:q42:cosmos:sun".into()),
         origin_world: WorldPos64::new(1.3e12, 4.0e11, -2.0e11),
+        pose_galactic: None,
         velocity_m_s: None,
         geodetic_deg: None,
         radius_m: 58_232_000.0,
         min_altitude_m: 1.0e7,
-        max_altitude_m: 1.0e12,
+        max_altitude_m: HELIOCENTRIC_TO_GALACTIC_M,
     });
 
     let mut idx: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
@@ -283,7 +289,7 @@ fn six_charted_paths_load_in_index_order_and_resolve_planets() {
     let routes = [
         ("camp-to-moon", 0, "did:q42:cosmos:moon", "urn:omni:v1:physical:observable:standard:moon:icrf", "Moon", 100_000.0),
         ("camp-to-sun", 1, "did:q42:cosmos:sun", "urn:omni:v1:physical:observable:standard:sun:icrf", "Sun", 20_000_000.0),
-        ("camp-to-starman", 2, "did:q42:cosmos:starman-roadster", "urn:omni:v1:physical:observable:standard:sol:starman-roadster", "Starman", 1_000.0),
+        ("camp-to-orbital-roadster", 2, "did:q42:cosmos:orbital-roadster-exhibit", "urn:omni:v1:physical:observable:standard:sol:orbital-roadster-exhibit", "Orbital Roadster", 1_000.0),
         ("camp-to-mars", 3, "did:q42:cosmos:mars", "urn:omni:v1:physical:observable:standard:mars:icrf", "Mars", 15_000_000.0),
         ("camp-to-jupiter", 4, "did:q42:cosmos:jupiter", "urn:omni:v1:physical:observable:standard:jupiter:icrf", "Jupiter", 80_000_000.0),
         ("camp-to-saturn", 5, "did:q42:cosmos:saturn", "urn:omni:v1:physical:observable:standard:saturn:icrf", "Saturn", 90_000_000.0),
@@ -338,4 +344,79 @@ fn six_charted_paths_load_in_index_order_and_resolve_planets() {
         let target = waypoint_target(dest, &tree, [0.0, 12_500_000.0, 0.0]).unwrap();
         assert!(target.iter().all(|v| v.is_finite()));
     }
+}
+
+#[test]
+fn route_arcs_and_step_flyglide_operate_in_split_galactic_pose64() {
+    let start = OcsGalacticPose64::from_local_enu_m([0.01, 4.5, -0.02], 0.0);
+    let alpha_cen_cells = (1.34 * PARSEC_M / DEFAULT_POSE_CELL_SIZE_M).round() as i64;
+    let sgr_a_cells = (8.178 * KILOPARSEC_M / DEFAULT_POSE_CELL_SIZE_M).round() as i64;
+    let targets = [
+        ("38.2 km", OcsGalacticPose64::from_local_enu_m([12.0, 38_200.0, -4.0], 10.0)),
+        ("1 AU", OcsGalacticPose64::from_local_enu_m([AU_M, 0.0, 0.0], 100.0)),
+        ("Alpha Cen", OcsGalacticPose64::from_split([alpha_cen_cells, 0, 0], [0.25, -0.5, 0.75], 200.0)),
+        ("Sgr A*", OcsGalacticPose64::from_split([sgr_a_cells, 1, -1], [-0.125, 0.25, 0.5], 300.0)),
+    ];
+    for (label, end) in targets {
+        let arc = sample_route_arc_poses(&start, &end, 4);
+        assert_eq!(arc.len(), 5, "{label}");
+        assert!(arc[0].distance_to_m(&start) < 1.0e-6, "{label} start");
+        assert!(arc[4].distance_to_m(&end) < 1.0e-6, "{label} end");
+        let expected_mid = start.lerp_split(&end, 0.5);
+        assert!(arc[2].distance_to_m(&expected_mid) < 1.0e-6, "{label} mid");
+    }
+
+    let mut tree = OcsFrameTree::default_webizen_cosmos();
+    let dest_pose = OcsGalacticPose64::from_split([sgr_a_cells, 0, 0], [10.0, 20.0, 30.0], 0.0);
+    tree.add_node(OcsFrameNode {
+        id: "did:q42:cosmos:sgr-a".into(),
+        label: "Sagittarius A*".into(),
+        usri: "urn:omni:v1:physical:observable:standard:milky-way:sgr-a".into(),
+        regime: ScaleRegime::GalacticCosmos,
+        parent_id: Some("did:q42:cosmos:milky-way".into()),
+        origin_world: WorldPos64::zero(),
+        pose_galactic: Some(dest_pose),
+        velocity_m_s: None,
+        geodetic_deg: None,
+        radius_m: 1.2e10,
+        min_altitude_m: HELIOCENTRIC_TO_GALACTIC_M,
+        max_altitude_m: f64::INFINITY,
+    });
+    let mut path_wp = wp(
+        "wp-sgr",
+        1,
+        "did:q42:cosmos:sgr-a",
+        "urn:omni:v1:physical:observable:standard:milky-way:sgr-a",
+        ScaleRegime::GalacticCosmos,
+        1.2e10,
+        "SgrA*",
+        None,
+    );
+    path_wp.galactic_pose = Some(dest_pose);
+    let resolved = waypoint_target_pose(&path_wp, &tree, &start).expect("resolved split pose");
+    assert!(resolved.distance_to_m(&dest_pose) < 1.0e-6);
+
+    let mut player = PathPlayer::from_paths(vec![ChartedPath {
+        id: "camp-to-sgr-a".into(),
+        label: "Camp to Sgr A*".into(),
+        copilot_line: "Charted in split Galactic coordinates.".into(),
+        waypoints: vec![
+            wp("wp-0", 0, "canberra-public-reference", "urn:omni:v1:physical:observable:standard:earth:wgs84", ScaleRegime::LocalEnu, 4.5, "camp", Some([0.0, 4.5, 0.0])),
+            path_wp,
+        ],
+    }])
+    .unwrap();
+    player.select("camp-to-sgr-a").unwrap();
+    let mut core = fly_at([0.0, 4.5, 0.0]);
+    let mut origin = FloatingOrigin::for_enu([0.0, 0.0], 512.0);
+    origin.pose = start;
+    origin.anchor_pose = OcsGalacticPose64::zero();
+    assert!(player.step_flyglide_pose(&mut core, &mut origin, &tree, 0.05));
+    assert_eq!(player.waypoint_index(), 1);
+    assert!(player.step_flyglide_pose(&mut core, &mut origin, &tree, 0.05));
+    let expected_rel = origin.pose.relative_to_m(&origin.anchor_pose);
+    for axis in 0..3 {
+        assert!((core.pos[axis] - expected_rel[axis]).abs() < 1.0e-6);
+    }
+    assert!(origin.pose.distance_to_m(&start) > 0.1, "must advance toward Sgr A* via lerp_split");
 }

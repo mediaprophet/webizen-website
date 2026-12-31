@@ -28,4 +28,8 @@ serde_json = "1"
 sha2 = "0.10"
 
 [patch."https://github.com/mediaprophet/vibe-script.git"]
-vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac" }
+vibescript-abi = { path = "../../../qualiaDB/crates/vibescript-abi" }
+
+[patch."https://github.com/mediaprophet/qualiaDB.git"]
+qualia-core-db = { path = "../../../qualiaDB/crates/qualia-core-db" }
+qualia-geospatial = { path = "../../../qualiaDB/crates/qualia-geospatial" }

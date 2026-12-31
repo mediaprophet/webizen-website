@@ -3,6 +3,7 @@
  * Webizen Open-World — Independent Dual-Backend (WebGPU + WebGL2) End-to-End QA Gate (OW-14 / GATE-05)
  */
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -28,6 +29,107 @@ const SITE_DIR = fs.existsSync(path.join(REPO_ROOT, "_site", "index.html"))
 const EVIDENCE_DIR = path.join(REPO_ROOT, "evidence", "open-world");
 const CHROME_PATH = resolveChromeExecutable();
 const DRIVE_DIFF_RATIO_THRESHOLD = 0.005;
+const MIN_HARDWARE_FPS = 60;
+const GATE_WAVE0 = process.argv.includes("--gate-wave0");
+const STRICT_MODE = !GATE_WAVE0;
+const SOFTWARE_ADAPTER_RE = /swiftshader|llvmpipe|softpipe|subzero/i;
+
+function computeWasmSha256(wasmPath) {
+  if (!fs.existsSync(wasmPath)) {
+    throw new Error(`Missing WASM artifact: ${wasmPath}`);
+  }
+  return crypto.createHash("sha256").update(fs.readFileSync(wasmPath)).digest("hex");
+}
+
+function scanCartridgesForRawGithub() {
+  const dir = path.join(REPO_ROOT, "data", "ewm", "cartridges");
+  if (!fs.existsSync(dir)) return [];
+  const hits = [];
+  for (const name of fs.readdirSync(dir)) {
+    if (!name.endsWith(".yaml")) continue;
+    const txt = fs.readFileSync(path.join(dir, name), "utf8");
+    const count = (txt.match(/raw\.githubusercontent\.com/g) || []).length;
+    if (count > 0) hits.push({ file: `data/ewm/cartridges/${name}`, count });
+  }
+  return hits;
+}
+
+function recordWaveCheck(waveResults, name, passed, detail) {
+  waveResults.push({ check: name, passed: Boolean(passed), detail });
+  if (!passed && GATE_WAVE0) {
+    console.error(`[WAVE0-OPEN-FAILURE] ${name}: ${detail}`);
+  }
+}
+
+async function probeHardwareAndMetrics(page) {
+  return page.evaluate(async () => {
+    let webglRenderer = "";
+    try {
+      const tmp = document.createElement("canvas");
+      const gl = tmp.getContext("webgl2");
+      if (gl) {
+        const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+        webglRenderer = dbg
+          ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "")
+          : String(gl.getParameter(gl.RENDERER) || "");
+      }
+    } catch {
+      webglRenderer = "";
+    }
+    let webgpuAdapter = "";
+    try {
+      if (navigator.gpu) {
+        const ad = await navigator.gpu.requestAdapter();
+        const info = ad?.info || null;
+        if (info) {
+          webgpuAdapter = [info.vendor, info.architecture, info.device, info.description]
+            .filter(Boolean)
+            .join(" ");
+        }
+      }
+    } catch {
+      webgpuAdapter = "";
+    }
+    const w = window.__webizenNativeWorld || {};
+    const reported = String(w.gpu_adapter || w.adapter || w.graphics_initialisation?.adapter || "");
+    const times = [];
+    let last = null;
+    await new Promise((resolve) => {
+      function step(now) {
+        if (last !== null) times.push(now - last);
+        last = now;
+        if (times.length >= 24) resolve();
+        else requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+    const avgMs = times.reduce((a, b) => a + b, 0) / Math.max(1, times.length);
+    const rig =
+      typeof window.__webizenGetRiggingTelemetry === "function"
+        ? window.__webizenGetRiggingTelemetry()
+        : null;
+    return {
+      adapterString: [reported, webgpuAdapter, webglRenderer].filter(Boolean).join(" | "),
+      fps_avg: Number((1000 / Math.max(0.1, avgMs)).toFixed(1)),
+      cooked_10d_meshes: Number(
+        w.upload?.cooked_10d_meshes ?? w.cooked_10d_meshes ?? w.scene?.cooked_10d_meshes ?? 0
+      ),
+      palette_uploads: Number(rig?.palette_uploads ?? w.palette_uploads ?? w.scene?.palette_uploads ?? 0),
+      m64_cells: Number(
+        w.m64_cells ?? w.upload?.m64_cells ?? w.scene?.m64_cells ?? w.ewm_catchment?.m64_cells ?? 0
+      ),
+      bone_stretch: Number(
+        rig?.max_bone_stretch ?? rig?.bone_length_stretch ?? w.max_bone_stretch ?? 0
+      ),
+      field_guide_count: Number(
+        window.__webizenFieldGuide?.entries?.length ??
+          w.field_guide?.count ??
+          w.species_catalog_count ??
+          0
+      ),
+    };
+  });
+}
 
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 
@@ -112,8 +214,13 @@ async function runUnmodifiedBootGate(browser, origin, requestedBackend = "webgl2
       radarMounted: Boolean(document.getElementById("webizen-hud-radar-root")),
       touchMounted: Boolean(document.getElementById("webizen-touch-controls-root")),
     }));
+    const passed =
+      mon.consoleErrors.length === 0 &&
+      mon.pageErrors.length === 0 &&
+      mon.httpErrors.length === 0 &&
+      mon.externalRequests.length === 0;
     return {
-      passed: true,
+      passed,
       requested_backend: requestedBackend,
       dclMs,
       alive,
@@ -253,6 +360,10 @@ async function runProfile1Desktop(browser, origin, requestedBackend = "webgl2") 
 
     // Press F to enter drive mode, capture before-drive PNG, hold W to drive, and verify pixel displacement
     await page.locator("#native-world").click({ position: { x: 720, y: 450 } });
+    const camBeforeDrive = await page.evaluate(() => {
+      const c = window.__webizenNativeWorld?.camera;
+      return c ? { yaw: Number(c.yaw), pitch: Number(c.pitch), zoom: Number(c.zoom), target: Array.isArray(c.target) ? [...c.target] : null } : null;
+    });
     const beforeDriveBuf = await page.screenshot({ fullPage: false });
     const vehBefore = await page.evaluate(() =>
       window.__webizenVehicleState ? structuredClone(window.__webizenVehicleState) : null
@@ -269,6 +380,14 @@ async function runProfile1Desktop(browser, origin, requestedBackend = "webgl2") 
     const vehAfter = await page.evaluate(() =>
       window.__webizenVehicleState ? structuredClone(window.__webizenVehicleState) : null
     );
+    const driveModeSnapshot = await page.evaluate(() => {
+      const w = window.__webizenNativeWorld || {};
+      const c = w.camera;
+      return {
+        mode: w.movement_mode || w.mode || (document.getElementById("native-mode-drive")?.getAttribute("aria-pressed") === "true" ? "drive" : "unknown"),
+        camera: c ? { yaw: Number(c.yaw), pitch: Number(c.pitch), zoom: Number(c.zoom), target: Array.isArray(c.target) ? [...c.target] : null } : null,
+      };
+    });
 
     const distMoved =
       vehBefore && vehAfter && Number.isFinite(vehBefore.x) && Number.isFinite(vehAfter.x)
@@ -291,11 +410,23 @@ async function runProfile1Desktop(browser, origin, requestedBackend = "webgl2") 
       vehBefore,
       vehWhileDriving,
       vehAfter,
+      driveModeSnapshot,
       isDrivingNow,
       peakSpeedKmh: Math.round(peakSpeed * 100) / 100,
       distMovedM: Math.round(distMoved * 100) / 100,
       diff_ratio: driveDiffRatio,
     };
+    const camAfterDrive = driveModeSnapshot.camera;
+    const camDeltaTarget =
+      camBeforeDrive && camAfterDrive && Array.isArray(camBeforeDrive.target) && Array.isArray(camAfterDrive.target)
+        ? Math.hypot(
+            camAfterDrive.target[0] - camBeforeDrive.target[0],
+            camAfterDrive.target[1] - camBeforeDrive.target[1],
+            camAfterDrive.target[2] - camBeforeDrive.target[2]
+          )
+        : 0;
+    result.checks.driveStateModeIsDrive = driveModeSnapshot.mode === "drive";
+    result.checks.liveCameraTelemetryUpdated = Boolean(camBeforeDrive && camAfterDrive && camDeltaTarget > 1e-4);
     result.checks.driveModeAndMotion = Boolean(isDrivingNow && (peakSpeed > 0.1 || distMoved > 0.1));
     result.checks.drivePixelDisplacement = driveDiffRatio >= DRIVE_DIFF_RATIO_THRESHOLD;
     result.screenshots.push(shotName);
@@ -328,12 +459,8 @@ async function runProfile1Desktop(browser, origin, requestedBackend = "webgl2") 
         ).length,
       };
     });
-    const nonEwmExternalRequests = mon.externalRequests.filter(
-      (r) => !/\/intenteco\//i.test(r.url)
-    );
     result.mapCheck = {
       ...mapCheck,
-      nonEwmExternalRequestsCount: nonEwmExternalRequests.length,
       totalExternalRequestsAtMapOpen: mon.externalRequests.length,
     };
     result.checks.fullscreenMapAndLayers = Boolean(
@@ -342,7 +469,7 @@ async function runProfile1Desktop(browser, origin, requestedBackend = "webgl2") 
         mapCheck.placesCount >= 4 &&
         mapCheck.layersSlotMounted &&
         mapCheck.externalLayersEnabledOnBoot === 0 &&
-        nonEwmExternalRequests.length === 0
+        mon.externalRequests.length === 0
     );
 
     const ss02 = path.join(EVIDENCE_DIR, "02-desktop-fullscreen-map-layers.png");
@@ -543,39 +670,25 @@ async function runProfile1Desktop(browser, origin, requestedBackend = "webgl2") 
       return { meta, rows };
     });
 
-    // Tab 2: SHACL & Deontic Sandbox (explicitly check if native.css global `header` intercepts clicks!)
+    // Tab 2: SHACL & Deontic Sandbox (fail closed if native.css global `header` intercepts clicks)
     const shaclTab = page.locator('.ow-modal .ow-tab:has-text("SHACL")');
-    let modalHeaderInterceptedClick = false;
-    try {
-      await shaclTab.click({ timeout: 3000 });
-    } catch (clickErr) {
-      if (/intercepts pointer events/i.test(String(clickErr))) {
-        modalHeaderInterceptedClick = true;
-        await shaclTab.dispatchEvent("click");
-      } else {
-        throw clickErr;
-      }
-    }
-    result.checks.owModalHeaderDoesNotInterceptTabs = !modalHeaderInterceptedClick;
+    await shaclTab.click({ timeout: 3000 });
+    result.checks.owModalHeaderDoesNotInterceptTabs = true;
     await page.waitForTimeout(200);
-    await page.locator('.ow-modal button:has-text("Load Invalid Collapsed Graph")').click({ force: modalHeaderInterceptedClick });
+    await page.locator('.ow-modal button:has-text("Load Invalid Collapsed Graph")').click();
     await page.waitForTimeout(150);
     const shaclInvalidText = await page.locator(".ow-modal .ow-notice").textContent();
-    await page.locator('.ow-modal button:has-text("Load Valid Graph")').click({ force: modalHeaderInterceptedClick });
+    await page.locator('.ow-modal button:has-text("Load Valid Graph")').click();
     await page.waitForTimeout(150);
-    await page.locator('.ow-modal button:has-text("Emit Receipt")').click({ force: modalHeaderInterceptedClick });
+    await page.locator('.ow-modal button:has-text("Emit Receipt")').click();
     await page.waitForTimeout(200);
 
     // Tab 3: Solar & Thermal Twin
     const solarTab = page.locator('.ow-modal .ow-tab:has-text("Solar")');
-    if (modalHeaderInterceptedClick) {
-      await solarTab.dispatchEvent("click");
-    } else {
-      await solarTab.click();
-    }
+    await solarTab.click();
     await page.waitForTimeout(200);
     const solarText = await page.locator(".ow-modal .ow-notice").textContent();
-    await page.locator('.ow-modal button:has-text("Log Solar Twin Snapshot")').dispatchEvent("click");
+    await page.locator('.ow-modal button:has-text("Log Solar Twin Snapshot")').click();
     await page.waitForTimeout(200);
 
     // Close Workbench, press P -> switch to ecopunk-biosphere
@@ -587,11 +700,7 @@ async function runProfile1Desktop(browser, origin, requestedBackend = "webgl2") 
     const ecoBtn = page
       .locator(".ow-modal .ow-card", { hasText: "ecopunk-biosphere" })
       .locator("button");
-    if (modalHeaderInterceptedClick) {
-      await ecoBtn.dispatchEvent("click");
-    } else {
-      await ecoBtn.click();
-    }
+    await ecoBtn.click();
     await page.waitForTimeout(400);
 
     // Close modal, press B to open Binoculars/Scanner and log a species
@@ -675,6 +784,33 @@ async function runProfile1Desktop(browser, origin, requestedBackend = "webgl2") 
         result.packShowcaseJournalCheck.journalAfterReload.receiptsCount >= 2 &&
         result.packShowcaseJournalCheck.journalAfterReload.activePack === "ecopunk-biosphere"
     );
+
+    const gpuProbe = await probeHardwareAndMetrics(page);
+    result.gpuProbe = gpuProbe;
+    result.waveResults = [];
+    const hwOk = !SOFTWARE_ADAPTER_RE.test(gpuProbe.adapterString);
+    const fpsOk = gpuProbe.fps_avg >= MIN_HARDWARE_FPS;
+    const cookedOk = gpuProbe.cooked_10d_meshes > 0;
+    const paletteOk = gpuProbe.palette_uploads > 0;
+    const m64Ok = gpuProbe.m64_cells > 0;
+    const boneOk = gpuProbe.bone_stretch > 0 && gpuProbe.bone_stretch <= 1.15;
+    const guideOk = gpuProbe.field_guide_count > 0;
+    recordWaveCheck(result.waveResults, `${requestedBackend}:hardware_adapter`, hwOk, `adapter=${gpuProbe.adapterString || "unknown"}`);
+    recordWaveCheck(result.waveResults, `${requestedBackend}:fps_60`, fpsOk, `fps_avg=${gpuProbe.fps_avg} < ${MIN_HARDWARE_FPS}`);
+    recordWaveCheck(result.waveResults, `${requestedBackend}:cooked_10d_meshes`, cookedOk, `cooked_10d_meshes=${gpuProbe.cooked_10d_meshes}`);
+    recordWaveCheck(result.waveResults, `${requestedBackend}:palette_uploads`, paletteOk, `palette_uploads=${gpuProbe.palette_uploads}`);
+    recordWaveCheck(result.waveResults, `${requestedBackend}:m64_cells`, m64Ok, `m64_cells=${gpuProbe.m64_cells}`);
+    recordWaveCheck(result.waveResults, `${requestedBackend}:bone_stretch`, boneOk, `bone_stretch=${gpuProbe.bone_stretch}`);
+    recordWaveCheck(result.waveResults, `${requestedBackend}:field_guide_populated`, guideOk, `field_guide_count=${gpuProbe.field_guide_count}`);
+    if (STRICT_MODE) {
+      result.checks.hardwareGpuAdapter = hwOk;
+      result.checks.fpsAtLeast60 = fpsOk;
+      result.checks.cooked10dMeshesPositive = cookedOk;
+      result.checks.paletteUploadsPositive = paletteOk;
+      result.checks.m64CellsPositive = m64Ok;
+      result.checks.boneStretchWithin115 = boneOk;
+      result.checks.fieldGuidePopulated = guideOk;
+    }
 
     result.checks.zeroConsoleErrors = mon.consoleErrors.length === 0;
     result.checks.zeroPageErrors = mon.pageErrors.length === 0;
@@ -845,12 +981,48 @@ async function runProfile3Mobile(browser, origin, requestedBackend = "webgl2") {
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0 ? r.toJSON() : null;
       };
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const scale = 2;
+      const gw = Math.ceil(vw / scale);
+      const gh = Math.ceil(vh / scale);
+      const grid = new Uint8Array(gw * gh);
+      const chromeSelectors = [
+        "#native-mode-bar",
+        "#native-explore-dock",
+        "#webizen-explorer-bar",
+        "#webizen-hud-radar-root",
+        "#webizen-civics-launcher",
+        "#ow-dock",
+        '#webizen-touch-controls-root [data-role="walk-pad"]',
+        "#webizen-touch-controls-root .wtouch-action-bar",
+        "#native-world-status",
+        ".native-pill",
+      ];
+      for (const sel of chromeSelectors) {
+        for (const el of document.querySelectorAll(sel)) {
+          const r = getRect(el);
+          if (!r) continue;
+          const x0 = Math.max(0, Math.floor(r.left / scale));
+          const y0 = Math.max(0, Math.floor(r.top / scale));
+          const x1 = Math.min(gw, Math.ceil(r.right / scale));
+          const y1 = Math.min(gh, Math.ceil(r.bottom / scale));
+          for (let y = y0; y < y1; y++) {
+            const row = y * gw;
+            for (let x = x0; x < x1; x++) grid[row + x] = 1;
+          }
+        }
+      }
+      let covered = 0;
+      for (let i = 0; i < grid.length; i++) covered += grid[i];
       return {
         touchActiveClass: document.documentElement.classList.contains("webizen-touch-active"),
         coarsePointerMatch: window.matchMedia("(pointer: coarse)").matches,
         scrollWidth: document.documentElement.scrollWidth,
-        innerWidth: window.innerWidth,
-        horizontalOverflowPx: Math.max(0, document.documentElement.scrollWidth - window.innerWidth),
+        innerWidth: vw,
+        innerHeight: vh,
+        horizontalOverflowPx: Math.max(0, document.documentElement.scrollWidth - vw),
+        hudChromeAreaRatio: Number((covered / grid.length).toFixed(4)),
         rects: {
           radar: getRect(radar),
           walkPad: getRect(walkPad),
@@ -902,6 +1074,17 @@ async function runProfile3Mobile(browser, origin, requestedBackend = "webgl2") {
     );
     result.checks.noRadarTouchOverlap = !overlapRadarWalkPad && !overlapRadarActionBar;
     result.checks.zeroHorizontalOverflow = layoutMetrics.horizontalOverflowPx <= 1;
+    result.waveResults = [];
+    const chromeOk = layoutMetrics.hudChromeAreaRatio < 0.25;
+    recordWaveCheck(
+      result.waveResults,
+      `mobile:${requestedBackend}:hud_chrome_lt_25pct`,
+      chromeOk,
+      `hudChromeAreaRatio=${layoutMetrics.hudChromeAreaRatio}`
+    );
+    if (STRICT_MODE) {
+      result.checks.mobileHudChromeLt25Pct = chromeOk;
+    }
     result.checks.touchMapButtonOpensMap = mapOpenOnTouch;
     result.checks.zeroHttpErrors = mon.httpErrors.length === 0;
     result.checks.zeroConsoleErrors = mon.consoleErrors.length === 0;
@@ -979,6 +1162,15 @@ async function main() {
 
   const wasmPath = path.join(SITE_DIR, "pkg", "native-world", "webizen_world_bg.wasm");
   const wasmStat = fs.existsSync(wasmPath) ? fs.statSync(wasmPath) : null;
+  const wasm_sha256 = computeWasmSha256(wasmPath);
+  const rawGithubCartridgeHits = scanCartridgesForRawGithub();
+  const rootWaveResults = [];
+  recordWaveCheck(
+    rootWaveResults,
+    "cartridges:zero_raw_githubusercontent",
+    rawGithubCartridgeHits.length === 0,
+    `hits=${JSON.stringify(rawGithubCartridgeHits)}`
+  );
 
   let unmodifiedBootGate = null;
   let serverPort = 0;
@@ -1041,16 +1233,31 @@ async function main() {
   });
 
   const allProfilesPassed = Object.values(profiles).every((p) => p.passed);
-  const overallUnmodifiedGatePassed = Boolean(unmodifiedBootGate?.passed && allProfilesPassed);
+  const strictCartridgeOk = rawGithubCartridgeHits.length === 0;
+  const overallUnmodifiedGatePassed = Boolean(
+    unmodifiedBootGate?.passed && allProfilesPassed && (!STRICT_MODE || strictCartridgeOk)
+  );
   const assertionsPassed = Object.values(profiles).reduce(
     (acc, p) => acc + Object.values(p.checks || {}).filter(Boolean).length,
     0
   );
+  const wave_failures = [
+    ...rootWaveResults.filter((r) => !r.passed),
+    ...Object.values(profiles).flatMap((p) => (p?.waveResults || []).filter((r) => !r.passed)),
+  ];
 
   const summary = {
     schema: "webizen.open-world.qa-gate/v1",
     started_at: startedAt,
     completed_at: new Date().toISOString(),
+    art_approval: "PENDING_HUMAN_REVIEW",
+    wasm_sha256,
+    gate_wave0_mode: GATE_WAVE0,
+    strict_mode: STRICT_MODE,
+    min_hardware_fps: MIN_HARDWARE_FPS,
+    raw_github_cartridge_hits: rawGithubCartridgeHits,
+    wave_checks: rootWaveResults,
+    wave_failures,
     server_port: serverPort,
     assertions_passed: assertionsPassed,
     wasm_artifact: wasmStat
@@ -1058,6 +1265,7 @@ async function main() {
           path: "site/pkg/native-world/webizen_world_bg.wasm",
           bytes: wasmStat.size,
           mtime_iso: wasmStat.mtime.toISOString(),
+          sha256: wasm_sha256,
         }
       : null,
     content_validator: contentCheck,

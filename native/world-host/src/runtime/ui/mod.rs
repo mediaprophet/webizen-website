@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! World-host native HUD, drawers, controls, telemetry, and DOM bridge.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 mod anatomy_drawer;
 mod cartridge_deck_ui;
@@ -41,6 +40,9 @@ pub(crate) use events_sky::{
 };
 pub(super) use events_sky::{apply_time_of_day, apply_time_of_day_utc, parse_utc_query_param};
 pub(super) use mode_bar::sync_mode_ui;
+pub(crate) use radial_orb::{
+    close_radial_orb, is_radial_orb_open, mark_orb_dismissed, was_orb_just_dismissed,
+};
 pub(super) use state::{
     button, is_clean_view, set_text_if_present, toggle_clean_view,
 };

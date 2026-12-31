@@ -1,15 +1,12 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Dynamic Open-World Runtime: Runtime `.hmc` (QBDL) & `.10d` Asset Admission,
 //! Native `.q42` RDF/Logic Decoding, `.vibe` VibeScript (`PoetSnapshot`) Pack Execution,
 //! and Consented Social-Graph Multi-World Contributions (`OW-15`–`OW-18`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
 //! Zero hardcoded stories, vehicles, or missions live in this module. All narratives,
 //! jobs, missions, tasks, budgets, and multi-participant world contributions are loaded
 //! dynamically from `.q42`, `.vibe`, `.10d`, and `.hmc` containers with cryptographic
 //! SHA-256 verification, per-contributor resource caps, and paraconsistent proposal retention.
-
-#![allow(dead_code)]
 
 pub(crate) mod cdn;
 mod contribution;

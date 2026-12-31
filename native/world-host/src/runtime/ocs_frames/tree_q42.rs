@@ -1,8 +1,7 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Admitted Q42 `QuinIndex` merge into [`OcsFrameTree`].
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use super::origin::{ScaleRegime, WorldPos64};
+use super::origin::{OcsGalacticPose64, ScaleRegime, WorldPos64, PARSEC_M};
 use super::tree::{OcsFrameNode, OcsFrameTree};
 use crate::runtime::knowledge::QuinIndex;
 
@@ -75,6 +74,31 @@ impl OcsFrameTree {
                 (Some(lat), Some(lon), Some(alt)) => Some([lat, lon, alt]),
                 _ => None,
             };
+            let pose_galactic = match (
+                quin_i64(index, &subj, &format!("{OCS_NS}galCellX")),
+                quin_i64(index, &subj, &format!("{OCS_NS}galCellY")),
+                quin_i64(index, &subj, &format!("{OCS_NS}galCellZ")),
+            ) {
+                (Some(cx), Some(cy), Some(cz)) => {
+                    let rx = quin_f64(index, &subj, &format!("{OCS_NS}galResX_m")).unwrap_or(0.0);
+                    let ry = quin_f64(index, &subj, &format!("{OCS_NS}galResY_m")).unwrap_or(0.0);
+                    let rz = quin_f64(index, &subj, &format!("{OCS_NS}galResZ_m")).unwrap_or(0.0);
+                    Some(OcsGalacticPose64::from_split([cx, cy, cz], [rx, ry, rz], 0.0))
+                }
+                _ => match (
+                    quin_f64(index, &subj, &format!("{OCS_NS}hygX_pc")),
+                    quin_f64(index, &subj, &format!("{OCS_NS}hygY_pc")),
+                    quin_f64(index, &subj, &format!("{OCS_NS}hygZ_pc")),
+                ) {
+                    (Some(x_pc), Some(y_pc), Some(z_pc)) => {
+                        Some(OcsGalacticPose64::from_galactic_meters_approx(
+                            [x_pc * PARSEC_M, y_pc * PARSEC_M, z_pc * PARSEC_M],
+                            0.0,
+                        ))
+                    }
+                    _ => icrf.or(ecef).map(|p| OcsGalacticPose64::from_local_enu_m(p.to_array(), 0.0)),
+                },
+            };
 
             let existing_idx = self
                 .nodes
@@ -107,6 +131,9 @@ impl OcsFrameTree {
                 }
                 if let Some(pos) = icrf.or(ecef) {
                     node.origin_world = pos;
+                }
+                if let Some(pg) = pose_galactic {
+                    node.pose_galactic = Some(pg);
                 }
                 if let Some(v) = velocity {
                     node.velocity_m_s = Some(v);
@@ -142,6 +169,7 @@ impl OcsFrameTree {
                     regime: active_regime,
                     parent_id: parent_id.filter(|p| !p.is_empty()),
                     origin_world: icrf.or(ecef).unwrap_or_else(WorldPos64::zero),
+                    pose_galactic,
                     velocity_m_s: velocity,
                     geodetic_deg: geodetic,
                     radius_m: radius_m.filter(|v| *v > 0.0).unwrap_or(1_000.0),
@@ -214,6 +242,10 @@ fn quin_f64(index: &QuinIndex, subject: &str, pred_iri: &str) -> Option<f64> {
     quin_text(index, subject, pred_iri)
         .and_then(|s| s.parse::<f64>().ok())
         .filter(|n| n.is_finite())
+}
+
+fn quin_i64(index: &QuinIndex, subject: &str, pred_iri: &str) -> Option<i64> {
+    quin_text(index, subject, pred_iri).and_then(|s| s.parse::<i64>().ok())
 }
 
 fn parse_scale_regime(s: &str) -> Option<ScaleRegime> {

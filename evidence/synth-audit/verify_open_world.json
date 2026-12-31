@@ -1,0 +1,421 @@
+{
+  "schema": "synth.audit-receipt/v1",
+  "name": "verify_open_world",
+  "generated_at": "2026-12-30T14:10:11.0750843Z",
+  "human_review_status": "PENDING_HUMAN_REVIEW",
+  "passed": true,
+  "assertions_passed": 9,
+  "steps": [
+    {
+      "index": 0,
+      "capability": "audit.preflight.snapshot",
+      "passed": true,
+      "detail": {
+        "bytes": 15027602,
+        "mtime_ns": 1798639247260564900,
+        "path": "\\\\?\\C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm",
+        "sha256": "b79eedb3e3436dd793b194db993df2a2bfb4fe881c8d10ab8e2d2beeaef32c49"
+      }
+    },
+    {
+      "index": 1,
+      "capability": "audit.preflight.inspect",
+      "passed": true,
+      "detail": {
+        "bytes": 19425,
+        "exceeds_sentinel": false,
+        "format": "Q42_v4",
+        "label": "\\\\?\\C:\\github\\webizen-website\\data\\ewm\\gis\\geospatial-layers.q42",
+        "valid": true,
+        "violations": []
+      }
+    },
+    {
+      "index": 2,
+      "capability": "audit.conform.validate",
+      "passed": true,
+      "detail": {
+        "conforms": true,
+        "facts_committed": 21,
+        "forensic_defects": [],
+        "pack": "all",
+        "shacl": {
+          "conforms": true,
+          "shapes_evaluated": 22,
+          "violations": []
+        },
+        "shex": {
+          "conforms": true,
+          "diagnostics": [],
+          "forbidden_iris": []
+        },
+        "target": "\\\\?\\C:\\github\\webizen-website\\data\\ewm\\gis"
+      }
+    },
+    {
+      "index": 3,
+      "capability": "audit.server.start_static",
+      "passed": true,
+      "detail": {
+        "base_url": "http://127.0.0.1:63929",
+        "port": 63929,
+        "server": "srv_1"
+      }
+    },
+    {
+      "index": 4,
+      "capability": "audit.http.request",
+      "passed": true,
+      "detail": {
+        "body": "# Webizen Open Earth — Composable Default-Deny Geospatial Layer Catalog (9 Layers)\n# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0\n# Human rights & moral rights preserved (UDHR Art. 27(2) / ICESCR Art. 15(1)(c)).\n# Zero external requests pre-consent; federated decentralised mirrors only (no Cloudflare R2).\n# Review status: PENDING_HUMAN_REVIEW\n\n@prefix gis:     <https://ns.civics.au/geospatial#> .\n@prefix qdb:     <https://ns.civics.au/qualiadb/core#> .\n@prefix qfmt:    <https://ns.civics.au/qualiadb/formats#> .\n@prefix webizen: <https://ns.civics.au/webizen/fiduciary#> .\n@prefix hro:     <https://ns.civics.au/human-rights-odrl#> .\n@prefix geo:     <http://www.opengis.net/ont/geosparql#> .\n@prefix dcterms: <http://purl.org/dc/terms/> .\n@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .\n@prefix sh:      <http://www.w3.org/ns/shacl#> .\n@prefix prov:    <http://www.w3.org/ns/prov#> .\n\n<https://data.webizen.au/gis/layer-catalog/v1> a gis:LayerCatalog ;\n    dcterms:title \"Webizen Open Earth Composable Geospatial Layer Catalog\" ;\n    dcterms:creator \"Timothy Charles Holborn\" ;\n    dcterms:license <https://creativecommons.org/licenses/by-nc-nd/4.0/> ;\n    gis:schemaVersion \"webizen.geospatial-layers/v1\" ;\n    gis:defaultExternalConsent \"deny\" ;\n    gis:preConsentExternalRequests \"0\"^^xsd:integer ;\n    gis:layerCount \"9\"^^xsd:integer ;\n    gis:federationMode \"decentralised-mirrors\" ;\n    gis:bitemporalClock <https://data.webizen.au/gis/clock/bitemporal-1788-2050> ;\n    gis:humanReviewStatus \"PENDING_HUMAN_REVIEW\" ;\n    gis:multiScaleLayer \"L0Continuum\" , \"L1RigidArticulatedPgaXpbd\" , \"L2SoftBodyFluid\" , \"L3MolecularChemical\" , \"L4CellularBiological\" , \"L5EcologicalGeomorphic\" , \"L6QuantumPhysics\" ;\n    gis:hasLayer <https://ns.civics.au/geospatial/layers/osm-vector> ,\n        <https://ns.civics.au/geospatial/layers/satellite-aerial> ,\n        <https://ns.civics.au/geospatial/layers/topo-contours> ,\n        <https://ns.civics.au/geospatial/layers/hydrology> ,\n        <https://ns.civics.au/geospatial/layers/slga-soils> ,\n        <https://ns.civics.au/geospatial/layers/biosphere-ala-gbif> ,\n        <https://ns.civics.au/geospatial/layers/civic-choropleths> ,\n        <https://ns.civics.au/geospatial/layers/civics-custodianship> ,\n        <https://ns.civics.au/geospatial/layers/bitemporal-strata> .\n\n<https://ns.civics.au/geospatial/layers/osm-vector> a gis:ComposableEarthLayer ;\n    gis:layerId \"osm-vector\" ;\n    gis:layerOrder \"1\"^^xsd:integer ;\n    dcterms:title \"OSM Vector (Streets, Buildings, POIs, Waterways)\" ;\n    rdfs:comment \"Global multi-zoom vector geometry covering streets, building footprints, points of interest, and waterways delivered as MVT tiles or PMTiles v3 byte-range archives.\" ;\n    gis:format \"mvt-pmtiles\" ;\n    gis:crs \"EPSG:3857\" ;\n    gis:drapeMode \"gpu-vector-overlay\" ;\n    gis:requiresConsent \"true\"^^xsd:boolean ;\n    gis:defaultEnabled \"false\"^^xsd:boolean ;\n    gis:preConsentExternalRequests \"0\"^^xsd:integer ;\n    gis:minZoom \"0\"^^xsd:integer ;\n    gis:maxZoom \"20\"^^xsd:integer ;\n    gis:defaultOpacity \"0.90\"^^xsd:double ;\n    gis:temporalMinYear \"1788\"^^xsd:integer ;\n    gis:temporalMaxYear \"2050\"^^xsd:integer ;\n    gis:multiScaleLayer \"L0Continuum\" , \"L1RigidArticulatedPgaXpbd\" , \"L5EcologicalGeomorphic\" ;\n    gis:allowedOrigin \"https://tiles.openfreemap.org\" , \"https://tile.openstreetmap.org\" , \"https://overpass-api.de\" , \"https://mirrors.civics.au\" ;\n    gis:localFallbackPath \"/data/ewm/datasets/regional-packs/cotter/vectors.pmtiles\" ;\n    gis:attribution \"OpenStreetMap contributors\" ;\n    dcterms:license \"ODbL-1.0\" ;\n    gis:hostDisclosure \"Connects only after explicit human-agency opt-in; sends tile z/x/y coordinates or byte-range offsets without cookies or tracking.\" ;\n    gis:humanReviewStatus \"PENDING_HUMAN_REVIEW\" .\n\n<https://ns.civics.au/geospatial/layers/satellite-aerial> a gis:ComposableEarthLayer ;\n    gis:layerId \"satellite-aerial\" ;\n    gis:layerOrder \"2\"^^xsd:integer ;\n    dcterms:title \"Satellite & Aerial Imagery (COG / WMTS / JP2)\" ;\n    rdfs:comment \"Earth observation and aerial orthophoto tiles decoded via Cloud Optimized GeoTIFF, OGC WMTS, and JPEG 2000 wavelet pipelines with federated mirror failover.\" ;\n    gis:format \"cog-wmts-jp2\" ;\n    gis:crs \"EPSG:3857\" ;\n    gis:drapeMode \"gpu-raster-drape\" ;\n    gis:requiresConsent \"true\"^^xsd:boolean ;\n    gis:defaultEnabled \"false\"^^xsd:boolean ;\n    gis:preConsentExternalRequests \"0\"^^xsd:integer ;\n    gis:minZoom \"0\"^^xsd:integer ;\n    gis:maxZoom \"19\"^^xsd:integer ;\n    gis:defaultOpacity \"0.85\"^^xsd:double ;\n    gis:temporalMinYear \"1972\"^^xsd:integer ;\n    gis:temporalMaxYear \"2050\"^^xsd:integer ;\n    gis:multiScaleLayer \"L0Continuum\" , \"L5EcologicalGeomorphic\" ;\n    gis:allowedOrigin \"https://sentinel-cogs.s3.us-west-2.amazonaws.com\" , \"https://services.ga.gov.au\" , \"https://data.actmapi.act.gov.au\" , \"https://mirrors.civics.au\" ;\n    gis:attribution \"ESA Copernicus Sentinel / Geoscience Australia / ACTmapi\" ;\n    dcterms:license \"CC BY 4.0\" ;\n    gis:hostDisclosure \"Connects only after explicit opt-in consent; sends viewport bounding box or HTTP 206 COG tile ranges with zero tracking.\" ;\n    gis:humanReviewStatus \"PENDING_HUMAN_REVIEW\" .\n\n<https://ns.civics.au/geospatial/layers/topo-contours> a gis:ComposableEarthLayer ;\n    gis:layerId \"topo-contours\" ;\n    gis:layerOrder \"3\"^^xsd:integer ;\n    dcterms:title \"Topography, Hillshade & GPU Elevation Contours\" ;\n    rdfs:comment \"Multi-zoom DEM elevation tiles, Horn slope and aspect hillshade, and real-time GPU elevation contours over WGS84 / GDA2020 terrain.\" ;\n    gis:format \"dem-hillshade-contours\" ;\n    gis:crs \"EPSG:4326\" ;\n    gis:drapeMode \"gpu-contour-hillshade\" ;\n    gis:requiresConsent \"true\"^^xsd:boolean ;\n    gis:defaultEnabled \"false\"^^xsd:boolean ;\n    gis:preConsentExternalRequests \"0\"^^xsd:integer ;\n    gis:minZoom \"0\"^^xsd:integer ;\n    gis:maxZoom \"18\"^^xsd:integer ;\n    gis:defaultOpacity \"0.75\"^^xsd:double ;\n    gis:temporalMinYear \"1788\"^^xsd:integer ;\n    gis:temporalMaxYear \"2050\"^^xsd:integer ;\n    gis:multiScaleLayer \"L0Continuum\" , \"L5EcologicalGeomorphic\" ;\n    gis:allowedOrigin \"https://s3.amazonaws.com\" , \"https://services.ga.gov.au\" , \"https://mirrors.civics.au\" ;\n    gis:localFallbackPath \"/data/ewm/gis/cotter-dem-tiles.json\" ;\n    gis:attribution \"Copernicus GLO-30 / Mapzen Terrain Tiles / Geoscience Australia\" ;\n    dcterms:license \"CC BY 4.0\" ;\n    gis:hostDisclosure \"Connects only after explicit opt-in consent; sends slippy elevation tile z/x/y coordinates without cookies or tracking.\" ;\n    gis:humanReviewStatus \"PENDING_HUMAN_REVIEW\" .\n\n<https://ns.civics.au/geospatial/layers/hydrology> a gis:ComposableEarthLayer ;\n    gis:layerId \"hydrology\" ;\n    gis:layerOrder \"4\"^^xsd:integer ;\n    dcterms:title \"Hydrology (River Basins, Catchments, Wetlands)\" ;\n    rdfs:comment \"Continental and local drainage basins, river reaches, sub-catchments, flow accumulation vectors, and ephemeral wetland surfaces coupled to bitemporal discharge.\" ;\n    gis:format \"hydrology-basin-catchment\" ;\n    gis:crs \"EPSG:4326\" ;\n    gis:drapeMode \"gpu-hydrology-surface\" ;\n    gis:requiresConsent \"true\"^^xsd:boolean ;\n    gis:defaultEnabled \"false\"^^xsd:boolean ;\n    gis:preConsentExternalRequests \"0\"^^xsd:integer ;\n    gis:minZoom \"0\"^^xsd:integer ;\n    gis:maxZoom \"18\"^^xsd:integer ;\n    gis:defaultOpacity \"0.82\"^^xsd:double ;\n    gis:temporalMinYear \"1788\"^^xsd:integer ;\n    gis:temporalMaxYear \"2050\"^^xsd:integer ;\n    gis:multiScaleLayer \"L2SoftBodyFluid\" , \"L5EcologicalGeomorphic\" ;\n    gis:allowedOrigin \"https://services.ga.gov.au\" , \"https://data.bom.gov.au\" , \"https://mirrors.civics.au\" ;\n    gis:localFallbackPath \"/data/ewm/datasets/cotter-gis/actmapi_cotter_water_poly.geojson\" ;\n    gis:attribution \"Geoscience Australia / Bureau of Meteorology / ACTmapi\" ;\n    dcterms:license \"CC BY 4.0\" ;\n    gis:hostDisclosure \"Connects only after explicit opt-in consent; sends catchment bounding box queries with zero cookies or tracking.\" ;\n    gis:humanReviewStatus \"PENDING_HUMAN_REVIEW\" .\n\n<https://ns.civics.au/geospatial/layers/slga-soils> a gis:ComposableEarthLayer ;\n    gis:layerId \"slga-soils\" ;\n    gis:layerOrder \"5\"^^xsd:integer ;\n    dcterms:title \"SLGA 6-Horizon Soils\" ;\n    rdfs:comment \"Soil and Landscape Grid of Australia six-depth horizon profiles (0-5, 5-15, 15-30, 30-60, 60-100, 100-200 cm) including clay, sand, pH, bulk density, and organic carbon.\" ;\n    gis:format \"slga-6-horizon\" ;\n    gis:crs \"EPSG:7844\" ;\n    gis:drapeMode \"gpu-subsurface-strata\" ;\n    gis:requiresConsent \"true\"^^xsd:boolean ;\n    gis:defaultEnabled \"false\"^^xsd:boolean ;\n    gis:preConsentExternalRequests \"0\"^^xsd:integer ;\n    gis:minZoom \"2\"^^xsd:integer ;\n    gis:maxZoom \"16\"^^xsd:integer ;\n    gis:defaultOpacity \"0.70\"^^xsd:double ;\n    gis:temporalMinYear \"1788\"^^xsd:integer ;\n    gis:temporalMaxYear \"2050\"^^xsd:integer ;\n    gis:multiScaleLayer \"L3MolecularChemical\" , \"L5EcologicalGeomorphic\" , \"L6QuantumPhysics\" ;\n    gis:allowedOrigin \"https://www.asris.csiro.au\" , \"https://esoil.io\" , \"https://mirrors.civics.au\" ;\n    gis:localFallbackPath \"/data/ewm/datasets/cotter-gis/actmapi_cotter_soil_landscapes.geojson\" ;\n    gis:attribution \"CSIRO Soil and Landscape Grid of Australia (SLGA)\" ;\n    dcterms:license \"CC BY 4.0\" ;\n    gis:hostDisclosure \"Connects only after explicit opt-in consent; sends bounded soil grid queries without cookies or tracking.\" ;\n    gis:humanReviewStatus \"PENDING_HUMAN_REVIEW\" .\n\n<https://ns.civics.au/geospatial/layers/biosphere-ala-gbif> a gis:ComposableEarthLayer ;\n    gis:layerId \"biosphere-ala-gbif\" ;\n    gis:layerOrder \"6\"^^xsd:integer ;\n    dcterms:title \"Biosphere Species Occurrences (ALA / GBIF)\" ;\n    rdfs:comment \"Verified biodiversity occurrence records and taxon ranges from the Atlas of Living Australia and Global Biodiversity Information Facility linked to intenteco embodiments.\" ;\n    gis:format \"ala-gbif-occurrences\" ;\n    gis:crs \"EPSG:4326\" ;\n    gis:drapeMode \"gpu-instanced-occurrences\" ;\n    gis:requiresConsent \"true\"^^xsd:boolean ;\n    gis:defaultEnabled \"false\"^^xsd:boolean ;\n    gis:preConsentExternalRequests \"0\"^^xsd:integer ;\n    gis:minZoom \"0\"^^xsd:integer ;\n    gis:maxZoom \"18\"^^xsd:integer ;\n    gis:defaultOpacity \"0.88\"^^xsd:double ;\n    gis:temporalMinYear \"1788\"^^xsd:integer ;\n    gis:temporalMaxYear \"2050\"^^xsd:integer ;\n    gis:multiScaleLayer \"L4CellularBiological\" , \"L5EcologicalGeomorphic\" ;\n    gis:allowedOrigin \"https://biocache-ws.ala.org.au\" , \"https://api.gbif.org\" , \"https://mirrors.civics.au\" ;\n    gis:localFallbackPath \"/data/ewm/datasets/raw/ala_corridor_target_taxa.json\" ;\n    gis:attribution \"Atlas of Living Australia (ALA) / GBIF contributors\" ;\n    dcterms:license \"CC BY 4.0 / CC0 1.0\" ;\n    gis:hostDisclosure \"Connects only after explicit opt-in consent; sends bounded WGS84 species occurrence queries without user identifiers.\" ;\n    gis:humanReviewStatus \"PENDING_HUMAN_REVIEW\" .\n\n<https://ns.civics.au/geospatial/layers/civic-choropleths> a gis:ComposableEarthLayer ;\n    gis:layerId \"civic-choropleths\" ;\n    gis:layerOrder \"7\"^^xsd:integer ;\n    dcterms:title \"Civic Spatial Choropleths (ABS / OECD / WorldBank / WHO / WellFair)\" ;\n    rdfs:comment \"Spatial boundary polygons joined to statistical RDF Data Cubes from ABS ASGS, OECD, World Bank WDI, WHO Global Health Observatory, and WellFair indicators.\" ;\n    gis:format \"civic-choropleth-polygon\" ;\n    gis:crs \"EPSG:4326\" ;\n    gis:drapeMode \"gpu-choropleth-polygon\" ;\n    gis:requiresConsent \"true\"^^xsd:boolean ;\n    gis:defaultEnabled \"false\"^^xsd:boolean ;\n    gis:preConsentExternalRequests \"0\"^^xsd:integer ;\n    gis:minZoom \"0\"^^xsd:integer ;\n    gis:maxZoom \"14\"^^xsd:integer ;\n    gis:defaultOpacity \"0.65\"^^xsd:double ;\n    gis:temporalMinYear \"1901\"^^xsd:integer ;\n    gis:temporalMaxYear \"2050\"^^xsd:integer ;\n    gis:multiScaleLayer \"L0Continuum\" , \"L5EcologicalGeomorphic\" ;\n    gis:allowedOrigin \"https://data.api.abs.gov.au\" , \"https://sdmx.oecd.org\" , \"https://api.worldbank.org\" , \"https://ghoapi.azureedge.net\" , \"https://data.wellfair.org.au\" , \"https://mirrors.civics.au\" ;\n    gis:localFallbackPath \"/data/ewm/abs/abs-erp-asgs2021-act-sa2.q42\" ;\n    gis:attribution \"ABS / OECD / World Bank / WHO GHO / WellFair\" ;\n    dcterms:license \"CC BY 4.0\" ;\n    gis:hostDisclosure \"Each statistical origin requires explicit per-origin opt-in consent; sends non-personal indicator and boundary codes only.\" ;\n    gis:humanReviewStatus \"PENDING_HUMAN_REVIEW\" .\n\n<https://ns.civics.au/geospatial/layers/civics-custodianship> a gis:ComposableEarthLayer ;\n    gis:layerId \"civics-custodianship\" ;\n    gis:layerOrder \"8\"^^xsd:integer ;\n    dcterms:title \"Civics Custodianship Charters & SHACL Social Bookmarks\" ;\n    rdfs:comment \"People-led civics custodianship charters, sanctuary stewardship notices, moral rights provenance attributions, and SHACL-validated social bookmarks anchored to geographic places.\" ;\n    gis:format \"shacl-charter-bookmark\" ;\n    gis:crs \"EPSG:4326\" ;\n    gis:drapeMode \"gpu-shacl-overlay\" ;\n    gis:requiresConsent \"true\"^^xsd:boolean ;\n    gis:defaultEnabled \"false\"^^xsd:boolean ;\n    gis:preConsentExternalRequests \"0\"^^xsd:integer ;\n    gis:minZoom \"0\"^^xsd:integer ;\n    gis:maxZoom \"20\"^^xsd:integer ;\n    gis:defaultOpacity \"0.92\"^^xsd:double ;\n    gis:temporalMinYear \"1788\"^^xsd:integer ;\n    gis:temporalMaxYear \"2050\"^^xsd:integer ;\n    gis:multiScaleLayer \"L0Continuum\" , \"L5EcologicalGeomorphic\" ;\n    gis:allowedOrigin \"https://ns.civics.au\" , \"https://data.webizen.au\" , \"https://mirrors.civics.au\" ;\n    gis:localFallbackPath \"/data/ewm/plenum-world-index.q42\" ;\n    gis:attribution \"Webizen Civics Commons / Participating Custodians (UDHR Art. 27 / ICESCR Art. 15)\" ;\n    dcterms:license \"CC BY-NC-ND 4.0 / Permissive Commons\" ;\n    gis:hostDisclosure \"Connects only after explicit opt-in consent to federated charter and SHACL bookmark mirrors; respects human dignity and privacy.\" ;\n    gis:humanReviewStatus \"PENDING_HUMAN_REVIEW\" .\n\n<https://ns.civics.au/geospatial/layers/bitemporal-strata> a gis:ComposableEarthLayer ;\n    gis:layerId \"bitemporal-strata\" ;\n    gis:layerOrder \"9\"^^xsd:integer ;\n    dcterms:title \"Bitemporal Earth Strata Clock (1788-2050)\" ;\n    rdfs:comment \"Four-stratum bitemporal overlay coupling historical surveys, modern civic infrastructure, hydrological flux, ecological fire recovery, and 2026-2050 projected futures.\" ;\n    gis:format \"bitemporal-4-stratum\" ;\n    gis:crs \"EPSG:4326\" ;\n    gis:drapeMode \"gpu-bitemporal-clock\" ;\n    gis:requiresConsent \"true\"^^xsd:boolean ;\n    gis:defaultEnabled \"false\"^^xsd:boolean ;\n    gis:preConsentExternalRequests \"0\"^^xsd:integer ;\n    gis:minZoom \"0\"^^xsd:integer ;\n    gis:maxZoom \"20\"^^xsd:integer ;\n    gis:defaultOpacity \"0.80\"^^xsd:double ;\n    gis:temporalMinYear \"1788\"^^xsd:integer ;\n    gis:temporalMaxYear \"2050\"^^xsd:integer ;\n    gis:stratum \"DeepTimePre1788\" , \"Colonial1788_1900\" , \"CivicModern1901_2025\" , \"ProjectedFutures2026_2050\" ;\n    gis:multiScaleLayer \"L0Continuum\" , \"L1RigidArticulatedPgaXpbd\" , \"L2SoftBodyFluid\" , \"L5EcologicalGeomorphic\" ;\n    gis:allowedOrigin \"https://data.webizen.au\" , \"https://services.ga.gov.au\" , \"https://mirrors.civics.au\" ;\n    gis:localFallbackPath \"/data/ewm/history-exhibit-01/exhibit_01_world_v24.q42\" ;\n    gis:attribution \"Webizen Bitemporal Earth Clock / Geoscience Australia\" ;\n    dcterms:license \"CC BY-NC-ND 4.0 / CC BY 4.0\" ;\n    gis:hostDisclosure \"Connects only after explicit opt-in consent when fetching historical raster plates outside same-origin archives.\" ;\n    gis:humanReviewStatus \"PENDING_HUMAN_REVIEW\" .\n\n<https://data.webizen.au/gis/clock/bitemporal-1788-2050> a gis:BitemporalStratumClock ;\n    dcterms:title \"Four-Stratum Bitemporal Earth Clock (1788-2050)\" ;\n    gis:temporalMinYear \"1788\"^^xsd:integer ;\n    gis:temporalMaxYear \"2050\"^^xsd:integer ;\n    gis:defaultYear \"2026\"^^xsd:integer ;\n    gis:stratum \"DeepTimePre1788\" , \"Colonial1788_1900\" , \"CivicModern1901_2025\" , \"ProjectedFutures2026_2050\" ;\n    gis:deepTimeLabel \"Deep Time & Pre-1788 Custodial Country\" ;\n    gis:colonialLabel \"1788-1900 Colonial Mapping & Pastoral Surveys\" ;\n    gis:civicModernLabel \"1901-2025 Civic Infrastructure & Measured Surveys\" ;\n    gis:projectedLabel \"2026-2050 Projected Ecological & Commons Futures\" .\n\n<https://ns.civics.au/geospatial/shapes/DefaultDenyLayerShape> a sh:NodeShape ;\n    sh:targetClass gis:ComposableEarthLayer ;\n    dcterms:title \"Default-Deny Consent Invariant for Open Earth Layers\" ;\n    sh:description \"Every composable Open Earth layer MUST require explicit human-agency opt-in consent, start disabled, and issue zero external requests before consent.\" ;\n    gis:enforcesRequiresConsent \"true\"^^xsd:boolean ;\n    gis:enforcesDefaultEnabled \"false\"^^xsd:boolean ;\n    gis:enforcesPreConsentExternalRequests \"0\"^^xsd:integer .\n",
+        "bytes": 17022,
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "connection": "close",
+          "content-length": "17022",
+          "content-type": "text/turtle; charset=utf-8",
+          "cross-origin-embedder-policy": "require-corp",
+          "cross-origin-opener-policy": "same-origin",
+          "cross-origin-resource-policy": "cross-origin",
+          "etag": "\"427e-6b349e9d\""
+        },
+        "raw_headers": [
+          [
+            "content-type",
+            "text/turtle; charset=utf-8"
+          ],
+          [
+            "etag",
+            "\"427e-6b349e9d\""
+          ],
+          [
+            "content-length",
+            "17022"
+          ],
+          [
+            "accept-ranges",
+            "bytes"
+          ],
+          [
+            "access-control-allow-origin",
+            "*"
+          ],
+          [
+            "cross-origin-opener-policy",
+            "same-origin"
+          ],
+          [
+            "cross-origin-embedder-policy",
+            "require-corp"
+          ],
+          [
+            "cross-origin-resource-policy",
+            "cross-origin"
+          ],
+          [
+            "connection",
+            "close"
+          ]
+        ],
+        "sha256": "a66474153893559be7cbc220871dd5745d39835c71772d0e1a2994ad15f82afa",
+        "status": 200
+      }
+    },
+    {
+      "index": 5,
+      "capability": "audit.http.request",
+      "passed": true,
+      "detail": {
+        "body_base64": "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6iAAAAAAAAC9zTrmQ8+WD20hAAAAAAAAxrfMcFQ0pA+IIQAAAAAAAB5NEvq/SqsPnSEAAAAAAAAz2mp6C1CsD7MhAAAAAAAA7qtsFmMGzA/BIQAAAAAAAL8ZPnadLtoP9yEAAAAAAAAksiEKPEjpDyoiAAAAAAAADnmQVYDG8Q+dIgAAAAAAAB4AL2RhdGEvZXdtL2RhdGFzZXRzL2NvdHRlci1naXMvEQBDQyBCWS1OQy1ORCA0LjAgLwUARVBTRzoZAGh0dHA6Ly9wdXJsLm9yZy9kYy90ZXJtcy8bAGh0dHA6Ly93d3cudzMub3JnL25zL3NoYWNsIwgAaHR0cHM6Ly8gAGh0dHBzOi8vbnMuY2l2aWNzLmF1L2dlb3NwYXRpYWwjJwBodHRwczovL25zLmNpdmljcy5hdS9nZW9zcGF0aWFsL2xheWVycy8BGQBQcm9qZWN0ZWRGdXR1cmVzMjAyNl8yMDUwBAUAFgBiaW9jYWNoZS13cy5hbGEub3JnLmF1BAYADwBiaXRlbXBvcmFsQ2xvY2sEBgAiAGVuZm9yY2VzUHJlQ29uc2VudEV4dGVybmFsUmVxdWVzdHMBdwBDb25uZWN0cyBvbmx5IGFmdGVyIGV4cGxpY2l0IG9wdC1pbiBjb25zZW50OyBzZW5kcyBzbGlwcHkgZWxldmF0aW9uIHRpbGUgei94L3kgY29vcmRpbmF0ZXMgd2l0aG91dCBjb29raWVzIG9yIHRyYWNraW5nLgEqAEJpb3NwaGVyZSBTcGVjaWVzIE9jY3VycmVuY2VzIChBTEEgLyBHQklGKQEwACIxOTcyIl5eaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEjaW50ZWdlcgEwACIxOTAxIl5eaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEjaW50ZWdlcgQGAA4AZmVkZXJhdGlvbk1vZGUBGQBMMVJpZ2lkQXJ0aWN1bGF0ZWRQZ2FYcGJkAREAYml0ZW1wb3JhbC1zdHJhdGEBOAAvZGF0YS9ld20vZGF0YXNldHMvcmVnaW9uYWwtcGFja3MvY290dGVyL3ZlY3RvcnMucG10aWxlcwE8AGh0dHBzOi8vbnMuY2l2aWNzLmF1L2dlb3NwYXRpYWwvc2hhcGVzL0RlZmF1bHREZW55TGF5ZXJTaGFwZQQHABEAYml0ZW1wb3JhbC1zdHJhdGEBQwBDaXZpYyBTcGF0aWFsIENob3JvcGxldGhzIChBQlMgLyBPRUNEIC8gV29ybGRCYW5rIC8gV0hPIC8gV2VsbEZhaXIpAS8ARm91ci1TdHJhdHVtIEJpdGVtcG9yYWwgRWFydGggQ2xvY2sgKDE3ODgtMjA1MCkBNAAvZGF0YS9ld20vZGF0YXNldHMvcmF3L2FsYV9jb3JyaWRvcl90YXJnZXRfdGF4YS5qc29uBAMABwBsaWNlbnNlBAYAGgBwcmVDb25zZW50RXh0ZXJuYWxSZXF1ZXN0cwQAACEAYWN0bWFwaV9jb3R0ZXJfd2F0ZXJfcG9seS5nZW9qc29uARcAVGltb3RoeSBDaGFybGVzIEhvbGJvcm4BFgBkZW0taGlsbHNoYWRlLWNvbnRvdXJzATQARGVmYXVsdC1EZW55IENvbnNlbnQgSW52YXJpYW50IGZvciBPcGVuIEVhcnRoIExheWVycwEPAERlZXBUaW1lUHJlMTc4OAQDAAUAdGl0bGUEBgAJAGRyYXBlTW9kZQQGAAMAY3JzATEAMTkwMS0yMDI1IENpdmljIEluZnJhc3RydWN0dXJlICYgTWVhc3VyZWQgU3VydmV5cwQFABcAZGF0YS5hY3RtYXBpLmFjdC5nb3YuYXUBLgBUb3BvZ3JhcGh5LCBIaWxsc2hhZGUgJiBHUFUgRWxldmF0aW9uIENvbnRvdXJzBAYADQBkZWVwVGltZUxhYmVsATYAR2Vvc2NpZW5jZSBBdXN0cmFsaWEgLyBCdXJlYXUgb2YgTWV0ZW9yb2xvZ3kgLyBBQ1RtYXBpBAYABgBmb3JtYXQBDwBMMlNvZnRCb2R5Rmx1aWQBCQBoeWRyb2xvZ3kEBgAPAG11bHRpU2NhbGVMYXllcgQGAAcAbWluWm9vbQQGABEAbG9jYWxGYWxsYmFja1BhdGgEBwAKAHNsZ2Etc29pbHMEBgAPAHRlbXBvcmFsTWluWWVhcgEUAGdwdS1iaXRlbXBvcmFsLWNsb2NrBAYAFgBlbmZvcmNlc0RlZmF1bHRFbmFibGVkBAYACgBsYXllckNvdW50ARQAY2l2aWNzLWN1c3RvZGlhbnNoaXABFgBzaGFjbC1jaGFydGVyLWJvb2ttYXJrAaoAVmVyaWZpZWQgYmlvZGl2ZXJzaXR5IG9jY3VycmVuY2UgcmVjb3JkcyBhbmQgdGF4b24gcmFuZ2VzIGZyb20gdGhlIEF0bGFzIG9mIExpdmluZyBBdXN0cmFsaWEgYW5kIEdsb2JhbCBCaW9kaXZlcnNpdHkgSW5mb3JtYXRpb24gRmFjaWxpdHkgbGlua2VkIHRvIGludGVudGVjbyBlbWJvZGltZW50cy4BLQAxNzg4LTE5MDAgQ29sb25pYWwgTWFwcGluZyAmIFBhc3RvcmFsIFN1cnZleXMEBAALAGRlc2NyaXB0aW9uAQgAT0RiTC0xLjAEBQAIAGVzb2lsLmlvBAUADABucy5jaXZpY3MuYXUBEwBDQyBCWSA0LjAgLyBDQzAgMS4wBAUADQBzZG14Lm9lY2Qub3JnBAYADQBhbGxvd2VkT3JpZ2luATAAIjE3ODgiXl5odHRwOi8vd3d3LnczLm9yZy8yMDAxL1hNTFNjaGVtYSNpbnRlZ2VyARQAQ2l2aWNNb2Rlcm4xOTAxXzIwMjUBFgBncHUtY2hvcm9wbGV0aC1wb2x5Z29uARQAYml0ZW1wb3JhbC00LXN0cmF0dW0BmwBTcGF0aWFsIGJvdW5kYXJ5IHBvbHlnb25zIGpvaW5lZCB0byBzdGF0aXN0aWNhbCBSREYgRGF0YSBDdWJlcyBmcm9tIEFCUyBBU0dTLCBPRUNELCBXb3JsZCBCYW5rIFdESSwgV0hPIEdsb2JhbCBIZWFsdGggT2JzZXJ2YXRvcnksIGFuZCBXZWxsRmFpciBpbmRpY2F0b3JzLgQFABEAYXBpLndvcmxkYmFuay5vcmcBEQBDb2xvbmlhbDE3ODhfMTkwMAEUAFBFTkRJTkdfSFVNQU5fUkVWSUVXBAUAKABzZW50aW5lbC1jb2dzLnMzLnVzLXdlc3QtMi5hbWF6b25hd3MuY29tATUAV2ViaXplbiBCaXRlbXBvcmFsIEVhcnRoIENsb2NrIC8gR2Vvc2NpZW5jZSBBdXN0cmFsaWEEBgAWAGRlZmF1bHRFeHRlcm5hbENvbnNlbnQBFABTTEdBIDYtSG9yaXpvbiBTb2lscwGpAFNvaWwgYW5kIExhbmRzY2FwZSBHcmlkIG9mIEF1c3RyYWxpYSBzaXgtZGVwdGggaG9yaXpvbiBwcm9maWxlcyAoMC01LCA1LTE1LCAxNS0zMCwgMzAtNjAsIDYwLTEwMCwgMTAwLTIwMCBjbSkgaW5jbHVkaW5nIGNsYXksIHNhbmQsIHBILCBidWxrIGRlbnNpdHksIGFuZCBvcmdhbmljIGNhcmJvbi4BMgBodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnktbmMtbmQvNC4wLwQGAAcAbWF4Wm9vbQEEAGRlbnkBJgBEZWVwIFRpbWUgJiBQcmUtMTc4OCBDdXN0b2RpYWwgQ291bnRyeQQFABEAbWlycm9ycy5jaXZpY3MuYXUBMQAiZmFsc2UiXl5odHRwOi8vd3d3LnczLm9yZy8yMDAxL1hNTFNjaGVtYSNib29sZWFuAQkAQ0MgQlkgNC4wASkAQml0ZW1wb3JhbCBFYXJ0aCBTdHJhdGEgQ2xvY2sgKDE3ODgtMjA1MCkBCgBzbGdhLXNvaWxzATYAV2ViaXplbiBPcGVuIEVhcnRoIENvbXBvc2FibGUgR2Vvc3BhdGlhbCBMYXllciBDYXRhbG9nBAYADQBjb2xvbmlhbExhYmVsAVEAV2ViaXplbiBDaXZpY3MgQ29tbW9ucyAvIFBhcnRpY2lwYXRpbmcgQ3VzdG9kaWFucyAoVURIUiBBcnQuIDI3IC8gSUNFU0NSIEFydC4gMTUpAREAY2l2aWMtY2hvcm9wbGV0aHMBaQBDb25uZWN0cyBvbmx5IGFmdGVyIGV4cGxpY2l0IG9wdC1pbiBjb25zZW50OyBzZW5kcyBib3VuZGVkIHNvaWwgZ3JpZCBxdWVyaWVzIHdpdGhvdXQgY29va2llcyBvciB0cmFja2luZy4EAwAHAGNyZWF0b3IEBQAUAGRhdGEud2VsbGZhaXIub3JnLmF1BAYABwBsYXllcklkBAYAFgBCaXRlbXBvcmFsU3RyYXR1bUNsb2NrBAYAEQBodW1hblJldmlld1N0YXR1cwE2AGh0dHBzOi8vZGF0YS53ZWJpemVuLmF1L2dpcy9jbG9jay9iaXRlbXBvcmFsLTE3ODgtMjA1MAQHABQAY2l2aWNzLWN1c3RvZGlhbnNoaXAEBgAMAExheWVyQ2F0YWxvZwEvAGh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyN0eXBlBAUAEABzMy5hbWF6b25hd3MuY29tBAUAFABnaG9hcGkuYXp1cmVlZGdlLm5ldAEsAGh0dHBzOi8vZGF0YS53ZWJpemVuLmF1L2dpcy9sYXllci1jYXRhbG9nL3YxBAYADwByZXF1aXJlc0NvbnNlbnQBFQBncHUtaHlkcm9sb2d5LXN1cmZhY2UBNgBDaXZpY3MgQ3VzdG9kaWFuc2hpcCBDaGFydGVycyAmIFNIQUNMIFNvY2lhbCBCb29rbWFya3MBEQBncHUtc2hhY2wtb3ZlcmxheQQGAA0Ac2NoZW1hVmVyc2lvbgQFABIAd3d3LmFzcmlzLmNzaXJvLmF1BAEAEwAgUGVybWlzc2l2ZSBDb21tb25zBAcAEQBjaXZpYy1jaG9yb3BsZXRocwQGAAoAbGF5ZXJPcmRlcgQCAAQAMzg1NwEaAE9wZW5TdHJlZXRNYXAgY29udHJpYnV0b3JzASoAL2RhdGEvZXdtL2Ficy9hYnMtZXJwLWFzZ3MyMDIxLWFjdC1zYTIucTQyASwAQUJTIC8gT0VDRCAvIFdvcmxkIEJhbmsgLyBXSE8gR0hPIC8gV2VsbEZhaXIEBgAIAGhhc0xheWVyAS4AIjE4Il5eaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEjaW50ZWdlcgEuACIxOSJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2ludGVnZXIBLgAiMTQiXl5odHRwOi8vd3d3LnczLm9yZy8yMDAxL1hNTFNjaGVtYSNpbnRlZ2VyAS4AIjE2Il5eaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEjaW50ZWdlcgQAACYAYWN0bWFwaV9jb3R0ZXJfc29pbF9sYW5kc2NhcGVzLmdlb2pzb24BLgAiMjAiXl5odHRwOi8vd3d3LnczLm9yZy8yMDAxL1hNTFNjaGVtYSNpbnRlZ2VyAXoARWFjaCBzdGF0aXN0aWNhbCBvcmlnaW4gcmVxdWlyZXMgZXhwbGljaXQgcGVyLW9yaWdpbiBvcHQtaW4gY29uc2VudDsgc2VuZHMgbm9uLXBlcnNvbmFsIGluZGljYXRvciBhbmQgYm91bmRhcnkgY29kZXMgb25seS4BMAAiMjA1MCJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2ludGVnZXIEBAAJAE5vZGVTaGFwZQEwACIyMDI2Il5eaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEjaW50ZWdlcgEVAGdwdS1jb250b3VyLWhpbGxzaGFkZQEQAHNhdGVsbGl0ZS1hZXJpYWwEAQAKACBDQyBCWSA0LjAEBwAKAG9zbS12ZWN0b3IBPwBDb3Blcm5pY3VzIEdMTy0zMCAvIE1hcHplbiBUZXJyYWluIFRpbGVzIC8gR2Vvc2NpZW5jZSBBdXN0cmFsaWEBFABMNENlbGx1bGFyQmlvbG9naWNhbAGcAEVhcnRoIG9ic2VydmF0aW9uIGFuZCBhZXJpYWwgb3J0aG9waG90byB0aWxlcyBkZWNvZGVkIHZpYSBDbG91ZCBPcHRpbWl6ZWQgR2VvVElGRiwgT0dDIFdNVFMsIGFuZCBKUEVHIDIwMDAgd2F2ZWxldCBwaXBlbGluZXMgd2l0aCBmZWRlcmF0ZWQgbWlycm9yIGZhaWxvdmVyLgQFABUAdGlsZXMub3BlbmZyZWVtYXAub3JnATAAMjAyNi0yMDUwIFByb2plY3RlZCBFY29sb2dpY2FsICYgQ29tbW9ucyBGdXR1cmVzASMAL2RhdGEvZXdtL2dpcy9jb3R0ZXItZGVtLXRpbGVzLmpzb24EBAALAHRhcmdldENsYXNzATUAL2RhdGEvZXdtL2hpc3RvcnktZXhoaWJpdC0wMS9leGhpYml0XzAxX3dvcmxkX3YyNC5xNDIEBQAPAG92ZXJwYXNzLWFwaS5kZQEsAGh0dHA6Ly93d3cudzMub3JnLzIwMDAvMDEvcmRmLXNjaGVtYSNjb21tZW50ARUAZ3B1LXN1YnN1cmZhY2Utc3RyYXRhARUAZGVjZW50cmFsaXNlZC1taXJyb3JzBAcAEABzYXRlbGxpdGUtYWVyaWFsARkAaHlkcm9sb2d5LWJhc2luLWNhdGNobWVudAQGAA4AZGVmYXVsdE9wYWNpdHkEBgALAGF0dHJpYnV0aW9uBAUADwBkYXRhLndlYml6ZW4uYXUEBQASAHNlcnZpY2VzLmdhLmdvdi5hdQEwACJ0cnVlIl5eaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEjYm9vbGVhbgGBAENvbm5lY3RzIG9ubHkgYWZ0ZXIgZXhwbGljaXQgaHVtYW4tYWdlbmN5IG9wdC1pbjsgc2VuZHMgdGlsZSB6L3gveSBjb29yZGluYXRlcyBvciBieXRlLXJhbmdlIG9mZnNldHMgd2l0aG91dCBjb29raWVzIG9yIHRyYWNraW5nLgEMAGNvZy13bXRzLWpwMgQHAAkAaHlkcm9sb2d5AXUAQ29ubmVjdHMgb25seSBhZnRlciBleHBsaWNpdCBvcHQtaW4gY29uc2VudDsgc2VuZHMgYm91bmRlZCBXR1M4NCBzcGVjaWVzIG9jY3VycmVuY2UgcXVlcmllcyB3aXRob3V0IHVzZXIgaWRlbnRpZmllcnMuARYATDVFY29sb2dpY2FsR2VvbW9ycGhpYwESAGJpb3NwaGVyZS1hbGEtZ2JpZgQGAAsAZGVmYXVsdFllYXIEBgAXAGVuZm9yY2VzUmVxdWlyZXNDb25zZW50AaQAR2xvYmFsIG11bHRpLXpvb20gdmVjdG9yIGdlb21ldHJ5IGNvdmVyaW5nIHN0cmVldHMsIGJ1aWxkaW5nIGZvb3RwcmludHMsIHBvaW50cyBvZiBpbnRlcmVzdCwgYW5kIHdhdGVyd2F5cyBkZWxpdmVyZWQgYXMgTVZUIHRpbGVzIG9yIFBNVGlsZXMgdjMgYnl0ZS1yYW5nZSBhcmNoaXZlcy4BlQBFdmVyeSBjb21wb3NhYmxlIE9wZW4gRWFydGggbGF5ZXIgTVVTVCByZXF1aXJlIGV4cGxpY2l0IGh1bWFuLWFnZW5jeSBvcHQtaW4gY29uc2VudCwgc3RhcnQgZGlzYWJsZWQsIGFuZCBpc3N1ZSB6ZXJvIGV4dGVybmFsIHJlcXVlc3RzIGJlZm9yZSBjb25zZW50LgE4AEVTQSBDb3Blcm5pY3VzIFNlbnRpbmVsIC8gR2Vvc2NpZW5jZSBBdXN0cmFsaWEgLyBBQ1RtYXBpAQoAb3NtLXZlY3RvcgQGAA4AcHJvamVjdGVkTGFiZWwBsgBQZW9wbGUtbGVkIGNpdmljcyBjdXN0b2RpYW5zaGlwIGNoYXJ0ZXJzLCBzYW5jdHVhcnkgc3Rld2FyZHNoaXAgbm90aWNlcywgbW9yYWwgcmlnaHRzIHByb3ZlbmFuY2UgYXR0cmlidXRpb25zLCBhbmQgU0hBQ0wtdmFsaWRhdGVkIHNvY2lhbCBib29rbWFya3MgYW5jaG9yZWQgdG8gZ2VvZ3JhcGhpYyBwbGFjZXMuBAUADABhcGkuZ2JpZi5vcmcBLQBTYXRlbGxpdGUgJiBBZXJpYWwgSW1hZ2VyeSAoQ09HIC8gV01UUyAvIEpQMikEBgAQAGNpdmljTW9kZXJuTGFiZWwBIAAvZGF0YS9ld20vcGxlbnVtLXdvcmxkLWluZGV4LnE0MgQCAAQANDMyNgGgAENvbnRpbmVudGFsIGFuZCBsb2NhbCBkcmFpbmFnZSBiYXNpbnMsIHJpdmVyIHJlYWNoZXMsIHN1Yi1jYXRjaG1lbnRzLCBmbG93IGFjY3VtdWxhdGlvbiB2ZWN0b3JzLCBhbmQgZXBoZW1lcmFsIHdldGxhbmQgc3VyZmFjZXMgY291cGxlZCB0byBiaXRlbXBvcmFsIGRpc2NoYXJnZS4BMQBDU0lSTyBTb2lsIGFuZCBMYW5kc2NhcGUgR3JpZCBvZiBBdXN0cmFsaWEgKFNMR0EpAQ0AdG9wby1jb250b3VycwEuAEh5ZHJvbG9neSAoUml2ZXIgQmFzaW5zLCBDYXRjaG1lbnRzLCBXZXRsYW5kcykBCwBMMENvbnRpbnV1bQEUAGFsYS1nYmlmLW9jY3VycmVuY2VzBAIABAA3ODQ0AQ4Ac2xnYS02LWhvcml6b24EBQAPAGRhdGEuYm9tLmdvdi5hdQGDAE11bHRpLXpvb20gREVNIGVsZXZhdGlvbiB0aWxlcywgSG9ybiBzbG9wZSBhbmQgYXNwZWN0IGhpbGxzaGFkZSwgYW5kIHJlYWwtdGltZSBHUFUgZWxldmF0aW9uIGNvbnRvdXJzIG92ZXIgV0dTODQgLyBHREEyMDIwIHRlcnJhaW4uBAYABwBzdHJhdHVtBAcAEgBiaW9zcGhlcmUtYWxhLWdiaWYEBQAWAHRpbGUub3BlbnN0cmVldG1hcC5vcmcBcABDb25uZWN0cyBvbmx5IGFmdGVyIGV4cGxpY2l0IG9wdC1pbiBjb25zZW50OyBzZW5kcyBjYXRjaG1lbnQgYm91bmRpbmcgYm94IHF1ZXJpZXMgd2l0aCB6ZXJvIGNvb2tpZXMgb3IgdHJhY2tpbmcuBAYAFABDb21wb3NhYmxlRWFydGhMYXllcgEQAEw2UXVhbnR1bVBoeXNpY3MBeABDb25uZWN0cyBvbmx5IGFmdGVyIGV4cGxpY2l0IG9wdC1pbiBjb25zZW50OyBzZW5kcyB2aWV3cG9ydCBib3VuZGluZyBib3ggb3IgSFRUUCAyMDYgQ09HIHRpbGUgcmFuZ2VzIHdpdGggemVybyB0cmFja2luZy4EBgAOAGRlZmF1bHRFbmFibGVkAS8AIjAuNzUiXl5odHRwOi8vd3d3LnczLm9yZy8yMDAxL1hNTFNjaGVtYSNkb3VibGUBLwAiMC43MCJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2RvdWJsZQEvACIwLjY1Il5eaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEjZG91YmxlBAcADQB0b3BvLWNvbnRvdXJzARwAd2ViaXplbi5nZW9zcGF0aWFsLWxheWVycy92MQEvACIwLjkyIl5eaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEjZG91YmxlAS8AIjAuOTAiXl5odHRwOi8vd3d3LnczLm9yZy8yMDAxL1hNTFNjaGVtYSNkb3VibGUBLwAiMC44MCJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2RvdWJsZQEvACIwLjgyIl5eaHR0cDovL3d3dy53My5vcmcvMjAwMS9YTUxTY2hlbWEjZG91YmxlAS8AIjAuODUiXl5odHRwOi8vd3d3LnczLm9yZy8yMDAxL1hNTFNjaGVtYSNkb3VibGUBLwAiMC44OCJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2RvdWJsZQGnAEZvdXItc3RyYXR1bSBiaXRlbXBvcmFsIG92ZXJsYXkgY291cGxpbmcgaGlzdG9yaWNhbCBzdXJ2ZXlzLCBtb2Rlcm4gY2l2aWMgaW5mcmFzdHJ1Y3R1cmUsIGh5ZHJvbG9naWNhbCBmbHV4LCBlY29sb2dpY2FsIGZpcmUgcmVjb3ZlcnksIGFuZCAyMDI2LTIwNTAgcHJvamVjdGVkIGZ1dHVyZXMuBAYADgBob3N0RGlzY2xvc3VyZQQFABMAZGF0YS5hcGkuYWJzLmdvdi5hdQEQAGdwdS1yYXN0ZXItZHJhcGUBLQAiNSJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2ludGVnZXIBLQAiNCJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2ludGVnZXIBLQAiNyJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2ludGVnZXIBLQAiNiJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2ludGVnZXIBLQAiMSJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2ludGVnZXIBLQAiMCJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2ludGVnZXIBLQAiMyJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2ludGVnZXIBLQAiMiJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2ludGVnZXIBLQAiOSJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2ludGVnZXIBLQAiOCJeXmh0dHA6Ly93d3cudzMub3JnLzIwMDEvWE1MU2NoZW1hI2ludGVnZXIBGQBncHUtaW5zdGFuY2VkLW9jY3VycmVuY2VzAYAAQ29ubmVjdHMgb25seSBhZnRlciBleHBsaWNpdCBvcHQtaW4gY29uc2VudCB0byBmZWRlcmF0ZWQgY2hhcnRlciBhbmQgU0hBQ0wgYm9va21hcmsgbWlycm9yczsgcmVzcGVjdHMgaHVtYW4gZGlnbml0eSBhbmQgcHJpdmFjeS4BGABjaXZpYy1jaG9yb3BsZXRoLXBvbHlnb24BEgBncHUtdmVjdG9yLW92ZXJsYXkBEwBMM01vbGVjdWxhckNoZW1pY2FsAQsAbXZ0LXBtdGlsZXMBMwBBdGxhcyBvZiBMaXZpbmcgQXVzdHJhbGlhIChBTEEpIC8gR0JJRiBjb250cmlidXRvcnMBMABPU00gVmVjdG9yIChTdHJlZXRzLCBCdWlsZGluZ3MsIFBPSXMsIFdhdGVyd2F5cykBcABDb25uZWN0cyBvbmx5IGFmdGVyIGV4cGxpY2l0IG9wdC1pbiBjb25zZW50IHdoZW4gZmV0Y2hpbmcgaGlzdG9yaWNhbCByYXN0ZXIgcGxhdGVzIG91dHNpZGUgc2FtZS1vcmlnaW4gYXJjaGl2ZXMuBAYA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LtAFBGAADzAABYRlJkKJo7eMAsADBDAAbpSoAYZMtGAAddXEDhPeHjTADI8l2VQ0YpWqAzAABXWR0a6OK537YBIEYABuR6oBhky1YAB1fctK3tRPPWAGBNAFfaLeC76f53CgBYTPx44Hkg2uAPADBLA0ffNh6k2/enMwAIRRNHajRe5tB6AFBDAMfb3NOuZDz5YwAISPOTYTqhGFCmADBJAAfca3zHBUNKQwAHVPrZ6hqR8ZMBgEYAl9Hk0S+r9KqzAAdWm8CtVt1d2wKA8wAA11I3fkxDmgjCAEBMAAfTPaanoLUKxgAISqMrO9InegBWAGBGAPfe6rbBZjBswwAIT3XaR6rhePCPAABDAPfb8ZPnadLtowAIRXInC2+kVvBUACBIABfSSyIQo8SOkwAH396vkpzIz+GDMPAgD//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////69gAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANMVvArE823rFiWSC6B9b18kfHLZd13R4zwz+6D7Qur/AAAAAAAAAACsyovFogEAAPhGaQoCAAAA",
+        "bytes": 19425,
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "connection": "close",
+          "content-length": "19425",
+          "content-type": "application/octet-stream",
+          "cross-origin-embedder-policy": "require-corp",
+          "cross-origin-opener-policy": "same-origin",
+          "cross-origin-resource-policy": "cross-origin",
+          "etag": "\"4be1-6b349eaa\""
+        },
+        "raw_headers": [
+          [
+            "content-type",
+            "application/octet-stream"
+          ],
+          [
+            "etag",
+            "\"4be1-6b349eaa\""
+          ],
+          [
+            "content-length",
+            "19425"
+          ],
+          [
+            "accept-ranges",
+            "bytes"
+          ],
+          [
+            "access-control-allow-origin",
+            "*"
+          ],
+          [
+            "cross-origin-opener-policy",
+            "same-origin"
+          ],
+          [
+            "cross-origin-embedder-policy",
+            "require-corp"
+          ],
+          [
+            "cross-origin-resource-policy",
+            "cross-origin"
+          ],
+          [
+            "connection",
+            "close"
+          ]
+        ],
+        "sha256": "28a94e6d2fb0b4946421b9e6b585720e6731a7ff832d22f062f9546713800db4",
+        "status": 200
+      }
+    },
+    {
+      "index": 6,
+      "capability": "audit.http.request",
+      "passed": true,
+      "detail": {
+        "body": "%YAML 1.2\n---\n\"@context\":\n  \"@vocab\": \"https://ns.civics.au/geospatial#\"\n  gis: \"https://ns.civics.au/geospatial#\"\n  qdb: \"https://ns.civics.au/qualiadb/core#\"\n  qfmt: \"https://ns.civics.au/qualiadb/formats#\"\n  webizen: \"https://ns.civics.au/webizen/fiduciary#\"\n  hro: \"https://ns.civics.au/human-rights-odrl#\"\n  geo: \"http://www.opengis.net/ont/geosparql#\"\n  dct: \"http://purl.org/dc/terms/\"\n\"@id\": \"https://data.webizen.au/gis/layer-catalog/v1\"\n\"@type\":\n  - \"gis:LayerCatalog\"\n  - \"qdb:HypermediaAssetManifest\"\nschema: \"yaml-ld-q42/v2\"\nversion: \"1.0.0\"\ndct:title: \"Webizen Open Earth Composable Geospatial Layer Catalog\"\ndct:creator: \"Timothy Charles Holborn\"\ndct:license: \"https://creativecommons.org/licenses/by-nc-nd/4.0/\"\ndefault_external_consent: \"deny\"\npre_consent_external_requests: 0\nfederation_mode: \"decentralised-mirrors\"\nhuman_review_status: \"PENDING_HUMAN_REVIEW\"\nn3_source: \"/data/ewm/gis/geospatial-layers.n3\"\nq42_vault: \"/data/ewm/gis/geospatial-layers.q42\"\nbitemporal_clock:\n  min_year: 1788\n  max_year: 2050\n  default_year: 2026\n  strata:\n    - \"DeepTimePre1788\"\n    - \"Colonial1788_1900\"\n    - \"CivicModern1901_2025\"\n    - \"ProjectedFutures2026_2050\"\nmulti_scale_layers:\n  - \"L0Continuum\"\n  - \"L1RigidArticulatedPgaXpbd\"\n  - \"L2SoftBodyFluid\"\n  - \"L3MolecularChemical\"\n  - \"L4CellularBiological\"\n  - \"L5EcologicalGeomorphic\"\n  - \"L6QuantumPhysics\"\nlayers:\n  - id: \"osm-vector\"\n    order: 1\n    title: \"OSM Vector (Streets, Buildings, POIs, Waterways)\"\n    description: \"Global multi-zoom vector geometry covering streets, building footprints, points of interest, and waterways delivered as MVT tiles or PMTiles v3 byte-range archives.\"\n    format: \"mvt-pmtiles\"\n    crs: \"EPSG:3857\"\n    drape_mode: \"gpu-vector-overlay\"\n    requires_consent: true\n    default_enabled: false\n    pre_consent_external_requests: 0\n    min_zoom: 0\n    max_zoom: 20\n    opacity: 0.9\n    temporal_min_year: 1788\n    temporal_max_year: 2050\n    multi_scale_layers:\n      - \"L0Continuum\"\n      - \"L1RigidArticulatedPgaXpbd\"\n      - \"L5EcologicalGeomorphic\"\n    allowed_origins:\n      - \"https://tiles.openfreemap.org\"\n      - \"https://tile.openstreetmap.org\"\n      - \"https://overpass-api.de\"\n      - \"https://mirrors.civics.au\"\n    local_fallback_path: \"/data/ewm/datasets/regional-packs/cotter/vectors.pmtiles\"\n    attribution: \"OpenStreetMap contributors\"\n    licence: \"ODbL-1.0\"\n    host_disclosure: \"Connects only after explicit human-agency opt-in; sends tile z/x/y coordinates or byte-range offsets without cookies or tracking.\"\n  - id: \"satellite-aerial\"\n    order: 2\n    title: \"Satellite & Aerial Imagery (COG / WMTS / JP2)\"\n    description: \"Earth observation and aerial orthophoto tiles decoded via Cloud Optimized GeoTIFF, OGC WMTS, and JPEG 2000 wavelet pipelines with federated mirror failover.\"\n    format: \"cog-wmts-jp2\"\n    crs: \"EPSG:3857\"\n    drape_mode: \"gpu-raster-drape\"\n    requires_consent: true\n    default_enabled: false\n    pre_consent_external_requests: 0\n    min_zoom: 0\n    max_zoom: 19\n    opacity: 0.85\n    temporal_min_year: 1972\n    temporal_max_year: 2050\n    multi_scale_layers:\n      - \"L0Continuum\"\n      - \"L5EcologicalGeomorphic\"\n    allowed_origins:\n      - \"https://sentinel-cogs.s3.us-west-2.amazonaws.com\"\n      - \"https://services.ga.gov.au\"\n      - \"https://data.actmapi.act.gov.au\"\n      - \"https://mirrors.civics.au\"\n    attribution: \"ESA Copernicus Sentinel / Geoscience Australia / ACTmapi\"\n    licence: \"CC BY 4.0\"\n    host_disclosure: \"Connects only after explicit opt-in consent; sends viewport bounding box or HTTP 206 COG tile ranges with zero tracking.\"\n  - id: \"topo-contours\"\n    order: 3\n    title: \"Topography, Hillshade & GPU Elevation Contours\"\n    description: \"Multi-zoom DEM elevation tiles, Horn slope and aspect hillshade, and real-time GPU elevation contours over WGS84 / GDA2020 terrain.\"\n    format: \"dem-hillshade-contours\"\n    crs: \"EPSG:4326\"\n    drape_mode: \"gpu-contour-hillshade\"\n    requires_consent: true\n    default_enabled: false\n    pre_consent_external_requests: 0\n    min_zoom: 0\n    max_zoom: 18\n    opacity: 0.75\n    temporal_min_year: 1788\n    temporal_max_year: 2050\n    multi_scale_layers:\n      - \"L0Continuum\"\n      - \"L5EcologicalGeomorphic\"\n    allowed_origins:\n      - \"https://s3.amazonaws.com\"\n      - \"https://services.ga.gov.au\"\n      - \"https://mirrors.civics.au\"\n    local_fallback_path: \"/data/ewm/gis/cotter-dem-tiles.json\"\n    attribution: \"Copernicus GLO-30 / Mapzen Terrain Tiles / Geoscience Australia\"\n    licence: \"CC BY 4.0\"\n    host_disclosure: \"Connects only after explicit opt-in consent; sends slippy elevation tile z/x/y coordinates without cookies or tracking.\"\n  - id: \"hydrology\"\n    order: 4\n    title: \"Hydrology (River Basins, Catchments, Wetlands)\"\n    description: \"Continental and local drainage basins, river reaches, sub-catchments, flow accumulation vectors, and ephemeral wetland surfaces coupled to bitemporal discharge.\"\n    format: \"hydrology-basin-catchment\"\n    crs: \"EPSG:4326\"\n    drape_mode: \"gpu-hydrology-surface\"\n    requires_consent: true\n    default_enabled: false\n    pre_consent_external_requests: 0\n    min_zoom: 0\n    max_zoom: 18\n    opacity: 0.82\n    temporal_min_year: 1788\n    temporal_max_year: 2050\n    multi_scale_layers:\n      - \"L2SoftBodyFluid\"\n      - \"L5EcologicalGeomorphic\"\n    allowed_origins:\n      - \"https://services.ga.gov.au\"\n      - \"https://data.bom.gov.au\"\n      - \"https://mirrors.civics.au\"\n    local_fallback_path: \"/data/ewm/datasets/cotter-gis/actmapi_cotter_water_poly.geojson\"\n    attribution: \"Geoscience Australia / Bureau of Meteorology / ACTmapi\"\n    licence: \"CC BY 4.0\"\n    host_disclosure: \"Connects only after explicit opt-in consent; sends catchment bounding box queries with zero cookies or tracking.\"\n  - id: \"slga-soils\"\n    order: 5\n    title: \"SLGA 6-Horizon Soils\"\n    description: \"Soil and Landscape Grid of Australia six-depth horizon profiles (0-5, 5-15, 15-30, 30-60, 60-100, 100-200 cm) including clay, sand, pH, bulk density, and organic carbon.\"\n    format: \"slga-6-horizon\"\n    crs: \"EPSG:7844\"\n    drape_mode: \"gpu-subsurface-strata\"\n    requires_consent: true\n    default_enabled: false\n    pre_consent_external_requests: 0\n    min_zoom: 2\n    max_zoom: 16\n    opacity: 0.7\n    temporal_min_year: 1788\n    temporal_max_year: 2050\n    multi_scale_layers:\n      - \"L3MolecularChemical\"\n      - \"L5EcologicalGeomorphic\"\n      - \"L6QuantumPhysics\"\n    allowed_origins:\n      - \"https://www.asris.csiro.au\"\n      - \"https://esoil.io\"\n      - \"https://mirrors.civics.au\"\n    local_fallback_path: \"/data/ewm/datasets/cotter-gis/actmapi_cotter_soil_landscapes.geojson\"\n    attribution: \"CSIRO Soil and Landscape Grid of Australia (SLGA)\"\n    licence: \"CC BY 4.0\"\n    host_disclosure: \"Connects only after explicit opt-in consent; sends bounded soil grid queries without cookies or tracking.\"\n  - id: \"biosphere-ala-gbif\"\n    order: 6\n    title: \"Biosphere Species Occurrences (ALA / GBIF)\"\n    description: \"Verified biodiversity occurrence records and taxon ranges from the Atlas of Living Australia and Global Biodiversity Information Facility linked to intenteco embodiments.\"\n    format: \"ala-gbif-occurrences\"\n    crs: \"EPSG:4326\"\n    drape_mode: \"gpu-instanced-occurrences\"\n    requires_consent: true\n    default_enabled: false\n    pre_consent_external_requests: 0\n    min_zoom: 0\n    max_zoom: 18\n    opacity: 0.88\n    temporal_min_year: 1788\n    temporal_max_year: 2050\n    multi_scale_layers:\n      - \"L4CellularBiological\"\n      - \"L5EcologicalGeomorphic\"\n    allowed_origins:\n      - \"https://biocache-ws.ala.org.au\"\n      - \"https://api.gbif.org\"\n      - \"https://mirrors.civics.au\"\n    local_fallback_path: \"/data/ewm/datasets/raw/ala_corridor_target_taxa.json\"\n    attribution: \"Atlas of Living Australia (ALA) / GBIF contributors\"\n    licence: \"CC BY 4.0 / CC0 1.0\"\n    host_disclosure: \"Connects only after explicit opt-in consent; sends bounded WGS84 species occurrence queries without user identifiers.\"\n  - id: \"civic-choropleths\"\n    order: 7\n    title: \"Civic Spatial Choropleths (ABS / OECD / WorldBank / WHO / WellFair)\"\n    description: \"Spatial boundary polygons joined to statistical RDF Data Cubes from ABS ASGS, OECD, World Bank WDI, WHO Global Health Observatory, and WellFair indicators.\"\n    format: \"civic-choropleth-polygon\"\n    crs: \"EPSG:4326\"\n    drape_mode: \"gpu-choropleth-polygon\"\n    requires_consent: true\n    default_enabled: false\n    pre_consent_external_requests: 0\n    min_zoom: 0\n    max_zoom: 14\n    opacity: 0.65\n    temporal_min_year: 1901\n    temporal_max_year: 2050\n    multi_scale_layers:\n      - \"L0Continuum\"\n      - \"L5EcologicalGeomorphic\"\n    allowed_origins:\n      - \"https://data.api.abs.gov.au\"\n      - \"https://sdmx.oecd.org\"\n      - \"https://api.worldbank.org\"\n      - \"https://ghoapi.azureedge.net\"\n      - \"https://data.wellfair.org.au\"\n      - \"https://mirrors.civics.au\"\n    local_fallback_path: \"/data/ewm/abs/abs-erp-asgs2021-act-sa2.q42\"\n    attribution: \"ABS / OECD / World Bank / WHO GHO / WellFair\"\n    licence: \"CC BY 4.0\"\n    host_disclosure: \"Each statistical origin requires explicit per-origin opt-in consent; sends non-personal indicator and boundary codes only.\"\n  - id: \"civics-custodianship\"\n    order: 8\n    title: \"Civics Custodianship Charters & SHACL Social Bookmarks\"\n    description: \"People-led civics custodianship charters, sanctuary stewardship notices, moral rights provenance attributions, and SHACL-validated social bookmarks anchored to geographic places.\"\n    format: \"shacl-charter-bookmark\"\n    crs: \"EPSG:4326\"\n    drape_mode: \"gpu-shacl-overlay\"\n    requires_consent: true\n    default_enabled: false\n    pre_consent_external_requests: 0\n    min_zoom: 0\n    max_zoom: 20\n    opacity: 0.92\n    temporal_min_year: 1788\n    temporal_max_year: 2050\n    multi_scale_layers:\n      - \"L0Continuum\"\n      - \"L5EcologicalGeomorphic\"\n    allowed_origins:\n      - \"https://ns.civics.au\"\n      - \"https://data.webizen.au\"\n      - \"https://mirrors.civics.au\"\n    local_fallback_path: \"/data/ewm/plenum-world-index.q42\"\n    attribution: \"Webizen Civics Commons / Participating Custodians (UDHR Art. 27 / ICESCR Art. 15)\"\n    licence: \"CC BY-NC-ND 4.0 / Permissive Commons\"\n    host_disclosure: \"Connects only after explicit opt-in consent to federated charter and SHACL bookmark mirrors; respects human dignity and privacy.\"\n  - id: \"bitemporal-strata\"\n    order: 9\n    title: \"Bitemporal Earth Strata Clock (1788-2050)\"\n    description: \"Four-stratum bitemporal overlay coupling historical surveys, modern civic infrastructure, hydrological flux, ecological fire recovery, and 2026-2050 projected futures.\"\n    format: \"bitemporal-4-stratum\"\n    crs: \"EPSG:4326\"\n    drape_mode: \"gpu-bitemporal-clock\"\n    requires_consent: true\n    default_enabled: false\n    pre_consent_external_requests: 0\n    min_zoom: 0\n    max_zoom: 20\n    opacity: 0.8\n    temporal_min_year: 1788\n    temporal_max_year: 2050\n    multi_scale_layers:\n      - \"L0Continuum\"\n      - \"L1RigidArticulatedPgaXpbd\"\n      - \"L2SoftBodyFluid\"\n      - \"L5EcologicalGeomorphic\"\n    allowed_origins:\n      - \"https://data.webizen.au\"\n      - \"https://services.ga.gov.au\"\n      - \"https://mirrors.civics.au\"\n    local_fallback_path: \"/data/ewm/history-exhibit-01/exhibit_01_world_v24.q42\"\n    attribution: \"Webizen Bitemporal Earth Clock / Geoscience Australia\"\n    licence: \"CC BY-NC-ND 4.0 / CC BY 4.0\"\n    host_disclosure: \"Connects only after explicit opt-in consent when fetching historical raster plates outside same-origin archives.\"\n",
+        "bytes": 11576,
+        "headers": {
+          "accept-ranges": "bytes",
+          "access-control-allow-origin": "*",
+          "connection": "close",
+          "content-length": "11576",
+          "content-type": "application/yaml; charset=utf-8",
+          "cross-origin-embedder-policy": "require-corp",
+          "cross-origin-opener-policy": "same-origin",
+          "cross-origin-resource-policy": "cross-origin",
+          "etag": "\"2d38-6b349e9d\""
+        },
+        "raw_headers": [
+          [
+            "content-type",
+            "application/yaml; charset=utf-8"
+          ],
+          [
+            "etag",
+            "\"2d38-6b349e9d\""
+          ],
+          [
+            "content-length",
+            "11576"
+          ],
+          [
+            "accept-ranges",
+            "bytes"
+          ],
+          [
+            "access-control-allow-origin",
+            "*"
+          ],
+          [
+            "cross-origin-opener-policy",
+            "same-origin"
+          ],
+          [
+            "cross-origin-embedder-policy",
+            "require-corp"
+          ],
+          [
+            "cross-origin-resource-policy",
+            "cross-origin"
+          ],
+          [
+            "connection",
+            "close"
+          ]
+        ],
+        "sha256": "f7664fe127f3407d68dcae63930c2c1875492a97ff31077f5fa683239f24957f",
+        "status": 200
+      }
+    },
+    {
+      "index": 7,
+      "capability": "audit.browser.launch",
+      "passed": true,
+      "detail": {
+        "browser": "br_2",
+        "reused": false,
+        "version": "Chrome/159.0.8154.113"
+      }
+    },
+    {
+      "index": 8,
+      "capability": "audit.browser.new_page",
+      "passed": true,
+      "detail": {
+        "page": "pg_4"
+      }
+    },
+    {
+      "index": 9,
+      "capability": "audit.browser.set_fail_fast",
+      "passed": true,
+      "detail": {
+        "enabled": true
+      }
+    },
+    {
+      "index": 10,
+      "capability": "audit.browser.goto",
+      "passed": true,
+      "detail": {
+        "url": "http://127.0.0.1:63929/?ewm=1&backend=webgpu&webgpu-timeout=10000"
+      }
+    },
+    {
+      "index": 11,
+      "capability": "audit.browser.wait_selector",
+      "passed": true,
+      "detail": {
+        "selector": "canvas"
+      }
+    },
+    {
+      "index": 12,
+      "capability": "audit.browser.wait_selector",
+      "passed": true,
+      "detail": {
+        "selector": "#creation-loader"
+      }
+    },
+    {
+      "index": 13,
+      "capability": "audit.browser.wait_attribute",
+      "passed": true,
+      "detail": {
+        "value": "2"
+      }
+    },
+    {
+      "index": 14,
+      "capability": "audit.browser.wait_ms",
+      "passed": true,
+      "detail": {
+        "ms": 2500
+      }
+    },
+    {
+      "index": 15,
+      "capability": "audit.browser.screenshot",
+      "passed": true,
+      "detail": {
+        "id": "ow_boot",
+        "path": "\\\\?\\C:\\github\\webizen-website\\artifacts\\overnight-review\\wave-3\\open-world-boot.png",
+        "sha256": "e22b6d7b122c1cf65f4e6fc103832d22d24acb71c167c83c506ce040ed5f3338",
+        "stats": {
+          "bytes": 1053968,
+          "height": 720,
+          "mean_luma": 128.93,
+          "mean_rgb": [
+            121.87,
+            130.42,
+            134.95
+          ],
+          "non_zero_alpha_ratio": 1.0,
+          "shannon_entropy_bits": 5.374,
+          "sky_r_over_b": 0.812,
+          "sky_rgb": [
+            101.41,
+            117.8,
+            124.89
+          ],
+          "std_luma": 49.65,
+          "unique_colors": 63800,
+          "width": 1280
+        }
+      }
+    },
+    {
+      "index": 16,
+      "capability": "audit.browser.assert_scene",
+      "passed": true,
+      "detail": {
+        "bytes": 1053968,
+        "height": 720,
+        "mean_luma": 128.93,
+        "mean_rgb": [
+          121.87,
+          130.42,
+          134.95
+        ],
+        "non_zero_alpha_ratio": 1.0,
+        "shannon_entropy_bits": 5.374,
+        "sky_r_over_b": 0.812,
+        "sky_rgb": [
+          101.41,
+          117.8,
+          124.89
+        ],
+        "std_luma": 49.65,
+        "unique_colors": 63800,
+        "width": 1280
+      }
+    },
+    {
+      "index": 17,
+      "capability": "audit.browser.assert_zero_errors",
+      "passed": true,
+      "detail": {
+        "passed": true
+      }
+    },
+    {
+      "index": 18,
+      "capability": "audit.browser.assert_zero_egress",
+      "passed": true,
+      "detail": {
+        "passed": true
+      }
+    },
+    {
+      "index": 19,
+      "capability": "audit.browser.close_page",
+      "passed": true,
+      "detail": {
+        "closed": true
+      }
+    },
+    {
+      "index": 20,
+      "capability": "audit.browser.close",
+      "passed": true,
+      "detail": {
+        "closed": true
+      }
+    },
+    {
+      "index": 21,
+      "capability": "audit.preflight.verify_unchanged",
+      "passed": true,
+      "detail": {
+        "sha256": "b79eedb3e3436dd793b194db993df2a2bfb4fe881c8d10ab8e2d2beeaef32c49",
+        "unchanged": true
+      }
+    },
+    {
+      "index": 22,
+      "capability": "audit.server.stop",
+      "passed": true,
+      "detail": {
+        "stopped": true
+      }
+    }
+  ],
+  "soft_checks": [],
+  "result": null,
+  "structured_failure": null
+}

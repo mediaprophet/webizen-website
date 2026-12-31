@@ -24,13 +24,13 @@
     ocs:jdTdb "2461360.5"^^xsd:double ;
     ocs:jplCsvSha256 "c4e42a2feab2d5575c00b35112324b2a577bc5eea5896e4ed84dbafa6e32abb2" ;
     ocs:originApproximate false ;
-    ocs:aboutFrame <did:q42:cosmos:starman-roadster> .
+    ocs:aboutFrame <did:q42:cosmos:orbital-roadster-exhibit> .
 
-<did:q42:cosmos:starman-roadster>
+<did:q42:cosmos:orbital-roadster-exhibit>
     a ocs:OcsFrameNode, ocs:CelestialBody, ocs:HorizonsPackedOrigin ;
     rdfs:label "Starman Roadster exhibit (JPL -143205)" ;
     ocs:scaleRegime "HeliocentricIcrf" ;
-    ocs:usri "urn:omni:v1:physical:observable:standard:sol:starman-roadster" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:sol:orbital-roadster-exhibit" ;
     ocs:parentFrame <did:q42:cosmos:sun> ;
     ocs:jplTargetId "-143205" ;
     ocs:jplCentre "500@10" ;

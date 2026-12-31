@@ -16,14 +16,15 @@ mod tests;
 
 pub use cog::{inspect_cog_geotiff_impl, CogGeotiffInspection, CogIfdSummary};
 pub use decode::{
-    chunk_capabilities_info, decode_lidar_points_impl, decode_pmtiles_tile_impl,
-    solve_dem_hydrology_impl, DemHydrologyResult, GisChunkCapabilities, LidarDecodeResult,
-    PmTilesDecodeResult, MAX_DEM_CELLS, MAX_LIDAR_POINTS, MAX_PMTILES_TILE_BYTES,
+    chunk_capabilities_info, decode_landxml_summary_impl, decode_lidar_points_impl,
+    decode_pmtiles_tile_impl, solve_dem_hydrology_impl, DemHydrologyResult, GisChunkCapabilities,
+    LandXmlSummaryResult, LidarDecodeResult, PmTilesDecodeResult, MAX_DEM_CELLS,
+    MAX_LIDAR_POINTS, MAX_PMTILES_TILE_BYTES,
 };
 pub use raster_codecs::{
-    decode_geotiff_tile_impl, decode_jpeg2000_impl, inspect_jpeg2000_impl, plan_cog_ranges_impl,
-    CogHttpRangeItem, GeoTiffDecodeResult, Jp2DecodeResult, Jp2InspectionResult,
-    MAX_RASTER_BYTES, MAX_RASTER_PIXELS,
+    decode_geotiff_tile_impl, decode_jpeg2000_impl, inspect_jpeg2000_impl,
+    inspect_tiff_text_tag_utf8_utf16, plan_cog_ranges_impl, CogHttpRangeItem, GeoTiffDecodeResult,
+    Jp2DecodeResult, Jp2InspectionResult, MAX_RASTER_BYTES, MAX_RASTER_PIXELS,
 };
 
 #[cfg(target_arch = "wasm32")]
@@ -123,6 +124,14 @@ mod wasm_api {
         to_js_value(&res)
     }
 
+    /// Parse and summarize a UTF-8 LandXML alignment/TIN surface payload.
+    #[wasm_bindgen]
+    pub fn decode_landxml_summary(xml_bytes: &[u8]) -> Result<JsValue, JsValue> {
+        let res = decode::decode_landxml_summary_impl(xml_bytes)
+            .map_err(|e| JsValue::from_str(&e))?;
+        to_js_value(&res)
+    }
+
     /// Return static capability metadata for `webizen_gis_bg.wasm`.
     #[wasm_bindgen]
     pub fn chunk_capabilities() -> JsValue {
@@ -132,7 +141,7 @@ mod wasm_api {
 
 #[cfg(target_arch = "wasm32")]
 pub use wasm_api::{
-    chunk_capabilities, decode_geotiff_tile, decode_jpeg2000, decode_lidar_points,
-    decode_pmtiles_tile, inspect_cog_geotiff, inspect_jpeg2000, plan_cog_ranges,
-    solve_dem_hydrology,
+    chunk_capabilities, decode_geotiff_tile, decode_jpeg2000, decode_landxml_summary,
+    decode_lidar_points, decode_pmtiles_tile, inspect_cog_geotiff, inspect_jpeg2000,
+    plan_cog_ranges, solve_dem_hydrology,
 };

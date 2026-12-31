@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Atmosphere, dynamic weather/clouds, and starfield continuity so orbit is never a blank navy screen (SPACE-11, V032-3).
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
@@ -9,8 +10,6 @@
 //! Integrator (`ui.rs`): call [`SkySession::tick`] / [`resolve_sky`] when boarded or
 //! the hysteresis-gated regime is not LocalEnu. Do not unload first-paint identities.
 //! Sun disk is the SPACE-03 emissive mesh; billboard only if that mesh failed to load.
-
-#![allow(dead_code)]
 
 mod session;
 mod types;

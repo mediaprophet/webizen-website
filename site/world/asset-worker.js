@@ -103,15 +103,40 @@ async function fetchBoundedBytes(url, maxBytes, rangeStart, rangeEnd) {
     throw new Error(`Asset ${url} exceeds byte budget (${contentLen} > ${maxBytes})`);
   }
   const acceptRanges = (resp.headers.get('accept-ranges') || '').toLowerCase();
+  const contentRangeHeader = (resp.headers.get('content-range') || '').trim();
+  let contentRangeStart = null;
+  let contentRangeEnd = null;
+  let contentRangeTotal = 0;
+  if (contentRangeHeader) {
+    const match = /^bytes\s+(\d+)-(\d+)\/(\d+|\*)$/i.exec(contentRangeHeader);
+    if (match) {
+      contentRangeStart = Number(match[1]);
+      contentRangeEnd = Number(match[2]);
+      contentRangeTotal = match[3] === '*' ? 0 : Number(match[3]);
+    } else if (resp.status === 206) {
+      throw new Error(`Malformed Content-Range header '${contentRangeHeader}' for ${url}`);
+    }
+  }
   const buf = await resp.arrayBuffer();
   if (buf.byteLength > maxBytes) {
     throw new Error(`Asset ${url} exceeds byte budget (${buf.byteLength} > ${maxBytes})`);
+  }
+  if (resp.status === 206 && contentRangeStart !== null && contentRangeEnd !== null) {
+    const expectedSpan = contentRangeEnd - contentRangeStart + 1;
+    if (expectedSpan !== buf.byteLength) {
+      throw new Error(
+        `HTTP 206 Content-Range span mismatch for ${url} (header ${expectedSpan}, body ${buf.byteLength})`,
+      );
+    }
   }
   return {
     buf,
     status: resp.status,
     ranged: resp.status === 206,
     acceptRanges,
+    contentRangeStart,
+    contentRangeEnd,
+    contentRangeTotal,
   };
 }
 
@@ -132,6 +157,40 @@ async function inspectBinaryWithWorkerWasm(magic, view, sha256) {
   } else if (magic === 'ktx2') {
     inspection = workerMod.inspect_ktx2(view);
   }
+  const telemetry = getWasmChunkTelemetry();
+  return {
+    wasmWorkerActive: true,
+    workerWasmSha256: telemetry.verified_digests.worker || null,
+    workerWasmBytes: telemetry.chunk_sizes.worker ? telemetry.chunk_sizes.worker.raw_bytes : null,
+    inspection,
+  };
+}
+
+/**
+ * Validate HTTP `206 Partial Content` ranged slice bounds, digest, and head header
+ * inside `webizen_worker_bg.wasm` (`verify_and_inspect_ranged_slice`).
+ */
+async function inspectRangedSliceWithWorkerWasm(view, sha256, fetched, reqRangeStart) {
+  const rStart = Number.isInteger(fetched.contentRangeStart)
+    ? fetched.contentRangeStart
+    : (Number.isInteger(reqRangeStart) ? reqRangeStart : 0);
+  const rEnd = Number.isInteger(fetched.contentRangeEnd)
+    ? fetched.contentRangeEnd
+    : (rStart + view.byteLength - 1);
+  const rTotal = Number.isInteger(fetched.contentRangeTotal) && fetched.contentRangeTotal > 0
+    ? fetched.contentRangeTotal
+    : 0;
+  const workerMod = await ensureWorkerWasm();
+  if (typeof workerMod.verify_and_inspect_ranged_slice !== 'function') {
+    throw new Error('webizen_worker_bg.wasm missing verify_and_inspect_ranged_slice export');
+  }
+  const inspection = workerMod.verify_and_inspect_ranged_slice(
+    view,
+    sha256,
+    BigInt(rStart),
+    BigInt(rEnd),
+    BigInt(rTotal),
+  );
   const telemetry = getWasmChunkTelemetry();
   return {
     wasmWorkerActive: true,
@@ -176,7 +235,7 @@ async function handleFetchVerify(msg) {
     const view = new Uint8Array(fetched.buf);
     const magic = detectMagicTag(view);
     const wasmResult = fetched.ranged
-      ? { wasmWorkerActive: false, workerWasmSha256: null, workerWasmBytes: null, inspection: null }
+      ? await inspectRangedSliceWithWorkerWasm(view, expected || actualSha, fetched, rangeStart)
       : await inspectBinaryWithWorkerWasm(magic, view, expected || actualSha);
 
     const usedSab = Boolean(self.crossOriginIsolated && sabControl && writeSabPacket(sabControl, view));
@@ -192,7 +251,7 @@ async function handleFetchVerify(msg) {
       acceptRanges: fetched.acceptRanges,
       scope: IN_WORKER_SCOPE ? 'WorkerGlobalScope' : 'main-thread',
       inWorkerGlobalScope: IN_WORKER_SCOPE,
-      transport: usedSab ? 'sab-ring' : 'transferable',
+      transport: usedSab ? 'SharedArrayBufferRing' : 'transferable',
       wasmWorkerActive: wasmResult.wasmWorkerActive,
       workerWasmSha256: wasmResult.workerWasmSha256,
       workerWasmBytes: wasmResult.workerWasmBytes,
@@ -258,7 +317,7 @@ if (IN_WORKER_SCOPE) {
         inWorkerGlobalScope: true,
         workerModuleType: 'module',
         crossOriginIsolated: Boolean(self.crossOriginIsolated),
-        transport: self.crossOriginIsolated ? 'sab-ring' : 'transferable',
+        transport: self.crossOriginIsolated ? 'SharedArrayBufferRing' : 'transferable',
       });
     } else if (data.kind === 'fetch-verify') {
       void handleFetchVerify(data);
@@ -273,6 +332,6 @@ if (IN_WORKER_SCOPE) {
     inWorkerGlobalScope: true,
     workerModuleType: 'module',
     crossOriginIsolated: Boolean(self.crossOriginIsolated),
-    transport: self.crossOriginIsolated ? 'sab-ring' : 'transferable',
+    transport: self.crossOriginIsolated ? 'SharedArrayBufferRing' : 'transferable',
   });
 }

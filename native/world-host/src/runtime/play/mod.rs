@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Play mode: the visitor shifts from observer to agent.
 //!
 //! Play is a host stance, not a sequence action (it does not occupy an
@@ -20,6 +21,7 @@ mod camera_sync;
 mod celestial_placements;
 mod celestial_stream;
 mod character_placement;
+mod continuum_open_earth_hooks;
 mod convertible_craft_placements;
 mod craft_flight;
 mod dynamic_packs;
@@ -56,6 +58,9 @@ mod world_events;
 mod tests;
 
 use super::{JsValue, Shared};
+
+pub(crate) use era_vehicles::set_community_grounds_digests;
+pub(crate) use vehicle_placements::set_vehicle_origin_offsets;
 
 // --- Public-to-`runtime` exports (exact parity with monolithic `play.rs`) ---
 pub(crate) use bridge::{

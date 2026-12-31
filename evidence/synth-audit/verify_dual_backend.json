@@ -1,0 +1,401 @@
+{
+  "schema": "synth.audit-receipt/v1",
+  "name": "verify_dual_backend",
+  "generated_at": "2026-12-30T14:05:52.3023943Z",
+  "human_review_status": "PENDING_HUMAN_REVIEW",
+  "passed": false,
+  "assertions_passed": 6,
+  "steps": [
+    {
+      "index": 0,
+      "capability": "audit.preflight.hygiene",
+      "passed": true,
+      "detail": {
+        "findings": [],
+        "path": "\\\\?\\C:\\github\\webizen-website\\data\\ewm\\cartridges",
+        "valid": true
+      }
+    },
+    {
+      "index": 1,
+      "capability": "audit.preflight.snapshot",
+      "passed": true,
+      "detail": {
+        "bytes": 15027602,
+        "mtime_ns": 1798639247260564900,
+        "path": "\\\\?\\C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm",
+        "sha256": "b79eedb3e3436dd793b194db993df2a2bfb4fe881c8d10ab8e2d2beeaef32c49"
+      }
+    },
+    {
+      "index": 2,
+      "capability": "audit.server.start_static",
+      "passed": true,
+      "detail": {
+        "base_url": "http://127.0.0.1:61611",
+        "port": 61611,
+        "server": "srv_1"
+      }
+    },
+    {
+      "index": 3,
+      "capability": "audit.browser.launch",
+      "passed": true,
+      "detail": {
+        "browser": "br_2",
+        "reused": false,
+        "version": "Chrome/159.0.8154.113"
+      }
+    },
+    {
+      "index": 4,
+      "capability": "audit.browser.new_page",
+      "passed": true,
+      "detail": {
+        "page": "pg_4"
+      }
+    },
+    {
+      "index": 5,
+      "capability": "audit.browser.set_fail_fast",
+      "passed": true,
+      "detail": {
+        "enabled": true
+      }
+    },
+    {
+      "index": 6,
+      "capability": "audit.browser.goto",
+      "passed": true,
+      "detail": {
+        "url": "http://127.0.0.1:61611/?ewm=1&backend=webgpu&webgpu-timeout=10000"
+      }
+    },
+    {
+      "index": 7,
+      "capability": "audit.browser.wait_selector",
+      "passed": true,
+      "detail": {
+        "selector": "canvas"
+      }
+    },
+    {
+      "index": 8,
+      "capability": "audit.browser.wait_selector",
+      "passed": true,
+      "detail": {
+        "selector": "#creation-loader"
+      }
+    },
+    {
+      "index": 9,
+      "capability": "audit.browser.wait_attribute",
+      "passed": true,
+      "detail": {
+        "value": "2"
+      }
+    },
+    {
+      "index": 10,
+      "capability": "audit.browser.wait_ms",
+      "passed": true,
+      "detail": {
+        "ms": 2500
+      }
+    },
+    {
+      "index": 11,
+      "capability": "audit.browser.system_gpu",
+      "passed": true,
+      "detail": {
+        "devices": [
+          {
+            "deviceId": 11608,
+            "deviceString": "NVIDIA GeForce RTX 5070 Laptop GPU",
+            "driverVendor": "NVIDIA",
+            "driverVersion": "32.0.16.2114",
+            "revision": 161,
+            "subSysId": 2369720380,
+            "vendorId": 4318,
+            "vendorString": ""
+          },
+          {
+            "deviceId": 42888,
+            "deviceString": "Intel(R) UHD Graphics",
+            "driverVendor": "Intel",
+            "driverVersion": "32.0.101.7092",
+            "revision": 4,
+            "subSysId": 2369720380,
+            "vendorId": 32902,
+            "vendorString": ""
+          },
+          {
+            "deviceId": 140,
+            "deviceString": "Microsoft Basic Render Driver",
+            "driverVendor": "Microsoft",
+            "driverVersion": "10.0.26100.10248",
+            "revision": 0,
+            "subSysId": 0,
+            "vendorId": 5140,
+            "vendorString": ""
+          }
+        ],
+        "gl_renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.2114)",
+        "software_rasterizer": false
+      }
+    },
+    {
+      "index": 12,
+      "capability": "audit.assert.eq",
+      "passed": true,
+      "detail": {
+        "label": "webgpu_hardware_rasterizer",
+        "passed": true
+      }
+    },
+    {
+      "index": 13,
+      "capability": "audit.browser.screenshot",
+      "passed": true,
+      "detail": {
+        "id": "dual_gpu_before",
+        "path": "\\\\?\\C:\\github\\webizen-website\\evidence\\ewm-v2\\dual-webgpu-before.png",
+        "sha256": "ee1af7e6e6e2c16f9fbb31e8cd76ad8ef6773460abbe445531e0a91f9f3bab49",
+        "stats": {
+          "bytes": 922150,
+          "height": 720,
+          "mean_luma": 57.1,
+          "mean_rgb": [
+            49.21,
+            59.75,
+            54.0
+          ],
+          "non_zero_alpha_ratio": 1.0,
+          "shannon_entropy_bits": 5.139,
+          "sky_r_over_b": 0.8017,
+          "sky_rgb": [
+            53.25,
+            66.66,
+            66.41
+          ],
+          "std_luma": 33.85,
+          "unique_colors": 77001,
+          "width": 1280
+        }
+      }
+    },
+    {
+      "index": 14,
+      "capability": "audit.browser.assert_scene",
+      "passed": true,
+      "detail": {
+        "bytes": 922150,
+        "height": 720,
+        "mean_luma": 57.1,
+        "mean_rgb": [
+          49.21,
+          59.75,
+          54.0
+        ],
+        "non_zero_alpha_ratio": 1.0,
+        "shannon_entropy_bits": 5.139,
+        "sky_r_over_b": 0.8017,
+        "sky_rgb": [
+          53.25,
+          66.66,
+          66.41
+        ],
+        "std_luma": 33.85,
+        "unique_colors": 77001,
+        "width": 1280
+      }
+    },
+    {
+      "index": 15,
+      "capability": "audit.browser.mouse_move",
+      "passed": true,
+      "detail": {
+        "steps": 6,
+        "x": 640.0,
+        "y": 360.0
+      }
+    },
+    {
+      "index": 16,
+      "capability": "audit.browser.key_press",
+      "passed": true,
+      "detail": {
+        "key": "d"
+      }
+    },
+    {
+      "index": 17,
+      "capability": "audit.browser.mouse_wheel",
+      "passed": true,
+      "detail": {
+        "dx": 0.0,
+        "dy": -240.0
+      }
+    },
+    {
+      "index": 18,
+      "capability": "audit.browser.wait_ms",
+      "passed": true,
+      "detail": {
+        "ms": 800
+      }
+    },
+    {
+      "index": 19,
+      "capability": "audit.browser.screenshot",
+      "passed": true,
+      "detail": {
+        "id": "dual_gpu_after",
+        "path": "\\\\?\\C:\\github\\webizen-website\\evidence\\ewm-v2\\dual-webgpu-after.png",
+        "sha256": "27d99fd65711531d046b3ebb922304804db816271bad2e4160faeb6b1ba05f4d",
+        "stats": {
+          "bytes": 1015206,
+          "height": 720,
+          "mean_luma": 54.1,
+          "mean_rgb": [
+            47.61,
+            56.38,
+            50.57
+          ],
+          "non_zero_alpha_ratio": 1.0,
+          "shannon_entropy_bits": 5.246,
+          "sky_r_over_b": 0.8263,
+          "sky_rgb": [
+            46.56,
+            58.49,
+            56.35
+          ],
+          "std_luma": 35.92,
+          "unique_colors": 82833,
+          "width": 1280
+        }
+      }
+    },
+    {
+      "index": 20,
+      "capability": "audit.browser.diff_screenshots",
+      "passed": true,
+      "detail": {
+        "diff_ratio": 0.80989
+      }
+    },
+    {
+      "index": 21,
+      "capability": "audit.browser.assert_zero_errors",
+      "passed": true,
+      "detail": {
+        "passed": true
+      }
+    },
+    {
+      "index": 22,
+      "capability": "audit.browser.assert_zero_egress",
+      "passed": true,
+      "detail": {
+        "passed": true
+      }
+    },
+    {
+      "index": 23,
+      "capability": "audit.screenshot.drop",
+      "passed": true,
+      "detail": {
+        "dropped": true,
+        "id": "dual_gpu_before"
+      }
+    },
+    {
+      "index": 24,
+      "capability": "audit.screenshot.drop",
+      "passed": true,
+      "detail": {
+        "dropped": true,
+        "id": "dual_gpu_after"
+      }
+    },
+    {
+      "index": 25,
+      "capability": "audit.browser.close_page",
+      "passed": true,
+      "detail": {
+        "closed": true
+      }
+    },
+    {
+      "index": 26,
+      "capability": "audit.browser.close",
+      "passed": true,
+      "detail": {
+        "closed": true
+      }
+    },
+    {
+      "index": 27,
+      "capability": "audit.browser.launch",
+      "passed": true,
+      "detail": {
+        "browser": "br_5",
+        "reused": false,
+        "version": "Chrome/159.0.8154.113"
+      }
+    },
+    {
+      "index": 28,
+      "capability": "audit.browser.new_page",
+      "passed": true,
+      "detail": {
+        "page": "pg_7"
+      }
+    },
+    {
+      "index": 29,
+      "capability": "audit.browser.set_fail_fast",
+      "passed": true,
+      "detail": {
+        "enabled": true
+      }
+    },
+    {
+      "index": 30,
+      "capability": "audit.browser.goto",
+      "passed": true,
+      "detail": {
+        "url": "http://127.0.0.1:61611/?ewm=1&backend=webgl2"
+      }
+    },
+    {
+      "index": 31,
+      "capability": "audit.browser.wait_selector",
+      "passed": true,
+      "detail": {
+        "selector": "canvas"
+      }
+    },
+    {
+      "index": 32,
+      "capability": "audit.browser.wait_selector",
+      "passed": false,
+      "detail": {
+        "category": "network_failed",
+        "message": "net::ERR_CONNECTION_TIMED_OUT for http://127.0.0.1:61611/pkg/native-world/webizen_gis.js?v=d6e375a8d90b",
+        "owning_hint": "network firewall / HTTP 206 Range mirror layer",
+        "phase": "network",
+        "url": "http://127.0.0.1:61611/pkg/native-world/webizen_gis.js?v=d6e375a8d90b"
+      }
+    }
+  ],
+  "soft_checks": [],
+  "result": null,
+  "structured_failure": {
+    "phase": "network",
+    "category": "network_failed",
+    "message": "net::ERR_CONNECTION_TIMED_OUT for http://127.0.0.1:61611/pkg/native-world/webizen_gis.js?v=d6e375a8d90b",
+    "url": "http://127.0.0.1:61611/pkg/native-world/webizen_gis.js?v=d6e375a8d90b",
+    "owning_hint": "network firewall / HTTP 206 Range mirror layer"
+  }
+}

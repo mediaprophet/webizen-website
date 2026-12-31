@@ -6,12 +6,17 @@ use super::clipmap::{
     update_world_grid_camera_origin, ACTIVE_TOROIDAL_CLIPMAP, LAZY_MORPHOLOGY_STREAM_IN_FLIGHT,
     MORPHOLOGY_RING0_MAX_ALTITUDE_M,
 };
-use super::geo_cdlod::{mount_active_dem_tile, DemTileRecord, COTTER_8_DEM_TILES};
+use super::geo_cdlod::{
+    mount_active_dem_tile, parse_dem_tile_catalog_json, DemTileRecord,
+    COTTER_DEM_TILES_CATALOG_URL,
+};
 use super::gpu_types::{
     WorldGridBootReceipt, ATOMIC_CELL_SIZE_M, CANONICAL_EMF_PROFILES_16, WORLD_GRID_Q42_URL,
     WORLD_GRID_SCHEMA, WORLD_GRID_VIBE_URL,
 };
-use super::zone_routing::ZoneRouteTarget;
+use super::zone_routing::{
+    load_regional_packs_from_index_json, ZoneRouteTarget, REGIONAL_PACKS_INDEX_URL,
+};
 use crate::runtime::verified_digest::VerifiedSha256;
 use serde_json::{json, Value};
 
@@ -34,18 +39,24 @@ fn spectral_colour_for_archetype(slug: &str) -> [f32; 4] {
 async fn boot_cotter_8_dem_tiles() -> (usize, f32, Option<VerifiedSha256>) {
     let mut loaded = 0usize;
     let mut max_seam = 0.0_f32;
-    let mut digest_concat = Vec::with_capacity(COTTER_8_DEM_TILES.len() * 32);
-    for spec in &COTTER_8_DEM_TILES {
+    let Ok(catalog_raw) = super::super::bytes(COTTER_DEM_TILES_CATALOG_URL, 128 * 1024).await else {
+        return (0, 0.0, None);
+    };
+    let Ok(specs) = parse_dem_tile_catalog_json(&catalog_raw) else {
+        return (0, 0.0, None);
+    };
+    let mut digest_concat = Vec::with_capacity(specs.len() * 32);
+    for spec in &specs {
         let expected_bytes = spec.grid_side * spec.grid_side * 4;
-        let raw = match super::super::bytes(spec.local_url, expected_bytes).await {
+        let raw = match super::super::bytes(&spec.local_url, expected_bytes).await {
             Ok(b) if b.len() == expected_bytes => b,
-            _ => match super::super::bytes(spec.external_url, expected_bytes).await {
+            _ => match super::super::bytes(&spec.external_url, expected_bytes).await {
                 Ok(b) if b.len() == expected_bytes => b,
                 _ => continue,
             },
         };
         if let Ok(rec) = DemTileRecord::from_f32_le_bytes(
-            spec.tile_id, spec.grid_ij, spec.origin_enu_m, spec.spacing_m, spec.grid_side, &raw,
+            &spec.tile_id, spec.grid_ij, spec.origin_enu_m, spec.spacing_m, spec.grid_side, &raw,
         ) {
             if let Ok(seam) = mount_active_dem_tile(rec) {
                 digest_concat.extend_from_slice(VerifiedSha256::compute(&raw).as_bytes());
@@ -158,6 +169,10 @@ pub(crate) async fn boot_world_grid_runtime(
             .unwrap_or_default();
         let pipeline_label = if backend == "webgpu" { "portal_terrain_wgsl" } else { "webgl2_splat" };
         super::geo_cdlod::set_active_terrain_pipeline(pipeline_label);
+    }
+
+    if let Ok(packs_raw) = super::super::bytes(REGIONAL_PACKS_INDEX_URL, 256 * 1024).await {
+        let _ = load_regional_packs_from_index_json(&packs_raw);
     }
 
     let (cotter_tiles_loaded, cotter_max_seam_m, cotter_sha_opt) = boot_cotter_8_dem_tiles().await;
@@ -397,6 +412,16 @@ pub(crate) fn tick_world_grid_with_live_plenum_in_world(
     });
 
     let mut any_updated = false;
+    if summary.ring0_morphology_active {
+        let (ring0_insts, origin_xz, radius_m) = ACTIVE_TOROIDAL_CLIPMAP.with(|cell| {
+            let st = cell.borrow();
+            let origin = st.rings[0].snapped_origin_xz;
+            (st.morphology_instances.clone(), [origin[0] as f32, origin[1] as f32], (st.rings[0].grid_dim as f32) * ATOMIC_CELL_SIZE_M * 0.5)
+        });
+        if !ring0_insts.is_empty() {
+            let _ = super::gpu_types::arm_ring0_tile_emf_pass(&mut world.portal, &ring0_insts, origin_xz, radius_m);
+        }
+    }
     if (summary.rings_shifted_mask & 1) != 0 || !summary.ring0_morphology_active {
         for asset in &mut world.scene.assets {
             if let Some(slug) = asset.id.strip_prefix("world-grid-neutral--") {

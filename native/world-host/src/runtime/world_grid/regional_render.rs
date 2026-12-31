@@ -31,6 +31,12 @@ pub const REGIONAL_PMTILES_SLOT_ID: &str = "regional-pmtiles-vectors";
 pub const REGIONAL_SCATTER_SLOT_ID: &str = "regional-biome-scatter";
 const REGIONAL_WATER_WEBGL2_SLOT_ID: &str = "regional-water-webgl2-blend";
 
+pub(crate) fn clear_regional_direct_slots(portal: &mut crate::runtime::QualiaPortal) {
+    portal.remove_asset_slot(REGIONAL_PMTILES_SLOT_ID);
+    portal.remove_asset_slot(REGIONAL_SCATTER_SLOT_ID);
+    portal.remove_asset_slot(REGIONAL_WATER_WEBGL2_SLOT_ID);
+}
+
 thread_local! {
     static ACTIVE_REGION_ID: RefCell<String> = RefCell::new("cotter".to_string());
     static ACTIVE_REGION_ANCHOR: RefCell<(f64, f64)> = const { RefCell::new((COTTER_DATUM_LAT, COTTER_DATUM_LON)) };
@@ -68,59 +74,12 @@ pub(crate) fn parse_region_query_params() -> Option<(String, Option<f64>, Option
     region.map(|r| (r, lat, lon))
 }
 
-fn is_ground_rooted_asset(id: &str, url: &str) -> bool {
-    let id_l = id.to_ascii_lowercase();
-    for skip in [
-        "terrain", "water", "roads", "rhizosphere", "orbital", "star", "homo-sapiens", "anas",
-        "gymnorhina", "macropus", "tent", "solar", "awning", "passat", "jayco", "volvo", "rover",
-        "subaru",
-    ] {
-        if id_l.contains(skip) { return false; }
-    }
-    url.starts_with("/intenteco/") || id_l.contains("grounds-kit") || id_l.contains("building")
-}
+use super::cotter_reground::{is_ground_rooted_asset, measure_scene_ground_gap_m};
+pub(crate) use super::cotter_reground::{
+    refresh_cotter_ground_gap, reground_cotter_world_and_caches,
+};
 
-/// Non-tautological ground-gap measurement comparing resident ground-rooted placements directly
-/// against the raw mounted `.10d`/`.f32` surface grid (plus 5x5 locomotion conformity).
-fn measure_scene_ground_gap_m(w: &World) -> f64 {
-    let mut worst = 0.0f64;
-    for asset in &w.scene.assets {
-        if !is_ground_rooted_asset(&asset.id, &asset.url) { continue; }
-        for p in &asset.placements {
-            let (x, z) = (p.translation[0], p.translation[2]);
-            let Some(surface_y) = crate::runtime::sample_active_terrain_height(x, z)
-                .or_else(|| crate::runtime::locomotion::sample_active_dem_height(x, z))
-            else { continue; };
-            let gap = (p.translation[1] - surface_y).abs();
-            if gap.is_finite() { worst = worst.max(gap); }
-        }
-    }
-    for iz in -2..=2 {
-        for ix in -2..=2 {
-            let (x, z) = (ix as f64 * 120.0, iz as f64 * 120.0);
-            let h_loc = crate::runtime::locomotion::terrain_height_at(x, z);
-            if let Some(h_ref) = crate::runtime::sample_active_terrain_height(x, z)
-                .or_else(|| crate::runtime::locomotion::sample_active_dem_height(x, z))
-            {
-                let gap = (h_loc - h_ref).abs();
-                if gap.is_finite() { worst = worst.max(gap); }
-            }
-        }
-    }
-    (worst * 10_000.0).round() / 10_000.0
-}
-
-pub(crate) fn refresh_cotter_ground_gap(w: &mut World) {
-    let gap = measure_scene_ground_gap_m(w);
-    w.receipt["ground_gap_max_m"] = json!(gap);
-    if let Some(obj) = w.receipt["tile_diagnostics"].as_object_mut() {
-        obj.insert("max_ground_gap_m".to_string(), json!(gap));
-        let snapshot = Value::Object(obj.clone());
-        publish_js_global("__webizenTileDiagnostics", &snapshot);
-    }
-}
-
-fn publish_js_global(name: &str, payload: &Value) {
+pub(super) fn publish_js_global(name: &str, payload: &Value) {
     if let (Some(win), Ok(js_val)) = (web_sys::window(), js_sys::JSON::parse(&payload.to_string())) {
         let _ = js_sys::Reflect::set(&win, &name.into(), &js_val);
     }
@@ -189,39 +148,6 @@ pub(crate) fn publish_region_state_and_diagnostics(
     sync_regional_hud_chrome(region_id);
 }
 
-pub(crate) fn reground_cotter_world_and_caches(
-    w: &mut World,
-    species_placements: Option<&mut std::collections::BTreeMap<String, Vec<crate::runtime::instances::Placement>>>,
-    ring_partitions: Option<&mut std::collections::BTreeMap<String, (Vec<crate::runtime::instances::Placement>, Vec<crate::runtime::instances::Placement>)>>,
-) {
-    ACTIVE_GEO_CDLOD.with(|cell| { let _ = cell.borrow().register_composite_into_locomotion(); });
-    let ground_at = |x: f64, z: f64| {
-        crate::runtime::sample_active_terrain_height(x, z)
-            .or_else(|| crate::runtime::locomotion::sample_active_dem_height(x, z))
-            .unwrap_or_else(|| crate::runtime::locomotion::terrain_height_at(x, z))
-    };
-    if let Some(sp_map) = species_placements {
-        for list in sp_map.values_mut() {
-            for p in list.iter_mut() { p.translation[1] = ground_at(p.translation[0], p.translation[2]); }
-        }
-    }
-    if let Some(rp_map) = ring_partitions {
-        for (near_ps, far_ps) in rp_map.values_mut() {
-            for p in near_ps.iter_mut().chain(far_ps.iter_mut()) { p.translation[1] = ground_at(p.translation[0], p.translation[2]); }
-        }
-    }
-    for asset in &mut w.scene.assets {
-        if !is_ground_rooted_asset(&asset.id, &asset.url) { continue; }
-        let id_l = asset.id.to_ascii_lowercase();
-        let sink_m = if id_l.contains("boulder") || id_l.contains("cobble") || id_l.contains("ironstone") || id_l.contains("rock") {
-            0.26
-        } else {
-            0.0
-        };
-        for p in &mut asset.placements { p.translation[1] = ground_at(p.translation[0], p.translation[2]) - sink_m; }
-    }
-}
-
 fn extract_cotter_composite() -> Option<(Vec<f32>, usize, usize, [f64; 2], [f64; 2], f32, ElevationProfile)> {
     let (comp, nx, nz, min_xz, max_xz, origin_y) = ACTIVE_GEO_CDLOD.with(|cell| {
         let ctrl = cell.borrow();
@@ -248,6 +174,10 @@ fn extract_cotter_composite() -> Option<(Vec<f32>, usize, usize, [f64; 2], [f64;
 }
 
 pub(crate) fn remount_cotter_outer_splatted_on_world(w: &mut World) -> Option<ElevationProfile> {
+    if crate::runtime::locomotion::current_regime() != crate::runtime::ocs_frames::ScaleRegime::LocalEnu {
+        w.portal.clear_splatted_terrain();
+        return None;
+    }
     let (comp, nx, nz, min_xz, max_xz, origin_y, profile) = extract_cotter_composite()?;
     let target_y = crate::runtime::sample_active_terrain_height(0.0, 0.0)
         .unwrap_or_else(|| crate::runtime::locomotion::cotter_natural_height(0.0, 0.0)) as f32;
@@ -255,6 +185,12 @@ pub(crate) fn remount_cotter_outer_splatted_on_world(w: &mut World) -> Option<El
     let span = (max_xz[0] - min_xz[0]).max(max_xz[1] - min_xz[1]);
     let hyd = solve_dem_hydrology_from_grid(&comp, nx, nz, min_xz, span, 1.45, base_offset_y);
     let bundle = build_splatted_terrain_bundle(&comp, nx, nz, min_xz, max_xz, 161, base_offset_y, true, hyd.as_ref()).ok()?;
+    let has_catchment = crate::runtime::stream::slot_sync::with_slot_tracker_mut(|t| {
+        let ok = t.get("cotter-terrain-lod0").is_some() || t.get("cotter-terrain-lod1").is_some();
+        if ok { t.remove_slot(&mut w.portal, "habitat-terrain"); }
+        ok
+    });
+    if has_catchment { w.portal.remove_asset_slot("habitat-terrain"); }
     let _ = w.portal.upload_splatted_terrain(
         &bundle.mesh, &to_portal_terrain_material_config(0.24), &build_procedural_8layer_terrain_textures(128),
         &bundle.splat_8ch, bundle.splat_dim,
@@ -267,6 +203,9 @@ pub(crate) fn remount_cotter_outer_splatted_on_world(w: &mut World) -> Option<El
 pub(crate) fn mount_cotter_outer_splatted_terrain(
     state: &Shared, cotter_tiles_loaded: usize, max_seam_m: f32, composite_sha256: String,
 ) {
+    if crate::runtime::locomotion::current_regime() != crate::runtime::ocs_frames::ScaleRegime::LocalEnu {
+        return;
+    }
     let Some((comp, nx, nz, min_xz, max_xz, origin_y, profile)) = extract_cotter_composite() else { return; };
     let target_y = crate::runtime::sample_active_terrain_height(0.0, 0.0)
         .unwrap_or_else(|| crate::runtime::locomotion::cotter_natural_height(0.0, 0.0)) as f32;
@@ -289,13 +228,18 @@ pub(crate) fn mount_cotter_outer_splatted_terrain(
         let _ = crate::runtime::instances::bind_budgeted_resident(
             &mut w.portal, &scene_snap, &upload_snap, overlay_snap.as_ref(), cam_target, 3_000_000,
         );
-        crate::runtime::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+        let has_catchment = crate::runtime::stream::slot_sync::with_slot_tracker_mut(|tracker| {
             for asset in &scene_snap.assets {
                 if is_ground_rooted_asset(&asset.id, &asset.url) && tracker.get(&asset.id).is_some() {
                     let _ = tracker.set_instances(&mut w.portal, &asset.id, &asset.placements);
                 }
             }
+            let ok = tracker.get("cotter-terrain-lod0").is_some()
+                || tracker.get("cotter-terrain-lod1").is_some();
+            if ok { tracker.remove_slot(&mut w.portal, "habitat-terrain"); }
+            ok
         });
+        if has_catchment { w.portal.remove_asset_slot("habitat-terrain"); }
         w.portal.remove_asset_slot(REGIONAL_WATER_WEBGL2_SLOT_ID);
         let gpu_scatter_count = if let Some((sm, cnt)) = outer_scatter {
             let _ = w.portal.add_mesh_slot(REGIONAL_SCATTER_SLOT_ID, sm);
@@ -322,7 +266,7 @@ pub(crate) fn mount_cotter_outer_splatted_terrain(
     if let Some(pack) = regional_pack_by_id("cotter") {
         let s_clone = state.clone();
         wasm_bindgen_futures::spawn_local(async move {
-            let Ok(pm_bytes) = crate::runtime::bytes(pack.pmtiles_url, 4 * 1024 * 1024).await else { return; };
+            let Ok(pm_bytes) = crate::runtime::bytes(&pack.pmtiles_url, 4 * 1024 * 1024).await else { return; };
             let (z, tx, ty) = wgs84_to_z14_tile_xy(pack.anchor_lat, pack.anchor_lon);
             let verts = ACTIVE_GEO_CDLOD.with(|cell| {
                 let mut ctrl = cell.borrow_mut();
@@ -346,12 +290,12 @@ pub(crate) fn mount_cotter_outer_splatted_terrain(
 pub(crate) async fn apply_regional_pack_to_world(state: &Shared, route: ZoneRouteTarget) {
     let Some(pack) = regional_pack_by_id(&route.regional_pack_id) else { return; };
     let expected_bytes = pack.dem_grid_side * pack.dem_grid_side * 4;
-    let Ok(raw_dem) = crate::runtime::bytes(pack.dem_url, expected_bytes).await else { return; };
+    let Ok(raw_dem) = crate::runtime::bytes(&pack.dem_url, expected_bytes).await else { return; };
     if raw_dem.len() != expected_bytes { return; }
     let pack_sha256 = crate::runtime::hash(&raw_dem);
     let heights: Vec<f32> = raw_dem.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect();
     let profile = compute_elevation_profile(&heights);
-    let _ = switch_active_region_dem(pack.pack_id, &raw_dem, pack.dem_grid_side, pack.tile_extent_m);
+    let _ = switch_active_region_dem(&pack.pack_id, &raw_dem, pack.dem_grid_side, pack.tile_extent_m);
 
     // Align ACTIVE_DEM_GRID strictly with the centered [-half, +half] regional mesh coordinate frame.
     let half = pack.tile_extent_m * 0.5;
@@ -362,7 +306,7 @@ pub(crate) async fn apply_regional_pack_to_world(state: &Shared, route: ZoneRout
     let seam_delta_m = measure_dem_quadrant_seam_delta_m(&heights, pack.dem_grid_side, pack.tile_extent_m, profile.min_m);
 
     let (mut pmtiles_verts, mut overlay_mesh) = (0usize, None);
-    if let Ok(pmtiles_bytes) = crate::runtime::bytes(pack.pmtiles_url, 4 * 1024 * 1024).await {
+    if let Ok(pmtiles_bytes) = crate::runtime::bytes(&pack.pmtiles_url, 4 * 1024 * 1024).await {
         let (z, tx, ty) = wgs84_to_z14_tile_xy(pack.anchor_lat, pack.anchor_lon);
         let _ = ACTIVE_GEO_CDLOD.with(|cell| {
             cell.borrow_mut().mount_pmtiles_v3_tile(&pmtiles_bytes, z, tx, ty, pack.anchor_lat, pack.anchor_lon, pack.anchor_alt_m, [0.0; 3])
@@ -374,7 +318,7 @@ pub(crate) async fn apply_regional_pack_to_world(state: &Shared, route: ZoneRout
         });
     }
 
-    let water_level_ahd = match pack.pack_id {
+    let water_level_ahd = match pack.pack_id.as_str() {
         "sydney" => 2.5,
         "talbingo" => profile.min_m + (profile.max_m - profile.min_m) * 0.22,
         _ => profile.min_m + (profile.max_m - profile.min_m) * 0.14,
@@ -393,12 +337,19 @@ pub(crate) async fn apply_regional_pack_to_world(state: &Shared, route: ZoneRout
     let scatter_slot = build_biome_scatter_slot_mesh(&bundle.scattered, 0.0);
 
     if let Ok(mut w) = state.try_borrow_mut() {
+        if crate::runtime::locomotion::current_regime()
+            != crate::runtime::ocs_frames::ScaleRegime::LocalEnu
+        {
+            clear_regional_direct_slots(&mut w.portal);
+            w.portal.clear_splatted_terrain();
+            return;
+        }
         crate::runtime::plenum_world::set_live_plenum_epoch(if pack.pack_id == "omeo-1834" { "1834" } else { "2026" });
         crate::runtime::clear_active_terrain();
         let ground_gap_m = measure_regional_ground_gap_m(&bundle.scattered, pack.tile_extent_m);
         let mut old_ids: Vec<String> = w.scene.assets.iter().map(|a| a.id.clone()).collect();
         old_ids.extend(crate::runtime::stream::slot_sync::with_slot_tracker_mut(|t| t.drain_all_slot_ids()));
-        for known in ["habitat-terrain", "cotter-terrain-lod0", "cotter-terrain-lod1", "cotter-water", "cotter-bend-roads"] {
+        for known in ["habitat-terrain", "canberra-reference-terrain", "cotter-terrain-lod0", "cotter-terrain-lod1", "cotter-water", crate::runtime::stream::species_lod::CATCHMENT_ROADS_ID] {
             old_ids.push(known.to_string());
         }
         old_ids.sort();
@@ -449,11 +400,12 @@ pub(crate) async fn apply_regional_pack_to_world(state: &Shared, route: ZoneRout
         // Real WATER_SURFACE_WGSL geometry on WebGPU; translucent OpacityMode::Blend fallback on WebGL2.
         let mut water_pipeline = "none";
         if let (Some(g), Some((wpos, widx, mean_depth, mean_speed))) = (hyd_grid.as_ref(), water_geom) {
-            let env = evaluate_water_optical_envelope(regional_water_optics_profile(pack.pack_id), mean_depth, 0.85, mean_speed);
+            let env = evaluate_water_optical_envelope(regional_water_optics_profile(&pack.pack_id), mean_depth, 0.85, mean_speed);
             let regime = if pack.pack_id == "sydney" { "ocean" } else if mean_speed > 1.35 { "rapids" } else { "river" };
             let _ = apply_dem_water_optics_to_portal(&mut w.portal, &env, regime, g.dominant_flow_angle_rad(), 2);
             if w.portal.set_water_geometry(&wpos, &widx).unwrap_or(false) {
-                w.portal.remove_asset_slot(REGIONAL_WATER_WEBGL2_SLOT_ID);
+                w.portal.remove_asset_slot("habitat-terrain");
+        w.portal.remove_asset_slot(REGIONAL_WATER_WEBGL2_SLOT_ID);
                 water_pipeline = "water_surface_wgsl";
             } else if let Some(gl_slot) = build_regional_water_webgl2_translucent_slot(g, profile.min_m, &env) {
                 let _ = w.portal.add_mesh_slot(REGIONAL_WATER_WEBGL2_SLOT_ID, gl_slot);
@@ -461,16 +413,17 @@ pub(crate) async fn apply_regional_pack_to_world(state: &Shared, route: ZoneRout
             }
         } else {
             let _ = w.portal.set_water_geometry(&[], &[]);
-            w.portal.remove_asset_slot(REGIONAL_WATER_WEBGL2_SLOT_ID);
+            w.portal.remove_asset_slot("habitat-terrain");
+        w.portal.remove_asset_slot(REGIONAL_WATER_WEBGL2_SLOT_ID);
         }
 
         crate::runtime::locomotion::with_core_mut(|c| { c.mode = crate::runtime::locomotion::MovementMode::ObserveOrbit; });
-        let (target, yaw, pitch, zoom) = select_regional_overlook_camera(pack.pack_id, &heights, pack.dem_grid_side, pack.tile_extent_m, profile.min_m);
+        let (target, yaw, pitch, zoom) = select_regional_overlook_camera(&pack.pack_id, &heights, pack.dem_grid_side, pack.tile_extent_m, profile.min_m);
         (w.camera.target, w.camera.yaw, w.camera.pitch, w.camera.zoom) = (target, yaw, pitch, zoom);
         w.goal = w.camera.clone();
         let _ = crate::runtime::set_camera(w);
         publish_region_state_and_diagnostics(
-            w, pack.pack_id, pack.anchor_lat, pack.anchor_lon, &pack_sha256,
+            w, &pack.pack_id, pack.anchor_lat, pack.anchor_lon, &pack_sha256,
             profile, seam_delta_m, ground_gap_m, 1, gpu_scatter_count, wet_frac, pmtiles_verts,
             bundle.svt_target_near_texel_m, water_pipeline, true,
         );

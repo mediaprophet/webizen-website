@@ -67,12 +67,23 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                 let right_z = -rig.yaw.sin();
                 let seat_x = rig.x + right_x * 0.36 - fwd_x * 0.18;
                 let seat_z = rig.z + right_z * 0.36 - fwd_z * 0.18;
-                // `rig.y` sits at chassis suspension anchor (~ground + 0.33 m); lower driver seat so head clears 1.52 m Passat roofline.
-                let seat_y = rig.y - 0.30;
-                let hide = matches!(
-                    rig.camera_mode,
-                    DriveCameraMode::CockpitDriver | DriveCameraMode::BonnetHood
-                );
+                // Anchor driver seat to live terrain when `rig.y` is stale so the Explorer never floats above the roof.
+                let ground_y = live_ground_at(seat_x, seat_z, region.as_deref());
+                let seat_y = if (rig.y - ground_y).abs() > 1.8 {
+                    ground_y + 0.05
+                } else {
+                    (rig.y - 0.30).max(ground_y - 0.05)
+                };
+                let is_open_top = br
+                    .active_era_vehicle_asset_id
+                    .as_deref()
+                    .is_some_and(|id| id.contains("cabriolet"))
+                    || rig.descriptor.id.contains("cabriolet");
+                let hide = !is_open_top
+                    || matches!(
+                        rig.camera_mode,
+                        DriveCameraMode::CockpitDriver | DriveCameraMode::BonnetHood
+                    );
                 br.player_explorer.facing_yaw = rig.yaw + std::f64::consts::PI;
                 (
                     sex,
@@ -127,11 +138,12 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                     is_crouch,
                     is_sit,
                 );
+                let is_third_person = super::super::locomotion::third_person_active();
                 let (prox_scale, prox_dy) = super::super::character::avatar_proximity_ramp_for_zoom(
-                    super::super::locomotion::third_person_active(),
+                    is_third_person,
                     super::super::locomotion::active_walk_zoom(),
                 );
-                let hide_fp = prox_scale <= 0.01;
+                let hide_fp = !is_third_person || prox_scale <= 0.01;
                 (
                     sex,
                     h_scale * (prox_scale.max(0.01) as f64),
@@ -161,6 +173,8 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                     .as_ref()
                     .map(|(a, _)| a.clone())
                     .unwrap_or_else(|| "idle".to_string());
+                let hide_fp = mode == MovementMode::FlyGlide
+                    && !super::super::locomotion::third_person_active();
                 (
                     sex,
                     h_scale,
@@ -168,7 +182,7 @@ pub(super) fn apply_player_explorer_placement(w: &mut World, rig: &VehicleRig, a
                     root,
                     [stand_x, gy, stand_z],
                     br.player_explorer.facing_yaw,
-                    false,
+                    hide_fp,
                     super::super::character::CharacterPoseState::IdleBreathing,
                 )
             }

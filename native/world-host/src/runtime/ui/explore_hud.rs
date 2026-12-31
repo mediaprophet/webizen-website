@@ -165,7 +165,7 @@ pub(super) fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
         (
             "M2",
             "Field Studio & Camp · -35.3250°, 148.9516°",
-            "Bushland clearing · Solar camper · 30 species",
+            "Bushland clearing · Solar camper · Living biosphere",
             "#field-studio",
             "Move to Field Studio and Space Camp at WGS84 -35.3250 degrees, 148.9516 degrees",
         ),
@@ -179,7 +179,7 @@ pub(super) fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
         (
             "M0",
             "Earth & Solar System · WGS84 / ICRF",
-            "Earth globe · Moon · Sun · Starman",
+            "Earth globe · Moon · Sun · Orbital Roadster",
             "#earth-solar-orbit",
             "Move to Earth and Solar System in WGS84 and ICRF coordinates",
         ),
@@ -214,7 +214,7 @@ pub(super) fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
          color:#f4e6c8;background:rgba(210,168,102,0.12);border:1px solid rgba(210,168,102,0.3);",
     )?;
     cotter_timeline_note.set_text_content(Some(
-        "Cotter Campground (-35.3250°, 148.9516°) — Oct–Dec: Grey/orange dome tent pitched beside the Cotter BBQ shelter — before acquiring the Jayco camper trailer in January.",
+        "Cotter Campground (-35.3250°, 148.9516°) — Oct–Dec: Grey/orange dome tent pitched beside the Cotter BBQ shelter — before acquiring the vintage fold-out camper trailer in January.",
     ));
     construct_box.append_child(&cotter_timeline_note)?;
     tour_drawer.append_child(&construct_box)?;

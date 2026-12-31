@@ -1,12 +1,10 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
-use super::super::locomotion::{catchment_river_x, terrain_height_at};
+use super::super::locomotion::terrain_height_at;
 use super::super::water::{
     DemHydrologyGrid, WaterOpticsProfile, evaluate_water_optical_envelope,
 };
-use super::types::{
-    ArtefactPhysicsSpec, COTTER_RIVER_WATERLINE_Y_M, WATER_SWIM_MIN_DEPTH_M, WATER_WADE_MIN_DEPTH_M,
-};
+use super::types::{ArtefactPhysicsSpec, WATER_SWIM_MIN_DEPTH_M, WATER_WADE_MIN_DEPTH_M};
 use serde::{Deserialize, Serialize};
 use std::cell::RefCell;
 use std::sync::Arc;
@@ -91,9 +89,7 @@ pub enum PlayerWaterState {
 
 #[derive(Clone, Debug, Default)]
 pub struct ZoneWaterField {
-    #[allow(dead_code)]
     pub emf_verified: bool,
-    #[allow(dead_code)]
     pub emf_version: u16,
     pub emf_brick_count: u32,
     pub emf_samples: Vec<EmfWaterBrickSample>,
@@ -225,47 +221,12 @@ impl ZoneWaterField {
             }
         }
 
-        // 4. Analytical Cotter River channel fallback (`terrain-v2/build_terrain_v2.py` parity).
-        if z.abs() <= 295.0 {
-            let rx = catchment_river_x(z);
-            let w_ch = 4.8 + 2.0 * (z * 0.023 + 0.4).sin().powi(2);
-            let half_w = w_ch + 2.6;
-            let dist_from_center = (x - rx).abs();
-            if dist_from_center <= half_w {
-                let depth_from_terrain = (COTTER_RIVER_WATERLINE_Y_M - ground_y).max(0.0);
-                // Inside central channel core, preserve minimum navigable depth even if sampled on coarse terrain.
-                let channel_core_depth = if dist_from_center <= w_ch * 0.65 {
-                    (1.25 * (1.0 - (dist_from_center / (w_ch * 0.75)).powi(2)).max(0.15))
-                        .max(depth_from_terrain)
-                } else {
-                    depth_from_terrain
-                };
-                if channel_core_depth > 0.01 {
-                    let rx_ahead = catchment_river_x(z + 0.5);
-                    let tx = rx_ahead - rx;
-                    let tz = 0.5;
-                    let tlen = tx.hypot(tz).max(1e-6);
-                    let speed = 0.42;
-                    let (heave, pitch, roll) = evaluate_wave_kinematics(x, z, t, 0.035);
-                    return WaterSample {
-                        has_water: true,
-                        waterline_y: COTTER_RIVER_WATERLINE_Y_M,
-                        depth_m: channel_core_depth,
-                        flow_xz: [(tx / tlen) * speed, (tz / tlen) * speed],
-                        wave_heave_m: heave,
-                        wave_pitch_rad: pitch,
-                        wave_roll_rad: roll,
-                    };
-                }
-            }
-        }
-
+        // No EMF brick, basin, or mounted DEM hydrology grid covers (x, z).
         WaterSample::default()
     }
 
     /// Sample water state together with shoreline blend mask, normalized flow direction,
     /// Froude rapids metric, whitewater foam, and 550 nm `.emf` complex permittivity.
-    #[allow(dead_code)]
     pub fn sample_water_hydrology(
         &self,
         x: f64,

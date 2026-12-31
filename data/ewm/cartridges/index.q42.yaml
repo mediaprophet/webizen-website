@@ -23,23 +23,23 @@ available_cartridges:
     title: "Australian History 1834 — Beyond the Limits"
     kind: "history-exhibit"
     url: "/data/ewm/cartridges/australian-history-1834.cartridge.q42.yaml"
-    sha256: "19cb1c6a81e1e82ae8a51fcb67209fa3110e70405fd619916be3bc0ce9064aac"
+    sha256: "63c2c15972bc0a79ceb1df78deb20d5307992f995c238dc3e70348b5ff821d17"
     default_boot: true
   - id: "clinical-anatomy"
     title: "Human-Centric Clinical Anatomy Atlas"
     kind: "clinical-anatomy"
     url: "/data/ewm/cartridges/clinical-anatomy.cartridge.q42.yaml"
-    sha256: "8bb6df534bdd32afc3046aa41105abcf1e2aa890f87443f8e20bee95e5de8898"
+    sha256: "6803580bdaf6434b4254694dbb7425bbaa1e1bee6a4a652bf06d57f6f947f6ca"
     default_boot: true
   - id: "cotter-field-study"
     title: "Cotter Catchment Field Study"
     kind: "realm-world"
     url: "/data/ewm/cartridges/cotter-field-study.cartridge.q42.yaml"
-    sha256: "14e8c7e2495acdf25eb680d339e803775186aa6eee9dfc61b37d5b517c83435c"
+    sha256: "39d7dfcd3fca0d8f5499e928d14327409c48867b2d93463149055455c77ea51a"
     default_boot: true
   - id: "space-camp-celestial"
     title: "Space Camp Celestial Bodies Pack"
     kind: "celestial-pack"
     url: "/data/ewm/cartridges/space-camp-celestial.cartridge.q42.yaml"
-    sha256: "70cd401001beb99a7e7e54eab653f491845c50043f59a2caa3c7b0f29c479cd3"
+    sha256: "1a7f4368ff6ed7c4a4e46c36b7b024bdf3788e70f230e4481c1541bbf262f5f1"
     default_boot: true

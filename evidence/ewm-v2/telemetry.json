@@ -1,9 +1,83 @@
 {
   "schema": "webizen.ewm-v2.dual-backend-receipt/v1",
-  "timestamp": "2026-12-29T12:56:11.762Z",
+  "timestamp": "2026-12-30T05:27:18.842Z",
   "art_approval": "PENDING_HUMAN_REVIEW",
-  "serverUrl": "http://127.0.0.1:49684",
-  "assertions_passed": 59,
+  "wasm_sha256": "79502e825336e3c11038d2381eafe708cf163cc6fca438af81e6cb2f0ce05169",
+  "gate_wave0_mode": true,
+  "strict_mode": false,
+  "min_hardware_fps": 60,
+  "raw_github_cartridge_hits": [],
+  "wave_checks": [
+    {
+      "check": "cartridges:zero_raw_githubusercontent",
+      "passed": true,
+      "detail": "hits=[]"
+    }
+  ],
+  "wave_failures": [
+    {
+      "check": "desktop-webgpu:fps_60",
+      "passed": false,
+      "detail": "fps_avg=16.2 < 60"
+    },
+    {
+      "check": "desktop-webgpu:palette_uploads",
+      "passed": false,
+      "detail": "palette_uploads=0"
+    },
+    {
+      "check": "desktop-webgpu:bone_stretch",
+      "passed": false,
+      "detail": "bone_stretch=0"
+    },
+    {
+      "check": "desktop-webgpu:field_guide_populated",
+      "passed": false,
+      "detail": "field_guide_count=0"
+    },
+    {
+      "check": "desktop-webgl2:fps_60",
+      "passed": false,
+      "detail": "fps_avg=34.5 < 60"
+    },
+    {
+      "check": "desktop-webgl2:palette_uploads",
+      "passed": false,
+      "detail": "palette_uploads=0"
+    },
+    {
+      "check": "desktop-webgl2:bone_stretch",
+      "passed": false,
+      "detail": "bone_stretch=0"
+    },
+    {
+      "check": "desktop-webgl2:field_guide_populated",
+      "passed": false,
+      "detail": "field_guide_count=0"
+    },
+    {
+      "check": "mobile-webgl2:fps_60",
+      "passed": false,
+      "detail": "fps_avg=5.1 < 60"
+    },
+    {
+      "check": "mobile-webgl2:palette_uploads",
+      "passed": false,
+      "detail": "palette_uploads=0"
+    },
+    {
+      "check": "mobile-webgl2:bone_stretch",
+      "passed": false,
+      "detail": "bone_stretch=0"
+    },
+    {
+      "check": "mobile-webgl2:field_guide_populated",
+      "passed": false,
+      "detail": "field_guide_count=0"
+    }
+  ],
+  "serverUrl": "http://127.0.0.1:60000",
+  "assertions_passed": 65,
   "profiles": [
     {
       "profile": "desktop-webgpu",
@@ -15,14 +89,68 @@
       "reason": null,
       "ewmStreaming": true,
       "ewmCacheName": null,
-      "ewmAdmittedTotal": 28,
+      "ewmAdmittedTotal": 29,
       "ewmFirstPaintIds": null,
       "webgl2": null,
-      "webgl2MeshCount": 28,
-      "webgl2PlacementCount": 109,
-      "frameSamples": 135,
+      "webgl2MeshCount": 29,
+      "webgl2PlacementCount": 371,
+      "frameSamples": 254,
       "ewmCatchment": null,
-      "diff_ratio": 0.87954,
+      "diff_ratio": 0.90093,
+      "cameraDeltas": {
+        "yaw": 0.863200306892395,
+        "pitch": 0.19199999049305916,
+        "zoom": 5.245147705078125,
+        "target": 1.8008999420305944
+      },
+      "gpuProbe": {
+        "adapterString": "nvidia blackwell | ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "fps_avg": 16.2,
+        "avg_ms": 61.63,
+        "cooked_10d_meshes": 29,
+        "palette_uploads": 0,
+        "m64_cells": 676,
+        "bone_stretch": 0,
+        "field_guide_count": 0
+      },
+      "waveResults": [
+        {
+          "check": "desktop-webgpu:hardware_adapter",
+          "passed": true,
+          "detail": "adapter=nvidia blackwell | ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        {
+          "check": "desktop-webgpu:fps_60",
+          "passed": false,
+          "detail": "fps_avg=16.2 < 60"
+        },
+        {
+          "check": "desktop-webgpu:cooked_10d_meshes",
+          "passed": true,
+          "detail": "cooked_10d_meshes=29"
+        },
+        {
+          "check": "desktop-webgpu:palette_uploads",
+          "passed": false,
+          "detail": "palette_uploads=0"
+        },
+        {
+          "check": "desktop-webgpu:m64_cells",
+          "passed": true,
+          "detail": "m64_cells=676"
+        },
+        {
+          "check": "desktop-webgpu:bone_stretch",
+          "passed": false,
+          "detail": "bone_stretch=0"
+        },
+        {
+          "check": "desktop-webgpu:field_guide_populated",
+          "passed": false,
+          "detail": "field_guide_count=0"
+        }
+      ],
+      "externalRequests": [],
       "eviction": {
         "supported": true,
         "beforeEvicted": 0,
@@ -34,23 +162,23 @@
       "screenshotStats": {
         "width": 1440,
         "height": 900,
-        "bytes": 1105474,
-        "meanLuma": 80.02,
-        "stdLuma": 36.25,
-        "shannonEntropyBits": 5.215,
-        "uniqueColors": 70834,
+        "bytes": 1374896,
+        "meanLuma": 87.82,
+        "stdLuma": 42.74,
+        "shannonEntropyBits": 5.464,
+        "uniqueColors": 82219,
         "nonZeroAlphaRatio": 1
       },
       "networkSummary": {
-        "totalTracked": 157,
-        "status200": 131,
-        "status206": 26,
+        "totalTracked": 186,
+        "status200": 143,
+        "status206": 43,
         "httpErrors": []
       },
       "pageErrors": [],
       "errorConsoleCount": 0,
       "errorConsoleSamples": [],
-      "assertions_passed": 19
+      "assertions_passed": 21
     },
     {
       "profile": "desktop-webgl2",
@@ -62,18 +190,72 @@
       "reason": null,
       "ewmStreaming": true,
       "ewmCacheName": null,
-      "ewmAdmittedTotal": 28,
+      "ewmAdmittedTotal": 29,
       "ewmFirstPaintIds": null,
       "webgl2": {
-        "meshesUploaded": 28,
-        "placementsSubmitted": 103,
-        "framesRendered": 147
+        "meshesUploaded": 29,
+        "placementsSubmitted": 301,
+        "framesRendered": 205
       },
-      "webgl2MeshCount": 28,
-      "webgl2PlacementCount": 103,
-      "frameSamples": 147,
+      "webgl2MeshCount": 29,
+      "webgl2PlacementCount": 301,
+      "frameSamples": 205,
       "ewmCatchment": null,
-      "diff_ratio": 0.8827,
+      "diff_ratio": 0.87495,
+      "cameraDeltas": {
+        "yaw": 0.863200306892395,
+        "pitch": 0.19199999049305916,
+        "zoom": 5.245147705078125,
+        "target": 1.8008999420305944
+      },
+      "gpuProbe": {
+        "adapterString": "nvidia blackwell | ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "fps_avg": 34.5,
+        "avg_ms": 29.01,
+        "cooked_10d_meshes": 29,
+        "palette_uploads": 0,
+        "m64_cells": 676,
+        "bone_stretch": 0,
+        "field_guide_count": 0
+      },
+      "waveResults": [
+        {
+          "check": "desktop-webgl2:hardware_adapter",
+          "passed": true,
+          "detail": "adapter=nvidia blackwell | ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        {
+          "check": "desktop-webgl2:fps_60",
+          "passed": false,
+          "detail": "fps_avg=34.5 < 60"
+        },
+        {
+          "check": "desktop-webgl2:cooked_10d_meshes",
+          "passed": true,
+          "detail": "cooked_10d_meshes=29"
+        },
+        {
+          "check": "desktop-webgl2:palette_uploads",
+          "passed": false,
+          "detail": "palette_uploads=0"
+        },
+        {
+          "check": "desktop-webgl2:m64_cells",
+          "passed": true,
+          "detail": "m64_cells=676"
+        },
+        {
+          "check": "desktop-webgl2:bone_stretch",
+          "passed": false,
+          "detail": "bone_stretch=0"
+        },
+        {
+          "check": "desktop-webgl2:field_guide_populated",
+          "passed": false,
+          "detail": "field_guide_count=0"
+        }
+      ],
+      "externalRequests": [],
       "eviction": {
         "supported": true,
         "beforeEvicted": 0,
@@ -85,23 +267,23 @@
       "screenshotStats": {
         "width": 1440,
         "height": 900,
-        "bytes": 696533,
-        "meanLuma": 82.34,
-        "stdLuma": 43.65,
-        "shannonEntropyBits": 5.138,
-        "uniqueColors": 52795,
+        "bytes": 984092,
+        "meanLuma": 96.85,
+        "stdLuma": 48.78,
+        "shannonEntropyBits": 5.565,
+        "uniqueColors": 48322,
         "nonZeroAlphaRatio": 1
       },
       "networkSummary": {
-        "totalTracked": 158,
-        "status200": 131,
-        "status206": 27,
+        "totalTracked": 186,
+        "status200": 143,
+        "status206": 43,
         "httpErrors": []
       },
       "pageErrors": [],
       "errorConsoleCount": 0,
       "errorConsoleSamples": [],
-      "assertions_passed": 20
+      "assertions_passed": 22
     },
     {
       "profile": "mobile-webgl2",
@@ -113,18 +295,77 @@
       "reason": null,
       "ewmStreaming": true,
       "ewmCacheName": null,
-      "ewmAdmittedTotal": 28,
+      "ewmAdmittedTotal": 71,
       "ewmFirstPaintIds": null,
       "webgl2": {
-        "meshesUploaded": 28,
-        "placementsSubmitted": 84,
-        "framesRendered": 199
+        "meshesUploaded": 71,
+        "placementsSubmitted": 2009,
+        "framesRendered": 224
       },
-      "webgl2MeshCount": 28,
-      "webgl2PlacementCount": 84,
-      "frameSamples": 199,
+      "webgl2MeshCount": 71,
+      "webgl2PlacementCount": 2009,
+      "frameSamples": 224,
       "ewmCatchment": null,
-      "diff_ratio": 0.8727,
+      "diff_ratio": 0.79289,
+      "cameraDeltas": {
+        "yaw": 0.0987997055053711,
+        "pitch": 0.19199999049305916,
+        "zoom": 3.433126449584961,
+        "target": 2.236828559462434
+      },
+      "gpuProbe": {
+        "adapterString": "nvidia blackwell | ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "fps_avg": 5.1,
+        "avg_ms": 197.87,
+        "cooked_10d_meshes": 29,
+        "palette_uploads": 0,
+        "m64_cells": 711,
+        "bone_stretch": 0,
+        "field_guide_count": 0
+      },
+      "waveResults": [
+        {
+          "check": "mobile-webgl2:hardware_adapter",
+          "passed": true,
+          "detail": "adapter=nvidia blackwell | ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+        },
+        {
+          "check": "mobile-webgl2:fps_60",
+          "passed": false,
+          "detail": "fps_avg=5.1 < 60"
+        },
+        {
+          "check": "mobile-webgl2:cooked_10d_meshes",
+          "passed": true,
+          "detail": "cooked_10d_meshes=29"
+        },
+        {
+          "check": "mobile-webgl2:palette_uploads",
+          "passed": false,
+          "detail": "palette_uploads=0"
+        },
+        {
+          "check": "mobile-webgl2:m64_cells",
+          "passed": true,
+          "detail": "m64_cells=711"
+        },
+        {
+          "check": "mobile-webgl2:bone_stretch",
+          "passed": false,
+          "detail": "bone_stretch=0"
+        },
+        {
+          "check": "mobile-webgl2:field_guide_populated",
+          "passed": false,
+          "detail": "field_guide_count=0"
+        },
+        {
+          "check": "mobile-webgl2:mobile_hud_chrome_lt_25pct",
+          "passed": true,
+          "detail": "hudChromeAreaRatio=0.2482"
+        }
+      ],
+      "externalRequests": [],
       "eviction": {
         "supported": true,
         "beforeEvicted": 0,
@@ -144,30 +385,31 @@
           "left": 0
         },
         "innerWidth": 390,
-        "innerHeight": 844
+        "innerHeight": 844,
+        "hudChromeAreaRatio": 0.2482
       },
       "beforeScreenshot": "03-mobile-webgl2-before.png",
       "screenshot": "03-mobile-webgl2.png",
       "screenshotStats": {
         "width": 780,
         "height": 1688,
-        "bytes": 600875,
-        "meanLuma": 82.29,
-        "stdLuma": 44.27,
-        "shannonEntropyBits": 4.833,
-        "uniqueColors": 82418,
+        "bytes": 563439,
+        "meanLuma": 105.68,
+        "stdLuma": 62.5,
+        "shannonEntropyBits": 5.16,
+        "uniqueColors": 52655,
         "nonZeroAlphaRatio": 1
       },
       "networkSummary": {
-        "totalTracked": 187,
-        "status200": 159,
-        "status206": 28,
+        "totalTracked": 221,
+        "status200": 178,
+        "status206": 43,
         "httpErrors": []
       },
       "pageErrors": [],
       "errorConsoleCount": 0,
       "errorConsoleSamples": [],
-      "assertions_passed": 20
+      "assertions_passed": 22
     }
   ]
 }

@@ -1,0 +1,1061 @@
+{
+  "schema": "webizen.australia-vector-fallback/v1",
+  "note": "Vector coastlines, borders, rivers, corridors, historical survey tracks, custodial labels, seeded core features, and default bioregions loaded dynamically by australia_map. Offline slippy tiles remain opt-in/circuit-broken (offline_tiles: false).",
+  "core_features": [
+    {
+      "id": "field-studio",
+      "title": "Cotter Field Studio & Woodland Camp",
+      "category": "core_3d_catchment",
+      "region": "ACT · Cotter Catchment",
+      "lat": -35.325045,
+      "lon": 148.951647,
+      "alt_m": 480.12,
+      "bounds": [
+        -35.3274,
+        148.9412,
+        -35.322,
+        148.9545
+      ],
+      "osm_elements": 1420,
+      "repo_url": "https://github.com/intenteco/cotter-bend-terrain",
+      "epochs": [
+        "Pre-2013",
+        "2013-2026",
+        "2027+"
+      ],
+      "note": "Active 600 m LiDAR/DEM 3D valley · S-meander Cotter River · 30+ native species · Solar camper & touring wagon",
+      "action": {
+        "kind": "cotter3d",
+        "zone": "field-studio"
+      },
+      "priority": 100
+    },
+    {
+      "id": "community-grounds",
+      "title": "Cotter Campground & Permissive Commons Grounds",
+      "category": "core_3d_catchment",
+      "region": "ACT · Cotter Catchment",
+      "lat": -35.3235,
+      "lon": 148.9462,
+      "alt_m": 533.0,
+      "bounds": [
+        -35.325,
+        148.9448,
+        -35.3222,
+        148.948
+      ],
+      "osm_elements": 980,
+      "repo_url": "https://github.com/qualia-poiesis/community-grounds-kit",
+      "epochs": [
+        "Pre-2013",
+        "2013-2026",
+        "2027+"
+      ],
+      "note": "Streamed Community Grounds terrace · BBQ shelters, rainwater & solar civics kit, riparian Casuarina",
+      "action": {
+        "kind": "cotter3d",
+        "zone": "community-grounds"
+      },
+      "priority": 98
+    },
+    {
+      "id": "murrumbidgee-corridor",
+      "title": "Murrumbidgee & Cotter Confluence Corridor",
+      "category": "core_3d_catchment",
+      "region": "ACT · Murrumbidgee Corridor",
+      "lat": -35.3255,
+      "lon": 148.9516,
+      "alt_m": 528.0,
+      "bounds": null,
+      "osm_elements": 860,
+      "repo_url": "https://github.com/intenteco/cotter-bend-river",
+      "epochs": [
+        "Pre-2013",
+        "2013-2026",
+        "2027+"
+      ],
+      "note": "Riparian River Red Gum & River She-oak corridor · Alluvial granite river pool",
+      "action": {
+        "kind": "cotter3d",
+        "zone": "murrumbidgee-corridor"
+      },
+      "priority": 92
+    },
+    {
+      "id": "talbingo-jounama",
+      "title": "Talbingo & Jounama Alpine Catchment Waypoint",
+      "category": "core_3d_catchment",
+      "region": "NSW · Snowy Mountains",
+      "lat": -35.581,
+      "lon": 148.301,
+      "alt_m": 545.0,
+      "bounds": null,
+      "osm_elements": 640,
+      "repo_url": "https://github.com/intenteco/snowy-high-country-terrain",
+      "epochs": [
+        "Pre-2013",
+        "2013-2026",
+        "2027+"
+      ],
+      "note": "Snowy Mountains western escarpment & Tumut/Jounama valley corridor",
+      "action": {
+        "kind": "plenum_zone"
+      },
+      "priority": 88
+    },
+    {
+      "id": "hist-pass-britannia-1834",
+      "title": "1834 Pass Britannia & Mt Kosciuszko (Lhotsky Survey)",
+      "category": "history_1834",
+      "region": "Australian Alps · 1834–1866",
+      "lat": -36.4559,
+      "lon": 148.2636,
+      "alt_m": 1920.0,
+      "bounds": null,
+      "osm_elements": null,
+      "repo_url": "https://github.com/WebCivics/australian-history",
+      "epochs": [
+        "1834-1866",
+        "Pre-2013"
+      ],
+      "note": "Dr John Lhotsky March 1834 alpine traverse across Ngarigo Country · Beyond the Limits 3D Exhibit",
+      "action": {
+        "kind": "history_alps_1834"
+      },
+      "priority": 96
+    },
+    {
+      "id": "hist-lake-omeo-kariwon-1835",
+      "title": "1835 Lake Omeo & Kariwon Plains (Macfarlane / Lhotsky)",
+      "category": "history_1834",
+      "region": "East Gippsland High Country · 1834–1866",
+      "lat": -36.982,
+      "lon": 147.612,
+      "alt_m": 685.0,
+      "bounds": [
+        -37.04,
+        147.55,
+        -36.92,
+        147.68
+      ],
+      "osm_elements": null,
+      "repo_url": "https://github.com/WebCivics/australian-history",
+      "epochs": [
+        "1834-1866",
+        "Pre-2013"
+      ],
+      "note": "history.civics.au Exhibit 01 — Beyond the Limits (1834–1866) historical 3D spatial study & 11 archival GIS plates",
+      "action": {
+        "kind": "history_alps_1834"
+      },
+      "priority": 97
+    }
+  ],
+  "default_biomes": [
+    {
+      "biome_id": "canberra-basin-temperate-woodland",
+      "name": "Canberra Basin Temperate Woodland",
+      "region": "ACT / Southern Tablelands",
+      "public_character": "Box-Gum Grassy Woodland & riparian Casuarina corridors",
+      "wgs84_anchor": {
+        "lat_deg": -35.293,
+        "lon_deg": 149.126,
+        "alt_m": 556.0
+      }
+    },
+    {
+      "biome_id": "snowy-high-country-alpine",
+      "name": "Snowy Mountains High Country",
+      "region": "NSW / VIC Australian Alps",
+      "public_character": "Snow Gum subalpine woodland, granite tors & alpine rivers",
+      "wgs84_anchor": {
+        "lat_deg": -36.4559,
+        "lon_deg": 148.2636,
+        "alt_m": 1620.0
+      }
+    },
+    {
+      "biome_id": "fnq-daintree-wet-tropics",
+      "name": "Daintree & Wet Tropics Rainforest",
+      "region": "Far North Queensland",
+      "public_character": "Gondwanan tropical rainforest, estuaries & reef catchment",
+      "wgs84_anchor": {
+        "lat_deg": -16.25,
+        "lon_deg": 145.418,
+        "alt_m": 85.0
+      }
+    },
+    {
+      "biome_id": "southeast-coastal-forest",
+      "name": "Southeast Tall Eucalypt Coastal Forest",
+      "region": "NSW South Coast / East Gippsland",
+      "public_character": "Spotted Gum, Mountain Ash & temperate tree-fern gullies",
+      "wgs84_anchor": {
+        "lat_deg": -36.62,
+        "lon_deg": 149.98,
+        "alt_m": 110.0
+      }
+    },
+    {
+      "biome_id": "murray-darling-riverina",
+      "name": "Murray-Darling Riverina Floodplains",
+      "region": "Riverina / Inland Basin",
+      "public_character": "Ancient River Red Gum billabongs & alluvial plains",
+      "wgs84_anchor": {
+        "lat_deg": -35.12,
+        "lon_deg": 145.85,
+        "alt_m": 120.0
+      }
+    },
+    {
+      "biome_id": "central-arid-rangelands",
+      "name": "Central Ranges & Red Centre Desert",
+      "region": "NT / Central Australia",
+      "public_character": "Ghost Gum gorges, spinifex ranges & ephemeral desert creeks",
+      "wgs84_anchor": {
+        "lat_deg": -23.7,
+        "lon_deg": 133.88,
+        "alt_m": 580.0
+      }
+    },
+    {
+      "biome_id": "jarrah-karri-southwest",
+      "name": "Southwest Jarrah & Karri Woodland",
+      "region": "Southwest Western Australia",
+      "public_character": "Biodiversity hotspot tall forest & Indian Ocean coast",
+      "wgs84_anchor": {
+        "lat_deg": -33.95,
+        "lon_deg": 115.65,
+        "alt_m": 140.0
+      }
+    }
+  ],
+  "aus_mainland_coast": [
+    [
+      -10.7,
+      142.5
+    ],
+    [
+      -12.3,
+      143.2
+    ],
+    [
+      -14.5,
+      144.6
+    ],
+    [
+      -16.9,
+      145.8
+    ],
+    [
+      -19.3,
+      146.8
+    ],
+    [
+      -21.1,
+      149.2
+    ],
+    [
+      -23.8,
+      151.3
+    ],
+    [
+      -25.3,
+      153.1
+    ],
+    [
+      -27.4,
+      153.2
+    ],
+    [
+      -28.6,
+      153.6
+    ],
+    [
+      -31.4,
+      152.9
+    ],
+    [
+      -32.9,
+      151.8
+    ],
+    [
+      -33.9,
+      151.3
+    ],
+    [
+      -35.1,
+      150.8
+    ],
+    [
+      -37.5,
+      149.9
+    ],
+    [
+      -37.8,
+      148.5
+    ],
+    [
+      -38.9,
+      146.4
+    ],
+    [
+      -38.3,
+      144.9
+    ],
+    [
+      -38.9,
+      143.5
+    ],
+    [
+      -38.4,
+      141.6
+    ],
+    [
+      -37.0,
+      139.8
+    ],
+    [
+      -35.6,
+      138.6
+    ],
+    [
+      -34.9,
+      138.5
+    ],
+    [
+      -35.2,
+      136.9
+    ],
+    [
+      -33.0,
+      137.8
+    ],
+    [
+      -34.7,
+      135.5
+    ],
+    [
+      -32.1,
+      133.7
+    ],
+    [
+      -31.5,
+      131.1
+    ],
+    [
+      -31.7,
+      129.0
+    ],
+    [
+      -32.2,
+      126.0
+    ],
+    [
+      -33.9,
+      123.5
+    ],
+    [
+      -33.9,
+      121.9
+    ],
+    [
+      -35.0,
+      117.9
+    ],
+    [
+      -34.4,
+      115.1
+    ],
+    [
+      -33.3,
+      115.6
+    ],
+    [
+      -32.0,
+      115.7
+    ],
+    [
+      -28.8,
+      114.6
+    ],
+    [
+      -25.9,
+      113.5
+    ],
+    [
+      -21.8,
+      114.1
+    ],
+    [
+      -20.3,
+      118.6
+    ],
+    [
+      -18.0,
+      122.2
+    ],
+    [
+      -16.4,
+      123.0
+    ],
+    [
+      -14.8,
+      125.0
+    ],
+    [
+      -13.8,
+      126.8
+    ],
+    [
+      -14.9,
+      129.7
+    ],
+    [
+      -12.5,
+      130.8
+    ],
+    [
+      -11.3,
+      132.2
+    ],
+    [
+      -12.2,
+      136.7
+    ],
+    [
+      -14.3,
+      135.8
+    ],
+    [
+      -15.7,
+      137.0
+    ],
+    [
+      -17.5,
+      139.6
+    ],
+    [
+      -17.5,
+      140.9
+    ],
+    [
+      -15.5,
+      141.4
+    ],
+    [
+      -12.6,
+      141.7
+    ],
+    [
+      -10.7,
+      142.5
+    ]
+  ],
+  "tas_coast": [
+    [
+      -40.7,
+      144.7
+    ],
+    [
+      -41.1,
+      146.5
+    ],
+    [
+      -40.8,
+      148.0
+    ],
+    [
+      -42.1,
+      148.3
+    ],
+    [
+      -43.2,
+      147.9
+    ],
+    [
+      -43.6,
+      146.0
+    ],
+    [
+      -42.2,
+      145.2
+    ],
+    [
+      -40.7,
+      144.7
+    ]
+  ],
+  "state_borders": [
+    [
+      [
+        -14.9,
+        129.0
+      ],
+      [
+        -31.7,
+        129.0
+      ]
+    ],
+    [
+      [
+        -26.0,
+        129.0
+      ],
+      [
+        -26.0,
+        138.0
+      ]
+    ],
+    [
+      [
+        -16.5,
+        138.0
+      ],
+      [
+        -26.0,
+        138.0
+      ]
+    ],
+    [
+      [
+        -26.0,
+        141.0
+      ],
+      [
+        -34.0,
+        141.0
+      ],
+      [
+        -38.05,
+        141.0
+      ]
+    ],
+    [
+      [
+        -29.0,
+        141.0
+      ],
+      [
+        -29.0,
+        149.0
+      ],
+      [
+        -28.6,
+        150.3
+      ],
+      [
+        -28.2,
+        153.5
+      ]
+    ],
+    [
+      [
+        -34.0,
+        141.0
+      ],
+      [
+        -34.8,
+        143.2
+      ],
+      [
+        -36.0,
+        144.8
+      ],
+      [
+        -36.1,
+        146.9
+      ],
+      [
+        -36.8,
+        148.2
+      ],
+      [
+        -37.5,
+        150.0
+      ]
+    ]
+  ],
+  "river_polylines": [
+    {
+      "name": "Cotter River",
+      "points": [
+        [
+          -35.64,
+          148.83
+        ],
+        [
+          -35.48,
+          148.83
+        ],
+        [
+          -35.38,
+          148.89
+        ],
+        [
+          -35.331,
+          148.938
+        ],
+        [
+          -35.3247,
+          148.9445
+        ],
+        [
+          -35.322,
+          148.9516
+        ]
+      ]
+    },
+    {
+      "name": "Murrumbidgee River",
+      "points": [
+        [
+          -35.95,
+          148.62
+        ],
+        [
+          -36.22,
+          149.13
+        ],
+        [
+          -35.56,
+          149.09
+        ],
+        [
+          -35.322,
+          148.9516
+        ],
+        [
+          -35.0,
+          148.6
+        ],
+        [
+          -35.11,
+          147.37
+        ],
+        [
+          -34.72,
+          146.05
+        ],
+        [
+          -34.58,
+          144.85
+        ],
+        [
+          -34.73,
+          143.22
+        ]
+      ]
+    },
+    {
+      "name": "Murray River",
+      "points": [
+        [
+          -36.45,
+          148.26
+        ],
+        [
+          -36.08,
+          146.91
+        ],
+        [
+          -36.12,
+          144.75
+        ],
+        [
+          -35.34,
+          143.56
+        ],
+        [
+          -34.18,
+          142.16
+        ],
+        [
+          -34.01,
+          140.75
+        ],
+        [
+          -34.42,
+          139.61
+        ],
+        [
+          -35.55,
+          138.88
+        ]
+      ]
+    },
+    {
+      "name": "Snowy River",
+      "points": [
+        [
+          -36.46,
+          148.28
+        ],
+        [
+          -36.42,
+          148.62
+        ],
+        [
+          -36.85,
+          148.44
+        ],
+        [
+          -37.35,
+          148.38
+        ],
+        [
+          -37.8,
+          148.53
+        ]
+      ]
+    },
+    {
+      "name": "Darling River",
+      "points": [
+        [
+          -28.55,
+          149.05
+        ],
+        [
+          -30.0,
+          146.85
+        ],
+        [
+          -30.09,
+          145.94
+        ],
+        [
+          -31.56,
+          143.38
+        ],
+        [
+          -32.39,
+          142.42
+        ],
+        [
+          -34.11,
+          141.91
+        ]
+      ]
+    }
+  ],
+  "highway_corridors": [
+    {
+      "name": "M31 Hume Hwy",
+      "points": [
+        [
+          -33.87,
+          151.2
+        ],
+        [
+          -34.48,
+          150.42
+        ],
+        [
+          -34.75,
+          149.72
+        ],
+        [
+          -34.84,
+          148.91
+        ],
+        [
+          -35.11,
+          147.37
+        ],
+        [
+          -36.08,
+          146.91
+        ],
+        [
+          -36.38,
+          146.31
+        ],
+        [
+          -37.81,
+          144.96
+        ]
+      ]
+    },
+    {
+      "name": "A25 Barton & Federal Hwy",
+      "points": [
+        [
+          -34.75,
+          149.72
+        ],
+        [
+          -35.28,
+          149.13
+        ],
+        [
+          -34.84,
+          148.91
+        ]
+      ]
+    },
+    {
+      "name": "B23 Monaro & Snowy Hwy",
+      "points": [
+        [
+          -35.28,
+          149.13
+        ],
+        [
+          -35.99,
+          149.14
+        ],
+        [
+          -36.23,
+          149.13
+        ],
+        [
+          -36.41,
+          148.62
+        ],
+        [
+          -36.45,
+          148.26
+        ],
+        [
+          -36.2,
+          147.9
+        ]
+      ]
+    },
+    {
+      "name": "B500 Great Alpine Rd",
+      "points": [
+        [
+          -36.36,
+          146.32
+        ],
+        [
+          -36.73,
+          146.96
+        ],
+        [
+          -36.99,
+          147.18
+        ],
+        [
+          -37.1,
+          147.6
+        ],
+        [
+          -37.83,
+          147.63
+        ]
+      ]
+    },
+    {
+      "name": "M1 / A1 Pacific & Bruce Hwy",
+      "points": [
+        [
+          -33.87,
+          151.21
+        ],
+        [
+          -32.93,
+          151.78
+        ],
+        [
+          -31.43,
+          152.91
+        ],
+        [
+          -28.64,
+          153.61
+        ],
+        [
+          -27.47,
+          153.03
+        ],
+        [
+          -23.38,
+          150.51
+        ],
+        [
+          -19.26,
+          146.82
+        ],
+        [
+          -16.92,
+          145.77
+        ]
+      ]
+    },
+    {
+      "name": "B100 Great Ocean & Princes Hwy",
+      "points": [
+        [
+          -37.81,
+          144.96
+        ],
+        [
+          -38.15,
+          144.36
+        ],
+        [
+          -38.75,
+          143.67
+        ],
+        [
+          -38.38,
+          142.48
+        ],
+        [
+          -37.83,
+          140.78
+        ],
+        [
+          -34.93,
+          138.6
+        ]
+      ]
+    },
+    {
+      "name": "A87 Stuart Hwy",
+      "points": [
+        [
+          -34.93,
+          138.6
+        ],
+        [
+          -32.49,
+          137.76
+        ],
+        [
+          -29.01,
+          134.75
+        ],
+        [
+          -23.7,
+          133.88
+        ],
+        [
+          -19.65,
+          134.19
+        ],
+        [
+          -14.47,
+          132.26
+        ],
+        [
+          -12.46,
+          130.84
+        ]
+      ]
+    }
+  ],
+  "history_1834_tracks": [
+    {
+      "name": "Lhotsky 1834 Alpine Traverse",
+      "points": [
+        [
+          -35.28,
+          149.13
+        ],
+        [
+          -35.55,
+          149.15
+        ],
+        [
+          -36.23,
+          149.13
+        ],
+        [
+          -36.44,
+          148.83
+        ],
+        [
+          -36.46,
+          148.26
+        ]
+      ]
+    },
+    {
+      "name": "Macfarlane 1835 Omeo Track",
+      "points": [
+        [
+          -36.23,
+          149.13
+        ],
+        [
+          -36.68,
+          148.55
+        ],
+        [
+          -36.98,
+          147.61
+        ],
+        [
+          -37.1,
+          147.59
+        ]
+      ]
+    }
+  ],
+  "custodial_country_labels": [
+    {
+      "label": "Ngunnawal Country",
+      "lat": -35.28,
+      "lon": 149.02
+    },
+    {
+      "label": "Ngarigo Country",
+      "lat": -36.32,
+      "lon": 148.72
+    },
+    {
+      "label": "Dhudhuroa & Jaitmatang Country",
+      "lat": -36.88,
+      "lon": 147.52
+    },
+    {
+      "label": "Gunaikurnai Country",
+      "lat": -37.85,
+      "lon": 147.55
+    },
+    {
+      "label": "Wiradjuri Country",
+      "lat": -33.9,
+      "lon": 147.4
+    },
+    {
+      "label": "Wurundjeri Country",
+      "lat": -37.72,
+      "lon": 145.05
+    },
+    {
+      "label": "Gadigal & Eora Country",
+      "lat": -33.85,
+      "lon": 151.18
+    },
+    {
+      "label": "Turrbal & Jagera Country",
+      "lat": -27.46,
+      "lon": 152.98
+    },
+    {
+      "label": "Gimuy Walubara Yidinji Country",
+      "lat": -16.92,
+      "lon": 145.74
+    },
+    {
+      "label": "Whadjuk Noongar Country",
+      "lat": -31.95,
+      "lon": 115.86
+    },
+    {
+      "label": "Arrernte Country",
+      "lat": -23.7,
+      "lon": 133.88
+    },
+    {
+      "label": "Palawa Country",
+      "lat": -42.15,
+      "lon": 146.6
+    }
+  ]
+}

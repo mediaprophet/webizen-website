@@ -23,6 +23,7 @@ native-accelerator = []
 webizen-cartridge = { path = "../crates/webizen-cartridge" }
 webizen-kinematics = { path = "../crates/webizen-kinematics" }
 webizen-plenum = { path = "../crates/webizen-plenum" }
+world-canvas-core = { path = "../crates/world-canvas-core" }
 qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac", default-features = false, features = ["portal"], optional = true }
 vibe = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac", optional = true }
 ed25519-dalek = { version = "3", default-features = false, features = ["fast", "zeroize"] }
@@ -38,6 +39,7 @@ qualia-p64-runtime = { git = "https://github.com/mediaprophet/qualiaDB.git", rev
 qualia-audio = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac", default-features = false, features = ["cpu-reference"] }
 qualia-qdnf = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac", default-features = false, features = ["std"] }
 qualia-geospatial = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac", default-features = false }
+geodesy-spatial-analysis = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "bb1cad6c7abf680c2c93b2e3b540cf3192e884e3" }
 locus-geospatial-codecs = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "bb1cad6c7abf680c2c93b2e3b540cf3192e884e3", default-features = false }
 terrain-erosion-solvers = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "bb1cad6c7abf680c2c93b2e3b540cf3192e884e3", features = ["serde"] }
 biosphere-authoring-forge = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "bb1cad6c7abf680c2c93b2e3b540cf3192e884e3" }
@@ -57,7 +59,38 @@ js-sys = "0.3.106"
 web-sys = { version = "0.3.106", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "CanvasRenderingContext2d", "HtmlImageElement", "HtmlSelectElement", "HtmlInputElement", "HtmlAnchorElement", "Node", "Event", "EventTarget", "PointerEvent", "MouseEvent", "WheelEvent", "KeyboardEvent", "DragEvent", "DataTransfer", "File", "FileList", "DomRect", "Response", "Request", "RequestInit", "RequestMode", "Headers", "AbortController", "AbortSignal", "Performance", "MediaQueryList", "Storage", "Location", "console", "Blob", "BlobPropertyBag", "Url", "Worker", "WorkerOptions", "WorkerType", "MessageEvent", "DedicatedWorkerGlobalScope"] }
 
 [patch."https://github.com/mediaprophet/vibe-script.git"]
-vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac" }
+vibescript-abi = { path = "../../../qualiaDB/crates/vibescript-abi" }
+
+[patch."https://github.com/mediaprophet/qualiaDB.git"]
+qualia-core-db = { path = "../../../qualiaDB/crates/qualia-core-db" }
+vibe = { path = "../../../qualiaDB/crates/vibe" }
+webizen-render = { path = "../../../qualiaDB/crates/webizen-render" }
+hmc-kit = { path = "../../../qualiaDB/crates/hmc-kit" }
+qualia-p64-runtime = { path = "../../../qualiaDB/crates/qualia-p64-runtime" }
+qualia-audio = { path = "../../../qualiaDB/crates/qualia-audio" }
+qualia-qdnf = { path = "../../../qualiaDB/crates/qualia-qdnf" }
+qualia-geospatial = { path = "../../../qualiaDB/crates/qualia-geospatial" }
+
+[patch."https://github.com/mediaprophet/etalon.git"]
+etalon = { path = "../../../etalon/etalon" }
+etalon-agent = { path = "../../../etalon/crates/etalon-agent" }
+etalon-diagnostics = { path = "../../../etalon/crates/etalon-diagnostics" }
+etalon-inference = { path = "../../../etalon/crates/etalon-inference" }
+etalon-inference-contract = { path = "../../../etalon/crates/etalon-inference-contract" }
+etalon-inference-kernel = { path = "../../../etalon/crates/etalon-inference-kernel" }
+etalon-inference-lab = { path = "../../../etalon/crates/etalon-inference-lab" }
+etalon-model = { path = "../../../etalon/crates/etalon-model" }
+etalon-model-io = { path = "../../../etalon/crates/etalon-model-io" }
+etalon-nquin = { path = "../../../etalon/crates/etalon-nquin" }
+etalon-render = { path = "../../../etalon/crates/etalon-render" }
+etalon-resources = { path = "../../../etalon/crates/etalon-resources" }
+etalon-signal = { path = "../../../etalon/crates/etalon-signal" }
+etalon-sim = { path = "../../../etalon/crates/etalon-sim" }
+etalon-tensor = { path = "../../../etalon/crates/etalon-tensor" }
+etalon-vibe = { path = "../../../etalon/crates/etalon-vibe" }
+etalon-wasm = { path = "../../../etalon/crates/etalon-wasm" }
+etalon-wgsl-forge = { path = "../../../etalon/crates/etalon-wgsl-forge" }
+prism = { path = "../../../etalon/prism" }
 
 [package.metadata.wasm-pack.profile.release]
 wasm-opt = ["-Oz", "--enable-simd", "--enable-bulk-memory"]
@@ -88,6 +121,9 @@ opt-level = "z"
 opt-level = "s"
 
 [profile.release.package.etalon-render]
+opt-level = "z"
+
+[profile.release.package.geodesy-spatial-analysis]
 opt-level = "z"
 
 [profile.release.package.locus-geospatial-codecs]

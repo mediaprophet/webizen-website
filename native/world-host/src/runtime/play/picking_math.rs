@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Screen-space hit testing, world-to-screen projection, and HTML class toggle helper.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 #![allow(unused_imports)]
 
@@ -28,10 +27,21 @@ pub(super) fn nearest_asset(w: &World, x: f32, y: f32, width: u32, height: u32) 
     let uploaded = uploaded_ids(w);
     let mut best_group: Option<(f32, f32, String, String)> = None;
     let mut best_any: Option<(f32, f32, String, String)> = None;
+    let in_walk = super::super::locomotion::current_mode()
+        == super::super::locomotion::MovementMode::WalkExplore;
     for asset in &w.scene.assets {
         if asset.id == "gpu-suffix"
             || asset.id == "habitat-terrain"
             || asset.id.starts_with("catchment-600m-")
+            || (in_walk
+                && matches!(
+                    asset.id.as_str(),
+                    "player-explorer-male"
+                        | "player-explorer-female"
+                        | "homo-sapiens-lod0"
+                        | "homo-sapiens-lod1"
+                        | "homo-sapiens-lod2"
+                ))
         {
             continue;
         }

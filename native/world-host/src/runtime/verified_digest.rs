@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Strongly typed non-zero SHA-256 content-addressed digest (`ENF-07`).
-#![allow(dead_code)]
 use core::fmt::{self, Write as _};
 use serde::{de, Deserialize, Deserializer, Serialize, Serializer};
 use sha2::{Digest, Sha256};

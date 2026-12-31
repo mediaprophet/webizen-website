@@ -13,18 +13,18 @@ const ALLOWED_CHUNKS = new Set(['core', 'gis', 'worker']);
 const ALLOWED_LAZY_CHUNKS = new Set(['gis', 'worker']);
 
 export const TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX = String(
-  buildSyncedPins.TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX
-    || '4f9f1d808526bc440f694e3272855b4511e8ebf405c717ed143c8c810bffe483',
+  buildSyncedPins.TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX || '',
 ).trim().toLowerCase();
 export const TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256 = String(
-  buildSyncedPins.TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256
-    || '16ff4bac27d77bd1d12bb4653d41473dd0b0c091cfb005506556358259cdc334',
+  buildSyncedPins.TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256 || '',
 ).trim().toLowerCase();
 export const ACTIVE_KEY_CUSTODY_MODE = String(
-  buildSyncedPins.KEY_CUSTODY_MODE || 'local-dev-deterministic',
+  buildSyncedPins.KEY_CUSTODY_MODE || 'root-delegated-qecp-cert',
 );
 
 const QECP_CTX_RUNTIME_IDENTITY = 'webizen-qecp-v1:runtime-identity';
+const QECP_CTX_DELEGATION_CERT = 'webizen-qecp-v1:delegation-cert';
+const QECP_DELEGATION_CERT_SCHEMA = 'webizen.qecp-delegation-cert/v1';
 const ED25519_PK_LEN = 32;
 const ML_DSA_87_PK_LEN = 2592;
 const ED25519_SIG_LEN = 64;
@@ -32,6 +32,7 @@ const ML_DSA_87_SIG_LEN = 4627;
 
 let manifestPromise = null;
 let cachedManifest = null;
+let minObservedRevocationEpoch = 1;
 const inflightChunks = new Map();
 const instantiatedChunks = new Map();
 
@@ -46,6 +47,10 @@ const telemetryState = {
   key_custody_mode: ACTIVE_KEY_CUSTODY_MODE,
   pinned_ed25519_pubkey_hex: TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX,
   pinned_mldsa87_pubkey_sha256: TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256,
+  gis_active: false,
+  gis_invocations: 0,
+  gis_capabilities: null,
+  worker_invocations: 0,
 };
 
 function resolveSameOriginUrl(path) {
@@ -272,14 +277,44 @@ async function sha256HexWebCrypto(bytes) {
   return bytesToHex(await sha256BytesWebCrypto(bytes));
 }
 
+async function verifyQecpEd25519Preimage(edPk, edSig, ctxLabel, payload, errLabel) {
+  const encoder = new TextEncoder();
+  const ctx = encoder.encode(ctxLabel);
+  const ctxDigest = await sha256BytesWebCrypto(
+    concatBytes(encoder.encode('QECP-DOMAIN-V1\0'), new Uint8Array([ctx.byteLength]), ctx),
+  );
+  const lenLe = new Uint8Array(8);
+  new DataView(lenLe.buffer).setBigUint64(0, BigInt(payload.byteLength), true);
+  const payloadDigest = await sha256BytesWebCrypto(
+    concatBytes(encoder.encode('QECP-PAYLOAD-SHA256-V1\0'), ctxDigest, lenLe, payload),
+  );
+  const edPreimage = concatBytes(
+    encoder.encode('QECP-ED25519-V1\0'),
+    new Uint8Array([ctx.byteLength]),
+    ctx,
+    ctxDigest,
+    payloadDigest,
+  );
+  const subtle = getSubtleCrypto();
+  const cryptoKey = await subtle.importKey('raw', edPk, 'Ed25519', false, ['verify']);
+  const valid = await subtle.verify('Ed25519', cryptoKey, edSig, edPreimage);
+  if (!valid) {
+    throw new Error(`${errLabel} (tampered payload; fail-closed)`);
+  }
+}
+
 /**
- * Cryptographically verify the QECP runtime-identity envelope against the build-synced
- * pinned Ed25519 public key AND pinned ML-DSA-87 public key SHA-256 BEFORE trusting ANY
- * chunk or snippet hash. Fails closed on unsigned, `"fake-none"`, wrong key, or tamper.
+ * Cryptographically verify the 2-tier QECP runtime-identity envelope (`qecp_delegation_cert`
+ * root-delegated leaf key + manifest `qecp_signature`) against the build-synced root trust
+ * anchor in `wasm-chunk-pins.js` BEFORE trusting ANY chunk or snippet hash. Fails closed on
+ * unprovisioned/all-zero anchors, unsigned manifests, wrong keys, expired certs, or tamper.
  */
 export async function verifyRuntimeIdentitySignature(doc, pins = {}) {
   const trustedEdHex = (pins.ed25519PubkeyHex || TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX).toLowerCase();
   const trustedMlSha = (pins.mldsa87PubkeySha256 || TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256).toLowerCase();
+
+  assertValidSha256Hex(trustedEdHex, 'pinned root Ed25519 trust anchor');
+  assertValidSha256Hex(trustedMlSha, 'pinned root ML-DSA-87 trust anchor SHA-256');
 
   if (!doc || typeof doc !== 'object' || doc.schema !== 'webizen.native-runtime-identity/v1') {
     throw new Error(`Unsupported runtime-identity schema: ${doc ? doc.schema : '<missing>'}`);
@@ -304,47 +339,105 @@ export async function verifyRuntimeIdentitySignature(doc, pins = {}) {
     throw new Error(`Invalid QECP signature length ${sigBytes.byteLength} (expected ${ED25519_SIG_LEN + ML_DSA_87_SIG_LEN})`);
   }
 
-  const edPk = pkBytes.subarray(0, ED25519_PK_LEN);
-  const mlPk = pkBytes.subarray(ED25519_PK_LEN);
-  const edSig = sigBytes.subarray(0, ED25519_SIG_LEN);
+  const leafEdPk = pkBytes.subarray(0, ED25519_PK_LEN);
+  const leafMlPk = pkBytes.subarray(ED25519_PK_LEN);
+  const leafEdSig = sigBytes.subarray(0, ED25519_SIG_LEN);
+  const leafPkHex = bytesToHex(pkBytes);
+  let candidateRevocationEpoch = null;
 
-  if (bytesToHex(edPk) !== trustedEdHex) {
-    throw new Error('Refused untrusted runtime-identity Ed25519 public key (pin mismatch; fail-closed)');
-  }
-  const actualMlSha = await sha256HexWebCrypto(mlPk);
-  if (actualMlSha !== trustedMlSha) {
-    throw new Error('Refused untrusted runtime-identity ML-DSA-87 public key (pin mismatch; fail-closed)');
+  const cert = doc.qecp_delegation_cert;
+  if (cert && typeof cert === 'object') {
+    if (cert.schema !== QECP_DELEGATION_CERT_SCHEMA) {
+      throw new Error(`Unsupported qecp_delegation_cert schema '${String(cert.schema)}' (fail-closed)`);
+    }
+    if (cert.delegated_alg !== 'ed25519+ml-dsa-87') {
+      throw new Error(`Refused delegated_alg '${String(cert.delegated_alg)}' (fail-closed)`);
+    }
+    if (String(cert.delegated_public_key_hex || '').trim().toLowerCase() !== leafPkHex) {
+      throw new Error('Delegation cert delegated_public_key_hex does not match manifest signer key (fail-closed)');
+    }
+    if (typeof cert.cert_id !== 'string' || cert.cert_id.trim().length === 0) {
+      throw new Error('Delegation cert missing required non-empty cert_id (fail-closed)');
+    }
+    const scopes = Array.isArray(cert.allowed_scopes) ? cert.allowed_scopes : [];
+    if (!scopes.includes('runtime-identity')) {
+      throw new Error('Delegation cert does not grant required exact runtime-identity scope (fail-closed)');
+    }
+    if (!Number.isFinite(cert.not_before_unix) || !Number.isFinite(cert.expires_at_unix)
+      || cert.expires_at_unix <= cert.not_before_unix) {
+      throw new Error('Delegation cert has missing or invalid validity window (fail-closed)');
+    }
+    const nowUnix = Math.floor(Date.now() / 1000);
+    if (nowUnix < cert.not_before_unix) {
+      throw new Error('Delegation cert is not yet valid (fail-closed)');
+    }
+    if (nowUnix > cert.expires_at_unix) {
+      throw new Error('Delegation cert has expired (fail-closed)');
+    }
+    if (!Number.isInteger(cert.revocation_epoch) || cert.revocation_epoch < minObservedRevocationEpoch) {
+      throw new Error('Delegation cert revocation_epoch is missing or below monotonic floor (fail-closed)');
+    }
+    const rootSig = cert.root_signature;
+    if (!rootSig || typeof rootSig !== 'object' || rootSig.signature_alg !== 'ed25519+ml-dsa-87') {
+      throw new Error('Delegation cert missing valid root_signature envelope (fail-closed)');
+    }
+    if (String(cert.issuer_did || '').trim() !== String(rootSig.signer_identifier || '').trim()) {
+      throw new Error('Delegation cert issuer_did does not match root_signature signer_identifier (fail-closed)');
+    }
+    if (String(cert.subject_did || '').trim() !== String(sig.signer_identifier || '').trim()) {
+      throw new Error('Delegation cert subject_did does not match manifest signer_identifier (fail-closed)');
+    }
+    const rootPkBytes = hexToBytes(rootSig.public_key_hex, 'qecp_delegation_cert.root_signature.public_key_hex');
+    const rootSigBytes = hexToBytes(rootSig.signature_hex, 'qecp_delegation_cert.root_signature.signature_hex');
+    if (rootPkBytes.byteLength !== ED25519_PK_LEN + ML_DSA_87_PK_LEN
+      || rootSigBytes.byteLength !== ED25519_SIG_LEN + ML_DSA_87_SIG_LEN) {
+      throw new Error('Invalid delegation cert root key or signature length (fail-closed)');
+    }
+    const rootEdPk = rootPkBytes.subarray(0, ED25519_PK_LEN);
+    const rootMlPk = rootPkBytes.subarray(ED25519_PK_LEN);
+    if (bytesToHex(rootEdPk) !== trustedEdHex) {
+      throw new Error('Refused untrusted delegation cert root Ed25519 public key (fail-closed)');
+    }
+    const actualRootMlSha = await sha256HexWebCrypto(rootMlPk);
+    if (actualRootMlSha !== trustedMlSha) {
+      throw new Error('Refused untrusted delegation cert root ML-DSA-87 public key (fail-closed)');
+    }
+    const unsignedCert = {};
+    for (const [k, v] of Object.entries(cert)) {
+      if (k !== 'root_signature') unsignedCert[k] = v;
+    }
+    await verifyQecpEd25519Preimage(
+      rootEdPk,
+      rootSigBytes.subarray(0, ED25519_SIG_LEN),
+      QECP_CTX_DELEGATION_CERT,
+      canonicalJsonBytes(unsignedCert),
+      'Delegation cert root Ed25519 signature verification failed',
+    );
+    candidateRevocationEpoch = cert.revocation_epoch;
+  } else {
+    if (bytesToHex(leafEdPk) !== trustedEdHex) {
+      throw new Error('Refused untrusted runtime-identity Ed25519 public key (missing qecp_delegation_cert; fail-closed)');
+    }
+    const actualMlSha = await sha256HexWebCrypto(leafMlPk);
+    if (actualMlSha !== trustedMlSha) {
+      throw new Error('Refused untrusted runtime-identity ML-DSA-87 public key (missing qecp_delegation_cert; fail-closed)');
+    }
   }
 
   const unsigned = {};
   for (const [k, v] of Object.entries(doc)) {
-    if (k === 'qecp_signature' || k === '@context' || k === '@id' || k === '@type') continue;
+    if (k === 'qecp_signature' || k === 'qecp_delegation_cert' || k === '@context' || k === '@id' || k === '@type') continue;
     unsigned[k] = v;
   }
-  const payload = canonicalJsonBytes(unsigned);
-  const encoder = new TextEncoder();
-  const ctx = encoder.encode(QECP_CTX_RUNTIME_IDENTITY);
-  const ctxDigest = await sha256BytesWebCrypto(
-    concatBytes(encoder.encode('QECP-DOMAIN-V1\0'), new Uint8Array([ctx.byteLength]), ctx),
+  await verifyQecpEd25519Preimage(
+    leafEdPk,
+    leafEdSig,
+    QECP_CTX_RUNTIME_IDENTITY,
+    canonicalJsonBytes(unsigned),
+    'Runtime identity Ed25519 QECP signature verification failed',
   );
-  const lenLe = new Uint8Array(8);
-  new DataView(lenLe.buffer).setBigUint64(0, BigInt(payload.byteLength), true);
-  const payloadDigest = await sha256BytesWebCrypto(
-    concatBytes(encoder.encode('QECP-PAYLOAD-SHA256-V1\0'), ctxDigest, lenLe, payload),
-  );
-  const edPreimage = concatBytes(
-    encoder.encode('QECP-ED25519-V1\0'),
-    new Uint8Array([ctx.byteLength]),
-    ctx,
-    ctxDigest,
-    payloadDigest,
-  );
-
-  const subtle = getSubtleCrypto();
-  const cryptoKey = await subtle.importKey('raw', edPk, 'Ed25519', false, ['verify']);
-  const valid = await subtle.verify('Ed25519', cryptoKey, edSig, edPreimage);
-  if (!valid) {
-    throw new Error('Runtime identity Ed25519 QECP signature verification failed (tampered manifest; fail-closed)');
+  if (candidateRevocationEpoch !== null) {
+    minObservedRevocationEpoch = Math.max(minObservedRevocationEpoch, candidateRevocationEpoch);
   }
   return true;
 }
@@ -656,7 +749,25 @@ export async function invokeGisChunk(fnName, ...args) {
   if (typeof mod[fnName] !== 'function') {
     throw new Error(`GIS WASM chunk does not export function '${fnName}'`);
   }
-  return mod[fnName](...args);
+  const result = mod[fnName](...args);
+  telemetryState.gis_active = true;
+  telemetryState.gis_invocations += 1;
+  if (fnName === 'chunk_capabilities' && result && typeof result === 'object') {
+    telemetryState.gis_capabilities = result;
+  }
+  return result;
+}
+
+export async function probeGisChunkCapabilities(options = {}) {
+  const mod = await loadWasmChunk('gis', options);
+  if (typeof mod.chunk_capabilities !== 'function') {
+    throw new Error("GIS WASM chunk does not export function 'chunk_capabilities'");
+  }
+  const capabilities = mod.chunk_capabilities();
+  telemetryState.gis_active = true;
+  telemetryState.gis_invocations += 1;
+  telemetryState.gis_capabilities = capabilities;
+  return { active: true, capabilities };
 }
 
 export async function invokeWorkerChunk(fnName, ...args) {
@@ -664,6 +775,7 @@ export async function invokeWorkerChunk(fnName, ...args) {
   if (typeof mod[fnName] !== 'function') {
     throw new Error(`Worker WASM chunk does not export function '${fnName}'`);
   }
+  telemetryState.worker_invocations += 1;
   return mod[fnName](...args);
 }
 
@@ -677,6 +789,10 @@ export function getWasmChunkTelemetry() {
     chunk_sizes: { ...telemetryState.chunk_sizes },
     qecp_ed25519_verified: telemetryState.qecp_ed25519_verified,
     key_custody_mode: telemetryState.key_custody_mode,
+    gis_active: telemetryState.gis_active,
+    gis_invocations: telemetryState.gis_invocations,
+    gis_capabilities: telemetryState.gis_capabilities,
+    worker_invocations: telemetryState.worker_invocations,
   };
 }
 
@@ -724,11 +840,24 @@ const globalApi = {
   get key_custody_mode() {
     return telemetryState.key_custody_mode;
   },
+  get gis_active() {
+    return telemetryState.gis_active;
+  },
+  get gis_invocations() {
+    return telemetryState.gis_invocations;
+  },
+  get gis_capabilities() {
+    return telemetryState.gis_capabilities;
+  },
+  get worker_invocations() {
+    return telemetryState.worker_invocations;
+  },
   hasChunk: (name) => instantiatedChunks.has(String(name || '').toLowerCase()),
   bootVerifiedCore,
   loadManifest: loadRuntimeChunkManifest,
   loadChunk: loadWasmChunk,
   invokeGis: invokeGisChunk,
+  probeGisChunk: probeGisChunkCapabilities,
   invokeWorker: invokeWorkerChunk,
   getTelemetry: getWasmChunkTelemetry,
   registerVerifiedChunk,

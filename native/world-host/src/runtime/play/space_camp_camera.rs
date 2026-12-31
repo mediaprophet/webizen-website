@@ -230,8 +230,7 @@ pub(super) fn apply_space_camp_scene_and_camera(
     let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
     let (flight_fov, _) =
         super::super::camera_director::resolve_hor_plus_fov(vw, vh, base_flight_fov);
-    w.portal.set_camera_far_plane(1.0e9);
-
+    let (near_m, far_m) = super::super::celestial_bodies::recommended_camera_near_far_m(alt_now);
     if current_mode() != MovementMode::ObserveOrbit && (is_cockpit_flight || roll_f.abs() > 1e-4) {
         let eye = crate::camera_boundary::orbit_eye_xyz(
             [
@@ -248,40 +247,63 @@ pub(super) fn apply_space_camp_scene_and_camera(
             w.camera.pitch,
             roll_f,
         );
-        let rev_z = w.portal.is_reverse_z_infinite();
-        super::super::camera_director::with_director_mut(|d| {
-            d.record_frame_telemetry(
-                super::super::camera_director::CameraMode::Flight6Dof,
-                [eye[0] as f32, eye[1] as f32, eye[2] as f32],
-                quat,
-                w.camera.yaw,
-                w.camera.pitch,
-                w.camera.zoom,
-                flight_fov,
-                vw,
-                vh,
-                0.05,
-                1.0e9,
-                false,
-                0,
-                0.0,
-                0.0,
-                0.0,
-                rev_z,
-            );
-        });
-        super::super::camera_director::apply_pose_with_transition(
+        let _ = super::super::camera_director::commit_frame_pose_global(
             &mut w.portal,
             w.last_frame,
-            [eye[0] as f32, eye[1] as f32, eye[2] as f32],
-            quat,
-            flight_fov,
-            0.05,
+            super::super::camera_director::CameraPoseCommit {
+                mode: super::super::camera_director::CameraMode::Flight6Dof,
+                eye: [eye[0] as f32, eye[1] as f32, eye[2] as f32],
+                quat,
+                orbit_target: None,
+                force_6dof: true,
+                yaw: w.camera.yaw,
+                pitch: w.camera.pitch,
+                zoom: w.camera.zoom,
+                fov_y_deg: flight_fov,
+                viewport_w: vw,
+                viewport_h: vh,
+                near_m,
+                far_m,
+                occluded: false,
+                hit_rays: 0,
+                pitch_whip_rad: 0.0,
+                cockpit_lag_m: 0.0,
+                eye_pivot_offset_m: 0.0,
+            },
             w.reduced,
         );
     } else {
-        w.portal.set_camera_fov(flight_fov);
-        set_camera(w)?;
+        let (eye, quat) = super::super::camera_director::orbit_camera_to_pose_6dof(
+            w.camera.target,
+            w.camera.yaw,
+            w.camera.pitch,
+            w.camera.zoom,
+        );
+        super::super::camera_director::commit_frame_pose_global(
+            &mut w.portal,
+            w.last_frame,
+            super::super::camera_director::CameraPoseCommit {
+                mode: super::super::camera_director::CameraMode::Flight6Dof,
+                eye,
+                quat,
+                orbit_target: Some(w.camera.target),
+                force_6dof: false,
+                yaw: w.camera.yaw,
+                pitch: w.camera.pitch,
+                zoom: w.camera.zoom,
+                fov_y_deg: flight_fov,
+                viewport_w: vw,
+                viewport_h: vh,
+                near_m,
+                far_m,
+                occluded: false,
+                hit_rays: 0,
+                pitch_whip_rad: 0.0,
+                cockpit_lag_m: 0.0,
+                eye_pivot_offset_m: w.camera.zoom,
+            },
+            w.reduced,
+        )?;
     }
     #[cfg(target_arch = "wasm32")]
     {
@@ -305,7 +327,8 @@ pub(super) fn apply_space_camp_scene_and_camera(
         });
         let swx = super::super::instruments::space_weather_hud::current_snapshot();
         super::super::instruments::space_weather_hud::sync_aurora_veil(
-            swx.aurora_australis_active(),
+            super::super::instruments::space_weather_hud::aurora_veil_user_enabled()
+                && swx.aurora_australis_active(),
             swx.kp_index,
             true,
         );

@@ -1,20 +1,13 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Story Studio HUD: 5-Axis Audience Adaptation Dial, CNSA 2.0 QECP-87 & Sanctuary
-//! Egress Gate Verifier, and Flick-Exact 6-Embodiment Delivery Inspector (FRS Vol I & II).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn.
-//! Licensed under Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0).
+//! Staging Quarantine Egress Gate (`collect != activate`), and Flick-Exact Delivery Inspector.
 //!
 //! Zero authored JavaScript. Evaluates genuine QualiaDB `story_bible` zero-heap invariants,
-//! `Ed25519 + ML-DSA-87` (`QECP-87`) voice/likeness consent vaults, WCAG 2.1 relative
-//! luminance contrast, and exact `1/705,600,000 s` flick timebases.
+//! refuses synthetic self-signed consent proofs by keeping uncustodied drafts inside
+//! `sanctuary://qap/staging/collected`, and enforces exact `1/705,600,000 s` flick timebases.
 
 use super::*;
-use crate::qecp_signatures::{canonical_json_bytes, encode_hex};
-use qualia_core_db::crypto::network::qecp::QecpSecretKey87;
-use qualia_core_db::story_bible::qecp_consent::{
-    CONSENT_SCOPE_EXTERNAL_BURST, CONSENT_SCOPE_LIKENESS_RENDER, CONSENT_SCOPE_VOICE_SYNTHESIS,
-    SignedVoiceConsentVaultEntry, VoiceConsentGrant,
-};
+use crate::qecp_signatures::canonical_json_bytes;
 use qualia_core_db::story_bible::{
     AudiencePresetKind, AudienceProportionalityClaim, CausalConceptNode, CharacterConsentClaim,
     EpistemicTrack, FLICKS_PER_SECOND, ShotAuditRecord, StoryBibleAuditVerdict,
@@ -31,35 +24,10 @@ const _: () = assert!(FLICKS_PER_SECOND % AUDIO_SAMPLE_RATE_HZ == 0);
 const PROJECT_IRI: &str = "urn:qualia:story:project:webizen-story-studio";
 const ACTOR_IRI: &str = "urn:qualia:story:natural-person:steward-narrator";
 const STYLE_IRI: &str = "urn:qualia:story:style:eucalyptus-twilight-emf";
-pub const EPHEMERAL_SESSION_KEY_LABEL: &str = "Ephemeral session CSPRNG key (never persisted; not long-term key custody)";
-pub const UNSIGNED_PREVIEW_LABEL: &str = "Unsigned preview (no CSPRNG or personal key custody supplied)";
-
-thread_local! { static EPHEMERAL_SESSION_SEED: std::cell::RefCell<Option<[u8; 32]>> = const { std::cell::RefCell::new(None) }; }
-
-fn acquire_ephemeral_session_seed() -> Option<[u8; 32]> {
-    EPHEMERAL_SESSION_SEED.with(|slot| {
-        if let Some(existing) = *slot.borrow() { return Some(existing); }
-        let sampled = sample_platform_csprng_32();
-        if let Some(seed) = sampled { *slot.borrow_mut() = Some(seed); }
-        sampled
-    })
-}
-
-fn sample_platform_csprng_32() -> Option<[u8; 32]> {
-    #[cfg(target_arch = "wasm32")]
-    {
-        let global = js_sys::global();
-        let crypto = js_sys::Reflect::get(&global, &"crypto".into()).ok()?;
-        let get_random = js_sys::Reflect::get(&crypto, &"getRandomValues".into()).ok()?.dyn_into::<js_sys::Function>().ok()?;
-        let arr = js_sys::Uint8Array::new_with_length(32);
-        get_random.call1(&crypto, &arr).ok()?;
-        let mut out = [0u8; 32];
-        arr.copy_to(&mut out);
-        (out != [0u8; 32]).then_some(out)
-    }
-    #[cfg(not(target_arch = "wasm32"))]
-    { None }
-}
+pub const SANCTUARY_STAGING_URI: &str = "sanctuary://qap/staging/collected";
+pub const SANCTUARY_QUARANTINE_DRAFT_LABEL: &str =
+    "Sanctuary Staging Quarantine draft (collect != activate; no personal key custody, zero self-signed proof)";
+pub const HUMAN_REVIEW_STATUS_PENDING: &str = "PENDING_HUMAN_REVIEW";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct AudienceEvaluation {
@@ -226,13 +194,10 @@ pub fn evaluate_audience_profile(
 pub fn evaluate_sanctuary_egress(
     tainted_local_only: bool, consent_state: &str, burst_target: &str, budget_aud: f64,
 ) -> Result<SanctuaryEgressDecision, String> {
-    evaluate_sanctuary_egress_with_seed(tainted_local_only, consent_state, burst_target, budget_aud, acquire_ephemeral_session_seed())
-}
-
-pub fn evaluate_sanctuary_egress_with_seed(
-    tainted_local_only: bool, consent_state: &str, burst_target: &str, budget_aud: f64, session_seed: Option<[u8; 32]>,
-) -> Result<SanctuaryEgressDecision, String> {
     if !budget_aud.is_finite() || budget_aud < 0.0 { return Err("Enter a non-negative finite AUD budget ceiling".into()); }
+    if !matches!(consent_state, "absent" | "verified_dual" | "single_algo_ed25519_only" | "revoked" | "owl_thing_typed") {
+        return Err(format!("Unknown consent state: {consent_state}"));
+    }
     let (external_egress_requested, estimated_cost_aud) = match burst_target {
         "local_sanctuary_gpu" => (false, 0.00), "colab_wave_v3_profile_a1" => (true, 1.85),
         "colab_wave_v3_profile_a2" => (true, 6.40), "external_http_api" => (true, 3.50),
@@ -240,62 +205,53 @@ pub fn evaluate_sanctuary_egress_with_seed(
     };
     let budget_ok = !external_egress_requested || estimated_cost_aud <= budget_aud + 1e-9;
     let (project_hash, actor_hash) = (q_hash(PROJECT_IRI), q_hash(ACTOR_IRI));
-    let base_scope = CONSENT_SCOPE_VOICE_SYNTHESIS | CONSENT_SCOPE_LIKENESS_RENDER;
-    let req_scope = if external_egress_requested { base_scope | CONSENT_SCOPE_EXTERNAL_BURST } else { base_scope };
-    let (qecp_pk_fingerprint_hex, provenance_label, claim, unsigned_preview) = match session_seed {
-        Some(seed) => {
-            let (sk, pk) = QecpSecretKey87::derive_from_master_seed(&seed, b"webizen-story-studio:natural-person-consent:v1");
-            let pk_fp = pk.fingerprint32();
-            let claim = match consent_state {
-                "absent" => CharacterConsentClaim {
-                    character_did_hash: actor_hash, consent_scope_project_did_hash: project_hash, depicts_living_natural_person: true,
-                    typed_as_owl_thing_or_artifact: false, qecp_ed25519_verified: false, qecp_ml_dsa_87_verified: false, consent_revoked: false, _pad: [0; 3],
-                },
-                "verified_dual" | "single_algo_ed25519_only" | "revoked" | "owl_thing_typed" => {
-                    let grant = VoiceConsentGrant {
-                        principal_did_hash: actor_hash, character_did_hash: actor_hash, project_did_hash: project_hash,
-                        issued_at_unix: 1_760_000_000, expires_at_unix: 1_900_000_000,
-                        scope_flags: base_scope | CONSENT_SCOPE_EXTERNAL_BURST, depicts_living_natural_person: true,
-                        typed_as_owl_thing_or_artifact: consent_state == "owl_thing_typed", revoked: consent_state == "revoked", _pad: 0,
-                    };
-                    let mut signed = SignedVoiceConsentVaultEntry::sign_deterministic(&sk, grant).map_err(|e| format!("QECP-87 error: {e:?}"))?;
-                    if consent_state == "single_algo_ed25519_only" { signed.proof.mldsa87_sig[17] ^= 0xFF; }
-                    signed.verify_to_consent_claim_zero_heap(1_765_000_000, req_scope, Some(&pk_fp))
-                }
-                other => return Err(format!("Unknown consent state: {other}")),
-            };
-            (encode_hex(&pk_fp), EPHEMERAL_SESSION_KEY_LABEL, claim, false)
-        }
-        None => {
-            if !matches!(consent_state, "absent" | "verified_dual" | "single_algo_ed25519_only" | "revoked" | "owl_thing_typed") {
-                return Err(format!("Unknown consent state: {consent_state}"));
-            }
-            let claim = CharacterConsentClaim {
-                character_did_hash: actor_hash, consent_scope_project_did_hash: project_hash, depicts_living_natural_person: true,
-                typed_as_owl_thing_or_artifact: consent_state == "owl_thing_typed",
-                qecp_ed25519_verified: false, qecp_ml_dsa_87_verified: false, consent_revoked: consent_state == "revoked", _pad: [0; 3],
-            };
-            ("unsigned-preview".to_string(), UNSIGNED_PREVIEW_LABEL, claim, true)
-        }
+    // Never generate a throwaway signing key or fabricate a self-signed QECP-87 proof.
+    // All browser-side drafts remain quarantined in `sanctuary://qap/staging/collected`.
+    let claim = CharacterConsentClaim {
+        character_did_hash: actor_hash,
+        consent_scope_project_did_hash: project_hash,
+        depicts_living_natural_person: true,
+        typed_as_owl_thing_or_artifact: consent_state == "owl_thing_typed",
+        qecp_ed25519_verified: false,
+        qecp_ml_dsa_87_verified: false,
+        consent_revoked: consent_state == "revoked",
+        _pad: [0; 3],
     };
-    let (verdict, mut reasons, _) = run_sentinel_audit(tainted_local_only, &[claim], &[], &[default_shot(FLICKS_PER_SECOND * 2, external_egress_requested, tainted_local_only)]);
-    if unsigned_preview && consent_state == "verified_dual" { reasons.push("UnsignedPreviewNoKeyCustody".into()); }
+    let qecp_pk_fingerprint_hex = "quarantined-no-key-custody".to_string();
+    let (verdict, mut reasons, _) = run_sentinel_audit(
+        tainted_local_only,
+        &[claim],
+        &[],
+        &[default_shot(FLICKS_PER_SECOND * 2, external_egress_requested, tainted_local_only)],
+    );
+    reasons.push("SanctuaryStagingQuarantineDraft (collect != activate; no custody-backed QECP-87 proof)".into());
     if !budget_ok { reasons.push(format!("AudBudgetCeilingExceeded (est ${estimated_cost_aud:.2} AUD > ${budget_aud:.2} AUD)")); }
-    let permitted = verdict.admitted && budget_ok && !(unsigned_preview && external_egress_requested);
+    let permitted = verdict.admitted && budget_ok && !external_egress_requested;
     let (receipt_sha256, receipt) = seal_receipt(json!({
-        "schema": "webizen.story-studio.sanctuary-egress-decision/v1", "tainted_local_only": tainted_local_only,
-        "consent_state": consent_state, "burst_target": burst_target, "external_egress_requested": external_egress_requested,
-        "estimated_cost_aud": estimated_cost_aud, "budget_ceiling_aud": budget_aud, "budget_ok": budget_ok,
-        "unsigned_preview": unsigned_preview,
-        "qecp_ed25519_verified": claim.qecp_ed25519_verified, "qecp_ml_dsa_87_verified": claim.qecp_ml_dsa_87_verified,
+        "schema": "webizen.story-studio.sanctuary-egress-decision/v2",
+        "staging_uri": SANCTUARY_STAGING_URI,
+        "collect_implies_activate": false,
+        "human_review_status": HUMAN_REVIEW_STATUS_PENDING,
+        "tainted_local_only": tainted_local_only,
+        "consent_state": consent_state,
+        "burst_target": burst_target,
+        "external_egress_requested": external_egress_requested,
+        "estimated_cost_aud": estimated_cost_aud,
+        "budget_ceiling_aud": budget_aud,
+        "budget_ok": budget_ok,
+        "quarantined_draft": true,
+        "qecp_ed25519_verified": false,
+        "qecp_ml_dsa_87_verified": false,
         "qecp_pk_fingerprint_blake3": qecp_pk_fingerprint_hex,
-        "qecp_key_provenance": provenance_label,
+        "qecp_key_provenance": SANCTUARY_QUARANTINE_DRAFT_LABEL,
         "owl_thing_rejected": claim.typed_as_owl_thing_or_artifact,
-        "emitted_quin_count": verdict.emitted_quin_count, "permitted": permitted, "reasons": reasons,
+        "emitted_quin_count": verdict.emitted_quin_count,
+        "permitted": permitted,
+        "reasons": reasons,
     }))?;
     Ok(SanctuaryEgressDecision {
         tainted_local_only, burst_target: burst_target.into(), estimated_cost_aud, budget_ceiling_aud: budget_aud,
-        qecp_ed25519_verified: claim.qecp_ed25519_verified, qecp_ml_dsa_87_verified: claim.qecp_ml_dsa_87_verified,
+        qecp_ed25519_verified: false, qecp_ml_dsa_87_verified: false,
         qecp_pk_fingerprint_hex, owl_thing_rejected: claim.typed_as_owl_thing_or_artifact,
         permitted, reasons, receipt_sha256, receipt,
     })
@@ -415,7 +371,7 @@ pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
     })?;
     let egr = add(&root, "section", "native-story-egress", "")?;
     add(&egr, "h4", "", "2. CNSA 2.0 QECP-87 (Ed25519 + ML-DSA-87) & Sanctuary Egress Gate")?;
-    add(&egr, "p", "", &format!("Key provenance: {}.", if acquire_ephemeral_session_seed().is_some() { EPHEMERAL_SESSION_KEY_LABEL } else { UNSIGNED_PREVIEW_LABEL }))?;
+    add(&egr, "p", "", &format!("Key provenance: {SANCTUARY_QUARANTINE_DRAFT_LABEL}."))?;
     input(&egr, "native-story-tainted", "Shot carries Sphere::Selfhood TaintedLocalOnly flag", "checkbox", "")?;
     select_field(&egr, "native-story-consent", "Living natural-person QECP-87 consent state", &[
         ("verified_dual", "Verified QECP-87 dual signature (Ed25519 + ML-DSA-87)"), ("single_algo_ed25519_only", "Single-algorithm Ed25519 only (ML-DSA-87 tampered/missing)"),
@@ -432,7 +388,7 @@ pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
     wire_live(&["native-story-budget"], "input", || refresh_egress().map(|_| ()))?;
     wire_publish(&egr_btn, state, |lab| {
         let d = refresh_egress()?;
-        let prov = d.receipt["qecp_key_provenance"].as_str().unwrap_or(UNSIGNED_PREVIEW_LABEL).to_string();
+        let prov = d.receipt["qecp_key_provenance"].as_str().unwrap_or(SANCTUARY_QUARANTINE_DRAFT_LABEL).to_string();
         publish_section(lab, d.receipt, if d.permitted { "Sanctuary egress gate: PERMITTED" } else { "Sanctuary egress gate: REFUSED (fail-closed)" }, &["Security / Policy Check", "Observed result"], &[
             vec!["Gate outcome".into(), if d.permitted { "PERMITTED".into() } else { "REFUSED (fail-closed)".into() }], vec!["QECP-87 key provenance".into(), prov],
             vec!["Sphere::Selfhood TaintedLocalOnly".into(), d.tainted_local_only.to_string()],
@@ -475,7 +431,7 @@ fn refresh_egress() -> Result<SanctuaryEgressDecision, JsValue> {
     let budget: f64 = input_value("native-story-budget").parse().map_err(|_| err("Enter a valid AUD budget ceiling"))?;
     let d = evaluate_sanctuary_egress(tainted, &select_value("native-story-consent"), &select_value("native-story-burst"), budget).map_err(err)?;
     let (verdict, why) = (if d.permitted { "PERMITTED" } else { "REFUSED (fail-closed)" }, if d.reasons.is_empty() { "All invariants satisfied".into() } else { d.reasons.join("; ") });
-    let prov = d.receipt["qecp_key_provenance"].as_str().unwrap_or(UNSIGNED_PREVIEW_LABEL);
+    let prov = d.receipt["qecp_key_provenance"].as_str().unwrap_or(SANCTUARY_QUARANTINE_DRAFT_LABEL);
     text("native-story-egress-live", &format!("{verdict} | {prov} | Target: {} (${:.2} / ${:.2} AUD) | Ed25519={}, ML-DSA-87={} | {why} | SHA-256: {}…", d.burst_target, d.estimated_cost_aud, d.budget_ceiling_aud, d.qecp_ed25519_verified, d.qecp_ml_dsa_87_verified, &d.receipt_sha256[..16]));
     Ok(d)
 }

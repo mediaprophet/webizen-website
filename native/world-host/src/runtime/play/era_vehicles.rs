@@ -8,43 +8,35 @@ use super::super::*;
 use super::prelude::*;
 use super::*;
 use crate::runtime::verified_digest::{VerifiedDigestError, VerifiedSha256};
+use std::cell::RefCell;
+use std::collections::BTreeMap;
 
-/// Authoritative SHA-256 digests from `data/ewm/catalog.ttl` and `data/ewm/realms/public-field-atlas.n3`
-/// for Cotter Community Grounds assets (`RUNTIME-01` / `ENF-07`: fail-closed `VerifiedSha256`).
-const COMMUNITY_GROUNDS_DIGESTS: &[(&str, &str)] = &[
-    (
-        "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d",
-        "5693058ebeeb90b91c382b3ab0a5a587b2d7195f18b64e2bfa7b165209fe2c38",
-    ),
-    (
-        "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d",
-        "965d4f433cb95bbb2f9aa8971946cdcda99143910396e11aba0af711df079fac",
-    ),
-    (
-        "/poiesis/cotter-road-corridor/dist/variants/cotter-river-access-steps-43936e0e3983.10d",
-        "c8cb33ec888f9e102d7595f2d756ec35464ba4bddd548cbce9b229cf96f91201",
-    ),
-    (
-        "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d",
-        "b63035922ac4170619ebecf0331123a380eae426f9c410d9d5f4860e533651e6",
-    ),
-    (
-        "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d",
-        "81b2d133e5f0f438ed279fe6695cda80ec7c6cbc930f8eed00435bc176d3b11f",
-    ),
-    (
-        "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d",
-        "4267123176d2a5703ce7c431935299cc090d6a75ea653c24fe2b09e4f7671d99",
-    ),
-];
+thread_local! {
+    /// Runtime-loaded Community Grounds asset digests populated from
+    /// `data/ewm/cartridges/cotter-vehicles-and-grounds.q42.yaml` (no compile-time pins).
+    static COMMUNITY_GROUNDS_PIN_MAP: RefCell<BTreeMap<String, String>> =
+        const { RefCell::new(BTreeMap::new()) };
+}
+
+/// Registers runtime Community Grounds asset digests loaded from mounted cartridge YAML-LD.
+pub(crate) fn set_community_grounds_digests(pins: BTreeMap<String, String>) {
+    COMMUNITY_GROUNDS_PIN_MAP.with(|m| {
+        *m.borrow_mut() = pins
+            .into_iter()
+            .map(|(k, v)| (k, v.trim().to_ascii_lowercase()))
+            .collect();
+    });
+}
 
 /// Resolves a verified non-zero `VerifiedSha256` digest for a community-grounds asset URL (fail-closed).
 pub(super) fn verified_community_grounds_digest(url: &str) -> Result<VerifiedSha256, VerifiedDigestError> {
-    let hex = COMMUNITY_GROUNDS_DIGESTS
-        .iter()
-        .find_map(|&(u, h)| (u == url).then_some(h))
-        .ok_or(VerifiedDigestError::Empty)?;
-    VerifiedSha256::from_hex(hex)
+    if let Some(hex) = COMMUNITY_GROUNDS_PIN_MAP.with(|m| m.borrow().get(url).cloned()) {
+        return VerifiedSha256::from_hex(&hex);
+    }
+    if let Some(d) = crate::runtime::federation::resolve_in_repo_manifest_digest("", url) {
+        return Ok(d);
+    }
+    Err(VerifiedDigestError::Empty)
 }
 
 pub(super) struct EraVehicleSpec {
@@ -67,7 +59,16 @@ impl EraVehicleSpec {
         let mut desc = VehicleDescriptor::default_passat_b7_jayco();
         desc.id = self.canonical_id.to_string();
         desc.title = self.toast_label.to_string();
-        desc.tow_vehicle.asset_10d_url = self.asset_url.map(str::to_string);
+        if let Some(url) = self.asset_url {
+            if let Some(digest) = self
+                .asset_id
+                .and_then(|id| crate::runtime::federation::resolve_in_repo_manifest_digest(id, url))
+                .and_then(|d| webizen_kinematics::vehicle::VerifiedSha256::parse(&d.to_hex()).ok())
+            {
+                desc.tow_vehicle.asset_10d_url = Some(url.to_string());
+                desc.tow_vehicle.asset_sha256 = Some(digest);
+            }
+        }
         desc.tow_vehicle.kerb_mass_kg = self.kerb_mass_kg;
         desc.tow_vehicle.top_speed_kmh = self.top_speed_kmh;
         desc.tow_vehicle.accel_mps2 = self.accel_mps2;
@@ -83,13 +84,13 @@ impl EraVehicleSpec {
 pub(super) fn resolve_era_vehicle_spec(raw: &str) -> Option<EraVehicleSpec> {
     use super::super::vehicle::Drivetrain;
     match raw.trim().to_ascii_lowercase().as_str() {
-        "peugeot-306-cabriolet-red" | "peugeot-306-cabriolet" | "peugeot" => Some(EraVehicleSpec {
-            canonical_id: "peugeot-306-cabriolet-red",
-            asset_id: Some("era-vehicle-peugeot-306-cabriolet-red"),
+        "compact-cabriolet-1998-red" | "peugeot-306-cabriolet" | "peugeot" => Some(EraVehicleSpec {
+            canonical_id: "compact-cabriolet-1998-red",
+            asset_id: Some("era-vehicle-compact-cabriolet-1998-red"),
             asset_url: Some(
-                "/poiesis/peugeot-306-cabriolet-red/dist/peugeot-306-cabriolet-red-pbr.10d",
+                "/poiesis/compact-cabriolet-1998-red/dist/compact-cabriolet-1998-red-pbr.10d",
             ),
-            toast_label: "1998 Peugeot 306 Cabriolet (FWD)",
+            toast_label: "1998 Compact Cabriolet (FWD)",
             kerb_mass_kg: 1215.0,
             top_speed_kmh: 138.0,
             accel_mps2: 3.9,
@@ -99,14 +100,14 @@ pub(super) fn resolve_era_vehicle_spec(raw: &str) -> Option<EraVehicleSpec> {
             wheelbase_m: 2.58,
             drivetrain: Drivetrain::Fwd,
         }),
-        "subaru-liberty-wagon-1996-white" | "subaru-liberty-1996" | "subaru" => {
+        "awd-estate-wagon-1996-white" | "subaru-liberty-1996" | "subaru" => {
             Some(EraVehicleSpec {
-                canonical_id: "subaru-liberty-wagon-1996-white",
-                asset_id: Some("era-vehicle-subaru-liberty-wagon-1996-white"),
+                canonical_id: "awd-estate-wagon-1996-white",
+                asset_id: Some("era-vehicle-awd-estate-wagon-1996-white"),
                 asset_url: Some(
-                    "/poiesis/subaru-liberty-wagon-1996-white/dist/subaru-liberty-wagon-1996-white-pbr.10d",
+                    "/poiesis/awd-estate-wagon-1996-white/dist/awd-estate-wagon-1996-white-pbr.10d",
                 ),
-                toast_label: "1996 Subaru Liberty Wagon (AWD)",
+                toast_label: "1996 AWD Estate Wagon (AWD)",
                 kerb_mass_kg: 1365.0,
                 top_speed_kmh: 132.0,
                 accel_mps2: 3.6,
@@ -117,13 +118,13 @@ pub(super) fn resolve_era_vehicle_spec(raw: &str) -> Option<EraVehicleSpec> {
                 drivetrain: Drivetrain::Awd,
             })
         }
-        "volvo-xc70-2006-grey" | "volvo-xc70-2006" | "volvo" => Some(EraVehicleSpec {
-            canonical_id: "volvo-xc70-2006-grey",
-            asset_id: Some("era-vehicle-volvo-xc70-2006-grey"),
+        "crosscountry-estate-wagon-2006-grey" | "volvo-xc70-2006" | "volvo" => Some(EraVehicleSpec {
+            canonical_id: "crosscountry-estate-wagon-2006-grey",
+            asset_id: Some("era-vehicle-crosscountry-estate-wagon-2006-grey"),
             asset_url: Some(
-                "/poiesis/volvo-xc70-2006-grey/dist/volvo-xc70-2006-grey-pbr.10d",
+                "/poiesis/crosscountry-estate-wagon-2006-grey/dist/crosscountry-estate-wagon-2006-grey-pbr.10d",
             ),
-            toast_label: "2006 Volvo XC70 (AWD)",
+            toast_label: "2006 Cross-Country Estate Wagon (AWD)",
             kerb_mass_kg: 1715.0,
             top_speed_kmh: 130.0,
             accel_mps2: 3.2,
@@ -133,13 +134,13 @@ pub(super) fn resolve_era_vehicle_spec(raw: &str) -> Option<EraVehicleSpec> {
             wheelbase_m: 2.76,
             drivetrain: Drivetrain::Awd,
         }),
-        "audi-a4-avant-2009-silver" | "audi-a4-avant-2009" | "audi" => Some(EraVehicleSpec {
-            canonical_id: "audi-a4-avant-2009-silver",
-            asset_id: Some("era-vehicle-audi-a4-avant-2009-silver"),
+        "touring-estate-wagon-2009-silver" | "audi-a4-avant-2009" | "audi" => Some(EraVehicleSpec {
+            canonical_id: "touring-estate-wagon-2009-silver",
+            asset_id: Some("era-vehicle-touring-estate-wagon-2009-silver"),
             asset_url: Some(
-                "/poiesis/audi-a4-avant-2009-silver/dist/audi-a4-avant-2009-silver-pbr.10d",
+                "/poiesis/touring-estate-wagon-2009-silver/dist/touring-estate-wagon-2009-silver-pbr.10d",
             ),
-            toast_label: "2009 Audi A4 Avant (Quattro AWD)",
+            toast_label: "2009 Touring Estate Wagon (AWD)",
             kerb_mass_kg: 1580.0,
             top_speed_kmh: 140.0,
             accel_mps2: 4.2,
@@ -149,14 +150,14 @@ pub(super) fn resolve_era_vehicle_spec(raw: &str) -> Option<EraVehicleSpec> {
             wheelbase_m: 2.81,
             drivetrain: Drivetrain::Awd,
         }),
-        "vw-transporter-van" | "van" | "vw-transporter" | "transporter" | "touring-campervan" => {
+        "touring-camper-van" | "van" | "touring-campervan" => {
             Some(EraVehicleSpec {
-                canonical_id: "vw-transporter-van",
-                asset_id: Some("era-vehicle-vw-transporter-van"),
+                canonical_id: "touring-camper-van",
+                asset_id: Some("era-vehicle-touring-camper-van"),
                 asset_url: Some(
                     "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d",
                 ),
-                toast_label: "VW Transporter Touring Van (RWD)",
+                toast_label: "Touring Camper Van (RWD)",
                 kerb_mass_kg: 2180.0,
                 top_speed_kmh: 118.0,
                 accel_mps2: 2.5,
@@ -172,7 +173,7 @@ pub(super) fn resolve_era_vehicle_spec(raw: &str) -> Option<EraVehicleSpec> {
                 canonical_id: "passat-b7-jayco",
                 asset_id: None,
                 asset_url: None,
-                toast_label: "VW Passat B7 Wagon (FWD)",
+                toast_label: "Station Wagon Field Car (FWD)",
                 kerb_mass_kg: 1620.0,
                 top_speed_kmh: 135.0,
                 accel_mps2: 3.4,
@@ -267,16 +268,17 @@ pub(super) fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64)
                 scale: [sc, sc, sc],
             }
         };
-        let mk_boulder_placement = |id: String, dx: f64, dz: f64, yaw: f64, sc: f64| {
+        let mk_sloped_placement = |id: String, dx: f64, dz: f64, yaw: f64, sc: f64, r: f64, sink: f64| {
             let px = cx + dx;
             let pz = cz + dz;
-            let gy = super::super::sample_active_terrain_height(px, pz)
-                .filter(|h| h.is_finite())
-                .unwrap_or_else(|| live_ground_at(px, pz, region.as_deref()));
-            let sink_m = (0.24 * sc).clamp(0.18, 0.32);
+            let mut min_g = live_ground_at(px, pz, region.as_deref());
+            for (ox, oz) in [(r, 0.0), (-r, 0.0), (0.0, r), (0.0, -r)] {
+                let h = live_ground_at(px + ox, pz + oz, region.as_deref());
+                if h.is_finite() { min_g = min_g.min(h); }
+            }
             super::super::instances::Placement {
                 id,
-                translation: [px, gy - sink_m, pz],
+                translation: [px, min_g - sink, pz],
                 rotation: quat_yaw_pitch_roll(yaw, 0.0, 0.0),
                 scale: [sc, sc, sc],
             }
@@ -297,21 +299,27 @@ pub(super) fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64)
                 "cotter-cg-bbq-shelter",
                 "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d",
                 vec![
-                    mk_placement("cotter-cg-bbq-shelter-west".into(), -6.5, -4.0, 0.35, 1.0),
-                    mk_placement("cotter-cg-bbq-shelter-east".into(), 7.5, -7.5, -0.55, 1.0),
+                    mk_sloped_placement("cotter-cg-bbq-shelter-west".into(), -6.5, -4.0, 0.35, 1.0, 1.05, 0.04),
+                    mk_sloped_placement("cotter-cg-bbq-shelter-east".into(), 7.5, -7.5, -0.55, 1.0, 1.05, 0.04),
                 ],
             ),
             mk_verified_asset(
                 "cotter-cg-dome-tent",
                 "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d",
-                vec![mk_placement(
+                vec![mk_sloped_placement(
                     "cotter-cg-dome-tent-main".into(),
                     -2.2,
                     -6.2,
                     0.65,
                     1.0,
+                    1.05,
+                    0.04,
                 )],
-            ),
+            )
+            .map(|mut a| {
+                a.colour = [0.44, 0.48, 0.36, 1.0];
+                a
+            }),
             mk_verified_asset(
                 "cotter-cg-river-steps",
                 "/poiesis/cotter-road-corridor/dist/variants/cotter-river-access-steps-43936e0e3983.10d",
@@ -327,12 +335,12 @@ pub(super) fn request_community_grounds_stream(state: &Shared, cx: f64, cz: f64)
                 "cotter-cg-granite-boulder",
                 "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d",
                 vec![
-                    mk_boulder_placement("cotter-cg-boulder-01".into(), -11.0, -1.5, 0.4, 1.05),
-                    mk_boulder_placement("cotter-cg-boulder-02".into(), -8.5, -10.5, 1.7, 0.92),
-                    mk_boulder_placement("cotter-cg-boulder-03".into(), 1.5, -12.0, 2.8, 1.12),
-                    mk_boulder_placement("cotter-cg-boulder-04".into(), 11.5, -4.0, 4.1, 0.96),
-                    mk_boulder_placement("cotter-cg-boulder-05".into(), 10.0, 4.5, 5.2, 1.08),
-                    mk_boulder_placement("cotter-cg-boulder-06".into(), -9.5, 7.0, 0.9, 0.88),
+                    mk_sloped_placement("cotter-cg-boulder-01".into(), -11.0, -1.5, 0.4, 1.05, 0.35, 0.25),
+                    mk_sloped_placement("cotter-cg-boulder-02".into(), -8.5, -10.5, 1.7, 0.92, 0.35, 0.22),
+                    mk_sloped_placement("cotter-cg-boulder-03".into(), 1.5, -12.0, 2.8, 1.12, 0.35, 0.27),
+                    mk_sloped_placement("cotter-cg-boulder-04".into(), 11.5, -4.0, 4.1, 0.96, 0.35, 0.23),
+                    mk_sloped_placement("cotter-cg-boulder-05".into(), 10.0, 4.5, 5.2, 1.08, 0.35, 0.26),
+                    mk_sloped_placement("cotter-cg-boulder-06".into(), -9.5, 7.0, 0.9, 0.88, 0.35, 0.21),
                 ],
             )
             .map(|mut a| {

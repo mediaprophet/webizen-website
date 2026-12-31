@@ -17,6 +17,11 @@ export function verify_and_inspect_10d(raw: Uint8Array, expected_sha256: string)
 export function verify_and_inspect_hmc(raw: Uint8Array, expected_sha256: string): any;
 
 /**
+ * Verify SHA-256 fail-closed and validate bounds & header invariants for an HTTP `206` ranged slice.
+ */
+export function verify_and_inspect_ranged_slice(slice: Uint8Array, expected_sha256: string, range_start: bigint, range_end: bigint, total_length: bigint): any;
+
+/**
  * Return static capability metadata for `webizen_worker_bg.wasm`.
  */
 export function worker_chunk_info(): any;
@@ -28,6 +33,7 @@ export interface InitOutput {
     readonly inspect_ktx2: (a: number, b: number, c: number) => void;
     readonly verify_and_inspect_10d: (a: number, b: number, c: number, d: number, e: number) => void;
     readonly verify_and_inspect_hmc: (a: number, b: number, c: number, d: number, e: number) => void;
+    readonly verify_and_inspect_ranged_slice: (a: number, b: number, c: number, d: number, e: number, f: bigint, g: bigint, h: bigint) => void;
     readonly worker_chunk_info: () => number;
     readonly __wbindgen_export: (a: number) => void;
     readonly __wbindgen_add_to_stack_pointer: (a: number) => number;

@@ -1,13 +1,10 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Sun -> L1 -> Magnetosphere -> Ionosphere -> GAEC -> Canberra Space Weather HUD & Aurora Australis (WP-4).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
 //! Hydrates Cycle 25 telemetry from `/data/ewm/space-camp/space-weather-coupling.q42`,
 //! verifies `/intenteco/celestial-sun-activity/dist/variants/heliosphere-coupling.emf` (`Q42EMF64` v4 header),
 //! provides interactive Quiet Solar Wind vs G5 Cycle 25 Storm comparison state,
 //! and drives the non-blocking CSS/SVG Aurora Australis curtain (`#webizen-aurora-australis`).
-
-#![allow(dead_code)]
 
 mod state;
 mod types;
@@ -37,6 +34,7 @@ pub const EVENT_STAR_CHART_TOGGLE: &str = "webizen:star-chart-toggle";
 #[cfg(target_arch = "wasm32")]
 pub use state::{emit_custom_event_json, sync_aurora_veil};
 pub use state::{
-    current_snapshot, hydrate_from_quin_index, mark_emf_verified, star_labels_visible, toggle_mode, toggle_star_labels,
+    aurora_veil_user_enabled, current_snapshot, hydrate_from_quin_index, mark_emf_verified,
+    star_labels_visible, toggle_mode, toggle_star_labels,
 };
 pub use types::verify_emf_header;

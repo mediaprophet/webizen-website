@@ -1090,8 +1090,8 @@ earth:
   id: "canberra-public-reference"
   title: "Canberra public reference landscape"
   not_personal_campsite: true
-  native_url: "/data/publications/aaa/terrain/reference-terrain.10d"
-  native_sha256: "4f0e41beb1d53338a827b73f8e51021dddeaf6bb8659706200a5682d2b05aa62"
+  native_url: "/intenteco/cotter-bend-terrain/dist/variants/canberra-reference-terrain-v1.10d"
+  native_sha256: "8556838ebf6b2ba54a25e0e33b453030a626229e1c0242009f204e8d8c80397b"
   heightfield_url: "/data/publications/aaa/terrain/heightfield.json"
   heightfield_sha256: "b8b6438fa152af66dd7640fd465ec66b52f2fc8f4f9df4aa8cb8a91b9242a946"
   source_bundle_url: "/data/publications/aaa/terrain/source-tiles.qdem"
@@ -1115,7 +1115,7 @@ earth:
     licence_reference: "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
     max_elevation_m: 677.0
     min_elevation_m: 541.0
-    native_bytes: 421970
+    native_bytes: 432448
     native_governance_refused: false
     not_personal_campsite: true
     passed: true
@@ -1132,9 +1132,9 @@ earth:
     scene_url: "/data/publications/aaa/terrain-model-v2/scene.json"
     asset:
       id: "canberra-reference-terrain"
-      url: "/data/publications/aaa/terrain-model-v2/reference-terrain-model.10d"
-      sha256: "bb895e81beaa7fc65804b6294e44d7fc334c1277baec8bbd025db287b7e665de"
-      bytes: 1946992
+      url: "/intenteco/cotter-bend-terrain/dist/variants/canberra-reference-terrain-bb895e81beaa.10d"
+      sha256: "95389276c1f58f999a64bc94dad10d461c4404a71044835b4de85636fa3e985a"
+      bytes: 499520
       colour:
         - 1
         - 1

@@ -135,8 +135,22 @@
         <div class="metric">${val !== null && val !== undefined ? val.toLocaleString() + " persons" : "No published record within knowledgeHorizon"}</div>
         <div class="muted">Edition-scoped <code>sdmx-d:refArea</code>:</div>
         <code>${active.iri}</code>
-        <div class="muted" style="margin-top:.5rem;">Sealed Q42 Vault: <a href="${downloadHref}" download><code>${active.vault}</code></a>${receipt && receipt.verified ? ` (${receipt.bytes.toLocaleString()} bytes, Q42 v${receipt.version})` : ""}</div>
       `;
+      const vaultRow = document.createElement("div");
+      vaultRow.className = "muted";
+      vaultRow.style.marginTop = ".5rem";
+      vaultRow.appendChild(document.createTextNode("Sealed Q42 Vault: "));
+      const vaultLink = document.createElement("a");
+      vaultLink.setAttribute("href", downloadHref);
+      vaultLink.setAttribute("download", "");
+      const vaultCode = document.createElement("code");
+      vaultCode.textContent = active.vault;
+      vaultLink.appendChild(vaultCode);
+      vaultRow.appendChild(vaultLink);
+      if (receipt && receipt.verified) {
+        vaultRow.appendChild(document.createTextNode(` (${receipt.bytes.toLocaleString()} bytes, Q42 v${receipt.version})`));
+      }
+      placeCard.appendChild(vaultRow);
       grid.appendChild(placeCard);
 
       const instCard = document.createElement("div");

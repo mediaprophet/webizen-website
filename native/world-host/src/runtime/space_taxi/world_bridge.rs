@@ -135,6 +135,22 @@ pub fn note_core_pose(core: &LocomotionCore) {
     SESSION.with(|s| s.borrow_mut().note_pose(core));
 }
 
+pub fn set_warp_throttle(throttle_01: f64, nearest_body_dist_m: f64, sprint_boost: bool) -> f64 {
+    SESSION.with(|s| {
+        let mut session = s.borrow_mut();
+        session.set_warp_throttle(throttle_01);
+        session.compute_warp_speed_mps(nearest_body_dist_m, sprint_boost)
+    })
+}
+
+pub fn current_warp_speed_mps() -> f64 {
+    SESSION.with(|s| s.borrow().last_warp_speed_mps())
+}
+
+pub fn current_warp_speed_label() -> String {
+    SESSION.with(|s| s.borrow().warp_speed_label())
+}
+
 /// Apply receipt keys onto a JSON object (host `w.receipt`).
 pub fn apply_receipt_value(receipt: &mut Value, session: &SpaceTaxiSession, core: &LocomotionCore) {
     receipt["boarded_craft"] = json!(session.boarded_craft());
@@ -144,6 +160,9 @@ pub fn apply_receipt_value(receipt: &mut Value, session: &SpaceTaxiSession, core
     receipt["camera_flourish_skipped"] = json!(session.camera_flourish_skipped());
     receipt["movement_mode"] = json!(core.mode.as_str());
     receipt["ocs_regime"] = json!(core.regime.as_str());
+    receipt["warp_throttle_01"] = json!(session.warp_throttle());
+    receipt["warp_speed_mps"] = json!(session.last_warp_speed_mps());
+    receipt["warp_speed_label"] = json!(session.warp_speed_label());
 }
 
 #[cfg(target_arch = "wasm32")]

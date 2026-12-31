@@ -318,8 +318,8 @@ def main():
         ),
         # Timothy's 4 personal era vehicles parked neatly along Field Studio turning pad / verge
         (
-            "cotter-peugeot-306-cabriolet-red",
-            "peugeot-306-cabriolet-red",
+            "cotter-compact-cabriolet-1998-red",
+            "compact-cabriolet-1998-red",
             "length",
             4.18,
             [
@@ -327,8 +327,8 @@ def main():
             ],
         ),
         (
-            "cotter-subaru-liberty-wagon-1996-white",
-            "subaru-liberty-wagon-1996-white",
+            "cotter-awd-estate-wagon-1996-white",
+            "awd-estate-wagon-1996-white",
             "length",
             4.67,
             [
@@ -336,8 +336,8 @@ def main():
             ],
         ),
         (
-            "cotter-volvo-xc70-2006-grey",
-            "volvo-xc70-2006-grey",
+            "cotter-crosscountry-estate-wagon-2006-grey",
+            "crosscountry-estate-wagon-2006-grey",
             "length",
             4.73,
             [
@@ -345,8 +345,8 @@ def main():
             ],
         ),
         (
-            "cotter-audi-a4-avant-2009-silver",
-            "audi-a4-avant-2009-silver",
+            "cotter-touring-estate-wagon-2009-silver",
+            "touring-estate-wagon-2009-silver",
             "length",
             4.70,
             [

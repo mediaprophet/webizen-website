@@ -1,0 +1,62 @@
+{
+  "schema": "synth.audit-receipt/v1",
+  "name": "verify_wave5a_cp5a",
+  "generated_at": "2026-12-30T14:10:32.8116266Z",
+  "human_review_status": "PENDING_HUMAN_REVIEW",
+  "passed": false,
+  "assertions_passed": 1,
+  "steps": [
+    {
+      "index": 0,
+      "capability": "audit.preflight.hygiene",
+      "passed": true,
+      "detail": {
+        "findings": [],
+        "path": "\\\\?\\C:\\github\\webizen-website\\data\\ewm\\cartridges",
+        "valid": true
+      }
+    },
+    {
+      "index": 1,
+      "capability": "audit.preflight.snapshot",
+      "passed": true,
+      "detail": {
+        "bytes": 15027602,
+        "mtime_ns": 1798639247260564900,
+        "path": "\\\\?\\C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm",
+        "sha256": "b79eedb3e3436dd793b194db993df2a2bfb4fe881c8d10ab8e2d2beeaef32c49"
+      }
+    },
+    {
+      "index": 2,
+      "capability": "audit.server.start_static",
+      "passed": true,
+      "detail": {
+        "base_url": "http://127.0.0.1:60512",
+        "port": 60512,
+        "server": "srv_1"
+      }
+    },
+    {
+      "index": 3,
+      "capability": "audit.http.request",
+      "passed": false,
+      "detail": {
+        "category": "audit.http.request",
+        "message": "HTTP HEAD http://127.0.0.1:60512/assets.webizen.au/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc status 404 != expected 200",
+        "owning_hint": "native/world-host/src/runtime/admission/verify.rs",
+        "phase": "asset-admit",
+        "url": null
+      }
+    }
+  ],
+  "soft_checks": [],
+  "result": null,
+  "structured_failure": {
+    "phase": "asset-admit",
+    "category": "audit.http.request",
+    "message": "HTTP HEAD http://127.0.0.1:60512/assets.webizen.au/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc status 404 != expected 200",
+    "url": null,
+    "owning_hint": "native/world-host/src/runtime/admission/verify.rs"
+  }
+}

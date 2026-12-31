@@ -16,9 +16,36 @@ const STATISTICAL_INSTRUMENTS_Q42_URL: &str = "/data/ewm/statistical-instruments
 const SI_TERM_NS: &str = "https://ns.webizen.org/semantic-instrument/";
 const SKOS_PREF_LABEL: &str = "http://www.w3.org/2004/02/skos/core#prefLabel";
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum InstrumentVaultDigest {
+    Verified(crate::runtime::verified_digest::VerifiedSha256),
+    UnverifiedFallbackDefaults,
+}
+
+impl InstrumentVaultDigest {
+    pub(super) fn as_hex(self) -> Option<String> {
+        match self {
+            Self::Verified(d) => Some(d.to_hex()),
+            Self::UnverifiedFallbackDefaults => None,
+        }
+    }
+
+    pub(super) fn status_label(self) -> String {
+        match self {
+            Self::Verified(d) => {
+                let hex = d.to_hex();
+                format!("data/ewm/statistical-instruments.q42 ({})", &hex[..16])
+            }
+            Self::UnverifiedFallbackDefaults => {
+                "UnverifiedFallbackDefaults (cartridge-pinned si: vault not hydrated)".into()
+            }
+        }
+    }
+}
+
 #[derive(Clone)]
 pub(super) struct HydratedInstrumentCatalog {
-    pub(super) vault_sha256: Option<String>,
+    pub(super) vault_sha256: InstrumentVaultDigest,
     pub(super) honesty_policy_iri: String,
     pub(super) service_demand_threshold: f64,
     pub(super) model_a_weight: f64,
@@ -34,7 +61,7 @@ pub(super) struct HydratedInstrumentCatalog {
 impl Default for HydratedInstrumentCatalog {
     fn default() -> Self {
         Self {
-            vault_sha256: None,
+            vault_sha256: InstrumentVaultDigest::UnverifiedFallbackDefaults,
             honesty_policy_iri: HONESTY_POLICY_IRI.into(),
             service_demand_threshold: SERVICE_DEMAND_THRESHOLD,
             model_a_weight: 0.025,
@@ -66,8 +93,9 @@ fn decode_statistical_instruments_q42(raw: &[u8]) -> Option<HydratedInstrumentCa
     )
     .ok()?;
     let index = crate::runtime::knowledge::QuinIndex::from_host(&host).ok()?;
+    let cat_digest = crate::runtime::verified_digest::VerifiedSha256::compute(raw);
     let mut cat = HydratedInstrumentCatalog {
-        vault_sha256: Some(hash(raw)),
+        vault_sha256: InstrumentVaultDigest::Verified(cat_digest),
         ..HydratedInstrumentCatalog::default()
     };
 

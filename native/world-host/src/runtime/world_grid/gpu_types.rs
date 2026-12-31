@@ -11,6 +11,101 @@ pub const WORLD_GRID_SCHEMA: &str = "webizen.world-grid-runtime/v1.1";
 pub const WORLD_GRID_Q42_URL: &str = "/data/ewm/ontologies/world-grid-suite.q42";
 pub const WORLD_GRID_VIBE_URL: &str = "/data/ewm/ontologies/environment-resolver.vibe";
 
+/// Canonical Ring-0 `30 cm` `.10d` + `.emf` spectral surface shader (v1.1),
+/// Prism-certified for both WebGPU and WebGL2 GLSL ES 3.00.
+pub const ETALON_TILE_EMF_V1_1_WGSL: &str = include_str!("../../shaders/etalon_tile_emf_v1_1.wgsl");
+
+/// Pack `CANONICAL_EMF_PROFILES_16` into its exact `1,024 B` GPU uniform payload.
+pub fn pack_canonical_emf_profiles_1024b() -> [u8; 16 * 64] {
+    let mut out = [0u8; 16 * 64];
+    for (idx, p) in CANONICAL_EMF_PROFILES_16.iter().enumerate() {
+        let base = idx * 64;
+        for (k, v) in p.refl_rgb_nir.iter().chain(&p.swir_rough_ior).chain(&p.wet_grain_kd_flags).chain(&p.turbidity_salinity_pad).enumerate() {
+            out[base + k * 4..base + (k + 1) * 4].copy_from_slice(&v.to_le_bytes());
+        }
+    }
+    out
+}
+
+/// Pack `TileInstance64` records into exact 64-byte per-instance GPU vertex bytes.
+pub fn pack_tile_instances_64b(instances: &[TileInstance64]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(instances.len() * 64);
+    for inst in instances {
+        for v in &inst.cell_pos_scale { out.extend_from_slice(&v.to_le_bytes()); }
+        for v in &inst.corner_dy_nw_ne_sw_se { out.extend_from_slice(&v.to_le_bytes()); }
+        out.extend_from_slice(&inst.emf_neighbors_nesw.to_le_bytes());
+        out.extend_from_slice(&inst.emf_center_contracts.to_le_bytes());
+        out.extend_from_slice(&inst.archetype_gpu_id.to_le_bytes());
+        out.extend_from_slice(&inst._pad.to_le_bytes());
+        for v in &inst.modulators_01 { out.extend_from_slice(&v.to_le_bytes()); }
+    }
+    out
+}
+
+/// Arm `etalon_tile_emf_v1_1.wgsl` on `QualiaPortal` for active Ring-0 `30 cm` morphology cells.
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub(crate) fn arm_ring0_tile_emf_pass(
+    portal: &mut qualia_core_db::QualiaPortal,
+    instances: &[TileInstance64],
+    ring_origin_enu: [f32; 2],
+    ring_outer_radius_m: f32,
+) -> Result<u32, String> {
+    let spectral_bytes = pack_canonical_emf_profiles_1024b();
+    let inst_bytes = pack_tile_instances_64b(instances);
+    portal.set_ring0_tile_emf_pass(
+        ETALON_TILE_EMF_V1_1_WGSL,
+        &spectral_bytes,
+        &inst_bytes,
+        ring_origin_enu,
+        ring_outer_radius_m,
+        ATOMIC_CELL_SIZE_M,
+    )
+}
+
+/// Extract `M64HoloRecord` spheres (64 B each) from any mounted `.10d` v2 container's
+/// `HOLO 0x0306` section and arm canonical `PLENUM_HOLO_RAYMARCH_WGSL` on WebGPU.
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub(crate) fn arm_plenum_holo_from_10d_if_present(
+    portal: &mut qualia_core_db::QualiaPortal,
+    raw_10d: &[u8],
+) -> bool {
+    let mut records: Vec<u8> = Vec::new();
+    let mut min_p = [f32::INFINITY; 3];
+    let mut max_p = [f32::NEG_INFINITY; 3];
+    let mut offset = 0usize;
+    while let Some(pos) = raw_10d[offset..].windows(4).position(|w| w == b"HOLO") {
+        let abs = offset + pos;
+        offset = abs + 4;
+        if abs + 32 > raw_10d.len() { break; }
+        let cx = f32::from_le_bytes(raw_10d[abs + 8..abs + 12].try_into().unwrap_or([0; 4]));
+        let cy = f32::from_le_bytes(raw_10d[abs + 12..abs + 16].try_into().unwrap_or([0; 4]));
+        let cz = f32::from_le_bytes(raw_10d[abs + 16..abs + 20].try_into().unwrap_or([0; 4]));
+        let rad = f32::from_le_bytes(raw_10d[abs + 20..abs + 24].try_into().unwrap_or([0; 4]));
+        if cx.is_finite() && cy.is_finite() && cz.is_finite() && rad.is_finite() && (0.05..=250.0).contains(&rad) {
+            for a in 0..3 {
+                let c = [cx, cy, cz][a];
+                min_p[a] = min_p[a].min(c - rad);
+                max_p[a] = max_p[a].max(c + rad);
+            }
+            for v in [cx, cy, cz, rad, 0.42, 0.48, 0.36, 0.72, 0.04, 0.02, 0.0, 0.0, 2.0, 3.0, 0.0, 0.0] {
+                records.extend_from_slice(&v.to_le_bytes());
+            }
+            if records.len() >= 64 * 64 { break; }
+        }
+    }
+    if records.is_empty() { return false; }
+    let bounds = [min_p[0], min_p[1], min_p[2], max_p[0], max_p[1], max_p[2]];
+    portal
+        .set_plenum_holo_raymarch_pass(
+            webizen_plenum::plenum_render_governor::PLENUM_HOLO_RAYMARCH_WGSL,
+            &records,
+            bounds,
+            4,
+            24,
+        )
+        .is_ok_and(|n| n > 0)
+}
+
 /// Canonical 30 cm atomic cell edge length in metres.
 pub const ATOMIC_CELL_SIZE_M: f32 = 0.30;
 

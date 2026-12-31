@@ -10,6 +10,7 @@
 //!   domain-separated SHA-256 preimage; classical-only `"ed25519"` is rejected.
 
 mod alg;
+mod cert;
 mod helpers;
 mod keypair;
 mod verify;
@@ -22,10 +23,16 @@ pub use alg::{
     QECP_CTX_ASSET_ADMISSION, QECP_CTX_RUNTIME_IDENTITY, QECP_CTX_WORLD_CONTRIBUTION,
     QECP_CTX_WORLD_PACK,
 };
+pub use cert::{
+    current_unix_timestamp_secs, observe_and_enforce_revocation_epoch,
+    verify_root_pinned_envelope, QecpDelegationCert, QecpRootTrustAnchor,
+    IMMUTABLE_ROOT_TRUST_ANCHOR, QECP_CTX_DELEGATION_CERT, QECP_DELEGATION_CERT_SCHEMA,
+    QECP_SCOPE_MANIFEST_PINS, QECP_SCOPE_MIRROR_DIRECTORY, QECP_SCOPE_RUNTIME_IDENTITY,
+};
 pub use helpers::{canonical_json_bytes, decode_hex, encode_hex};
 pub use keypair::QecpSigningKeypair;
 pub use verify::{
-    verify_manifest_envelope, verify_pinned_runtime_identity_envelope, verify_qecp_detached,
-    verify_qecp_detached_hex, TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX,
-    TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256,
+    verify_delegated_runtime_identity_envelope, verify_manifest_envelope,
+    verify_pinned_runtime_identity_envelope, verify_qecp_detached, verify_qecp_detached_hex,
+    TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX, TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256,
 };

@@ -7,6 +7,7 @@
 //! - `SE(3)` shortest-arc quaternion SLERP transitions (`350..=650 ms`, `0 ms` reduced-motion)
 //! - Zero-lag chassis-parented Cockpit/Bonnet (`±115°` head-look) & `0 m` eye-pivot 1st-person (`±88°`).
 
+pub mod commit;
 pub mod modes;
 pub mod se3_slerp;
 pub mod spring_arm;
@@ -22,12 +23,14 @@ use webizen_kinematics::camera_boundary::CameraObstacle3d;
 #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 use qualia_core_db::QualiaPortal;
 
+pub use commit::CameraPoseCommit;
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+pub use commit::commit_frame_pose_global;
 pub use modes::{
     apply_orbit_zoom, compute_yaw_aligned_orbit_pan, evaluate_chassis_parented_vehicle_pose,
     evaluate_first_person_pose, frame_bounding_sphere_specimen, CameraMode, ORBIT_ZOOM_MAX_M,
     ORBIT_ZOOM_MIN_M,
 };
-#[cfg(test)]
 pub use modes::{
     EYE_HEIGHT_CROUCH_M, EYE_HEIGHT_SITTING_M, EYE_HEIGHT_STANDING_M,
 };
@@ -329,25 +332,55 @@ where
 
 /// Single-owner near/far plane selection honoring 0.04 m cockpit/1st-person near, altitude scaling,
 /// and 1.0e9 m orbital/lunar far without post-hoc clobbering (`MAJOR #3`).
+#[cfg(not(target_arch = "wasm32"))]
+fn recommended_near_for_altitude_m(altitude_m: f64) -> f32 {
+    let log_lerp = |a: f64, b: f64, u: f64| {
+        let t = u.clamp(0.0, 1.0);
+        let s = t * t * (3.0 - 2.0 * t);
+        (a.ln() * (1.0 - s) + b.ln() * s).exp() as f32
+    };
+    if !altitude_m.is_finite() || altitude_m <= 1_500.0 {
+        0.05
+    } else if altitude_m < 10_000.0 {
+        log_lerp(0.05, 0.10, (altitude_m - 1_500.0) / 8_500.0)
+    } else if altitude_m < 400_000.0 {
+        log_lerp(
+            0.10,
+            0.18,
+            (altitude_m.ln() - 10_000.0_f64.ln()) / (400_000.0_f64.ln() - 10_000.0_f64.ln()),
+        )
+    } else if altitude_m < 384_400_000.0 {
+        log_lerp(
+            0.18,
+            0.25,
+            (altitude_m.ln() - 400_000.0_f64.ln()) / (384_400_000.0_f64.ln() - 400_000.0_f64.ln()),
+        )
+    } else {
+        0.25
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+#[inline]
+fn recommended_near_for_altitude_m(altitude_m: f64) -> f32 {
+    crate::runtime::celestial_bodies::recommended_camera_near_m(altitude_m)
+}
+
 pub fn recommended_near_far_m(mode: CameraMode, altitude_m: f64, zoom_m: f32) -> (f32, f32) {
+    #[cfg(target_arch = "wasm32")]
+    let non_local = crate::runtime::locomotion::current_regime()
+        != crate::runtime::ocs_frames::ScaleRegime::LocalEnu;
+    #[cfg(not(target_arch = "wasm32"))]
+    let non_local = false;
     match mode {
         CameraMode::FirstPersonWalk
         | CameraMode::VehicleCockpitDriver
-        | CameraMode::VehicleBonnetHood => (0.04, 250_000.0),
-        CameraMode::Flight6Dof => {
-            if altitude_m > 10_000.0 {
-                let near = (altitude_m * 1.0e-4).clamp(1.0, 50_000.0) as f32;
-                (near, 1.0e9)
-            } else {
-                (0.05, 1.0e9)
-            }
-        }
+        | CameraMode::VehicleBonnetHood => (0.04, if non_local { f32::INFINITY } else { 250_000.0 }),
+        CameraMode::Flight6Dof => (recommended_near_for_altitude_m(altitude_m), f32::INFINITY),
         _ => {
             let eff_dist = (altitude_m.max(zoom_m as f64)).max(0.0);
-            if eff_dist > 50_000.0 {
-                let near = (eff_dist * 1.0e-4).clamp(1.0, 50_000.0) as f32;
-                let far = (eff_dist * 80.0).clamp(250_000.0, 1.0e9) as f32;
-                (near, far)
+            if eff_dist > 8_000.0 || non_local {
+                (recommended_near_for_altitude_m(eff_dist), f32::INFINITY)
             } else {
                 (if zoom_m <= 0.35 { 0.04 } else { 0.05 }, 250_000.0)
             }

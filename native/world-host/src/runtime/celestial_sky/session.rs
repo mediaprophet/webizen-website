@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Hysteresis-gated sky session, space ramp, and star-dome opacity resolution.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::types::{
     MeshAvailability, Nav04Option, SkyAuthority, SkyBand, SkyFrame, SkyTickInput,
@@ -60,6 +59,10 @@ impl SkySession {
 
     pub fn set_weather_regime(&mut self, regime: WeatherRegime) {
         self.weather.set_regime(regime);
+    }
+
+    pub fn weather_regime(&self) -> WeatherRegime {
+        self.weather.regime()
     }
 
     pub fn set_barometric_pressure_hpa(&mut self, pressure_hpa: f32) {

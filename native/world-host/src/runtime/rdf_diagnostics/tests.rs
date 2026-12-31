@@ -50,8 +50,8 @@ fn detects_all_five_current_scene_defects_automatically() {
     tl.record_admitted(
         400.0,
         "first-paint",
-        "jayco-1980s-vintage-camper",
-        "/poiesis/jayco-vintage-windup-camper/dist/variants/jayco-1980s-vintage-camper-36903009079c.10d",
+        "vintage-windup-camper-1980s",
+        "/poiesis/vintage-windup-camper-1980s/dist/variants/vintage-windup-camper-1980s-36903009079c.10d",
         "mesh.wgsl",
         1,
         Some([2.478, 2.775, 6.326]),
@@ -112,8 +112,8 @@ fn clean_upgraded_open_world_emits_zero_violations() {
     tl.record_admitted(
         260.0,
         "attention-stream",
-        "jayco-vintage-windup-camper",
-        "/poiesis/jayco-vintage-windup-camper/dist/jayco-vintage-windup-camper.hmc",
+        "vintage-windup-camper-1980s",
+        "/poiesis/vintage-windup-camper-1980s/dist/vintage-windup-camper-1980s.hmc",
         "mesh.wgsl",
         1,
         Some([1.98, 2.05, 4.15]),

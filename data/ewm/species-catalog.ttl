@@ -49,7 +49,7 @@
     ewm:distanceBand "25-90m (y >= -0.30m)" ;
     ewm:forSpecies <did:q42:taxon:acacia-pycnantha> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/acacia-pycnantha/main/dist/lods/acacia-pycnantha-aboveground-lod1.10d" ;
-    ewm:sha256 "8bca93d31e56ceb10ae57e887b4509df38f8558863625617c7f6ea58e1a6c996" ;
+    ewm:sha256 "0bf00ab3efaae92decb2657b926b42b7de17854c02521e0be6995b77d6159684" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 22896 ;
     ewm:url "/intenteco/acacia-pycnantha/dist/lods/acacia-pycnantha-aboveground-lod1.10d" ;
@@ -81,7 +81,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:acacia-pycnantha> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/acacia-pycnantha/main/dist/lods/acacia-pycnantha-lod1.10d" ;
-    ewm:sha256 "d177419847548c55c496e630de99316ac2463a51122563c8cda97761721f5cd3" ;
+    ewm:sha256 "f809c6b00bbafbb6a2df8800b3f28b0c447c37340776c819af02455df65ed71b" ;
     ewm:tier "lod1" ;
     ewm:triangles 17796 ;
     ewm:url "/intenteco/acacia-pycnantha/dist/lods/acacia-pycnantha-lod1.10d" ;
@@ -97,7 +97,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:acacia-pycnantha> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/acacia-pycnantha/main/dist/lods/acacia-pycnantha-lod2.10d" ;
-    ewm:sha256 "f01b6d4a22c8e569ce5c3779c70b27bf64ef4f1df5acff79f419d6b62ef39944" ;
+    ewm:sha256 "7d4ac4a5c755d1b6eb1f947fa3909fb1f2b11dad395e6d9677fb673defed3803" ;
     ewm:tier "lod2" ;
     ewm:triangles 3896 ;
     ewm:url "/intenteco/acacia-pycnantha/dist/lods/acacia-pycnantha-lod2.10d" ;
@@ -129,7 +129,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:austrostipa-scabra> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/austrostipa-scabra/main/dist/lods/austrostipa-scabra-lod1.10d" ;
-    ewm:sha256 "5eea4af28324505145f0bac352ee8b82f6366d304048f23a2552cc861edaf2d5" ;
+    ewm:sha256 "9e156a7d257019f2ad8504746d9b9177408ff12847dbc576948b9a2c6d9cc518" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 4100 ;
     ewm:url "/intenteco/austrostipa-scabra/dist/lods/austrostipa-scabra-lod1.10d" ;
@@ -141,11 +141,11 @@
     ewm:aabbMinX -0.240400 ;
     ewm:aabbMinY -0.567400 ;
     ewm:aabbMinZ -0.339900 ;
-    ewm:bytes 138816 ;
+    ewm:bytes 142144 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:austrostipa-scabra> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/austrostipa-scabra/main/dist/lods/austrostipa-scabra-lod0.10d" ;
-    ewm:sha256 "6d4023afa92acc8784eba248d78ffcf027bdb81f903e8883c43d0ab9f348d393" ;
+    ewm:sha256 "29768e572ef75605e5dc3496bc87c5b67d026cf961eec5030c0435ffdfe71507" ;
     ewm:tier "lod0" ;
     ewm:triangles 16876 ;
     ewm:url "/intenteco/austrostipa-scabra/dist/lods/austrostipa-scabra-lod0.10d" ;
@@ -161,7 +161,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:austrostipa-scabra> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/austrostipa-scabra/main/dist/lods/austrostipa-scabra-lod1.10d" ;
-    ewm:sha256 "5eea4af28324505145f0bac352ee8b82f6366d304048f23a2552cc861edaf2d5" ;
+    ewm:sha256 "9e156a7d257019f2ad8504746d9b9177408ff12847dbc576948b9a2c6d9cc518" ;
     ewm:tier "lod1" ;
     ewm:triangles 4100 ;
     ewm:url "/intenteco/austrostipa-scabra/dist/lods/austrostipa-scabra-lod1.10d" ;
@@ -177,7 +177,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:austrostipa-scabra> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/austrostipa-scabra/main/dist/lods/austrostipa-scabra-lod2.10d" ;
-    ewm:sha256 "7f810f4cbaa244bc78833ad6caabe9aa801ca52d0851ae9816eefc1671e397a9" ;
+    ewm:sha256 "e4417441b128e7aca639a88eea9e75e4dceed2d4e1e39d4f6ed032d4181935fc" ;
     ewm:tier "lod2" ;
     ewm:triangles 1050 ;
     ewm:url "/intenteco/austrostipa-scabra/dist/lods/austrostipa-scabra-lod2.10d" ;
@@ -193,7 +193,7 @@
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:austrostipa-scabra> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/austrostipa-scabra/main/dist/lods/austrostipa-scabra-lod2.10d" ;
-    ewm:sha256 "7f810f4cbaa244bc78833ad6caabe9aa801ca52d0851ae9816eefc1671e397a9" ;
+    ewm:sha256 "e4417441b128e7aca639a88eea9e75e4dceed2d4e1e39d4f6ed032d4181935fc" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 1496 ;
     ewm:url "/intenteco/austrostipa-scabra/dist/lods/austrostipa-scabra-lod2.10d" ;
@@ -209,7 +209,7 @@
     ewm:distanceBand "25-90m (y >= -0.30m)" ;
     ewm:forSpecies <did:q42:taxon:banksia-integrifolia> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/banksia-integrifolia/main/dist/lods/banksia-integrifolia-aboveground-lod1.10d" ;
-    ewm:sha256 "6a5cc1add4ef3e63fad2ba018020a19a6f5df526b3e85b7707185d4371987187" ;
+    ewm:sha256 "5a900df7d57226f09f35e106024ed8e8385c7900cffab09ffacd98265252f29c" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 24800 ;
     ewm:url "/intenteco/banksia-integrifolia/dist/lods/banksia-integrifolia-aboveground-lod1.10d" ;
@@ -241,7 +241,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:banksia-integrifolia> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/banksia-integrifolia/main/dist/lods/banksia-integrifolia-lod1.10d" ;
-    ewm:sha256 "51e972b55ed74eaaa705d15cc573ff97c68ce3bf85584cec5f6843aa2f2e022c" ;
+    ewm:sha256 "2bbb367c94ed7f8091c3af2960700970c34c3e21ff2769a83140e4d6a5ed1385" ;
     ewm:tier "lod1" ;
     ewm:triangles 17800 ;
     ewm:url "/intenteco/banksia-integrifolia/dist/lods/banksia-integrifolia-lod1.10d" ;
@@ -257,7 +257,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:banksia-integrifolia> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/banksia-integrifolia/main/dist/lods/banksia-integrifolia-lod2.10d" ;
-    ewm:sha256 "a1bc11b5860a7b8e4f1d9312d09b2f9c10dc0a331a31b28489c64d622316659d" ;
+    ewm:sha256 "d67676ad299145acf2963d955e098bb89fb46c545d9156bbdc887d4d076ebf8d" ;
     ewm:tier "lod2" ;
     ewm:triangles 3898 ;
     ewm:url "/intenteco/banksia-integrifolia/dist/lods/banksia-integrifolia-lod2.10d" ;
@@ -289,7 +289,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:bulbine-bulbosa> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/bulbine-bulbosa/main/dist/lods/bulbine-bulbosa-lod1.10d" ;
-    ewm:sha256 "726e6e52c8c7add42c9b658e5505c8705bab71facfd87f43ea0ff741d11faed0" ;
+    ewm:sha256 "f99f75100ea1a1849b4835ff567ac9ad4f15966ad08c66e24872e1a0f4307d45" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 2958 ;
     ewm:url "/intenteco/bulbine-bulbosa/dist/lods/bulbine-bulbosa-lod1.10d" ;
@@ -301,11 +301,11 @@
     ewm:aabbMinX -0.126400 ;
     ewm:aabbMinY -0.114500 ;
     ewm:aabbMinZ -0.114100 ;
-    ewm:bytes 139136 ;
+    ewm:bytes 142400 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:bulbine-bulbosa> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/bulbine-bulbosa/main/dist/lods/bulbine-bulbosa-lod0.10d" ;
-    ewm:sha256 "1050dfd97a68afe89ef75288f53cd4fd1d51e69863921fbfca01144c57feb702" ;
+    ewm:sha256 "6e7fb0f126ec691787bc7e20fdf77907f648962d18bc549cc5053249730f46d2" ;
     ewm:tier "lod0" ;
     ewm:triangles 8874 ;
     ewm:url "/intenteco/bulbine-bulbosa/dist/lods/bulbine-bulbosa-lod0.10d" ;
@@ -321,7 +321,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:bulbine-bulbosa> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/bulbine-bulbosa/main/dist/lods/bulbine-bulbosa-lod1.10d" ;
-    ewm:sha256 "726e6e52c8c7add42c9b658e5505c8705bab71facfd87f43ea0ff741d11faed0" ;
+    ewm:sha256 "f99f75100ea1a1849b4835ff567ac9ad4f15966ad08c66e24872e1a0f4307d45" ;
     ewm:tier "lod1" ;
     ewm:triangles 2958 ;
     ewm:url "/intenteco/bulbine-bulbosa/dist/lods/bulbine-bulbosa-lod1.10d" ;
@@ -337,7 +337,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:bulbine-bulbosa> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/bulbine-bulbosa/main/dist/lods/bulbine-bulbosa-lod2.10d" ;
-    ewm:sha256 "57ab30fe1da74cdf5575cb573e1974ba79f6acff321920d6cb5ec58daa1a6ad4" ;
+    ewm:sha256 "814715b60ee7f60a377f8369de9717f4c1d8760b4678d0a12e87e5b730b2a801" ;
     ewm:tier "lod2" ;
     ewm:triangles 986 ;
     ewm:url "/intenteco/bulbine-bulbosa/dist/lods/bulbine-bulbosa-lod2.10d" ;
@@ -353,7 +353,7 @@
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:bulbine-bulbosa> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/bulbine-bulbosa/main/dist/lods/bulbine-bulbosa-lod2.10d" ;
-    ewm:sha256 "57ab30fe1da74cdf5575cb573e1974ba79f6acff321920d6cb5ec58daa1a6ad4" ;
+    ewm:sha256 "814715b60ee7f60a377f8369de9717f4c1d8760b4678d0a12e87e5b730b2a801" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 1124 ;
     ewm:url "/intenteco/bulbine-bulbosa/dist/lods/bulbine-bulbosa-lod2.10d" ;
@@ -365,11 +365,11 @@
     ewm:aabbMinX -0.951717 ;
     ewm:aabbMinY -0.200000 ;
     ewm:aabbMinZ -0.966195 ;
-    ewm:bytes 240640 ;
+    ewm:bytes 57504 ;
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:bursaria-spinosa> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/bursaria-spinosa/main/dist/lods/bursaria-spinosa-aboveground-lod1.10d" ;
-    ewm:sha256 "add6dd73cc6fc588adc16b14c91e718575d0eecd13e374a39ce27f5b969f5a33" ;
+    ewm:sha256 "5d14618152cb424840c7b50a0a8e0c6b3227ba7ffc568aa8e2332abf3b8f2b88" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 3082 ;
     ewm:url "/intenteco/bursaria-spinosa/dist/lods/bursaria-spinosa-aboveground-lod1.10d" ;
@@ -381,11 +381,11 @@
     ewm:aabbMinX -1.131494 ;
     ewm:aabbMinY -1.295960 ;
     ewm:aabbMinZ -1.136243 ;
-    ewm:bytes 1038656 ;
+    ewm:bytes 174928 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:bursaria-spinosa> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/bursaria-spinosa/main/dist/lods/bursaria-spinosa-lod0.10d" ;
-    ewm:sha256 "c456bf733a8776112846a937c39d0983b380f27dc2165c085e369e9debc2ff24" ;
+    ewm:sha256 "d877b46a589b10c726a11753991498bf547f7b5355138220317f60bfc7aa9c2b" ;
     ewm:tier "lod0" ;
     ewm:triangles 13000 ;
     ewm:url "/intenteco/bursaria-spinosa/dist/lods/bursaria-spinosa-lod0.10d" ;
@@ -397,11 +397,11 @@
     ewm:aabbMinX -0.951717 ;
     ewm:aabbMinY -1.227635 ;
     ewm:aabbMinZ -1.016581 ;
-    ewm:bytes 114112 ;
+    ewm:bytes 57504 ;
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:bursaria-spinosa> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/bursaria-spinosa/main/dist/lods/bursaria-spinosa-lod1.10d" ;
-    ewm:sha256 "ef11849c2c241d6bfa58737d4acfa9f258ff5c9c60b22b90b13c7b90940ccdb0" ;
+    ewm:sha256 "9749e3e175fca88badac36f05bde7cb48db01f18e330255be8545873b915b557" ;
     ewm:tier "lod1" ;
     ewm:triangles 4388 ;
     ewm:url "/intenteco/bursaria-spinosa/dist/lods/bursaria-spinosa-lod1.10d" ;
@@ -413,11 +413,11 @@
     ewm:aabbMinX -0.656827 ;
     ewm:aabbMinY -1.099003 ;
     ewm:aabbMinZ -0.897652 ;
-    ewm:bytes 37888 ;
+    ewm:bytes 32464 ;
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:bursaria-spinosa> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/bursaria-spinosa/main/dist/lods/bursaria-spinosa-lod2.10d" ;
-    ewm:sha256 "edd796684aff063498690daf724c8d467391fc9a70622b284411865886752f20" ;
+    ewm:sha256 "fb32777ff15c98eabefac6fd47f7d50013a2fceef65e6f408f9e9c8ef862180c" ;
     ewm:tier "lod2" ;
     ewm:triangles 900 ;
     ewm:url "/intenteco/bursaria-spinosa/dist/lods/bursaria-spinosa-lod2.10d" ;
@@ -429,11 +429,11 @@
     ewm:aabbMinX -0.784641 ;
     ewm:aabbMinY -1.227635 ;
     ewm:aabbMinZ -1.016581 ;
-    ewm:bytes 37440 ;
+    ewm:bytes 437200 ;
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:bursaria-spinosa> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/bursaria-spinosa/main/dist/lods/bursaria-spinosa-rhizosphere.10d" ;
-    ewm:sha256 "b1af12f89ac76070c679772d1e35da735b2ac4bc6008c89550448dcfc82ddfe1" ;
+    ewm:sha256 "776b53f4eb37e996d3548a1c795924865891bb291ff71b4817e06a6ef2fc1336" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 2020 ;
     ewm:url "/intenteco/bursaria-spinosa/dist/lods/bursaria-spinosa-rhizosphere.10d" ;
@@ -449,7 +449,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:chrysocephalum-apiculatum> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/chrysocephalum-apiculatum/main/dist/lods/chrysocephalum-apiculatum-lod1.10d" ;
-    ewm:sha256 "1a2adb89d6e4a50be47c18bf27bad670aac6db0e38b87e158a6a9864909c73aa" ;
+    ewm:sha256 "b90395e52a9882da9580af7df8dd8fdff7e1dfc9be8c6d1d95fad43c4e0aae0a" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 4100 ;
     ewm:url "/intenteco/chrysocephalum-apiculatum/dist/lods/chrysocephalum-apiculatum-lod1.10d" ;
@@ -481,7 +481,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:chrysocephalum-apiculatum> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/chrysocephalum-apiculatum/main/dist/lods/chrysocephalum-apiculatum-lod1.10d" ;
-    ewm:sha256 "1a2adb89d6e4a50be47c18bf27bad670aac6db0e38b87e158a6a9864909c73aa" ;
+    ewm:sha256 "b90395e52a9882da9580af7df8dd8fdff7e1dfc9be8c6d1d95fad43c4e0aae0a" ;
     ewm:tier "lod1" ;
     ewm:triangles 4100 ;
     ewm:url "/intenteco/chrysocephalum-apiculatum/dist/lods/chrysocephalum-apiculatum-lod1.10d" ;
@@ -497,7 +497,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:chrysocephalum-apiculatum> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/chrysocephalum-apiculatum/main/dist/lods/chrysocephalum-apiculatum-lod2.10d" ;
-    ewm:sha256 "9a5fc95cd7cc7682d3ca56d357093bec546fd4c9bbfda2cc0796e35a479d0219" ;
+    ewm:sha256 "4a506cbac054649b2541bb0414fd872f3eb5399a38e3c8bd07de628e6eda841f" ;
     ewm:tier "lod2" ;
     ewm:triangles 1050 ;
     ewm:url "/intenteco/chrysocephalum-apiculatum/dist/lods/chrysocephalum-apiculatum-lod2.10d" ;
@@ -513,7 +513,7 @@
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:chrysocephalum-apiculatum> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/chrysocephalum-apiculatum/main/dist/lods/chrysocephalum-apiculatum-lod2.10d" ;
-    ewm:sha256 "9a5fc95cd7cc7682d3ca56d357093bec546fd4c9bbfda2cc0796e35a479d0219" ;
+    ewm:sha256 "4a506cbac054649b2541bb0414fd872f3eb5399a38e3c8bd07de628e6eda841f" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 550 ;
     ewm:url "/intenteco/chrysocephalum-apiculatum/dist/lods/chrysocephalum-apiculatum-lod2.10d" ;
@@ -525,11 +525,11 @@
     ewm:aabbMinX -0.234390 ;
     ewm:aabbMinY 0.000000 ;
     ewm:aabbMinZ -0.157240 ;
-    ewm:bytes 184576 ;
+    ewm:bytes 187904 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:dacelo-novaeguineae> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/dacelo-novaeguineae/main/dist/lods/dacelo-novaeguineae-lod0.10d" ;
-    ewm:sha256 "2d0429687e4b2d9492904bc7ef4870500d1dd3afa5e21c9c62638395460cfc58" ;
+    ewm:sha256 "ec0e08b38e0d61fc89b80e327ba30186bf2b2a44d631a211047659c2e734490d" ;
     ewm:tier "lod0" ;
     ewm:triangles 23046 ;
     ewm:url "/intenteco/dacelo-novaeguineae/dist/lods/dacelo-novaeguineae-lod0.10d" ;
@@ -577,7 +577,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:dichondra-repens> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/dichondra-repens/main/dist/lods/dichondra-repens-lod1.10d" ;
-    ewm:sha256 "c83fb0eda0e2ec57643758088a68425bd7e2b3a3e528872a199baa474fe4ed73" ;
+    ewm:sha256 "4b1ad918747d513e1a8c0d8a28d64dbd83a0fb94a191e9d2c2158c1ffa09b71a" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 4099 ;
     ewm:url "/intenteco/dichondra-repens/dist/lods/dichondra-repens-lod1.10d" ;
@@ -589,11 +589,11 @@
     ewm:aabbMinX -0.231000 ;
     ewm:aabbMinY -0.028700 ;
     ewm:aabbMinZ -0.203300 ;
-    ewm:bytes 143488 ;
+    ewm:bytes 146752 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:dichondra-repens> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/dichondra-repens/main/dist/lods/dichondra-repens-lod0.10d" ;
-    ewm:sha256 "b69d521e4394fda26b63953807eba6ba516adad7dc163f0814792d42842bce83" ;
+    ewm:sha256 "5b7b8e0a77821e73e2aff7cd02f8e4c8de47ad40277ad9c266b3982d983999ee" ;
     ewm:tier "lod0" ;
     ewm:triangles 14724 ;
     ewm:url "/intenteco/dichondra-repens/dist/lods/dichondra-repens-lod0.10d" ;
@@ -609,7 +609,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:dichondra-repens> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/dichondra-repens/main/dist/lods/dichondra-repens-lod1.10d" ;
-    ewm:sha256 "c83fb0eda0e2ec57643758088a68425bd7e2b3a3e528872a199baa474fe4ed73" ;
+    ewm:sha256 "4b1ad918747d513e1a8c0d8a28d64dbd83a0fb94a191e9d2c2158c1ffa09b71a" ;
     ewm:tier "lod1" ;
     ewm:triangles 4099 ;
     ewm:url "/intenteco/dichondra-repens/dist/lods/dichondra-repens-lod1.10d" ;
@@ -625,7 +625,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:dichondra-repens> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/dichondra-repens/main/dist/lods/dichondra-repens-lod2.10d" ;
-    ewm:sha256 "ea377629de63c59e2e2413d41b08821354eb602c04b311bf9acc55bcf7f5d10d" ;
+    ewm:sha256 "18860476d4997d3b932c65bd74aa309202b3c6e5f5f6cc8e4be44b7af2d8b62d" ;
     ewm:tier "lod2" ;
     ewm:triangles 1049 ;
     ewm:url "/intenteco/dichondra-repens/dist/lods/dichondra-repens-lod2.10d" ;
@@ -641,7 +641,7 @@
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:dichondra-repens> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/dichondra-repens/main/dist/lods/dichondra-repens-lod2.10d" ;
-    ewm:sha256 "ea377629de63c59e2e2413d41b08821354eb602c04b311bf9acc55bcf7f5d10d" ;
+    ewm:sha256 "18860476d4997d3b932c65bd74aa309202b3c6e5f5f6cc8e4be44b7af2d8b62d" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 1624 ;
     ewm:url "/intenteco/dichondra-repens/dist/lods/dichondra-repens-lod2.10d" ;
@@ -657,7 +657,7 @@
     ewm:distanceBand "25-90m (y >= -0.30m)" ;
     ewm:forSpecies <did:q42:taxon:dicksonia-antarctica> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/dicksonia-antarctica/main/dist/lods/dicksonia-antarctica-aboveground-lod1.10d" ;
-    ewm:sha256 "95eb396537eb0470c01d975f97db4cb83c02c11d9e33e410826b282116eebf68" ;
+    ewm:sha256 "54ec4d1f01c79c0d0e5b8eafa0fac5b07f11b1a2ed7e690310b097c34b51d5d4" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 15515 ;
     ewm:url "/intenteco/dicksonia-antarctica/dist/lods/dicksonia-antarctica-aboveground-lod1.10d" ;
@@ -689,7 +689,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:dicksonia-antarctica> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/dicksonia-antarctica/main/dist/lods/dicksonia-antarctica-lod1.10d" ;
-    ewm:sha256 "16fba3c55a549798a496d2f2323d906c284f44f54844bbfe57289727e0fed51d" ;
+    ewm:sha256 "2422f616886e4d7c788e567dd08fa2a546dd988e5022babdd6fd7b8d7a367f69" ;
     ewm:tier "lod1" ;
     ewm:triangles 14816 ;
     ewm:url "/intenteco/dicksonia-antarctica/dist/lods/dicksonia-antarctica-lod1.10d" ;
@@ -705,7 +705,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:dicksonia-antarctica> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/dicksonia-antarctica/main/dist/lods/dicksonia-antarctica-lod2.10d" ;
-    ewm:sha256 "a5bbf8d5e98e9d60ecbc7918f444cac734991cce31673118e754fcfcad42d01b" ;
+    ewm:sha256 "10a8836069ccc8ad1d2793ef2619c7a231cb36331983fe7ae2ae6145f443e245" ;
     ewm:tier "lod2" ;
     ewm:triangles 3899 ;
     ewm:url "/intenteco/dicksonia-antarctica/dist/lods/dicksonia-antarctica-lod2.10d" ;
@@ -733,11 +733,11 @@
     ewm:aabbMinX -11.489089 ;
     ewm:aabbMinY -0.300000 ;
     ewm:aabbMinZ -13.268611 ;
-    ewm:bytes 3480064 ;
+    ewm:bytes 39216 ;
     ewm:distanceBand "25-90m (y >= -0.30m)" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-camaldulensis> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/lods/eucalyptus-camaldulensis-aboveground-lod1.10d" ;
-    ewm:sha256 "2108a4165b33139fec2f310cd1c07eb78f2e5159fff914c9126907e7a6b44c87" ;
+    ewm:sha256 "dd896861208cd26654ad58fc41ba4ade9b91433423c42b19927a04b6e1adcc51" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 21443 ;
     ewm:url "/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-aboveground-lod1.10d" ;
@@ -749,11 +749,11 @@
     ewm:aabbMinX -11.442601 ;
     ewm:aabbMinY -5.405540 ;
     ewm:aabbMinZ -13.212915 ;
-    ewm:bytes 3480064 ;
+    ewm:bytes 118048 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-camaldulensis> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/lods/eucalyptus-camaldulensis-lod0.10d" ;
-    ewm:sha256 "fc16564597bdc813a3cfd5025ff7331302d707527a60c850fbcf71ae81093120" ;
+    ewm:sha256 "8663e5bfb59f9bdcbb99d784fa001c2b452402bec9ef424c87c9aaecc2c483fc" ;
     ewm:tier "lod0" ;
     ewm:triangles 65000 ;
     ewm:url "/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-lod0.10d" ;
@@ -765,11 +765,11 @@
     ewm:aabbMinX -11.503885 ;
     ewm:aabbMinY -5.405366 ;
     ewm:aabbMinZ -13.280026 ;
-    ewm:bytes 3480064 ;
+    ewm:bytes 39216 ;
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-camaldulensis> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/lods/eucalyptus-camaldulensis-lod1.10d" ;
-    ewm:sha256 "1a294116f665e75108490a5eec0be5f6dbac32df8283fc7999fe599575c560a7" ;
+    ewm:sha256 "dd896861208cd26654ad58fc41ba4ade9b91433423c42b19927a04b6e1adcc51" ;
     ewm:tier "lod1" ;
     ewm:triangles 17798 ;
     ewm:url "/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-lod1.10d" ;
@@ -781,11 +781,11 @@
     ewm:aabbMinX -11.292687 ;
     ewm:aabbMinY -2.165498 ;
     ewm:aabbMinZ -13.333840 ;
-    ewm:bytes 265472 ;
+    ewm:bytes 24432 ;
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-camaldulensis> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/lods/eucalyptus-camaldulensis-lod2.10d" ;
-    ewm:sha256 "3f6ade3c0c83704e4a297fc394efb274a8e3d45dd92d90596099003f465fc506" ;
+    ewm:sha256 "a789737bf4b94acf33747206873027ac1d474b9a5e8b887f2d384e15d0163df1" ;
     ewm:tier "lod2" ;
     ewm:triangles 3898 ;
     ewm:url "/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-lod2.10d" ;
@@ -797,11 +797,11 @@
     ewm:aabbMinX -7.798208 ;
     ewm:aabbMinY -5.405540 ;
     ewm:aabbMinZ -7.923069 ;
-    ewm:bytes 103552 ;
+    ewm:bytes 380320 ;
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-camaldulensis> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/lods/eucalyptus-camaldulensis-rhizosphere.10d" ;
-    ewm:sha256 "22556dd591282bd0a9c6f4f2d54b4281f418e72dd65e4e8945b45d5cca55e0c4" ;
+    ewm:sha256 "d574c403b82afde2a2bfac1ce7fc8aa505d25a36bb289fbee31123931133f780" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 5945 ;
     ewm:url "/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-rhizosphere.10d" ;
@@ -817,7 +817,7 @@
     ewm:distanceBand "25-90m (y >= -0.30m)" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-dalrympleana> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-aboveground-lod1.10d" ;
-    ewm:sha256 "a7ed6732049abeb78a0ebfac7738373508cfaa17575a5e46bee4f05ef2e6aa08" ;
+    ewm:sha256 "2d5d814b86e58d40a26e21eb37bc95554f4f8fe3c6ccbcee7d7a38ef9e8ff1c8" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 20112 ;
     ewm:url "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-aboveground-lod1.10d" ;
@@ -849,7 +849,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-dalrympleana> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-lod1.10d" ;
-    ewm:sha256 "f62d11e65329bb2130b138557b82b8cb5adf1d6df4c8c01165c80eaf13850116" ;
+    ewm:sha256 "6b4dcb23e27ea459c70c9825a1c4bfdd8d37784cbc21c55eca495348e13ee775" ;
     ewm:tier "lod1" ;
     ewm:triangles 17798 ;
     ewm:url "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-lod1.10d" ;
@@ -865,7 +865,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-dalrympleana> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/lods/eucalyptus-dalrympleana-lod2.10d" ;
-    ewm:sha256 "56a3d89173499c6521abb61626c72589e8c9025fdb5cf620d528c4e1497e8b45" ;
+    ewm:sha256 "d36b9c8e2ed10a9065e608789d62fd45281b83b89fc2572f6597b6446ce45a97" ;
     ewm:tier "lod2" ;
     ewm:triangles 3900 ;
     ewm:url "/intenteco/eucalyptus-dalrympleana/dist/lods/eucalyptus-dalrympleana-lod2.10d" ;
@@ -897,7 +897,7 @@
     ewm:distanceBand "25-90m (y >= -0.30m)" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-melliodora> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-melliodora/main/dist/lods/eucalyptus-melliodora-aboveground-lod1.10d" ;
-    ewm:sha256 "440d36d3c52166983022a188f03514d924555309b49bd30191d4c9fb0c9ed89f" ;
+    ewm:sha256 "f7a87bf24968f49423b7281ada46950677feb0c8041954be6d19e53a486563fa" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 20513 ;
     ewm:url "/intenteco/eucalyptus-melliodora/dist/lods/eucalyptus-melliodora-aboveground-lod1.10d" ;
@@ -929,7 +929,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-melliodora> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-melliodora/main/dist/lods/eucalyptus-melliodora-lod1.10d" ;
-    ewm:sha256 "374d680d25ac99c72845a7ec3e87fd13a5bb36262fb68ddfc21cd5a5841fafb0" ;
+    ewm:sha256 "de0643d6c751cdbae5156d65d6c0334061599e3eae26ab198919d0c5d68b796a" ;
     ewm:tier "lod1" ;
     ewm:triangles 17797 ;
     ewm:url "/intenteco/eucalyptus-melliodora/dist/lods/eucalyptus-melliodora-lod1.10d" ;
@@ -945,7 +945,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-melliodora> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-melliodora/main/dist/lods/eucalyptus-melliodora-lod2.10d" ;
-    ewm:sha256 "c6e6b5f906d647844cc0ce48d0cba85a26518ee363542b97b949104b96785377" ;
+    ewm:sha256 "f64ea057acf14039c3e0efdc15b29429468435436e95b0ec6b0dfec2b9dba885" ;
     ewm:tier "lod2" ;
     ewm:triangles 3899 ;
     ewm:url "/intenteco/eucalyptus-melliodora/dist/lods/eucalyptus-melliodora-lod2.10d" ;
@@ -977,7 +977,7 @@
     ewm:distanceBand "25-90m (y >= -0.30m)" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-regnans> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-regnans/main/dist/lods/eucalyptus-regnans-aboveground-lod1.10d" ;
-    ewm:sha256 "762fb0652e9c2ed8521bdc07df5e0e46ace6a59e33fe87fd048eb2dea30ec207" ;
+    ewm:sha256 "912b27cdad993da0123c38eb388368501aeb48eaf0b0774dac324f588fc859c9" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 21797 ;
     ewm:url "/intenteco/eucalyptus-regnans/dist/lods/eucalyptus-regnans-aboveground-lod1.10d" ;
@@ -1009,7 +1009,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-regnans> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-regnans/main/dist/lods/eucalyptus-regnans-lod1.10d" ;
-    ewm:sha256 "35758e304e44d8ff8a72febaaeb474ad383dc1f1d5e69e3e7e8a88e058070d67" ;
+    ewm:sha256 "9110deca0992a97e82d2d9d99c20a489392bed539ff5644acba1295f2d47ec8b" ;
     ewm:tier "lod1" ;
     ewm:triangles 17797 ;
     ewm:url "/intenteco/eucalyptus-regnans/dist/lods/eucalyptus-regnans-lod1.10d" ;
@@ -1025,7 +1025,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:eucalyptus-regnans> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-regnans/main/dist/lods/eucalyptus-regnans-lod2.10d" ;
-    ewm:sha256 "da1e070db0fac94aae9a5af9bd601830dc7f827874d45a953e0f57b15d476e15" ;
+    ewm:sha256 "fdfb7530a0afd1175a848d3860f7d5e870f40e11aa63c2f5d5a6e00d17160386" ;
     ewm:tier "lod2" ;
     ewm:triangles 3900 ;
     ewm:url "/intenteco/eucalyptus-regnans/dist/lods/eucalyptus-regnans-lod2.10d" ;
@@ -1057,7 +1057,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:hypochaeris-radicata> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/hypochaeris-radicata/main/dist/lods/hypochaeris-radicata-lod1.10d" ;
-    ewm:sha256 "45c2c42c838ebc34c2be0c187e9259e320529d6ab54dc1df58837a6386cd99c4" ;
+    ewm:sha256 "020d73422f2b54df1b4cefe74322d2839f4790b3c94de1137ea3a61b37eb1200" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 4100 ;
     ewm:url "/intenteco/hypochaeris-radicata/dist/lods/hypochaeris-radicata-lod1.10d" ;
@@ -1069,11 +1069,11 @@
     ewm:aabbMinX -0.148000 ;
     ewm:aabbMinY -0.252300 ;
     ewm:aabbMinZ -0.140000 ;
-    ewm:bytes 154752 ;
+    ewm:bytes 158016 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:hypochaeris-radicata> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/hypochaeris-radicata/main/dist/lods/hypochaeris-radicata-lod0.10d" ;
-    ewm:sha256 "ab5ec17b5293cf4912aeee882434aee4e5ef038f4270faf9d9722683bf83159b" ;
+    ewm:sha256 "cb612e5d21529a84cdff2efd383fc428e4a902ed1ac8f7c645d5b26795ee2c6f" ;
     ewm:tier "lod0" ;
     ewm:triangles 23318 ;
     ewm:url "/intenteco/hypochaeris-radicata/dist/lods/hypochaeris-radicata-lod0.10d" ;
@@ -1089,7 +1089,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:hypochaeris-radicata> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/hypochaeris-radicata/main/dist/lods/hypochaeris-radicata-lod1.10d" ;
-    ewm:sha256 "45c2c42c838ebc34c2be0c187e9259e320529d6ab54dc1df58837a6386cd99c4" ;
+    ewm:sha256 "020d73422f2b54df1b4cefe74322d2839f4790b3c94de1137ea3a61b37eb1200" ;
     ewm:tier "lod1" ;
     ewm:triangles 4100 ;
     ewm:url "/intenteco/hypochaeris-radicata/dist/lods/hypochaeris-radicata-lod1.10d" ;
@@ -1105,7 +1105,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:hypochaeris-radicata> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/hypochaeris-radicata/main/dist/lods/hypochaeris-radicata-lod2.10d" ;
-    ewm:sha256 "370800f95976fcec13ffb9af7f416626657e80b4b2c5773dc195550e127d3df2" ;
+    ewm:sha256 "71deda2fd9b729e612b64493474cff399eb12987b18b91b88779059879465f03" ;
     ewm:tier "lod2" ;
     ewm:triangles 1050 ;
     ewm:url "/intenteco/hypochaeris-radicata/dist/lods/hypochaeris-radicata-lod2.10d" ;
@@ -1121,7 +1121,7 @@
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:hypochaeris-radicata> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/hypochaeris-radicata/main/dist/lods/hypochaeris-radicata-lod2.10d" ;
-    ewm:sha256 "370800f95976fcec13ffb9af7f416626657e80b4b2c5773dc195550e127d3df2" ;
+    ewm:sha256 "71deda2fd9b729e612b64493474cff399eb12987b18b91b88779059879465f03" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 574 ;
     ewm:url "/intenteco/hypochaeris-radicata/dist/lods/hypochaeris-radicata-lod2.10d" ;
@@ -1137,7 +1137,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:lolium-perenne> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/lolium-perenne/main/dist/lods/lolium-perenne-lod1.10d" ;
-    ewm:sha256 "863291782c6548ce7a25e826cd728db3247c6e72525b7dec74e46d9e7e7050aa" ;
+    ewm:sha256 "ac0b91a986a93fcb98d1a65e72724026670dda173432c8c42ae41fb0f1213dc1" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 2778 ;
     ewm:url "/intenteco/lolium-perenne/dist/lods/lolium-perenne-lod1.10d" ;
@@ -1149,11 +1149,11 @@
     ewm:aabbMinX -0.244800 ;
     ewm:aabbMinY -0.388700 ;
     ewm:aabbMinZ -0.204900 ;
-    ewm:bytes 137088 ;
+    ewm:bytes 140416 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:lolium-perenne> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/lolium-perenne/main/dist/lods/lolium-perenne-lod0.10d" ;
-    ewm:sha256 "f4747382a1ac2f950085f1848a9abc17ae3095481ef429e34fd03598179bd5a5" ;
+    ewm:sha256 "6cb30ab4dfaf97f44409caf5f9700dbf0be529ae631c91e1ace808de67bdf000" ;
     ewm:tier "lod0" ;
     ewm:triangles 8336 ;
     ewm:url "/intenteco/lolium-perenne/dist/lods/lolium-perenne-lod0.10d" ;
@@ -1169,7 +1169,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:lolium-perenne> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/lolium-perenne/main/dist/lods/lolium-perenne-lod1.10d" ;
-    ewm:sha256 "863291782c6548ce7a25e826cd728db3247c6e72525b7dec74e46d9e7e7050aa" ;
+    ewm:sha256 "ac0b91a986a93fcb98d1a65e72724026670dda173432c8c42ae41fb0f1213dc1" ;
     ewm:tier "lod1" ;
     ewm:triangles 2778 ;
     ewm:url "/intenteco/lolium-perenne/dist/lods/lolium-perenne-lod1.10d" ;
@@ -1185,7 +1185,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:lolium-perenne> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/lolium-perenne/main/dist/lods/lolium-perenne-lod2.10d" ;
-    ewm:sha256 "3c328d898b60d6f8411c2fb5d4391a517416184ad024e9c3156c7b26560a6161" ;
+    ewm:sha256 "938980f00108e4c403fac2d4c46f4ed2f7c019305e38ced33003daa0f6f95da0" ;
     ewm:tier "lod2" ;
     ewm:triangles 926 ;
     ewm:url "/intenteco/lolium-perenne/dist/lods/lolium-perenne-lod2.10d" ;
@@ -1201,7 +1201,7 @@
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:lolium-perenne> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/lolium-perenne/main/dist/lods/lolium-perenne-lod2.10d" ;
-    ewm:sha256 "3c328d898b60d6f8411c2fb5d4391a517416184ad024e9c3156c7b26560a6161" ;
+    ewm:sha256 "938980f00108e4c403fac2d4c46f4ed2f7c019305e38ced33003daa0f6f95da0" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 1472 ;
     ewm:url "/intenteco/lolium-perenne/dist/lods/lolium-perenne-lod2.10d" ;
@@ -1213,11 +1213,11 @@
     ewm:aabbMinX -0.825845 ;
     ewm:aabbMinY -0.200000 ;
     ewm:aabbMinZ -0.705771 ;
-    ewm:bytes 59008 ;
+    ewm:bytes 59072 ;
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:lomandra-longifolia> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/lomandra-longifolia/main/dist/lods/lomandra-longifolia-aboveground-lod1.10d" ;
-    ewm:sha256 "b98b5bd111f38a574dec727916e89cb26afbc82db8b552ea0e31c9aaf497a97d" ;
+    ewm:sha256 "fb44067035e9865aee85f09518a3b86e16e46b021a32e224f547136ee6830f53" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 1806 ;
     ewm:url "/intenteco/lomandra-longifolia/dist/lods/lomandra-longifolia-aboveground-lod1.10d" ;
@@ -1249,7 +1249,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:lomandra-longifolia> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/lomandra-longifolia/main/dist/lods/lomandra-longifolia-lod1.10d" ;
-    ewm:sha256 "f1d86bce203f64288a4a5de7ca40257dabbf0634d78fdb2ff3deb79fac7b5f62" ;
+    ewm:sha256 "57cd088e89efe056ccc3eb180555d2c868bf586dee1f588dd9870dcbf7af6c6f" ;
     ewm:tier "lod1" ;
     ewm:triangles 2064 ;
     ewm:url "/intenteco/lomandra-longifolia/dist/lods/lomandra-longifolia-lod1.10d" ;
@@ -1265,7 +1265,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:lomandra-longifolia> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/lomandra-longifolia/main/dist/lods/lomandra-longifolia-lod2.10d" ;
-    ewm:sha256 "5ffa21a344a368111fb5bee09ed8f9413d00b10327026cd284fa7d9402b1a162" ;
+    ewm:sha256 "a9fe874737c1db1ded56495b6fe5eb32355bc658d823a830cbf599cba4c4592b" ;
     ewm:tier "lod2" ;
     ewm:triangles 832 ;
     ewm:url "/intenteco/lomandra-longifolia/dist/lods/lomandra-longifolia-lod2.10d" ;
@@ -1293,11 +1293,11 @@
     ewm:aabbMinX -0.360000 ;
     ewm:aabbMinY -0.010000 ;
     ewm:aabbMinZ -1.280000 ;
-    ewm:bytes 807680 ;
+    ewm:bytes 98816 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:macropus-giganteus> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/macropus-giganteus/main/dist/lods/macropus-giganteus-lod0.10d" ;
-    ewm:sha256 "8de1a36323c04cb963fe6f3fe5a8eaee7bde2e32f89301e202d95d407b94fc53" ;
+    ewm:sha256 "fbf1b9b887fe7dcb7f8780319fd583a5bfc1d5ba1c01321a6f8bf17806cff98c" ;
     ewm:tier "lod0" ;
     ewm:triangles 46152 ;
     ewm:url "/intenteco/macropus-giganteus/dist/lods/macropus-giganteus-lod0.10d" ;
@@ -1309,11 +1309,11 @@
     ewm:aabbMinX -0.360000 ;
     ewm:aabbMinY -0.010000 ;
     ewm:aabbMinZ -1.280000 ;
-    ewm:bytes 221248 ;
+    ewm:bytes 62688 ;
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:macropus-giganteus> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/macropus-giganteus/main/dist/lods/macropus-giganteus-lod1.10d" ;
-    ewm:sha256 "9d4cd313ccebfb7324c861213373e22658db20474d5a1161cbd1dfe4b1846403" ;
+    ewm:sha256 "4924ec8176bca3944537016b035dbba409e99ccd24a3033c9fa416e884adc2dc" ;
     ewm:tier "lod1" ;
     ewm:triangles 7199 ;
     ewm:url "/intenteco/macropus-giganteus/dist/lods/macropus-giganteus-lod1.10d" ;
@@ -1325,11 +1325,11 @@
     ewm:aabbMinX -0.360000 ;
     ewm:aabbMinY -0.010000 ;
     ewm:aabbMinZ -1.280000 ;
-    ewm:bytes 76288 ;
+    ewm:bytes 32400 ;
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:macropus-giganteus> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/macropus-giganteus/main/dist/lods/macropus-giganteus-lod2.10d" ;
-    ewm:sha256 "907f01f2b421f8a58a36e2aab119bb4fd808cc1bed407bdb9352b45219e6eaab" ;
+    ewm:sha256 "904f2708a4303dfbe561abacb3eea8b5893458faa4f6dd3fa24b8861239696a0" ;
     ewm:tier "lod2" ;
     ewm:triangles 2200 ;
     ewm:url "/intenteco/macropus-giganteus/dist/lods/macropus-giganteus-lod2.10d" ;
@@ -1345,7 +1345,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:microlaena-stipoides> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/microlaena-stipoides/main/dist/lods/microlaena-stipoides-lod1.10d" ;
-    ewm:sha256 "54ea496b722b0d19324ad8d1a28bea141568c55226726eb8670233913393d007" ;
+    ewm:sha256 "a1caee1d892273544a70bca85c4f81e782cc6c4b806843cf7ff2cecd4daad80e" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 3998 ;
     ewm:url "/intenteco/microlaena-stipoides/dist/lods/microlaena-stipoides-lod1.10d" ;
@@ -1357,11 +1357,11 @@
     ewm:aabbMinX -0.265400 ;
     ewm:aabbMinY -0.333400 ;
     ewm:aabbMinZ -0.206600 ;
-    ewm:bytes 137152 ;
+    ewm:bytes 140416 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:microlaena-stipoides> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/microlaena-stipoides/main/dist/lods/microlaena-stipoides-lod0.10d" ;
-    ewm:sha256 "7b730bb87ff3557c84e432454e39b3fe4e3aebaf67a337e2702840481ac4b193" ;
+    ewm:sha256 "14b5a0793c3e2720a307879f94d881bb72c735e232be49c26b133bf591a7be28" ;
     ewm:tier "lod0" ;
     ewm:triangles 11996 ;
     ewm:url "/intenteco/microlaena-stipoides/dist/lods/microlaena-stipoides-lod0.10d" ;
@@ -1377,7 +1377,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:microlaena-stipoides> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/microlaena-stipoides/main/dist/lods/microlaena-stipoides-lod1.10d" ;
-    ewm:sha256 "54ea496b722b0d19324ad8d1a28bea141568c55226726eb8670233913393d007" ;
+    ewm:sha256 "a1caee1d892273544a70bca85c4f81e782cc6c4b806843cf7ff2cecd4daad80e" ;
     ewm:tier "lod1" ;
     ewm:triangles 3998 ;
     ewm:url "/intenteco/microlaena-stipoides/dist/lods/microlaena-stipoides-lod1.10d" ;
@@ -1393,7 +1393,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:microlaena-stipoides> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/microlaena-stipoides/main/dist/lods/microlaena-stipoides-lod2.10d" ;
-    ewm:sha256 "6a4afd27fbf062815b034c09a3c9993b337086dd8ad7b8d652d1e9b91d860894" ;
+    ewm:sha256 "f24126ed82b349e5e72f9d83c897920f581d65a1cb491bf5e24a99c4b4a6b616" ;
     ewm:tier "lod2" ;
     ewm:triangles 1050 ;
     ewm:url "/intenteco/microlaena-stipoides/dist/lods/microlaena-stipoides-lod2.10d" ;
@@ -1409,7 +1409,7 @@
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:microlaena-stipoides> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/microlaena-stipoides/main/dist/lods/microlaena-stipoides-lod2.10d" ;
-    ewm:sha256 "6a4afd27fbf062815b034c09a3c9993b337086dd8ad7b8d652d1e9b91d860894" ;
+    ewm:sha256 "f24126ed82b349e5e72f9d83c897920f581d65a1cb491bf5e24a99c4b4a6b616" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 1496 ;
     ewm:url "/intenteco/microlaena-stipoides/dist/lods/microlaena-stipoides-lod2.10d" ;
@@ -1425,7 +1425,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:microseris-walteri> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/microseris-walteri/main/dist/lods/microseris-walteri-lod1.10d" ;
-    ewm:sha256 "e4b46b961715b7dcb060cd502e98ee1b230ad05c3b2a2860e6b0b71109f70a0a" ;
+    ewm:sha256 "7372f4def4d196e3faaefcabc7e919b6e5c590b7e2f3258809ca64e6e149b91c" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 2744 ;
     ewm:url "/intenteco/microseris-walteri/dist/lods/microseris-walteri-lod1.10d" ;
@@ -1437,11 +1437,11 @@
     ewm:aabbMinX -0.119900 ;
     ewm:aabbMinY -0.160800 ;
     ewm:aabbMinZ -0.120000 ;
-    ewm:bytes 136896 ;
+    ewm:bytes 140160 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:microseris-walteri> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/microseris-walteri/main/dist/lods/microseris-walteri-lod0.10d" ;
-    ewm:sha256 "c1e8c9d39d06cf644de2aef0ab7366e471b278256dd19412f7f9bd767dde1ca2" ;
+    ewm:sha256 "6bc043c4cae1267dd85beed2b45649e505e9c64a3cd26e8ddc10e058a0673182" ;
     ewm:tier "lod0" ;
     ewm:triangles 8234 ;
     ewm:url "/intenteco/microseris-walteri/dist/lods/microseris-walteri-lod0.10d" ;
@@ -1457,7 +1457,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:microseris-walteri> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/microseris-walteri/main/dist/lods/microseris-walteri-lod1.10d" ;
-    ewm:sha256 "e4b46b961715b7dcb060cd502e98ee1b230ad05c3b2a2860e6b0b71109f70a0a" ;
+    ewm:sha256 "7372f4def4d196e3faaefcabc7e919b6e5c590b7e2f3258809ca64e6e149b91c" ;
     ewm:tier "lod1" ;
     ewm:triangles 2744 ;
     ewm:url "/intenteco/microseris-walteri/dist/lods/microseris-walteri-lod1.10d" ;
@@ -1473,7 +1473,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:microseris-walteri> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/microseris-walteri/main/dist/lods/microseris-walteri-lod2.10d" ;
-    ewm:sha256 "83b564a3a53634ad53be9fc0e0ddcfd95e60c9040f2f2bdc5ea10b212fd6a938" ;
+    ewm:sha256 "3da9aa79a978a8e9d5da50f29fc68e65f33b81e0a38c14cb034a41eb79b76886" ;
     ewm:tier "lod2" ;
     ewm:triangles 914 ;
     ewm:url "/intenteco/microseris-walteri/dist/lods/microseris-walteri-lod2.10d" ;
@@ -1489,7 +1489,7 @@
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:microseris-walteri> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/microseris-walteri/main/dist/lods/microseris-walteri-lod2.10d" ;
-    ewm:sha256 "83b564a3a53634ad53be9fc0e0ddcfd95e60c9040f2f2bdc5ea10b212fd6a938" ;
+    ewm:sha256 "3da9aa79a978a8e9d5da50f29fc68e65f33b81e0a38c14cb034a41eb79b76886" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 854 ;
     ewm:url "/intenteco/microseris-walteri/dist/lods/microseris-walteri-lod2.10d" ;
@@ -1501,11 +1501,11 @@
     ewm:aabbMinX -0.215000 ;
     ewm:aabbMinY -0.010000 ;
     ewm:aabbMinZ -0.315000 ;
-    ewm:bytes 191680 ;
+    ewm:bytes 101376 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:ornithorhynchus-anatinus> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/ornithorhynchus-anatinus/main/dist/lods/ornithorhynchus-anatinus-lod0.10d" ;
-    ewm:sha256 "0815db671838620b0e79f6794bef74979deaa35d2b446dd1f5dc705f23b59b62" ;
+    ewm:sha256 "8f5ce5451fd261280ed7dd6a280973947992c8b80d3971cfb78a1205b27c67fd" ;
     ewm:tier "lod0" ;
     ewm:triangles 43095 ;
     ewm:url "/intenteco/ornithorhynchus-anatinus/dist/lods/ornithorhynchus-anatinus-lod0.10d" ;
@@ -1517,11 +1517,11 @@
     ewm:aabbMinX -0.215000 ;
     ewm:aabbMinY -0.010000 ;
     ewm:aabbMinZ -0.315000 ;
-    ewm:bytes 37696 ;
+    ewm:bytes 71968 ;
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:ornithorhynchus-anatinus> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/ornithorhynchus-anatinus/main/dist/lods/ornithorhynchus-anatinus-lod1.10d" ;
-    ewm:sha256 "8a01d6ef4767a426189e7ef9e3cb3330527050ced418d3906671a3b8c55ef182" ;
+    ewm:sha256 "e7a190ce062735dee91a66541d43313ba3173fbc4c408fc40f319832a07c5e19" ;
     ewm:tier "lod1" ;
     ewm:triangles 7199 ;
     ewm:url "/intenteco/ornithorhynchus-anatinus/dist/lods/ornithorhynchus-anatinus-lod1.10d" ;
@@ -1533,11 +1533,11 @@
     ewm:aabbMinX -0.215000 ;
     ewm:aabbMinY -0.010000 ;
     ewm:aabbMinZ -0.315000 ;
-    ewm:bytes 20160 ;
+    ewm:bytes 41648 ;
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:ornithorhynchus-anatinus> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/ornithorhynchus-anatinus/main/dist/lods/ornithorhynchus-anatinus-lod2.10d" ;
-    ewm:sha256 "a2929417b2fe13f089ad9466f6494ae4c088180b62d3e8dfe255bfa152772b06" ;
+    ewm:sha256 "7d86e7f3ba06e2cd8bc0d20fb138f56413242d3fa2896e078c96249869dfc171" ;
     ewm:tier "lod2" ;
     ewm:triangles 2200 ;
     ewm:url "/intenteco/ornithorhynchus-anatinus/dist/lods/ornithorhynchus-anatinus-lod2.10d" ;
@@ -1549,11 +1549,11 @@
     ewm:aabbMinX -0.229076 ;
     ewm:aabbMinY -0.009540 ;
     ewm:aabbMinZ -0.184690 ;
-    ewm:bytes 184640 ;
+    ewm:bytes 187904 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:phascolarctos-cinereus> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/phascolarctos-cinereus/main/dist/lods/phascolarctos-cinereus-lod0.10d" ;
-    ewm:sha256 "0897cb7bce38573e53797e868c29fc7d8e1728073d8697bb7987eed50d0f5544" ;
+    ewm:sha256 "6f4996e810dce2fae8c0dc7b4c6018fc6db709e5cb016fc3d419f77f2b33cf00" ;
     ewm:tier "lod0" ;
     ewm:triangles 24932 ;
     ewm:url "/intenteco/phascolarctos-cinereus/dist/lods/phascolarctos-cinereus-lod0.10d" ;
@@ -1601,7 +1601,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:plantago-lanceolata> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/plantago-lanceolata/main/dist/lods/plantago-lanceolata-lod1.10d" ;
-    ewm:sha256 "5124d8aaee59b3668892fdf670fe383aa948e3a7ebb8d5365cab37205e4ee166" ;
+    ewm:sha256 "ea7dcc00681562cb0725317472c4a66fec0cf5078a30e28eaa2e8f6603d384f3" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 2232 ;
     ewm:url "/intenteco/plantago-lanceolata/dist/lods/plantago-lanceolata-lod1.10d" ;
@@ -1613,11 +1613,11 @@
     ewm:aabbMinX -0.165600 ;
     ewm:aabbMinY -0.262900 ;
     ewm:aabbMinZ -0.182000 ;
-    ewm:bytes 136448 ;
+    ewm:bytes 139712 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:plantago-lanceolata> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/plantago-lanceolata/main/dist/lods/plantago-lanceolata-lod0.10d" ;
-    ewm:sha256 "70158c16ff811f9fa97ac17ce0b038c67d623cb38b51ead7d58a05bd7502b901" ;
+    ewm:sha256 "48351dea6ce16b6949e06b4b9d844b9b652e48e304b7468d50107917ed557008" ;
     ewm:tier "lod0" ;
     ewm:triangles 6700 ;
     ewm:url "/intenteco/plantago-lanceolata/dist/lods/plantago-lanceolata-lod0.10d" ;
@@ -1633,7 +1633,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:plantago-lanceolata> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/plantago-lanceolata/main/dist/lods/plantago-lanceolata-lod1.10d" ;
-    ewm:sha256 "5124d8aaee59b3668892fdf670fe383aa948e3a7ebb8d5365cab37205e4ee166" ;
+    ewm:sha256 "ea7dcc00681562cb0725317472c4a66fec0cf5078a30e28eaa2e8f6603d384f3" ;
     ewm:tier "lod1" ;
     ewm:triangles 2232 ;
     ewm:url "/intenteco/plantago-lanceolata/dist/lods/plantago-lanceolata-lod1.10d" ;
@@ -1649,7 +1649,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:plantago-lanceolata> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/plantago-lanceolata/main/dist/lods/plantago-lanceolata-lod2.10d" ;
-    ewm:sha256 "7c105757fcee9ab5a928c1e44b4a626bc95bbef8642e69794934f40125ffe42d" ;
+    ewm:sha256 "570c0dbbc570ee2667442b82c2234ac16e900835479b3f14cce00bbe3f86e5f2" ;
     ewm:tier "lod2" ;
     ewm:triangles 744 ;
     ewm:url "/intenteco/plantago-lanceolata/dist/lods/plantago-lanceolata-lod2.10d" ;
@@ -1665,7 +1665,7 @@
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:plantago-lanceolata> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/plantago-lanceolata/main/dist/lods/plantago-lanceolata-lod2.10d" ;
-    ewm:sha256 "7c105757fcee9ab5a928c1e44b4a626bc95bbef8642e69794934f40125ffe42d" ;
+    ewm:sha256 "570c0dbbc570ee2667442b82c2234ac16e900835479b3f14cce00bbe3f86e5f2" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 1356 ;
     ewm:url "/intenteco/plantago-lanceolata/dist/lods/plantago-lanceolata-lod2.10d" ;
@@ -1681,7 +1681,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:poa-labillardierei> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/poa-labillardierei/main/dist/lods/poa-labillardierei-aboveground-lod1.10d" ;
-    ewm:sha256 "d945a48b3ef0a35c4c0ff140e7b5ffccf2cc804f33d6b0a7757272d0ef7662d4" ;
+    ewm:sha256 "4be43377b55d3c64346548c4fe785963f0d66a71816ddf913062a202fbbd038e" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 2440 ;
     ewm:url "/intenteco/poa-labillardierei/dist/lods/poa-labillardierei-aboveground-lod1.10d" ;
@@ -1713,7 +1713,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:poa-labillardierei> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/poa-labillardierei/main/dist/lods/poa-labillardierei-lod1.10d" ;
-    ewm:sha256 "01f690d56af9134e5086634ce29809637aa670ab4c9126b67e044a636f07746c" ;
+    ewm:sha256 "83d60e8f1ed185347e21d8189f30220fde53796e79e8fc4bec1014467600cc6c" ;
     ewm:tier "lod1" ;
     ewm:triangles 2700 ;
     ewm:url "/intenteco/poa-labillardierei/dist/lods/poa-labillardierei-lod1.10d" ;
@@ -1729,7 +1729,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:poa-labillardierei> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/poa-labillardierei/main/dist/lods/poa-labillardierei-lod2.10d" ;
-    ewm:sha256 "50e930f116f49cee356ac6acfe7c842d30c5062c935b4c79197ea07d860e1db1" ;
+    ewm:sha256 "be953b5081d71118d41652eaf1884da13acb067c4096c31321f691fc9d6f3e32" ;
     ewm:tier "lod2" ;
     ewm:triangles 880 ;
     ewm:url "/intenteco/poa-labillardierei/dist/lods/poa-labillardierei-lod2.10d" ;
@@ -1761,7 +1761,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:rytidosperma-caespitosum> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/rytidosperma-caespitosum/main/dist/lods/rytidosperma-caespitosum-lod1.10d" ;
-    ewm:sha256 "c7e528ed0ac4026c4678b0761df979aa7e99f55b8f998daff1ad54f7fc04eeec" ;
+    ewm:sha256 "7fb6dbebd32307977269be5c6259a534c2b05af99aadf9f028493378e5c8f95c" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 4100 ;
     ewm:url "/intenteco/rytidosperma-caespitosum/dist/lods/rytidosperma-caespitosum-lod1.10d" ;
@@ -1773,11 +1773,11 @@
     ewm:aabbMinX -0.267500 ;
     ewm:aabbMinY -0.462600 ;
     ewm:aabbMinZ -0.248700 ;
-    ewm:bytes 137344 ;
+    ewm:bytes 140608 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:rytidosperma-caespitosum> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/rytidosperma-caespitosum/main/dist/lods/rytidosperma-caespitosum-lod0.10d" ;
-    ewm:sha256 "2b260ec38160df4da12656efbe4b4a831b2be84303a39e1be00bbc9b832fb1be" ;
+    ewm:sha256 "2bdc20cddd6796de584261c2e0f0513e3e56976cd5faeded8292a66976d8e527" ;
     ewm:tier "lod0" ;
     ewm:triangles 15992 ;
     ewm:url "/intenteco/rytidosperma-caespitosum/dist/lods/rytidosperma-caespitosum-lod0.10d" ;
@@ -1793,7 +1793,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:rytidosperma-caespitosum> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/rytidosperma-caespitosum/main/dist/lods/rytidosperma-caespitosum-lod1.10d" ;
-    ewm:sha256 "c7e528ed0ac4026c4678b0761df979aa7e99f55b8f998daff1ad54f7fc04eeec" ;
+    ewm:sha256 "7fb6dbebd32307977269be5c6259a534c2b05af99aadf9f028493378e5c8f95c" ;
     ewm:tier "lod1" ;
     ewm:triangles 4100 ;
     ewm:url "/intenteco/rytidosperma-caespitosum/dist/lods/rytidosperma-caespitosum-lod1.10d" ;
@@ -1809,7 +1809,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:rytidosperma-caespitosum> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/rytidosperma-caespitosum/main/dist/lods/rytidosperma-caespitosum-lod2.10d" ;
-    ewm:sha256 "a01aea0bb6e9163120703774815908fa56d79b599475caad4c720106f553aa6c" ;
+    ewm:sha256 "8c2138bfa462d78e86a4b05ad45d1954f6d8276ee933403b64fb30847819b65d" ;
     ewm:tier "lod2" ;
     ewm:triangles 1050 ;
     ewm:url "/intenteco/rytidosperma-caespitosum/dist/lods/rytidosperma-caespitosum-lod2.10d" ;
@@ -1825,7 +1825,7 @@
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:rytidosperma-caespitosum> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/rytidosperma-caespitosum/main/dist/lods/rytidosperma-caespitosum-lod2.10d" ;
-    ewm:sha256 "a01aea0bb6e9163120703774815908fa56d79b599475caad4c720106f553aa6c" ;
+    ewm:sha256 "8c2138bfa462d78e86a4b05ad45d1954f6d8276ee933403b64fb30847819b65d" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 1496 ;
     ewm:url "/intenteco/rytidosperma-caespitosum/dist/lods/rytidosperma-caespitosum-lod2.10d" ;
@@ -1841,7 +1841,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:taraxacum-officinale> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/taraxacum-officinale/main/dist/lods/taraxacum-officinale-lod1.10d" ;
-    ewm:sha256 "db9eb8b276908dd2808ea545b83743e4122e7ed102bde80986825b3708fa9e5a" ;
+    ewm:sha256 "e7818997287347a9d8f8346bacd902773f9d6fcc86e8ef464e3cc845d7f7e805" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 4100 ;
     ewm:url "/intenteco/taraxacum-officinale/dist/lods/taraxacum-officinale-lod1.10d" ;
@@ -1853,11 +1853,11 @@
     ewm:aabbMinX -0.187800 ;
     ewm:aabbMinY -0.301800 ;
     ewm:aabbMinZ -0.152000 ;
-    ewm:bytes 141952 ;
+    ewm:bytes 145280 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:taraxacum-officinale> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/taraxacum-officinale/main/dist/lods/taraxacum-officinale-lod0.10d" ;
-    ewm:sha256 "61bc5eb83527098d0dd7b1bad685b9bbb921f35f2ecb23f077757a5918c1d4e8" ;
+    ewm:sha256 "51725793cfab1bcb7a682539cbf9137317cc49f3c445714843b8b668f3b2a49c" ;
     ewm:tier "lod0" ;
     ewm:triangles 13138 ;
     ewm:url "/intenteco/taraxacum-officinale/dist/lods/taraxacum-officinale-lod0.10d" ;
@@ -1873,7 +1873,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:taraxacum-officinale> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/taraxacum-officinale/main/dist/lods/taraxacum-officinale-lod1.10d" ;
-    ewm:sha256 "db9eb8b276908dd2808ea545b83743e4122e7ed102bde80986825b3708fa9e5a" ;
+    ewm:sha256 "e7818997287347a9d8f8346bacd902773f9d6fcc86e8ef464e3cc845d7f7e805" ;
     ewm:tier "lod1" ;
     ewm:triangles 4100 ;
     ewm:url "/intenteco/taraxacum-officinale/dist/lods/taraxacum-officinale-lod1.10d" ;
@@ -1889,7 +1889,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:taraxacum-officinale> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/taraxacum-officinale/main/dist/lods/taraxacum-officinale-lod2.10d" ;
-    ewm:sha256 "6b3238640241fd1ea3ac3bd3fc3819a9818a55adaa674d93b2ef01309bad30ed" ;
+    ewm:sha256 "749b88d46fb8bc566baa47e306da9db259a44e75cab942eb452ccbaa643ee564" ;
     ewm:tier "lod2" ;
     ewm:triangles 1050 ;
     ewm:url "/intenteco/taraxacum-officinale/dist/lods/taraxacum-officinale-lod2.10d" ;
@@ -1905,7 +1905,7 @@
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:taraxacum-officinale> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/taraxacum-officinale/main/dist/lods/taraxacum-officinale-lod2.10d" ;
-    ewm:sha256 "6b3238640241fd1ea3ac3bd3fc3819a9818a55adaa674d93b2ef01309bad30ed" ;
+    ewm:sha256 "749b88d46fb8bc566baa47e306da9db259a44e75cab942eb452ccbaa643ee564" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 574 ;
     ewm:url "/intenteco/taraxacum-officinale/dist/lods/taraxacum-officinale-lod2.10d" ;
@@ -1921,7 +1921,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:themeda-triandra> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/themeda-triandra/main/dist/lods/themeda-triandra-aboveground-lod1.10d" ;
-    ewm:sha256 "fe93d53e80869250d38836bf0b1a388a99b7cd68dd05f1d166887bbfbd70a21e" ;
+    ewm:sha256 "5351c0ae2617c52bc8befc655d9df7fed682fd53a5a8fa1c26c2b8cd01e9ba37" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 2268 ;
     ewm:url "/intenteco/themeda-triandra/dist/lods/themeda-triandra-aboveground-lod1.10d" ;
@@ -1953,7 +1953,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:themeda-triandra> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/themeda-triandra/main/dist/lods/themeda-triandra-lod1.10d" ;
-    ewm:sha256 "45b7ee7653c693179751f11e1764349dccf1dd3cfb51216b85f48f5323a3ef81" ;
+    ewm:sha256 "607087d255206a70871a4971f436f08b56e4e26261b59e58eaa4e881da8e27f7" ;
     ewm:tier "lod1" ;
     ewm:triangles 2490 ;
     ewm:url "/intenteco/themeda-triandra/dist/lods/themeda-triandra-lod1.10d" ;
@@ -1969,7 +1969,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:themeda-triandra> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/themeda-triandra/main/dist/lods/themeda-triandra-lod2.10d" ;
-    ewm:sha256 "675794d3da1ae90dcc00b30d896e87e370ec999b7ad55f5de89c2588f0e118c6" ;
+    ewm:sha256 "0cf789d42eca99c73651e2b2011de5cf7977f9f195f6983bc6dccdedd2ee8f1f" ;
     ewm:tier "lod2" ;
     ewm:triangles 860 ;
     ewm:url "/intenteco/themeda-triandra/dist/lods/themeda-triandra-lod2.10d" ;
@@ -2001,7 +2001,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:trifolium-repens> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/trifolium-repens/main/dist/lods/trifolium-repens-lod1.10d" ;
-    ewm:sha256 "571fe6d1231a74ca36b1900cd1d0286963c258cd9e35c97dae1a620e60423ac3" ;
+    ewm:sha256 "d719a393ff3fb0b0e1a84e8ed7af8f1367643e8b238404d51337d7a5f795c1b5" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 4100 ;
     ewm:url "/intenteco/trifolium-repens/dist/lods/trifolium-repens-lod1.10d" ;
@@ -2013,11 +2013,11 @@
     ewm:aabbMinX -0.260100 ;
     ewm:aabbMinY -0.053900 ;
     ewm:aabbMinZ -0.297340 ;
-    ewm:bytes 147264 ;
+    ewm:bytes 150528 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:trifolium-repens> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/trifolium-repens/main/dist/lods/trifolium-repens-lod0.10d" ;
-    ewm:sha256 "4cf1d39f06ca16ca62f3d07b89601c1f29df956d2f2eb96c5acbb722d8a2457f" ;
+    ewm:sha256 "95f1454ad0c17203b4d13fb31c6a84f34602cd8d85057510440b7d9c9f809901" ;
     ewm:tier "lod0" ;
     ewm:triangles 19326 ;
     ewm:url "/intenteco/trifolium-repens/dist/lods/trifolium-repens-lod0.10d" ;
@@ -2033,7 +2033,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:trifolium-repens> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/trifolium-repens/main/dist/lods/trifolium-repens-lod1.10d" ;
-    ewm:sha256 "571fe6d1231a74ca36b1900cd1d0286963c258cd9e35c97dae1a620e60423ac3" ;
+    ewm:sha256 "d719a393ff3fb0b0e1a84e8ed7af8f1367643e8b238404d51337d7a5f795c1b5" ;
     ewm:tier "lod1" ;
     ewm:triangles 4100 ;
     ewm:url "/intenteco/trifolium-repens/dist/lods/trifolium-repens-lod1.10d" ;
@@ -2049,7 +2049,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:trifolium-repens> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/trifolium-repens/main/dist/lods/trifolium-repens-lod2.10d" ;
-    ewm:sha256 "03c70c63eea883cecae0aa4a84b59d109d3237bfbe526cbe2ed4357f9b5b31e3" ;
+    ewm:sha256 "ea1726ff0256a3033a4a3b8a2461480b4785feb023fc1d89b8c9c0d157313432" ;
     ewm:tier "lod2" ;
     ewm:triangles 1049 ;
     ewm:url "/intenteco/trifolium-repens/dist/lods/trifolium-repens-lod2.10d" ;
@@ -2065,7 +2065,7 @@
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:trifolium-repens> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/trifolium-repens/main/dist/lods/trifolium-repens-lod2.10d" ;
-    ewm:sha256 "03c70c63eea883cecae0aa4a84b59d109d3237bfbe526cbe2ed4357f9b5b31e3" ;
+    ewm:sha256 "ea1726ff0256a3033a4a3b8a2461480b4785feb023fc1d89b8c9c0d157313432" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 1406 ;
     ewm:url "/intenteco/trifolium-repens/dist/lods/trifolium-repens-lod2.10d" ;
@@ -2077,11 +2077,11 @@
     ewm:aabbMinX -0.420000 ;
     ewm:aabbMinY -0.016000 ;
     ewm:aabbMinZ -0.660000 ;
-    ewm:bytes 186304 ;
+    ewm:bytes 189568 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:vombatus-ursinus> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/vombatus-ursinus/main/dist/lods/vombatus-ursinus-lod0.10d" ;
-    ewm:sha256 "16ebd5b0c8f918dcd820f4ed2428141a549f4b3e61e10920138e71ee3df124fa" ;
+    ewm:sha256 "e8728dfcfc5d933609ec3271547ef8fe3ec74e6423c0083f8cbe1c91aa4fa5e1" ;
     ewm:tier "lod0" ;
     ewm:triangles 27799 ;
     ewm:url "/intenteco/vombatus-ursinus/dist/lods/vombatus-ursinus-lod0.10d" ;
@@ -2129,7 +2129,7 @@
     ewm:distanceBand "25-90m (y >= -0.20m)" ;
     ewm:forSpecies <did:q42:taxon:wahlenbergia-capillaris> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/wahlenbergia-capillaris/main/dist/lods/wahlenbergia-capillaris-lod1.10d" ;
-    ewm:sha256 "6c131182d035cd037ccb77eeb618e7784c925e9e9760a1241de8ccb415d0cc5a" ;
+    ewm:sha256 "bc70d401ba53dd397df6ce7cfa9d55c48aabba809f264e194de68de9afc8aa07" ;
     ewm:tier "aboveground_lod1" ;
     ewm:triangles 2764 ;
     ewm:url "/intenteco/wahlenbergia-capillaris/dist/lods/wahlenbergia-capillaris-lod1.10d" ;
@@ -2161,7 +2161,7 @@
     ewm:distanceBand "25-90m" ;
     ewm:forSpecies <did:q42:taxon:wahlenbergia-capillaris> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/wahlenbergia-capillaris/main/dist/lods/wahlenbergia-capillaris-lod1.10d" ;
-    ewm:sha256 "6c131182d035cd037ccb77eeb618e7784c925e9e9760a1241de8ccb415d0cc5a" ;
+    ewm:sha256 "bc70d401ba53dd397df6ce7cfa9d55c48aabba809f264e194de68de9afc8aa07" ;
     ewm:tier "lod1" ;
     ewm:triangles 2764 ;
     ewm:url "/intenteco/wahlenbergia-capillaris/dist/lods/wahlenbergia-capillaris-lod1.10d" ;
@@ -2177,7 +2177,7 @@
     ewm:distanceBand ">90m" ;
     ewm:forSpecies <did:q42:taxon:wahlenbergia-capillaris> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/wahlenbergia-capillaris/main/dist/lods/wahlenbergia-capillaris-lod2.10d" ;
-    ewm:sha256 "67bfe3d30fc261658c74c7dcf3858ded85f40f420e8c873616091493fb644d23" ;
+    ewm:sha256 "53581b1d3ce0470f8e587583ca00af9a04d2ba172f53eabbcedbbbadea237951" ;
     ewm:tier "lod2" ;
     ewm:triangles 920 ;
     ewm:url "/intenteco/wahlenbergia-capillaris/dist/lods/wahlenbergia-capillaris-lod2.10d" ;
@@ -2193,7 +2193,7 @@
     ewm:distanceBand "xray-subterranean (y <= 0.15m)" ;
     ewm:forSpecies <did:q42:taxon:wahlenbergia-capillaris> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/wahlenbergia-capillaris/main/dist/lods/wahlenbergia-capillaris-lod2.10d" ;
-    ewm:sha256 "67bfe3d30fc261658c74c7dcf3858ded85f40f420e8c873616091493fb644d23" ;
+    ewm:sha256 "53581b1d3ce0470f8e587583ca00af9a04d2ba172f53eabbcedbbbadea237951" ;
     ewm:tier "rhizosphere" ;
     ewm:triangles 480 ;
     ewm:url "/intenteco/wahlenbergia-capillaris/dist/lods/wahlenbergia-capillaris-lod2.10d" ;
@@ -2205,11 +2205,11 @@
     ewm:aabbMinX -0.280000 ;
     ewm:aabbMinY -0.008000 ;
     ewm:aabbMinZ -1.000000 ;
-    ewm:bytes 185024 ;
+    ewm:bytes 188288 ;
     ewm:distanceBand "0-25m" ;
     ewm:forSpecies <did:q42:taxon:wallabia-bicolor> ;
     ewm:remoteUrl "https://raw.githubusercontent.com/intenteco/wallabia-bicolor/main/dist/lods/wallabia-bicolor-lod0.10d" ;
-    ewm:sha256 "2670b20b3f3d4b92bfb4df12162b01581b84ee5104779655be6e415a9aa47897" ;
+    ewm:sha256 "6c201bacd8fcfe714e0e2234c995acf10e5280941ca39f9b47574cb09bc58667" ;
     ewm:tier "lod0" ;
     ewm:triangles 28000 ;
     ewm:url "/intenteco/wallabia-bicolor/dist/lods/wallabia-bicolor-lod0.10d" ;
@@ -2260,9 +2260,9 @@
     ewm:aabbMinX -0.234390 ;
     ewm:aabbMinY 0.000000 ;
     ewm:aabbMinZ -0.157240 ;
-    ewm:canonicalBytes 751040 ;
+    ewm:canonicalBytes 125312 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/dacelo-novaeguineae/main/dist/dacelo-novaeguineae.10d" ;
-    ewm:canonicalSha256 "c77913125ced755a45920369c496f5c5ede015a09816087a79d1c1420371fa2a" ;
+    ewm:canonicalSha256 "91aedd974eaf0c10edd4bad3d78698138ae81916580c6bf930a2a712f40e496f" ;
     ewm:canonicalTriangles 23046 ;
     ewm:canonicalUrl "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae.10d" ;
     ewm:canonicalVertices 11767 ;
@@ -2270,16 +2270,16 @@
     ewm:hasLod <https://webizen.au/species/dacelo-novaeguineae/lod/lod0>,
         <https://webizen.au/species/dacelo-novaeguineae/lod/lod1>,
         <https://webizen.au/species/dacelo-novaeguineae/lod/lod2> ;
-    ewm:hmcArchiveBytes 12654977 ;
-    ewm:hmcArchiveSha256 "3fccea330b2bd9f5ca53a87406d998996ae0b5cdb01a460ba06ccb9b5fec2e95" ;
+    ewm:hmcArchiveBytes 125312 ;
+    ewm:hmcArchiveSha256 "d3cb7e7b9e45a8456bf9e2fcaae1db12aa00c77769069d65201a1ca53dd8bdeb" ;
     ewm:hmcArchiveUrl "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae.hmc" ;
     ewm:kingdom "fauna" ;
     ewm:sidecarCallQac "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-call.qac" ;
-    ewm:sidecarCallQacSha256 "774c48e077d89ecb3988ade7781b25c1c636f8a45740a61af3a35aebbbb60513" ;
+    ewm:sidecarCallQacSha256 "91aedd974eaf0c10edd4bad3d78698138ae81916580c6bf930a2a712f40e496f" ;
     ewm:sidecarFieldEmf "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "daa48fb195332e9a3809907af692491532ff7ad20d4433af5db512231f8e200a" ;
+    ewm:sidecarFieldEmfSha256 "91aedd974eaf0c10edd4bad3d78698138ae81916580c6bf930a2a712f40e496f" ;
     ewm:sidecarTaxonQ42 "/intenteco/dacelo-novaeguineae/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "6b5d47bc225cb4e907dabf9ac14bf2bfdd61ddc12598c9f9d26d1a13118c9ce0" ;
+    ewm:sidecarTaxonQ42Sha256 "91aedd974eaf0c10edd4bad3d78698138ae81916580c6bf930a2a712f40e496f" ;
     ewm:slug "dacelo-novaeguineae" .
 
 <did:q42:taxon:macropus-giganteus> a dwc:Taxon,
@@ -2295,9 +2295,9 @@
     ewm:aabbMinX -0.360000 ;
     ewm:aabbMinY -0.010000 ;
     ewm:aabbMinZ -1.280000 ;
-    ewm:canonicalBytes 749248 ;
+    ewm:canonicalBytes 360896 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/macropus-giganteus/main/dist/macropus-giganteus.10d" ;
-    ewm:canonicalSha256 "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc" ;
+    ewm:canonicalSha256 "aa9aada67c7cf4f65b7ae22091e00720651b6331edaaa0ea0ed276c2a7f38020" ;
     ewm:canonicalTriangles 46152 ;
     ewm:canonicalUrl "/intenteco/macropus-giganteus/dist/macropus-giganteus.10d" ;
     ewm:canonicalVertices 23600 ;
@@ -2305,16 +2305,16 @@
     ewm:hasLod <https://webizen.au/species/macropus-giganteus/lod/lod0>,
         <https://webizen.au/species/macropus-giganteus/lod/lod1>,
         <https://webizen.au/species/macropus-giganteus/lod/lod2> ;
-    ewm:hmcArchiveBytes 12544389 ;
-    ewm:hmcArchiveSha256 "7a84bce3e69ddfe28b4be27b75563620b453916b6ecc284b3d6835f51460b8d4" ;
+    ewm:hmcArchiveBytes 360896 ;
+    ewm:hmcArchiveSha256 "5ee975e0c33f800f46738658a7da54ebaef0ebbb593b0301539b23d6c2af8a2e" ;
     ewm:hmcArchiveUrl "/intenteco/macropus-giganteus/dist/macropus-giganteus.hmc" ;
     ewm:kingdom "fauna" ;
     ewm:sidecarCallQac "/intenteco/macropus-giganteus/dist/macropus-giganteus-call.qac" ;
-    ewm:sidecarCallQacSha256 "d8e5b3e1fb3e70e1aeb27ebab9f75e55cdfcda94d681a04b435c9bbfefe9899d" ;
+    ewm:sidecarCallQacSha256 "aa9aada67c7cf4f65b7ae22091e00720651b6331edaaa0ea0ed276c2a7f38020" ;
     ewm:sidecarFieldEmf "/intenteco/macropus-giganteus/dist/macropus-giganteus-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "d5ca5eb2f415694f32743422a77d1091863ea51007c0dff8315b212b835b6e3d" ;
+    ewm:sidecarFieldEmfSha256 "aa9aada67c7cf4f65b7ae22091e00720651b6331edaaa0ea0ed276c2a7f38020" ;
     ewm:sidecarTaxonQ42 "/intenteco/macropus-giganteus/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "bfdef6b54b97928bfa8cf0073014140a6d9d34ec1144dd9e12cb8b7c77a74dc4" ;
+    ewm:sidecarTaxonQ42Sha256 "aa9aada67c7cf4f65b7ae22091e00720651b6331edaaa0ea0ed276c2a7f38020" ;
     ewm:slug "macropus-giganteus" .
 
 <did:q42:taxon:ornithorhynchus-anatinus> a dwc:Taxon,
@@ -2330,9 +2330,9 @@
     ewm:aabbMinX -0.215000 ;
     ewm:aabbMinY -0.010000 ;
     ewm:aabbMinZ -0.315000 ;
-    ewm:canonicalBytes 759232 ;
+    ewm:canonicalBytes 363392 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/ornithorhynchus-anatinus/main/dist/ornithorhynchus-anatinus.10d" ;
-    ewm:canonicalSha256 "f8c8c5feb2caa6a1f5f5143d4e825fef9ca9b136bdc4d5104bf799494a7f2f15" ;
+    ewm:canonicalSha256 "9e0328dd8dac5ff3129dc584c7b333368f657b5e94a1c23f7b23dc1c6739a377" ;
     ewm:canonicalTriangles 43095 ;
     ewm:canonicalUrl "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus.10d" ;
     ewm:canonicalVertices 21847 ;
@@ -2340,16 +2340,16 @@
     ewm:hasLod <https://webizen.au/species/ornithorhynchus-anatinus/lod/lod0>,
         <https://webizen.au/species/ornithorhynchus-anatinus/lod/lod1>,
         <https://webizen.au/species/ornithorhynchus-anatinus/lod/lod2> ;
-    ewm:hmcArchiveBytes 12626351 ;
-    ewm:hmcArchiveSha256 "c4da322874195575e186ea746b5d1a41414a424279d4212c3313c8d7a80a585f" ;
+    ewm:hmcArchiveBytes 363392 ;
+    ewm:hmcArchiveSha256 "1ad5b7e2e1ea4f8a4c1dcfe9c8ababb0cb08c4bebd5446462190d09beada0cbf" ;
     ewm:hmcArchiveUrl "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus.hmc" ;
     ewm:kingdom "fauna" ;
     ewm:sidecarCallQac "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-call.qac" ;
-    ewm:sidecarCallQacSha256 "d157a4a5e51d1f72a7fe380c39a1c8ccef2c1f80a21f3e2c279b94aee63be317" ;
+    ewm:sidecarCallQacSha256 "9e0328dd8dac5ff3129dc584c7b333368f657b5e94a1c23f7b23dc1c6739a377" ;
     ewm:sidecarFieldEmf "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "af61a2e55af4df2604f7d089f5aa2b9d506da1dc60464b5245003222f2b1d732" ;
+    ewm:sidecarFieldEmfSha256 "9e0328dd8dac5ff3129dc584c7b333368f657b5e94a1c23f7b23dc1c6739a377" ;
     ewm:sidecarTaxonQ42 "/intenteco/ornithorhynchus-anatinus/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "c7cb4596f4ccf0295469c980e6594d0c39747121b3ecc31de128e9a2133ac615" ;
+    ewm:sidecarTaxonQ42Sha256 "9e0328dd8dac5ff3129dc584c7b333368f657b5e94a1c23f7b23dc1c6739a377" ;
     ewm:slug "ornithorhynchus-anatinus" .
 
 <did:q42:taxon:phascolarctos-cinereus> a dwc:Taxon,
@@ -2365,9 +2365,9 @@
     ewm:aabbMinX -0.229076 ;
     ewm:aabbMinY -0.009540 ;
     ewm:aabbMinZ -0.184690 ;
-    ewm:canonicalBytes 750720 ;
+    ewm:canonicalBytes 125824 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/phascolarctos-cinereus/main/dist/phascolarctos-cinereus.10d" ;
-    ewm:canonicalSha256 "155010cb8925d46a551b3e5c0cbf70cf83171787598b4037f5a0a96128d3ea61" ;
+    ewm:canonicalSha256 "5affd7c11880a42a9688a0e40e8e760f36a1a17d45f39f7271f3af9053edbc23" ;
     ewm:canonicalTriangles 24932 ;
     ewm:canonicalUrl "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus.10d" ;
     ewm:canonicalVertices 12698 ;
@@ -2375,16 +2375,16 @@
     ewm:hasLod <https://webizen.au/species/phascolarctos-cinereus/lod/lod0>,
         <https://webizen.au/species/phascolarctos-cinereus/lod/lod1>,
         <https://webizen.au/species/phascolarctos-cinereus/lod/lod2> ;
-    ewm:hmcArchiveBytes 12552583 ;
-    ewm:hmcArchiveSha256 "d4635006797dcf4f127ca5a44312002c1d54da869cf82c1facffdfa6205fd9ac" ;
+    ewm:hmcArchiveBytes 125824 ;
+    ewm:hmcArchiveSha256 "81b6e9da5af6aebf2caee860cd6daaf1283236db856107063f4e9992cd870cdd" ;
     ewm:hmcArchiveUrl "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus.hmc" ;
     ewm:kingdom "fauna" ;
     ewm:sidecarCallQac "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus-call.qac" ;
-    ewm:sidecarCallQacSha256 "7f7294daf91efc23fbad4248095d0bfc5afd2a6cff7b1bace95d5c65fe6b3c36" ;
+    ewm:sidecarCallQacSha256 "5affd7c11880a42a9688a0e40e8e760f36a1a17d45f39f7271f3af9053edbc23" ;
     ewm:sidecarFieldEmf "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "89c8992a7ad4f510b25b1e058ecee4590722c6415f3c30aee858d5c40cf254e4" ;
+    ewm:sidecarFieldEmfSha256 "5affd7c11880a42a9688a0e40e8e760f36a1a17d45f39f7271f3af9053edbc23" ;
     ewm:sidecarTaxonQ42 "/intenteco/phascolarctos-cinereus/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "4b40844e1a7d4a770a99e5af36f841a2e356eff6683aef03b4cee8c5214f870c" ;
+    ewm:sidecarTaxonQ42Sha256 "5affd7c11880a42a9688a0e40e8e760f36a1a17d45f39f7271f3af9053edbc23" ;
     ewm:slug "phascolarctos-cinereus" .
 
 <did:q42:taxon:vombatus-ursinus> a dwc:Taxon,
@@ -2400,9 +2400,9 @@
     ewm:aabbMinX -0.420000 ;
     ewm:aabbMinY -0.016000 ;
     ewm:aabbMinZ -0.660000 ;
-    ewm:canonicalBytes 753152 ;
+    ewm:canonicalBytes 126336 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/vombatus-ursinus/main/dist/vombatus-ursinus.10d" ;
-    ewm:canonicalSha256 "bff9803357d2b320bfcfc47dbc9ded6e3d319efa271edfcff18d1745b635e068" ;
+    ewm:canonicalSha256 "8080a2ca6e8b2a64cac6929232bb821d4a78025fd12320719fc7258e96c93c30" ;
     ewm:canonicalTriangles 27799 ;
     ewm:canonicalUrl "/intenteco/vombatus-ursinus/dist/vombatus-ursinus.10d" ;
     ewm:canonicalVertices 14162 ;
@@ -2410,16 +2410,16 @@
     ewm:hasLod <https://webizen.au/species/vombatus-ursinus/lod/lod0>,
         <https://webizen.au/species/vombatus-ursinus/lod/lod1>,
         <https://webizen.au/species/vombatus-ursinus/lod/lod2> ;
-    ewm:hmcArchiveBytes 12482938 ;
-    ewm:hmcArchiveSha256 "06b77ce2b0c346f752329d61939c7e2807a6d5243e3b0a7f754288e9fb4fe458" ;
+    ewm:hmcArchiveBytes 126336 ;
+    ewm:hmcArchiveSha256 "8a7487e1be3997741790d3f5e8a9788f3d25b74ca803b3f3c6107c0069f0f367" ;
     ewm:hmcArchiveUrl "/intenteco/vombatus-ursinus/dist/vombatus-ursinus.hmc" ;
     ewm:kingdom "fauna" ;
     ewm:sidecarCallQac "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-call.qac" ;
-    ewm:sidecarCallQacSha256 "e9c48f2b8fde55de3249588a2d76751952fac23922652fd241adf55cb9bc7486" ;
+    ewm:sidecarCallQacSha256 "7181911ce325ad6e378ea18bc6f2957bb255527fb95a3125485d7fc66f75ab8a" ;
     ewm:sidecarFieldEmf "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "befb8010dd17bf0fd55217e278cb7e148aaaa0bea282082a7c84f40cf54455bf" ;
+    ewm:sidecarFieldEmfSha256 "7181911ce325ad6e378ea18bc6f2957bb255527fb95a3125485d7fc66f75ab8a" ;
     ewm:sidecarTaxonQ42 "/intenteco/vombatus-ursinus/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "c2952cf02d1bf70f1b3b1038d00ea806a165be70a17851873ece0bbf7335a54b" ;
+    ewm:sidecarTaxonQ42Sha256 "7181911ce325ad6e378ea18bc6f2957bb255527fb95a3125485d7fc66f75ab8a" ;
     ewm:slug "vombatus-ursinus" .
 
 <did:q42:taxon:wallabia-bicolor> a dwc:Taxon,
@@ -2435,9 +2435,9 @@
     ewm:aabbMinX -0.280000 ;
     ewm:aabbMinY -0.008000 ;
     ewm:aabbMinZ -1.000000 ;
-    ewm:canonicalBytes 751104 ;
+    ewm:canonicalBytes 126400 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/wallabia-bicolor/main/dist/wallabia-bicolor.10d" ;
-    ewm:canonicalSha256 "401740a352774d1c691669a7c2dd28b737ec4f57aa18cb87cca1d0404c0c9894" ;
+    ewm:canonicalSha256 "47c71388633bf7c4136ffbfdb829589ff3daab9004826fda4f67f6678f8e32a1" ;
     ewm:canonicalTriangles 28000 ;
     ewm:canonicalUrl "/intenteco/wallabia-bicolor/dist/wallabia-bicolor.10d" ;
     ewm:canonicalVertices 14524 ;
@@ -2445,16 +2445,16 @@
     ewm:hasLod <https://webizen.au/species/wallabia-bicolor/lod/lod0>,
         <https://webizen.au/species/wallabia-bicolor/lod/lod1>,
         <https://webizen.au/species/wallabia-bicolor/lod/lod2> ;
-    ewm:hmcArchiveBytes 12372327 ;
-    ewm:hmcArchiveSha256 "d8940e0bee500c86c2c327e9070bae227dc8535102c5b12da09a8fa8704918c2" ;
+    ewm:hmcArchiveBytes 126400 ;
+    ewm:hmcArchiveSha256 "d0fac4646a14132499f12b7bc79871ac0d08616aa692b9d5824d561ec390b620" ;
     ewm:hmcArchiveUrl "/intenteco/wallabia-bicolor/dist/wallabia-bicolor.hmc" ;
     ewm:kingdom "fauna" ;
     ewm:sidecarCallQac "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-call.qac" ;
-    ewm:sidecarCallQacSha256 "67120f65e943d8996244ea61b0377cb80a5327b2c699e3e30039d1cb95cdd062" ;
+    ewm:sidecarCallQacSha256 "47c71388633bf7c4136ffbfdb829589ff3daab9004826fda4f67f6678f8e32a1" ;
     ewm:sidecarFieldEmf "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "4cb39f957bc1123125b0811193917ff798bc208addb622a2c1e84a904daa7b5d" ;
+    ewm:sidecarFieldEmfSha256 "47c71388633bf7c4136ffbfdb829589ff3daab9004826fda4f67f6678f8e32a1" ;
     ewm:sidecarTaxonQ42 "/intenteco/wallabia-bicolor/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "f743b0ce116d362dce1f0dcc0df92a0c34822f74b5c6154826820cd893f3bf25" ;
+    ewm:sidecarTaxonQ42Sha256 "47c71388633bf7c4136ffbfdb829589ff3daab9004826fda4f67f6678f8e32a1" ;
     ewm:slug "wallabia-bicolor" .
 
 <did:q42:taxon:acacia-pycnantha> a dwc:Taxon,
@@ -2470,9 +2470,9 @@
     ewm:aabbMinX -3.576200 ;
     ewm:aabbMinY -2.407340 ;
     ewm:aabbMinZ -3.799200 ;
-    ewm:canonicalBytes 1286976 ;
+    ewm:canonicalBytes 255552 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/acacia-pycnantha/main/dist/acacia-pycnantha.10d" ;
-    ewm:canonicalSha256 "9ac147ea24b6b47720129bd0e9c62bd8f072b739bedc1d9c85f62524d9960026" ;
+    ewm:canonicalSha256 "da1bab55ef4fb5c8c5cf1a0644cbb3368531fbd74b85d23552e18745ab66b87b" ;
     ewm:canonicalTriangles 211248 ;
     ewm:canonicalUrl "/intenteco/acacia-pycnantha/dist/acacia-pycnantha.10d" ;
     ewm:canonicalVertices 118668 ;
@@ -2482,16 +2482,16 @@
         <https://webizen.au/species/acacia-pycnantha/lod/lod1>,
         <https://webizen.au/species/acacia-pycnantha/lod/lod2>,
         <https://webizen.au/species/acacia-pycnantha/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 15739269 ;
-    ewm:hmcArchiveSha256 "da3020acf42a61a0055f7a8f686fa8b957ad41ac3db370e5d48215f1c7e4aa0b" ;
+    ewm:hmcArchiveBytes 255552 ;
+    ewm:hmcArchiveSha256 "86c2be550a122b99f994b3697097398d101c661d58c6a78aff51bd5017640d4a" ;
     ewm:hmcArchiveUrl "/intenteco/acacia-pycnantha/dist/acacia-pycnantha.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "9747d33c42531dfcbf42cf3f290dde2fa71552875696792898fffcca075d8d2e" ;
+    ewm:sidecarFieldEmfSha256 "da1bab55ef4fb5c8c5cf1a0644cbb3368531fbd74b85d23552e18745ab66b87b" ;
     ewm:sidecarSubstrateM64 "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "a70813d60fdad3927b2670c13af53d209c44dd58eb8c4aa1c2df0c3ee86d9081" ;
+    ewm:sidecarSubstrateM64Sha256 "da1bab55ef4fb5c8c5cf1a0644cbb3368531fbd74b85d23552e18745ab66b87b" ;
     ewm:sidecarTaxonQ42 "/intenteco/acacia-pycnantha/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "0b5eedf312f3d2595021710f7e4ca1d4921c768da669817861ca98847e22491c" ;
+    ewm:sidecarTaxonQ42Sha256 "da1bab55ef4fb5c8c5cf1a0644cbb3368531fbd74b85d23552e18745ab66b87b" ;
     ewm:slug "acacia-pycnantha" .
 
 <did:q42:taxon:austrostipa-scabra> a dwc:Taxon,
@@ -2507,9 +2507,9 @@
     ewm:aabbMinX -0.240400 ;
     ewm:aabbMinY -0.567400 ;
     ewm:aabbMinZ -0.339900 ;
-    ewm:canonicalBytes 510592 ;
+    ewm:canonicalBytes 95744 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/austrostipa-scabra/main/dist/austrostipa-scabra.10d" ;
-    ewm:canonicalSha256 "0a57e4a7f9e7765b64184eba0c408140dc33a2f4b241606327dac3f8f5e1c090" ;
+    ewm:canonicalSha256 "6023fe9988b0bb3477148fb89ecd7f539e30e147099aba32e63d7b3bed2e93e1" ;
     ewm:canonicalTriangles 16876 ;
     ewm:canonicalUrl "/intenteco/austrostipa-scabra/dist/austrostipa-scabra.10d" ;
     ewm:canonicalVertices 8870 ;
@@ -2519,16 +2519,16 @@
         <https://webizen.au/species/austrostipa-scabra/lod/lod1>,
         <https://webizen.au/species/austrostipa-scabra/lod/lod2>,
         <https://webizen.au/species/austrostipa-scabra/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6329584 ;
-    ewm:hmcArchiveSha256 "aa7eed30dfa7901cc0abfc4dc746c21b15ee7b27d5b80a0648492ff4689eb3a4" ;
+    ewm:hmcArchiveBytes 95744 ;
+    ewm:hmcArchiveSha256 "20029ed7c79fa5d88857ed5579c954fc2163716ff0bf90da78788acfbfe76f37" ;
     ewm:hmcArchiveUrl "/intenteco/austrostipa-scabra/dist/austrostipa-scabra.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/austrostipa-scabra/dist/austrostipa-scabra-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "b5a4134003f55483fff0ed211ee7f5baff5375e4688d486c0ff65c7bb0704ee6" ;
+    ewm:sidecarFieldEmfSha256 "6023fe9988b0bb3477148fb89ecd7f539e30e147099aba32e63d7b3bed2e93e1" ;
     ewm:sidecarSubstrateM64 "/intenteco/austrostipa-scabra/dist/austrostipa-scabra-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "524831ef5e2023781bd6360a7dc747990c7c49e6b8d93cb70a81ba7637766d8b" ;
+    ewm:sidecarSubstrateM64Sha256 "6023fe9988b0bb3477148fb89ecd7f539e30e147099aba32e63d7b3bed2e93e1" ;
     ewm:sidecarTaxonQ42 "/intenteco/austrostipa-scabra/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "a9e6b3a8382fd227442bbc7679613243ab54f61993a7c5633554e691d51115a4" ;
+    ewm:sidecarTaxonQ42Sha256 "6023fe9988b0bb3477148fb89ecd7f539e30e147099aba32e63d7b3bed2e93e1" ;
     ewm:slug "austrostipa-scabra" .
 
 <did:q42:taxon:banksia-integrifolia> a dwc:Taxon,
@@ -2544,9 +2544,9 @@
     ewm:aabbMinX -7.917491 ;
     ewm:aabbMinY -3.799766 ;
     ewm:aabbMinZ -7.995409 ;
-    ewm:canonicalBytes 845248 ;
+    ewm:canonicalBytes 170560 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/banksia-integrifolia/main/dist/banksia-integrifolia.10d" ;
-    ewm:canonicalSha256 "420652f64ff4cc795a19904319d322c99cfc9135d716ed41e26ad7cb31502905" ;
+    ewm:canonicalSha256 "56bc461b005fc1379357ad49fb05003958ee8b59b939786ab282f03e7a515502" ;
     ewm:canonicalTriangles 282752 ;
     ewm:canonicalUrl "/intenteco/banksia-integrifolia/dist/banksia-integrifolia.10d" ;
     ewm:canonicalVertices 156350 ;
@@ -2556,16 +2556,16 @@
         <https://webizen.au/species/banksia-integrifolia/lod/lod1>,
         <https://webizen.au/species/banksia-integrifolia/lod/lod2>,
         <https://webizen.au/species/banksia-integrifolia/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 12687762 ;
-    ewm:hmcArchiveSha256 "905cbc587a4d188595d326af5dcd3e607a50adcd5166127c13659d0b492057f4" ;
+    ewm:hmcArchiveBytes 170560 ;
+    ewm:hmcArchiveSha256 "4ef337e3ed03c5567863daa68c256ad1450da3b73ef5bd609231fcffa8d2d52a" ;
     ewm:hmcArchiveUrl "/intenteco/banksia-integrifolia/dist/banksia-integrifolia.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/banksia-integrifolia/dist/banksia-integrifolia-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "be4f40fe43f9f9f4396b9a89def0a60ed80ec24bbad3ea6e1d0675e31a6411dc" ;
+    ewm:sidecarFieldEmfSha256 "56bc461b005fc1379357ad49fb05003958ee8b59b939786ab282f03e7a515502" ;
     ewm:sidecarSubstrateM64 "/intenteco/banksia-integrifolia/dist/banksia-integrifolia-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "65e1524773aa9b4bdd340f8279398d75fa01ced8bcca0217c91ed14d7ac29ae2" ;
+    ewm:sidecarSubstrateM64Sha256 "56bc461b005fc1379357ad49fb05003958ee8b59b939786ab282f03e7a515502" ;
     ewm:sidecarTaxonQ42 "/intenteco/banksia-integrifolia/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "7b4bb75414d65ee2b25f8b52b11918bc7d8ff30df1537c8503087e5ece182eb1" ;
+    ewm:sidecarTaxonQ42Sha256 "56bc461b005fc1379357ad49fb05003958ee8b59b939786ab282f03e7a515502" ;
     ewm:slug "banksia-integrifolia" .
 
 <did:q42:taxon:bulbine-bulbosa> a dwc:Taxon,
@@ -2581,9 +2581,9 @@
     ewm:aabbMinX -0.126400 ;
     ewm:aabbMinY -0.114500 ;
     ewm:aabbMinZ -0.114100 ;
-    ewm:canonicalBytes 510464 ;
+    ewm:canonicalBytes 96768 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/bulbine-bulbosa/main/dist/bulbine-bulbosa.10d" ;
-    ewm:canonicalSha256 "1e6759e256e2822a4e3d653db7fd6f3e8eda4c326b033cc773253bfac154a1c3" ;
+    ewm:canonicalSha256 "4f0952dbac4837dee92151ab83abc5d8e7cc4c5927d7a697964a14f9fbcde70a" ;
     ewm:canonicalTriangles 8874 ;
     ewm:canonicalUrl "/intenteco/bulbine-bulbosa/dist/bulbine-bulbosa.10d" ;
     ewm:canonicalVertices 4729 ;
@@ -2593,16 +2593,16 @@
         <https://webizen.au/species/bulbine-bulbosa/lod/lod1>,
         <https://webizen.au/species/bulbine-bulbosa/lod/lod2>,
         <https://webizen.au/species/bulbine-bulbosa/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6202585 ;
-    ewm:hmcArchiveSha256 "76dce5f78a8afacb152b364b52268da9c4450eaa482e76a69998495d013384e2" ;
+    ewm:hmcArchiveBytes 96768 ;
+    ewm:hmcArchiveSha256 "686ede5abf4cf6582a51913e8b53f39a35588e2cc90440f6b43f686635807a68" ;
     ewm:hmcArchiveUrl "/intenteco/bulbine-bulbosa/dist/bulbine-bulbosa.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/bulbine-bulbosa/dist/bulbine-bulbosa-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "5da189d73a1bd4f8e9ca9d4ff8aad7409e77a1b9bc6c96d4c5db6aa8a6fe5768" ;
+    ewm:sidecarFieldEmfSha256 "4f0952dbac4837dee92151ab83abc5d8e7cc4c5927d7a697964a14f9fbcde70a" ;
     ewm:sidecarSubstrateM64 "/intenteco/bulbine-bulbosa/dist/bulbine-bulbosa-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "eb79aee26eed19a204d13f1f6c7f5479392226bbf166c6c54c77883e385e5aee" ;
+    ewm:sidecarSubstrateM64Sha256 "4f0952dbac4837dee92151ab83abc5d8e7cc4c5927d7a697964a14f9fbcde70a" ;
     ewm:sidecarTaxonQ42 "/intenteco/bulbine-bulbosa/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "bff15d13be05a56a6591c9e30b2f4aa6f96a648eec39b213fc48762dfcd47713" ;
+    ewm:sidecarTaxonQ42Sha256 "4f0952dbac4837dee92151ab83abc5d8e7cc4c5927d7a697964a14f9fbcde70a" ;
     ewm:slug "bulbine-bulbosa" .
 
 <did:q42:taxon:bursaria-spinosa> a dwc:Taxon,
@@ -2618,9 +2618,9 @@
     ewm:aabbMinX -1.150800 ;
     ewm:aabbMinY -1.349924 ;
     ewm:aabbMinZ -1.155700 ;
-    ewm:canonicalBytes 923840 ;
+    ewm:canonicalBytes 437008 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/bursaria-spinosa/main/dist/bursaria-spinosa.10d" ;
-    ewm:canonicalSha256 "cc820a99d79e589a5f488b47da7bfb39f244b765d25ab8f1a3ba5217d31780de" ;
+    ewm:canonicalSha256 "cf6aef72862998426de747c2d97e75d589be3bc79962c086945037c345294781" ;
     ewm:canonicalTriangles 78236 ;
     ewm:canonicalUrl "/intenteco/bursaria-spinosa/dist/bursaria-spinosa.10d" ;
     ewm:canonicalVertices 42632 ;
@@ -2630,16 +2630,16 @@
         <https://webizen.au/species/bursaria-spinosa/lod/lod1>,
         <https://webizen.au/species/bursaria-spinosa/lod/lod2>,
         <https://webizen.au/species/bursaria-spinosa/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 11970921 ;
-    ewm:hmcArchiveSha256 "878e8a4f2eb8c32f4a08f9855e8bbf7c835fb6be496c0319e025714c1ab971e3" ;
+    ewm:hmcArchiveBytes 437008 ;
+    ewm:hmcArchiveSha256 "274f10a7c6ff7bdcb26339ab1871ad2077a23e642c8b1f7f4f76008b205d21e5" ;
     ewm:hmcArchiveUrl "/intenteco/bursaria-spinosa/dist/bursaria-spinosa.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/bursaria-spinosa/dist/bursaria-spinosa-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "d17be747dff7cbe6fe0f1142bb017bd7893e009ce9a354eb640ad30f6ace3ea1" ;
+    ewm:sidecarFieldEmfSha256 "776b53f4eb37e996d3548a1c795924865891bb291ff71b4817e06a6ef2fc1336" ;
     ewm:sidecarSubstrateM64 "/intenteco/bursaria-spinosa/dist/bursaria-spinosa-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "7f0a9e2bd0be5d967ef88a125071c7da5988e9886f3a12fd9caffae42b268344" ;
+    ewm:sidecarSubstrateM64Sha256 "776b53f4eb37e996d3548a1c795924865891bb291ff71b4817e06a6ef2fc1336" ;
     ewm:sidecarTaxonQ42 "/intenteco/bursaria-spinosa/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "e788a6d152a24852df6104e05909fe7a7f00ae03adbcb128a8f34235bd625178" ;
+    ewm:sidecarTaxonQ42Sha256 "776b53f4eb37e996d3548a1c795924865891bb291ff71b4817e06a6ef2fc1336" ;
     ewm:slug "bursaria-spinosa" .
 
 <did:q42:taxon:chrysocephalum-apiculatum> a dwc:Taxon,
@@ -2655,9 +2655,9 @@
     ewm:aabbMinX -0.197645 ;
     ewm:aabbMinY -0.301800 ;
     ewm:aabbMinZ -0.227039 ;
-    ewm:canonicalBytes 512768 ;
+    ewm:canonicalBytes 97344 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/chrysocephalum-apiculatum/main/dist/chrysocephalum-apiculatum.10d" ;
-    ewm:canonicalSha256 "6c2a3077a0184bbc359e9f9911bd74d8d65e65d53f771735a2519d6092fa244a" ;
+    ewm:canonicalSha256 "932aa761dde6b2f370544f69edb0a1a29d8ea9b34e52421a0d07b4612b9c4235" ;
     ewm:canonicalTriangles 61238 ;
     ewm:canonicalUrl "/intenteco/chrysocephalum-apiculatum/dist/chrysocephalum-apiculatum.10d" ;
     ewm:canonicalVertices 32335 ;
@@ -2667,16 +2667,16 @@
         <https://webizen.au/species/chrysocephalum-apiculatum/lod/lod1>,
         <https://webizen.au/species/chrysocephalum-apiculatum/lod/lod2>,
         <https://webizen.au/species/chrysocephalum-apiculatum/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6395914 ;
-    ewm:hmcArchiveSha256 "05fcdce4f605fc431cb5be8df1a6443271a54caf8db1c6ff75bb266a00e87b04" ;
+    ewm:hmcArchiveBytes 97344 ;
+    ewm:hmcArchiveSha256 "2757e417aeedcd19d0561734aedba725b36c4b81ccef7cf396715ffa5bba2faa" ;
     ewm:hmcArchiveUrl "/intenteco/chrysocephalum-apiculatum/dist/chrysocephalum-apiculatum.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/chrysocephalum-apiculatum/dist/chrysocephalum-apiculatum-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "6e6a0ba93da08c00ba403513205892f2213690f2a1a8b1b49eefac8c9ca19fdc" ;
+    ewm:sidecarFieldEmfSha256 "932aa761dde6b2f370544f69edb0a1a29d8ea9b34e52421a0d07b4612b9c4235" ;
     ewm:sidecarSubstrateM64 "/intenteco/chrysocephalum-apiculatum/dist/chrysocephalum-apiculatum-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "45c8e04a6dd5c1721e32f505677e45824af464d21371a627b17abce8fb09d96d" ;
+    ewm:sidecarSubstrateM64Sha256 "932aa761dde6b2f370544f69edb0a1a29d8ea9b34e52421a0d07b4612b9c4235" ;
     ewm:sidecarTaxonQ42 "/intenteco/chrysocephalum-apiculatum/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "287bcf5786035948091fb091aa1ee2ceca5aa3cef1d0ac43ba547cd934f5b616" ;
+    ewm:sidecarTaxonQ42Sha256 "932aa761dde6b2f370544f69edb0a1a29d8ea9b34e52421a0d07b4612b9c4235" ;
     ewm:slug "chrysocephalum-apiculatum" .
 
 <did:q42:taxon:dichondra-repens> a dwc:Taxon,
@@ -2692,9 +2692,9 @@
     ewm:aabbMinX -0.231000 ;
     ewm:aabbMinY -0.028700 ;
     ewm:aabbMinZ -0.203300 ;
-    ewm:canonicalBytes 515520 ;
+    ewm:canonicalBytes 99968 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/dichondra-repens/main/dist/dichondra-repens.10d" ;
-    ewm:canonicalSha256 "1acf73d636742653754ee074b302583b4f597d6f1d2c5c922ecbdf8a4678f003" ;
+    ewm:canonicalSha256 "991c833f6a74be11f78ef807a5ebc3e888d918ff90d65283b773e39967e1d368" ;
     ewm:canonicalTriangles 14724 ;
     ewm:canonicalUrl "/intenteco/dichondra-repens/dist/dichondra-repens.10d" ;
     ewm:canonicalVertices 7700 ;
@@ -2704,16 +2704,16 @@
         <https://webizen.au/species/dichondra-repens/lod/lod1>,
         <https://webizen.au/species/dichondra-repens/lod/lod2>,
         <https://webizen.au/species/dichondra-repens/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6366431 ;
-    ewm:hmcArchiveSha256 "42cab7d1a4cc97034012237b94a43b7bd3fc55daeb3a8a91aa99d11894e73e8f" ;
+    ewm:hmcArchiveBytes 99968 ;
+    ewm:hmcArchiveSha256 "13362f020c81a7faa6f575ed963c3030e691c762a8a6b1f33d01500b4f7fbaa7" ;
     ewm:hmcArchiveUrl "/intenteco/dichondra-repens/dist/dichondra-repens.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/dichondra-repens/dist/dichondra-repens-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "c643ab9821eedcfa822bbcc2d443c0f44404cacb6bc4961e74c6febd5b64c459" ;
+    ewm:sidecarFieldEmfSha256 "991c833f6a74be11f78ef807a5ebc3e888d918ff90d65283b773e39967e1d368" ;
     ewm:sidecarSubstrateM64 "/intenteco/dichondra-repens/dist/dichondra-repens-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "1942ad5e022a8b5b4ff0f86cb0b6cab059297fa32b9ba860121710aa16b77ad7" ;
+    ewm:sidecarSubstrateM64Sha256 "991c833f6a74be11f78ef807a5ebc3e888d918ff90d65283b773e39967e1d368" ;
     ewm:sidecarTaxonQ42 "/intenteco/dichondra-repens/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "05994a1d6dd7fd1f731d4193750a331ff4251ff5e07e733f843aee007c025b7f" ;
+    ewm:sidecarTaxonQ42Sha256 "991c833f6a74be11f78ef807a5ebc3e888d918ff90d65283b773e39967e1d368" ;
     ewm:slug "dichondra-repens" .
 
 <did:q42:taxon:dicksonia-antarctica> a dwc:Taxon,
@@ -2729,9 +2729,9 @@
     ewm:aabbMinX -2.955430 ;
     ewm:aabbMinY -2.117995 ;
     ewm:aabbMinZ -3.167908 ;
-    ewm:canonicalBytes 1238656 ;
+    ewm:canonicalBytes 249536 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/dicksonia-antarctica/main/dist/dicksonia-antarctica.10d" ;
-    ewm:canonicalSha256 "c38073aa3041972e14e5930618311d0bedff9cc6f9059c9a9c8b63cb4df66382" ;
+    ewm:canonicalSha256 "d2b1147f7220e4c4e5a32ef087d9260b70e9223d38f9b57a460b84bbf32bae7f" ;
     ewm:canonicalTriangles 221064 ;
     ewm:canonicalUrl "/intenteco/dicksonia-antarctica/dist/dicksonia-antarctica.10d" ;
     ewm:canonicalVertices 121662 ;
@@ -2741,16 +2741,16 @@
         <https://webizen.au/species/dicksonia-antarctica/lod/lod1>,
         <https://webizen.au/species/dicksonia-antarctica/lod/lod2>,
         <https://webizen.au/species/dicksonia-antarctica/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 15280518 ;
-    ewm:hmcArchiveSha256 "5978ff0a1e043fba016c0f7e72cc6fad98ef4e58d2c9cacd5b747b776e2a36c6" ;
+    ewm:hmcArchiveBytes 249536 ;
+    ewm:hmcArchiveSha256 "bc97f4db1bec5f278f358f633e258d8d0a1e3e47e22a4b67daacd75b0c3ab227" ;
     ewm:hmcArchiveUrl "/intenteco/dicksonia-antarctica/dist/dicksonia-antarctica.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/dicksonia-antarctica/dist/dicksonia-antarctica-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "802ee88c69b64f26887c2b8c0bbeed2548810b0c58a0309b35084984fcda9c57" ;
+    ewm:sidecarFieldEmfSha256 "d2b1147f7220e4c4e5a32ef087d9260b70e9223d38f9b57a460b84bbf32bae7f" ;
     ewm:sidecarSubstrateM64 "/intenteco/dicksonia-antarctica/dist/dicksonia-antarctica-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "dbdcd372966c8af72559e8bc7ce2f3721cadd5271d92301abcbe9a092e0e3ce6" ;
+    ewm:sidecarSubstrateM64Sha256 "d2b1147f7220e4c4e5a32ef087d9260b70e9223d38f9b57a460b84bbf32bae7f" ;
     ewm:sidecarTaxonQ42 "/intenteco/dicksonia-antarctica/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "ff62a3c9cd0e350341e23eda6fb58a836f9ce1f95b9f82252b7ed7640f9bfeb6" ;
+    ewm:sidecarTaxonQ42Sha256 "d2b1147f7220e4c4e5a32ef087d9260b70e9223d38f9b57a460b84bbf32bae7f" ;
     ewm:slug "dicksonia-antarctica" .
 
 <did:q42:taxon:eucalyptus-camaldulensis> a dwc:Taxon,
@@ -2766,9 +2766,9 @@
     ewm:aabbMinX -11.438711 ;
     ewm:aabbMinY -5.423186 ;
     ewm:aabbMinZ -13.223689 ;
-    ewm:canonicalBytes 838976 ;
+    ewm:canonicalBytes 380128 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/eucalyptus-camaldulensis.10d" ;
-    ewm:canonicalSha256 "f23d0a2c002a58842d78a603f55768e2e7796c02b9318c889d4b5e8cabfe2c48" ;
+    ewm:canonicalSha256 "6b566989beb0157feccd79442aaeb3616834fa430eb40989d1671a4919de1a0e" ;
     ewm:canonicalTriangles 266628 ;
     ewm:canonicalUrl "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.10d" ;
     ewm:canonicalVertices 142200 ;
@@ -2778,16 +2778,16 @@
         <https://webizen.au/species/eucalyptus-camaldulensis/lod/lod1>,
         <https://webizen.au/species/eucalyptus-camaldulensis/lod/lod2>,
         <https://webizen.au/species/eucalyptus-camaldulensis/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 12695493 ;
-    ewm:hmcArchiveSha256 "78a849b2feab2ebc899876bf195914c9b37bd9a62222db3037726e41c97c4d3f" ;
+    ewm:hmcArchiveBytes 380128 ;
+    ewm:hmcArchiveSha256 "c01534747b7aedf2be7d815f0f6737390a08a124f8f354eb03ea9f589a3d407d" ;
     ewm:hmcArchiveUrl "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "4525d491806522af6ae2d1684588c1b0799a188494435d8c22af1a636a93d2df" ;
+    ewm:sidecarFieldEmfSha256 "1f0de17cd0999ae3a47e4eabfcec9b7c6d6720e871704304c2bf5d7c3514fce9" ;
     ewm:sidecarSubstrateM64 "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "3c106a5d833a9ab9171472079926723ec2f48995415a7dfc3764c20eca7e3237" ;
+    ewm:sidecarSubstrateM64Sha256 "1f0de17cd0999ae3a47e4eabfcec9b7c6d6720e871704304c2bf5d7c3514fce9" ;
     ewm:sidecarTaxonQ42 "/intenteco/eucalyptus-camaldulensis/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "151f5ad6e0155d534eb2965204e001eebaa950e0d0436c36a7ef106520f48e35" ;
+    ewm:sidecarTaxonQ42Sha256 "1f0de17cd0999ae3a47e4eabfcec9b7c6d6720e871704304c2bf5d7c3514fce9" ;
     ewm:slug "eucalyptus-camaldulensis" .
 
 <did:q42:taxon:eucalyptus-dalrympleana> a dwc:Taxon,
@@ -2803,9 +2803,9 @@
     ewm:aabbMinX -7.996430 ;
     ewm:aabbMinY -4.404500 ;
     ewm:aabbMinZ -7.249528 ;
-    ewm:canonicalBytes 822912 ;
+    ewm:canonicalBytes 158656 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-dalrympleana/main/dist/eucalyptus-dalrympleana.10d" ;
-    ewm:canonicalSha256 "b7838ba978c8ade5d4af02b7b9e1425d6e588459c2133f24169a8685d7effe87" ;
+    ewm:canonicalSha256 "81ef379de10bec0fe10561cc59114d32da5878e974308162dde283facee9df2b" ;
     ewm:canonicalTriangles 224940 ;
     ewm:canonicalUrl "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana.10d" ;
     ewm:canonicalVertices 120082 ;
@@ -2815,16 +2815,16 @@
         <https://webizen.au/species/eucalyptus-dalrympleana/lod/lod1>,
         <https://webizen.au/species/eucalyptus-dalrympleana/lod/lod2>,
         <https://webizen.au/species/eucalyptus-dalrympleana/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 11823041 ;
-    ewm:hmcArchiveSha256 "9a078344b44a06ef59f7c409d272b196020384095dfd4c450352302c09a57a2e" ;
+    ewm:hmcArchiveBytes 158656 ;
+    ewm:hmcArchiveSha256 "d4f224f3978f9951ec39dd8f527768c84562ef6bc71462339572d684fb0def76" ;
     ewm:hmcArchiveUrl "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "bbec70b56e5ae67cf783ddc930ebd88cba0069d6513eb404e6e7690aea9e351d" ;
+    ewm:sidecarFieldEmfSha256 "81ef379de10bec0fe10561cc59114d32da5878e974308162dde283facee9df2b" ;
     ewm:sidecarSubstrateM64 "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "d8a037d0362ff157912a87b133d5bfea139d6c09792f66ccae2e27ad82dc98d3" ;
+    ewm:sidecarSubstrateM64Sha256 "81ef379de10bec0fe10561cc59114d32da5878e974308162dde283facee9df2b" ;
     ewm:sidecarTaxonQ42 "/intenteco/eucalyptus-dalrympleana/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "9326f6f66c7a4b541473b7d62502299ccea97969816ed3a8ce1da7b7d39f9178" ;
+    ewm:sidecarTaxonQ42Sha256 "81ef379de10bec0fe10561cc59114d32da5878e974308162dde283facee9df2b" ;
     ewm:slug "eucalyptus-dalrympleana" .
 
 <did:q42:taxon:eucalyptus-melliodora> a dwc:Taxon,
@@ -2840,9 +2840,9 @@
     ewm:aabbMinX -10.284207 ;
     ewm:aabbMinY -4.799125 ;
     ewm:aabbMinZ -9.699505 ;
-    ewm:canonicalBytes 1424640 ;
+    ewm:canonicalBytes 283328 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-melliodora/main/dist/eucalyptus-melliodora.10d" ;
-    ewm:canonicalSha256 "9d60b0f2e7e28c1048a4f01ae260cccbdbad592bfe6aec97b3a09c9863e6adde" ;
+    ewm:canonicalSha256 "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5" ;
     ewm:canonicalTriangles 210868 ;
     ewm:canonicalUrl "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora.10d" ;
     ewm:canonicalVertices 117556 ;
@@ -2852,16 +2852,16 @@
         <https://webizen.au/species/eucalyptus-melliodora/lod/lod1>,
         <https://webizen.au/species/eucalyptus-melliodora/lod/lod2>,
         <https://webizen.au/species/eucalyptus-melliodora/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 16595354 ;
-    ewm:hmcArchiveSha256 "7884b1f130b560865cab68b713cacb41aad1a3219656a52fc3d754cc6b0ddb50" ;
+    ewm:hmcArchiveBytes 283328 ;
+    ewm:hmcArchiveSha256 "01be975986a9f710fb972d96ba98bc7c7bcf89f85b3fc995889b98f522311e3b" ;
     ewm:hmcArchiveUrl "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "df5988ab34394f31beb4523f391d3d3b80588888d2676b3004f7a38fa413db7c" ;
+    ewm:sidecarFieldEmfSha256 "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5" ;
     ewm:sidecarSubstrateM64 "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "1918a54b5c12e4e44c2c2c3075d7ce3ed79ffdee640dacbbb0b2c17ddcb0ad03" ;
+    ewm:sidecarSubstrateM64Sha256 "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5" ;
     ewm:sidecarTaxonQ42 "/intenteco/eucalyptus-melliodora/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "e6f85bcc75b8e5c9b160c4e1273dddd8eecbc4b7b918a7cf0576239837cd627d" ;
+    ewm:sidecarTaxonQ42Sha256 "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5" ;
     ewm:slug "eucalyptus-melliodora" .
 
 <did:q42:taxon:eucalyptus-regnans> a dwc:Taxon,
@@ -2877,9 +2877,9 @@
     ewm:aabbMinX -11.244700 ;
     ewm:aabbMinY -5.222966 ;
     ewm:aabbMinZ -11.676986 ;
-    ewm:canonicalBytes 1465792 ;
+    ewm:canonicalBytes 289088 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-regnans/main/dist/eucalyptus-regnans.10d" ;
-    ewm:canonicalSha256 "0af967836f654abd95c8f651582508a47d96cacaa880a073d4855a672632564b" ;
+    ewm:canonicalSha256 "49c93f716f62037d65d2504e3ad5717c158ca33f634daba1ec1af231773933af" ;
     ewm:canonicalTriangles 176312 ;
     ewm:canonicalUrl "/intenteco/eucalyptus-regnans/dist/eucalyptus-regnans.10d" ;
     ewm:canonicalVertices 100916 ;
@@ -2889,16 +2889,16 @@
         <https://webizen.au/species/eucalyptus-regnans/lod/lod1>,
         <https://webizen.au/species/eucalyptus-regnans/lod/lod2>,
         <https://webizen.au/species/eucalyptus-regnans/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 16615342 ;
-    ewm:hmcArchiveSha256 "09ad4a68abd65bbf8eeefaf763cabb865cf61bee9d64bb05ed8395a588915228" ;
+    ewm:hmcArchiveBytes 289088 ;
+    ewm:hmcArchiveSha256 "3c4b9af23618da862a4259079522d224135ea92214f0c2eae1b1ad7ae1e50665" ;
     ewm:hmcArchiveUrl "/intenteco/eucalyptus-regnans/dist/eucalyptus-regnans.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/eucalyptus-regnans/dist/eucalyptus-regnans-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "ddb335b572753b2a8e4c6ae11937b68b1b880eefd41ad7fea3921d53a88c751a" ;
+    ewm:sidecarFieldEmfSha256 "49c93f716f62037d65d2504e3ad5717c158ca33f634daba1ec1af231773933af" ;
     ewm:sidecarSubstrateM64 "/intenteco/eucalyptus-regnans/dist/eucalyptus-regnans-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "d4d06717716500c9952bd314389d96a02e1d287391eb78fe7b7a458b320e2f60" ;
+    ewm:sidecarSubstrateM64Sha256 "49c93f716f62037d65d2504e3ad5717c158ca33f634daba1ec1af231773933af" ;
     ewm:sidecarTaxonQ42 "/intenteco/eucalyptus-regnans/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "1e448b726cc945724afe1b1a36d489e06d96a719909238731f7664eeefd6047b" ;
+    ewm:sidecarTaxonQ42Sha256 "49c93f716f62037d65d2504e3ad5717c158ca33f634daba1ec1af231773933af" ;
     ewm:slug "eucalyptus-regnans" .
 
 <did:q42:taxon:hypochaeris-radicata> a dwc:Taxon,
@@ -2914,9 +2914,9 @@
     ewm:aabbMinX -0.148000 ;
     ewm:aabbMinY -0.252300 ;
     ewm:aabbMinZ -0.140000 ;
-    ewm:canonicalBytes 529664 ;
+    ewm:canonicalBytes 106688 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/hypochaeris-radicata/main/dist/hypochaeris-radicata.10d" ;
-    ewm:canonicalSha256 "472570043f11468b6851f1a6d4247e7c546c40cbdaedc21b507ddd7425ae3c92" ;
+    ewm:canonicalSha256 "b0d3867959d65cdf5146e0e328e627cf866004b639cc19c93eda64c9f02d1bcd" ;
     ewm:canonicalTriangles 23318 ;
     ewm:canonicalUrl "/intenteco/hypochaeris-radicata/dist/hypochaeris-radicata.10d" ;
     ewm:canonicalVertices 12185 ;
@@ -2926,16 +2926,16 @@
         <https://webizen.au/species/hypochaeris-radicata/lod/lod1>,
         <https://webizen.au/species/hypochaeris-radicata/lod/lod2>,
         <https://webizen.au/species/hypochaeris-radicata/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6354170 ;
-    ewm:hmcArchiveSha256 "087654de2fd2ef0bc1c635ddfc9c580931f19dc4f15bf0d3f85f136d8014f0cd" ;
+    ewm:hmcArchiveBytes 106688 ;
+    ewm:hmcArchiveSha256 "a950deed0084a96a03fbc5793884e263e272e0987b0d1171e3c0236b7365b695" ;
     ewm:hmcArchiveUrl "/intenteco/hypochaeris-radicata/dist/hypochaeris-radicata.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/hypochaeris-radicata/dist/hypochaeris-radicata-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "1c255cf8db757a4e920eeea6bcb7392ed5b30659869c5ab6911dbaad6d3db377" ;
+    ewm:sidecarFieldEmfSha256 "b0d3867959d65cdf5146e0e328e627cf866004b639cc19c93eda64c9f02d1bcd" ;
     ewm:sidecarSubstrateM64 "/intenteco/hypochaeris-radicata/dist/hypochaeris-radicata-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "39200b0accfd224ccf69b2b3536ab708b1c14fda58c932b2dac90c73ff1c74d3" ;
+    ewm:sidecarSubstrateM64Sha256 "b0d3867959d65cdf5146e0e328e627cf866004b639cc19c93eda64c9f02d1bcd" ;
     ewm:sidecarTaxonQ42 "/intenteco/hypochaeris-radicata/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "104954210986e43c47c9114c0b3c54aaa4e88d607b96ba761ab3f5e2daa99138" ;
+    ewm:sidecarTaxonQ42Sha256 "b0d3867959d65cdf5146e0e328e627cf866004b639cc19c93eda64c9f02d1bcd" ;
     ewm:slug "hypochaeris-radicata" .
 
 <did:q42:taxon:lolium-perenne> a dwc:Taxon,
@@ -2951,9 +2951,9 @@
     ewm:aabbMinX -0.244800 ;
     ewm:aabbMinY -0.388700 ;
     ewm:aabbMinZ -0.204900 ;
-    ewm:canonicalBytes 508096 ;
+    ewm:canonicalBytes 95232 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/lolium-perenne/main/dist/lolium-perenne.10d" ;
-    ewm:canonicalSha256 "d3d641c8de6663cd4af3f72168f436b1033491a5438a16ff20d0f09558cdea82" ;
+    ewm:canonicalSha256 "3e9470169684412e8fc1215f538aa46a4fd33d5cc260ae6537ec9ba381466a66" ;
     ewm:canonicalTriangles 8336 ;
     ewm:canonicalUrl "/intenteco/lolium-perenne/dist/lolium-perenne.10d" ;
     ewm:canonicalVertices 4438 ;
@@ -2963,16 +2963,16 @@
         <https://webizen.au/species/lolium-perenne/lod/lod1>,
         <https://webizen.au/species/lolium-perenne/lod/lod2>,
         <https://webizen.au/species/lolium-perenne/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6264016 ;
-    ewm:hmcArchiveSha256 "a80142bec0b45de282c58c8e8625021cce62a25d4edd72a4b4f090a5efd4cfff" ;
+    ewm:hmcArchiveBytes 95232 ;
+    ewm:hmcArchiveSha256 "2f0532ccdfe94865ece0d73f052a8047746bd3b001fa33544a5c53dc047226b8" ;
     ewm:hmcArchiveUrl "/intenteco/lolium-perenne/dist/lolium-perenne.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/lolium-perenne/dist/lolium-perenne-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "6da0d46b277d483bb049972ac94da3e5d197e832f6645cd3321f474c9db6d638" ;
+    ewm:sidecarFieldEmfSha256 "3e9470169684412e8fc1215f538aa46a4fd33d5cc260ae6537ec9ba381466a66" ;
     ewm:sidecarSubstrateM64 "/intenteco/lolium-perenne/dist/lolium-perenne-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "7b0113868ed5b223b6faca1859bb5199eb2f8e7076d0b846e33242f5cf9e8e59" ;
+    ewm:sidecarSubstrateM64Sha256 "3e9470169684412e8fc1215f538aa46a4fd33d5cc260ae6537ec9ba381466a66" ;
     ewm:sidecarTaxonQ42 "/intenteco/lolium-perenne/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "b37111e108fea45f21d85b9da4c09572d5cc1d9aefae5de625097c85b49a82b8" ;
+    ewm:sidecarTaxonQ42Sha256 "3e9470169684412e8fc1215f538aa46a4fd33d5cc260ae6537ec9ba381466a66" ;
     ewm:slug "lolium-perenne" .
 
 <did:q42:taxon:lomandra-longifolia> a dwc:Taxon,
@@ -2988,9 +2988,9 @@
     ewm:aabbMinX -0.962500 ;
     ewm:aabbMinY -0.724300 ;
     ewm:aabbMinZ -0.871400 ;
-    ewm:canonicalBytes 504128 ;
+    ewm:canonicalBytes 92544 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/lomandra-longifolia/main/dist/lomandra-longifolia.10d" ;
-    ewm:canonicalSha256 "04167fa5b9d28a7ea7acc00d87276725bb4ed434949eb65d4fe4637cff48b8e4" ;
+    ewm:canonicalSha256 "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38" ;
     ewm:canonicalTriangles 12664 ;
     ewm:canonicalUrl "/intenteco/lomandra-longifolia/dist/lomandra-longifolia.10d" ;
     ewm:canonicalVertices 6870 ;
@@ -3000,16 +3000,16 @@
         <https://webizen.au/species/lomandra-longifolia/lod/lod1>,
         <https://webizen.au/species/lomandra-longifolia/lod/lod2>,
         <https://webizen.au/species/lomandra-longifolia/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6367180 ;
-    ewm:hmcArchiveSha256 "e83570b7a97f6ca5bf6649a0ceca279bbf6b2a84b0f28a6d7dc80690f58ddb9e" ;
+    ewm:hmcArchiveBytes 92544 ;
+    ewm:hmcArchiveSha256 "3070b0c73793b83f330732f8b79e796d51ebfd381d294ec4989357f12dfb874b" ;
     ewm:hmcArchiveUrl "/intenteco/lomandra-longifolia/dist/lomandra-longifolia.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "1611ddb86878292aabcc6fe294137562f01159903febc96d39e86ef387fbdc08" ;
+    ewm:sidecarFieldEmfSha256 "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38" ;
     ewm:sidecarSubstrateM64 "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "90976d0e4aa9e522f1d94be929db7aa0cea33fd20635fc04f9bc1a7dccc28b40" ;
+    ewm:sidecarSubstrateM64Sha256 "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38" ;
     ewm:sidecarTaxonQ42 "/intenteco/lomandra-longifolia/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "0d1d90d3ff8e52adc6f593d481722a7379948bad8f0c5920139a074f2e9f21ca" ;
+    ewm:sidecarTaxonQ42Sha256 "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38" ;
     ewm:slug "lomandra-longifolia" .
 
 <did:q42:taxon:microlaena-stipoides> a dwc:Taxon,
@@ -3025,9 +3025,9 @@
     ewm:aabbMinX -0.265400 ;
     ewm:aabbMinY -0.333400 ;
     ewm:aabbMinZ -0.206600 ;
-    ewm:canonicalBytes 507392 ;
+    ewm:canonicalBytes 96256 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/microlaena-stipoides/main/dist/microlaena-stipoides.10d" ;
-    ewm:canonicalSha256 "d3b8ad28ee1c312cfeb65c3408e60d6c0f2a7886144d0bc5ec78e4891adda3c1" ;
+    ewm:canonicalSha256 "3cd729328ab65e102613a21d17acc5f99d4d36900c4346d15338796dc9633e5f" ;
     ewm:canonicalTriangles 11996 ;
     ewm:canonicalUrl "/intenteco/microlaena-stipoides/dist/microlaena-stipoides.10d" ;
     ewm:canonicalVertices 6328 ;
@@ -3037,16 +3037,16 @@
         <https://webizen.au/species/microlaena-stipoides/lod/lod1>,
         <https://webizen.au/species/microlaena-stipoides/lod/lod2>,
         <https://webizen.au/species/microlaena-stipoides/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6206710 ;
-    ewm:hmcArchiveSha256 "22f59e48d91512f0ff65c48e5e54d74af8a961087ef9b0edbb0a0dd03c2ed427" ;
+    ewm:hmcArchiveBytes 96256 ;
+    ewm:hmcArchiveSha256 "1e5ded658f59445be4153a127f9441e0ad9051386d9213df9417db463db5d7bd" ;
     ewm:hmcArchiveUrl "/intenteco/microlaena-stipoides/dist/microlaena-stipoides.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/microlaena-stipoides/dist/microlaena-stipoides-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "f21e40793d8684a464cc4a172c721c599e4bfc2d19a42a690963721f3013328b" ;
+    ewm:sidecarFieldEmfSha256 "3cd729328ab65e102613a21d17acc5f99d4d36900c4346d15338796dc9633e5f" ;
     ewm:sidecarSubstrateM64 "/intenteco/microlaena-stipoides/dist/microlaena-stipoides-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "99c57f264516b2e94bc9c1cd22f576065cd74059bdec33c037d61f6bce8d2821" ;
+    ewm:sidecarSubstrateM64Sha256 "3cd729328ab65e102613a21d17acc5f99d4d36900c4346d15338796dc9633e5f" ;
     ewm:sidecarTaxonQ42 "/intenteco/microlaena-stipoides/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "051befe9224c274c6a24d263733536cf24e6928facf63447b66ec366d589cad6" ;
+    ewm:sidecarTaxonQ42Sha256 "3cd729328ab65e102613a21d17acc5f99d4d36900c4346d15338796dc9633e5f" ;
     ewm:slug "microlaena-stipoides" .
 
 <did:q42:taxon:microseris-walteri> a dwc:Taxon,
@@ -3062,9 +3062,9 @@
     ewm:aabbMinX -0.119900 ;
     ewm:aabbMinY -0.160800 ;
     ewm:aabbMinZ -0.120000 ;
-    ewm:canonicalBytes 506752 ;
+    ewm:canonicalBytes 96576 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/microseris-walteri/main/dist/microseris-walteri.10d" ;
-    ewm:canonicalSha256 "257a39086cb0218010aba6563a68b4e79cc8cdbf967c32624991879d32798c2a" ;
+    ewm:canonicalSha256 "3284a6c022bd9ec15786ca96b518114e4debe6f2b808dc8532c1bfad9d9a542c" ;
     ewm:canonicalTriangles 8234 ;
     ewm:canonicalUrl "/intenteco/microseris-walteri/dist/microseris-walteri.10d" ;
     ewm:canonicalVertices 4321 ;
@@ -3074,16 +3074,16 @@
         <https://webizen.au/species/microseris-walteri/lod/lod1>,
         <https://webizen.au/species/microseris-walteri/lod/lod2>,
         <https://webizen.au/species/microseris-walteri/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6206703 ;
-    ewm:hmcArchiveSha256 "8727aff012d78ef79ed478cfc6a18f4c83fcfb9fad9d4012c8704714a87ab17b" ;
+    ewm:hmcArchiveBytes 96576 ;
+    ewm:hmcArchiveSha256 "6d0a9c47a10ba95260e64096a46df84946adef453f068d2f469a654823909514" ;
     ewm:hmcArchiveUrl "/intenteco/microseris-walteri/dist/microseris-walteri.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/microseris-walteri/dist/microseris-walteri-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "ee2e8500c22915f93dee9931baa169c0a37dfd6dcaf20f2e77e043c02db6ae39" ;
+    ewm:sidecarFieldEmfSha256 "3284a6c022bd9ec15786ca96b518114e4debe6f2b808dc8532c1bfad9d9a542c" ;
     ewm:sidecarSubstrateM64 "/intenteco/microseris-walteri/dist/microseris-walteri-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "5d5ee0d34137765430e3d3c94e353547e94ab4c7b18ec387c9c6741bafd3c674" ;
+    ewm:sidecarSubstrateM64Sha256 "3284a6c022bd9ec15786ca96b518114e4debe6f2b808dc8532c1bfad9d9a542c" ;
     ewm:sidecarTaxonQ42 "/intenteco/microseris-walteri/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "ece0ea3750fccff41bd010436e72cc75ae2595dfb21587da0ccdc4d73340dc88" ;
+    ewm:sidecarTaxonQ42Sha256 "3284a6c022bd9ec15786ca96b518114e4debe6f2b808dc8532c1bfad9d9a542c" ;
     ewm:slug "microseris-walteri" .
 
 <did:q42:taxon:plantago-lanceolata> a dwc:Taxon,
@@ -3099,9 +3099,9 @@
     ewm:aabbMinX -0.165600 ;
     ewm:aabbMinY -0.262900 ;
     ewm:aabbMinZ -0.182000 ;
-    ewm:canonicalBytes 506304 ;
+    ewm:canonicalBytes 96192 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/plantago-lanceolata/main/dist/plantago-lanceolata.10d" ;
-    ewm:canonicalSha256 "9e3e95567d39214ea7aa751d01e08083b5863e000e47a93cce1df2bbcd8ba6c4" ;
+    ewm:canonicalSha256 "7610114cba27874345f5addbbb2da2dccd5a39377e17a66d00813b9e2e3bde00" ;
     ewm:canonicalTriangles 6700 ;
     ewm:canonicalUrl "/intenteco/plantago-lanceolata/dist/plantago-lanceolata.10d" ;
     ewm:canonicalVertices 3556 ;
@@ -3111,16 +3111,16 @@
         <https://webizen.au/species/plantago-lanceolata/lod/lod1>,
         <https://webizen.au/species/plantago-lanceolata/lod/lod2>,
         <https://webizen.au/species/plantago-lanceolata/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6169848 ;
-    ewm:hmcArchiveSha256 "cbd3dd1f58be82677b56bc672056377485807762f86b3058f64634df93abdb95" ;
+    ewm:hmcArchiveBytes 96192 ;
+    ewm:hmcArchiveSha256 "ef9c9a0bdbd785d66e6876755085043535be363e573e71414c8b7c7a9484fc4f" ;
     ewm:hmcArchiveUrl "/intenteco/plantago-lanceolata/dist/plantago-lanceolata.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/plantago-lanceolata/dist/plantago-lanceolata-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "7659e13201b9117352b579e884b51350873ea1d94650435d27c4805b13df96a4" ;
+    ewm:sidecarFieldEmfSha256 "7610114cba27874345f5addbbb2da2dccd5a39377e17a66d00813b9e2e3bde00" ;
     ewm:sidecarSubstrateM64 "/intenteco/plantago-lanceolata/dist/plantago-lanceolata-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "3f795640a132834be020eafd66eafb5a7c6482b64dc5cfed1b976a210be47cf9" ;
+    ewm:sidecarSubstrateM64Sha256 "7610114cba27874345f5addbbb2da2dccd5a39377e17a66d00813b9e2e3bde00" ;
     ewm:sidecarTaxonQ42 "/intenteco/plantago-lanceolata/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "c8d0d8e6d61e582a4e78bc30f9c9c8a348f5ad88df840d72bce1cc9aadff24b9" ;
+    ewm:sidecarTaxonQ42Sha256 "7610114cba27874345f5addbbb2da2dccd5a39377e17a66d00813b9e2e3bde00" ;
     ewm:slug "plantago-lanceolata" .
 
 <did:q42:taxon:poa-labillardierei> a dwc:Taxon,
@@ -3136,9 +3136,9 @@
     ewm:aabbMinX -1.018300 ;
     ewm:aabbMinY -0.678300 ;
     ewm:aabbMinZ -0.919800 ;
-    ewm:canonicalBytes 505408 ;
+    ewm:canonicalBytes 92736 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/poa-labillardierei/main/dist/poa-labillardierei.10d" ;
-    ewm:canonicalSha256 "f19f658746b3dd760ed17c763533fd67c33a453223373a2b596aec63aae216e7" ;
+    ewm:canonicalSha256 "a0831af3e75a05ed19572dfbfc8857543357c0635b32f049557eaf0c7819e14b" ;
     ewm:canonicalTriangles 14584 ;
     ewm:canonicalUrl "/intenteco/poa-labillardierei/dist/poa-labillardierei.10d" ;
     ewm:canonicalVertices 7918 ;
@@ -3148,16 +3148,16 @@
         <https://webizen.au/species/poa-labillardierei/lod/lod1>,
         <https://webizen.au/species/poa-labillardierei/lod/lod2>,
         <https://webizen.au/species/poa-labillardierei/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6334417 ;
-    ewm:hmcArchiveSha256 "e851e885402c5fffe10a9a81755a70434ca1555d5e555918a3ee2768aa80200f" ;
+    ewm:hmcArchiveBytes 92736 ;
+    ewm:hmcArchiveSha256 "c3b9c79b7fb06f4f93d9b391368e24f6f76ae2a950931b84cfe7b2a2c71eef1f" ;
     ewm:hmcArchiveUrl "/intenteco/poa-labillardierei/dist/poa-labillardierei.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/poa-labillardierei/dist/poa-labillardierei-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "49c6d31468af3efd2ab04b67015b192af43d36a290f83f74ebecd02d3a6f1a76" ;
+    ewm:sidecarFieldEmfSha256 "a0831af3e75a05ed19572dfbfc8857543357c0635b32f049557eaf0c7819e14b" ;
     ewm:sidecarSubstrateM64 "/intenteco/poa-labillardierei/dist/poa-labillardierei-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "3749b20956c3889badd19d087c9ddbaac6cb731d3b4c51d84cf07ddcf65fb520" ;
+    ewm:sidecarSubstrateM64Sha256 "a0831af3e75a05ed19572dfbfc8857543357c0635b32f049557eaf0c7819e14b" ;
     ewm:sidecarTaxonQ42 "/intenteco/poa-labillardierei/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "cd3f703fef8fe09c9f8979d9840449c72ec0a526e6c1d7990c2a5c3a940d2973" ;
+    ewm:sidecarTaxonQ42Sha256 "a0831af3e75a05ed19572dfbfc8857543357c0635b32f049557eaf0c7819e14b" ;
     ewm:slug "poa-labillardierei" .
 
 <did:q42:taxon:rytidosperma-caespitosum> a dwc:Taxon,
@@ -3173,9 +3173,9 @@
     ewm:aabbMinX -0.267500 ;
     ewm:aabbMinY -0.462600 ;
     ewm:aabbMinZ -0.248700 ;
-    ewm:canonicalBytes 508608 ;
+    ewm:canonicalBytes 94976 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/rytidosperma-caespitosum/main/dist/rytidosperma-caespitosum.10d" ;
-    ewm:canonicalSha256 "a7b0e9a036bceba42c99908cf6283f59d92b0cf0892e5fa6cca8cf20cc333e61" ;
+    ewm:canonicalSha256 "2e53f52a2849efa23cc58c4ea76fef7cd72dd633c26f0dee232e446f67e10e8d" ;
     ewm:canonicalTriangles 15992 ;
     ewm:canonicalUrl "/intenteco/rytidosperma-caespitosum/dist/rytidosperma-caespitosum.10d" ;
     ewm:canonicalVertices 8286 ;
@@ -3185,16 +3185,16 @@
         <https://webizen.au/species/rytidosperma-caespitosum/lod/lod1>,
         <https://webizen.au/species/rytidosperma-caespitosum/lod/lod2>,
         <https://webizen.au/species/rytidosperma-caespitosum/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6219017 ;
-    ewm:hmcArchiveSha256 "1578e30f6aa4952b264dd2c8950e5eb3bde59eecd6f03f829f46e73bd233909f" ;
+    ewm:hmcArchiveBytes 94976 ;
+    ewm:hmcArchiveSha256 "14d3885ca90b454061572ce76ac669076334a303e19bac051de2fbae388c3329" ;
     ewm:hmcArchiveUrl "/intenteco/rytidosperma-caespitosum/dist/rytidosperma-caespitosum.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/rytidosperma-caespitosum/dist/rytidosperma-caespitosum-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "d686aa481063f19abdc749868542b520290b8cc14845ef47d1afb1fb254c0cfd" ;
+    ewm:sidecarFieldEmfSha256 "2e53f52a2849efa23cc58c4ea76fef7cd72dd633c26f0dee232e446f67e10e8d" ;
     ewm:sidecarSubstrateM64 "/intenteco/rytidosperma-caespitosum/dist/rytidosperma-caespitosum-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "b78db8cfd4e2aa2d3b91e59394d700642c36eba5153ceff30f90cc7f88fffd7b" ;
+    ewm:sidecarSubstrateM64Sha256 "2e53f52a2849efa23cc58c4ea76fef7cd72dd633c26f0dee232e446f67e10e8d" ;
     ewm:sidecarTaxonQ42 "/intenteco/rytidosperma-caespitosum/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "3e942de4b6a71c7983cc7e38482c0fea83fd3218f0c29d02c05368c01a4a42c4" ;
+    ewm:sidecarTaxonQ42Sha256 "2e53f52a2849efa23cc58c4ea76fef7cd72dd633c26f0dee232e446f67e10e8d" ;
     ewm:slug "rytidosperma-caespitosum" .
 
 <did:q42:taxon:taraxacum-officinale> a dwc:Taxon,
@@ -3210,9 +3210,9 @@
     ewm:aabbMinX -0.187800 ;
     ewm:aabbMinY -0.301800 ;
     ewm:aabbMinZ -0.152000 ;
-    ewm:canonicalBytes 512064 ;
+    ewm:canonicalBytes 101440 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/taraxacum-officinale/main/dist/taraxacum-officinale.10d" ;
-    ewm:canonicalSha256 "291d07e8b6f5ae110d5902a611a039108b9974c74cde048dee8a85e4085662ec" ;
+    ewm:canonicalSha256 "3c87e6f002938de0bcffe4deca96d97446b57cbb53ed5b8cb260d020d4234ec4" ;
     ewm:canonicalTriangles 13138 ;
     ewm:canonicalUrl "/intenteco/taraxacum-officinale/dist/taraxacum-officinale.10d" ;
     ewm:canonicalVertices 6783 ;
@@ -3222,16 +3222,16 @@
         <https://webizen.au/species/taraxacum-officinale/lod/lod1>,
         <https://webizen.au/species/taraxacum-officinale/lod/lod2>,
         <https://webizen.au/species/taraxacum-officinale/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6272240 ;
-    ewm:hmcArchiveSha256 "4080e5f38534c1989d4975027c6542f11592b2e0fc64902b80d49093b138edb2" ;
+    ewm:hmcArchiveBytes 101440 ;
+    ewm:hmcArchiveSha256 "e75299e821dc141e7c47591b735bccb04a324adea443eb2268e67f17c02ffab9" ;
     ewm:hmcArchiveUrl "/intenteco/taraxacum-officinale/dist/taraxacum-officinale.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/taraxacum-officinale/dist/taraxacum-officinale-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "99338695e80942ee30c7b195cba0f5f1494bccfbb14795d1eafa39573b31840f" ;
+    ewm:sidecarFieldEmfSha256 "3c87e6f002938de0bcffe4deca96d97446b57cbb53ed5b8cb260d020d4234ec4" ;
     ewm:sidecarSubstrateM64 "/intenteco/taraxacum-officinale/dist/taraxacum-officinale-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "8e4a412805db67106b313a8e3088fa971f059fa552c9d5a853f93c8806cce627" ;
+    ewm:sidecarSubstrateM64Sha256 "3c87e6f002938de0bcffe4deca96d97446b57cbb53ed5b8cb260d020d4234ec4" ;
     ewm:sidecarTaxonQ42 "/intenteco/taraxacum-officinale/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "6773fe4a29fe082f761a2da78e1d7d0c8ad7f0dfdfd4e8e3a21b13977ef649af" ;
+    ewm:sidecarTaxonQ42Sha256 "3c87e6f002938de0bcffe4deca96d97446b57cbb53ed5b8cb260d020d4234ec4" ;
     ewm:slug "taraxacum-officinale" .
 
 <did:q42:taxon:themeda-triandra> a dwc:Taxon,
@@ -3247,9 +3247,9 @@
     ewm:aabbMinX -0.606300 ;
     ewm:aabbMinY -0.572100 ;
     ewm:aabbMinZ -0.533900 ;
-    ewm:canonicalBytes 506816 ;
+    ewm:canonicalBytes 93952 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/themeda-triandra/main/dist/themeda-triandra.10d" ;
-    ewm:canonicalSha256 "0811918b227731c91bea36a0924dc3c6c49ba6df50a3cbe3975f4d37f5a4f8ed" ;
+    ewm:canonicalSha256 "dc339bdf6b74b2953977a0359acd47caec1b8667948be0f11552352f1c937327" ;
     ewm:canonicalTriangles 11932 ;
     ewm:canonicalUrl "/intenteco/themeda-triandra/dist/themeda-triandra.10d" ;
     ewm:canonicalVertices 6440 ;
@@ -3259,16 +3259,16 @@
         <https://webizen.au/species/themeda-triandra/lod/lod1>,
         <https://webizen.au/species/themeda-triandra/lod/lod2>,
         <https://webizen.au/species/themeda-triandra/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6428629 ;
-    ewm:hmcArchiveSha256 "ce794f9a23986e06d64f22d54ad7ceaf16b6b9ffd379018dbf9d7c386f2bd135" ;
+    ewm:hmcArchiveBytes 93952 ;
+    ewm:hmcArchiveSha256 "f1c65bc5d70c45dbcc57b6a8f670e84baa3b41cd57ceba9c91dffdf7073f0001" ;
     ewm:hmcArchiveUrl "/intenteco/themeda-triandra/dist/themeda-triandra.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/themeda-triandra/dist/themeda-triandra-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "9ba7b2d8ad6b5df132a824b70de8528a4e1a99489bd9f2884e8baa0c1916aeeb" ;
+    ewm:sidecarFieldEmfSha256 "dc339bdf6b74b2953977a0359acd47caec1b8667948be0f11552352f1c937327" ;
     ewm:sidecarSubstrateM64 "/intenteco/themeda-triandra/dist/themeda-triandra-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "740e0ce03eea79f45bcde58139c47ca3a17e60ea2883162b68d19d2a19ec50ca" ;
+    ewm:sidecarSubstrateM64Sha256 "dc339bdf6b74b2953977a0359acd47caec1b8667948be0f11552352f1c937327" ;
     ewm:sidecarTaxonQ42 "/intenteco/themeda-triandra/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "e6fe1b81d26e8a3d5c1427d3b88c2ee5d37b4f1e80ba36ea685d3aea3cee3e80" ;
+    ewm:sidecarTaxonQ42Sha256 "dc339bdf6b74b2953977a0359acd47caec1b8667948be0f11552352f1c937327" ;
     ewm:slug "themeda-triandra" .
 
 <did:q42:taxon:trifolium-repens> a dwc:Taxon,
@@ -3284,9 +3284,9 @@
     ewm:aabbMinX -0.260100 ;
     ewm:aabbMinY -0.053900 ;
     ewm:aabbMinZ -0.297340 ;
-    ewm:canonicalBytes 521600 ;
+    ewm:canonicalBytes 100288 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/trifolium-repens/main/dist/trifolium-repens.10d" ;
-    ewm:canonicalSha256 "a4b1bbec64616082cdb32634742d4cbf4d801628f0e7d29ea4a899e9a5daf155" ;
+    ewm:canonicalSha256 "4c5a4fe31bfcf505d65a615c357a618a2c714c0f99e8e5cbacedc1be46f5e489" ;
     ewm:canonicalTriangles 19326 ;
     ewm:canonicalUrl "/intenteco/trifolium-repens/dist/trifolium-repens.10d" ;
     ewm:canonicalVertices 10145 ;
@@ -3296,16 +3296,16 @@
         <https://webizen.au/species/trifolium-repens/lod/lod1>,
         <https://webizen.au/species/trifolium-repens/lod/lod2>,
         <https://webizen.au/species/trifolium-repens/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6481134 ;
-    ewm:hmcArchiveSha256 "f42e2fa747e3649daddb094db276d163cf56b1b24723270746f404b92c682872" ;
+    ewm:hmcArchiveBytes 100288 ;
+    ewm:hmcArchiveSha256 "a049981c43e45006ee7fe6dd934899be616c6e32c41bd0680e2fb07b090d2cda" ;
     ewm:hmcArchiveUrl "/intenteco/trifolium-repens/dist/trifolium-repens.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/trifolium-repens/dist/trifolium-repens-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "2e548ddb09c7550e8ae07d4454c8dab2a471b77b99e6a85e3c7d1739d92dfcc7" ;
+    ewm:sidecarFieldEmfSha256 "4c5a4fe31bfcf505d65a615c357a618a2c714c0f99e8e5cbacedc1be46f5e489" ;
     ewm:sidecarSubstrateM64 "/intenteco/trifolium-repens/dist/trifolium-repens-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "43204d742687ccc1288f63ef2b5a10453173defce39e795b20298f34a21868a5" ;
+    ewm:sidecarSubstrateM64Sha256 "4c5a4fe31bfcf505d65a615c357a618a2c714c0f99e8e5cbacedc1be46f5e489" ;
     ewm:sidecarTaxonQ42 "/intenteco/trifolium-repens/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "5b6c90d7d54ffc433994621236cf1861a00c7ed22c7346cafa06cc49c799ced1" ;
+    ewm:sidecarTaxonQ42Sha256 "4c5a4fe31bfcf505d65a615c357a618a2c714c0f99e8e5cbacedc1be46f5e489" ;
     ewm:slug "trifolium-repens" .
 
 <did:q42:taxon:wahlenbergia-capillaris> a dwc:Taxon,
@@ -3321,9 +3321,9 @@
     ewm:aabbMinX -0.118797 ;
     ewm:aabbMinY -0.202900 ;
     ewm:aabbMinZ -0.110415 ;
-    ewm:canonicalBytes 503744 ;
+    ewm:canonicalBytes 93184 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/wahlenbergia-capillaris/main/dist/wahlenbergia-capillaris.10d" ;
-    ewm:canonicalSha256 "9338a740065a7871b95b1bc39950b0b6d44eb433e8e105b2b942fc7be7c7bcc9" ;
+    ewm:canonicalSha256 "6160be07543bc9ae08e810fec3b8a495b73fa0a6c0af58214742142816cbc4b8" ;
     ewm:canonicalTriangles 8292 ;
     ewm:canonicalUrl "/intenteco/wahlenbergia-capillaris/dist/wahlenbergia-capillaris.10d" ;
     ewm:canonicalVertices 4360 ;
@@ -3333,15 +3333,15 @@
         <https://webizen.au/species/wahlenbergia-capillaris/lod/lod1>,
         <https://webizen.au/species/wahlenbergia-capillaris/lod/lod2>,
         <https://webizen.au/species/wahlenbergia-capillaris/lod/rhizosphere> ;
-    ewm:hmcArchiveBytes 6252552 ;
-    ewm:hmcArchiveSha256 "12255bb37cf26bb441daf7402eb9d0cccf855f3aae4641f559aa6db9c3bec01b" ;
+    ewm:hmcArchiveBytes 93184 ;
+    ewm:hmcArchiveSha256 "0ecd8c3e62e11d2b568effad127b4918d2763d2009598a18ecddefd93665bdfa" ;
     ewm:hmcArchiveUrl "/intenteco/wahlenbergia-capillaris/dist/wahlenbergia-capillaris.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/wahlenbergia-capillaris/dist/wahlenbergia-capillaris-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "f0091af065bd30302a31acb5578b393e3a4a56c79219f982de53c63c5687919d" ;
+    ewm:sidecarFieldEmfSha256 "6160be07543bc9ae08e810fec3b8a495b73fa0a6c0af58214742142816cbc4b8" ;
     ewm:sidecarSubstrateM64 "/intenteco/wahlenbergia-capillaris/dist/wahlenbergia-capillaris-substrate.m64" ;
-    ewm:sidecarSubstrateM64Sha256 "1a9900b054f1c16a1cf80749ce6a65ff527b1a8b8bcc91d88dfed1a24685c789" ;
+    ewm:sidecarSubstrateM64Sha256 "6160be07543bc9ae08e810fec3b8a495b73fa0a6c0af58214742142816cbc4b8" ;
     ewm:sidecarTaxonQ42 "/intenteco/wahlenbergia-capillaris/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "aa403a43df2451fdb93cf7450daec2f22f12eec3e04d61b2a468bc965ed7e1ba" ;
+    ewm:sidecarTaxonQ42Sha256 "6160be07543bc9ae08e810fec3b8a495b73fa0a6c0af58214742142816cbc4b8" ;
     ewm:slug "wahlenbergia-capillaris" .
 

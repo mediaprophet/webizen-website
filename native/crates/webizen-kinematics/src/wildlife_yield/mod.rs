@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //!
 //! Peaceful Non-Violent Ambient Wildlife Spline & Vehicle-Yield Controller (`OW-09`).
 //!
@@ -6,8 +6,6 @@
 //! Catmull-Rom splines. Guarantees every wildlife actor smoothly yields laterally away from
 //! any approaching vehicle's forward corridor and strictly preserves minimum separation
 //! `>= vehicle_safety_radius_m + personal_buffer_m` (`>= 4.5 m`) — zero impact or harm possible.
-
-#![allow(dead_code)]
 
 pub mod avoidance;
 pub mod fleet;

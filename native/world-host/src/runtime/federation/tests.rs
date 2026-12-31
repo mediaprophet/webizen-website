@@ -161,7 +161,7 @@ fn signed_mirror_directory_qdnf_routing_and_automatic_secondary_failover() {
         catalog_q42_sha256: catalog_sha,
         mirrors: vec![
             MirrorDirectoryEntry {
-                mirror_id: "r2-primary-edge".into(),
+                mirror_id: "au-se-federated-edge".into(),
                 base_url: "https://assets.webizen.au".into(),
                 namespaces: vec!["/intenteco/".into(), "/poiesis/".into()],
                 priority: 10,
@@ -205,9 +205,9 @@ fn signed_mirror_directory_qdnf_routing_and_automatic_secondary_failover() {
             &health,
         )
         .expect("resolve primary");
-    assert_eq!(urls0[0].mirror_id, "r2-primary-edge");
+    assert_eq!(urls0[0].mirror_id, "au-se-federated-edge");
 
-    health.mark_degraded("r2-primary-edge");
+    health.mark_degraded("au-se-federated-edge");
     let urls1 = signed
         .resolve_failover_urls(
             "qualia://intenteco/cotter-bend-river/dist/cotter-bend-river.hmc",
@@ -317,14 +317,119 @@ fn sanctuary_peer_enforces_default_deny_quarantine_paraconsistency_and_privacy_f
     assert_eq!(status["paraconsistent_conflicts"], 1);
     assert_eq!(status["rejected_privacy_leaks"], 1);
 
-    // Live telemetry, honest QBDL vs HMC1 verification, federated URL routing, and sealed digests.
+    // Live telemetry, honest QBDL vs HMC1 verification, federated URL routing, and signed admission.
     reset_federation_telemetry_for_test();
-    assert!(resolve_in_repo_manifest_digest("jayco-1980s-vintage-camper", "").is_some());
-    assert!(resolve_in_repo_manifest_digest("earth", "").is_some());
-    assert!(resolve_in_repo_manifest_digest("celestial-saturn", "").is_some());
-    assert!(resolve_in_repo_manifest_digest("homo-sapiens-lod0", "").is_some());
-    assert!(resolve_in_repo_manifest_digest("abs-erp-asgs2021-act-sa2", "").is_some());
+    assert!(active_signed_mirror_directory().is_none());
+    assert!(resolve_in_repo_manifest_digest("vintage-windup-camper-1980s", "").is_none());
     assert!(resolve_in_repo_manifest_digest("unsealed-unknown-asset", "/poiesis/x.10d").is_none());
+
+    // Real QECP 2-tier root-delegated admission tests for manifest-pins and mirror-directory.
+    use crate::qecp_signatures::{
+        encode_hex, QecpDelegationCert, QecpRootTrustAnchor, ED25519_PK_LEN,
+        QECP_SCOPE_MANIFEST_PINS, QECP_SCOPE_MIRROR_DIRECTORY,
+    };
+    use sha2::{Digest, Sha256};
+
+    let root_kp = QecpSigningKeypair::from_master_seed(
+        QecpSignatureAlg::Ed25519MlDsa87,
+        b"test-fed-root-anchor-seed-0001-do-not-reuse-in-production",
+    )
+    .expect("root kp");
+    let (r_ed, r_ml) = root_kp.public_key_bytes().split_at(ED25519_PK_LEN);
+    let r_ed_hex: &'static str = Box::leak(encode_hex(r_ed).into_boxed_str());
+    let r_ml_sha: &'static str = Box::leak(encode_hex(Sha256::digest(r_ml).as_slice()).into_boxed_str());
+    let root_anchor = QecpRootTrustAnchor {
+        issuer_did: "did:webizen:root:test-fed-v1",
+        ed25519_pubkey_hex: r_ed_hex,
+        mldsa87_pubkey_sha256: r_ml_sha,
+    };
+    let leaf_kp = QecpSigningKeypair::from_master_seed(
+        QecpSignatureAlg::Ed25519MlDsa87,
+        b"test-fed-leaf-signer-seed-0002-do-not-reuse-in-production",
+    )
+    .expect("leaf kp");
+    let cert = QecpDelegationCert::issue(
+        "cert-fed-01",
+        root_anchor.issuer_did,
+        "did:webizen:steward:test-fed-leaf",
+        QecpSignatureAlg::Ed25519MlDsa87,
+        &leaf_kp.public_key_hex(),
+        vec![
+            QECP_SCOPE_MANIFEST_PINS.to_string(),
+            QECP_SCOPE_MIRROR_DIRECTORY.to_string(),
+        ],
+        1_700_000_000,
+        1_900_000_000,
+        1,
+        &root_kp,
+    )
+    .expect("cert");
+    let pin_entry = ManifestPinEntry {
+        asset_id: "vintage-windup-camper-1980s".into(),
+        canonical_url: "/poiesis/vintage-windup-camper-1980s/dist/variants/vintage-windup-camper-1980s-36903009079c.10d".into(),
+        sha256: VerifiedSha256::from_hex("3c75c6ec5aae0a1adc61a843551492cbedff21c6855b8a6b4a3000900fb670a7").unwrap(),
+    };
+    let pins_vec = vec![pin_entry];
+    let pins_canon = crate::qecp_signatures::canonical_json_bytes(&serde_json::to_value(&pins_vec).unwrap()).unwrap();
+    let pins_payload = ManifestPinsPayload {
+        schema: MANIFEST_PINS_SCHEMA.into(),
+        pins_id: "test-pins".into(),
+        issued_at_unix: 1_798_360_000,
+        catalog_q42_sha256: VerifiedSha256::compute(&pins_canon),
+        pin_count: 1,
+        pins: pins_vec,
+    };
+    let pins_sig = leaf_kp
+        .sign_manifest_envelope(
+            "did:webizen:steward:test-fed-leaf",
+            QECP_CTX_MANIFEST_PINS,
+            &crate::qecp_signatures::canonical_json_bytes(&serde_json::to_value(&pins_payload).unwrap()).unwrap(),
+        )
+        .unwrap();
+    let pins_doc = serde_json::json!({
+        "payload": pins_payload,
+        "qecp_delegation_cert": cert,
+        "qecp_signature": pins_sig,
+    });
+    let pins_bytes = serde_json::to_vec(&pins_doc).unwrap();
+    assert_eq!(admit_signed_manifest_pins_bytes(&pins_bytes, &root_anchor, Some(1_798_360_000)).unwrap(), 1);
+    assert!(resolve_in_repo_manifest_digest("vintage-windup-camper-1980s", "").is_some());
+    assert!(admit_signed_manifest_pins_bytes(br#"{"payload":{}}"#, &root_anchor, Some(1_798_360_000)).is_err());
+
+    let mirrors_vec = vec![MirrorDirectoryEntry {
+            mirror_id: "au-se-federated-edge".into(),
+            base_url: "https://assets.webizen.au".into(),
+            namespaces: vec!["/intenteco/".into(), "/poiesis/".into()],
+            priority: 20,
+            bioregion_code: SE_AUSTRALIA_BIOREGION_CODE,
+            healpix_order: 4,
+            healpix_pixel: 101,
+            supports_http_206_range: true,
+            corp_cross_origin: true,
+            coep_compatible: true,
+        }];
+    let mirrors_canon = crate::qecp_signatures::canonical_json_bytes(&serde_json::to_value(&mirrors_vec).unwrap()).unwrap();
+    let dir_payload = MirrorDirectoryPayload {
+        schema: "webizen.federation-mirrors/v1".into(),
+        directory_id: "test-fed-dir".into(),
+        issued_at_unix: 1_798_360_000,
+        catalog_q42_sha256: VerifiedSha256::compute(&mirrors_canon),
+        mirrors: mirrors_vec,
+    };
+    let dir_sig = leaf_kp
+        .sign_manifest_envelope(
+            "did:webizen:steward:test-fed-leaf",
+            QECP_CTX_MIRROR_DIRECTORY,
+            &crate::qecp_signatures::canonical_json_bytes(&serde_json::to_value(&dir_payload).unwrap()).unwrap(),
+        )
+        .unwrap();
+    let dir_doc = serde_json::json!({
+        "payload": dir_payload,
+        "qecp_delegation_cert": cert,
+        "qecp_signature": dir_sig,
+    });
+    assert!(admit_signed_directory_bytes(&serde_json::to_vec(&dir_doc).unwrap(), &root_anchor, Some(1_798_360_000)).is_ok());
+    assert!(active_signed_mirror_directory().is_some());
 
     let fed_url = resolve_federated_asset_url("qualia://intenteco/cotter-bend-river/dist/cotter-bend-river.hmc");
     assert_eq!(fed_url, "/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc");
@@ -352,7 +457,7 @@ fn sanctuary_peer_enforces_default_deny_quarantine_paraconsistency_and_privacy_f
         &hmc_buf[..hmc_len],
         hmc_len as u64,
         hmc_len as u64,
-        "r2-assets-webizen-au",
+        "au-se-federated-edge",
         Some(&vk),
     )
     .unwrap();

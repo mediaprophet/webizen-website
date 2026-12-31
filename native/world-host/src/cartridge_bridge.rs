@@ -1,9 +1,6 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Process-local Cartridge Deck bridge shared by both `wasm32` (`runtime`) and native
 //! tests (`pack_host`), backed by `webizen_cartridge::CartridgeDeck`.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-
-#![allow(dead_code)]
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;

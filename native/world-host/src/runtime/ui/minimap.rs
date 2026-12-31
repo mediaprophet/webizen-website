@@ -107,7 +107,7 @@ pub(super) fn install_corner_minimap() -> Result<(), JsValue> {
     );
     svg_wrap.set_inner_html(&format!("{}{}", minimap_svg, concat!(
         // Layer 2: DRIVE · SAT-NAV (dark road-map, Cotter loop road curve, active route line)
-        r##"<g id="mm-layer-drive" class="mm-layer">"##,
+        r##"<g id="mm-layer-drive" class="mm-layer" style="display:none">"##,
         r##"<rect width="128" height="128" fill="#0b1118"/>"##,
         r##"<path d="M 0 32 H 128 M 0 64 H 128 M 0 96 H 128 M 32 0 V 128 M 64 0 V 128 M 96 0 V 128" stroke="rgba(120,164,204,0.08)" stroke-width="0.8"/>"##,
         r##"<path d="M 10 112 Q 36 96, 56 76 T 102 44" fill="none" stroke="rgba(48,144,186,0.34)" stroke-width="3" stroke-linecap="round"/>"##,
@@ -122,7 +122,7 @@ pub(super) fn install_corner_minimap() -> Result<(), JsValue> {
         r##"<text x="118" y="121" text-anchor="end" fill="rgba(164,218,244,0.78)" font-size="5.8" font-family="ui-monospace,monospace">WGS84</text>"##,
         r##"</g>"##,
         // Layer 3: FLY · VFR (aviation VFR chart, compass cardinal ticks N/E/S/W, 100m/500m range rings)
-        r##"<g id="mm-layer-fly" class="mm-layer">"##,
+        r##"<g id="mm-layer-fly" class="mm-layer" style="display:none">"##,
         r##"<rect width="128" height="128" fill="#071419"/>"##,
         r##"<line x1="64" y1="16" x2="64" y2="112" stroke="rgba(141,245,158,0.14)" stroke-width="0.8"/>"##,
         r##"<line x1="16" y1="64" x2="112" y2="64" stroke="rgba(141,245,158,0.14)" stroke-width="0.8"/>"##,
@@ -138,7 +138,7 @@ pub(super) fn install_corner_minimap() -> Result<(), JsValue> {
         r##"<text x="95" y="34" fill="rgba(164,248,180,0.72)" font-size="5.5" font-family="ui-monospace,monospace">500m</text>"##,
         r##"</g>"##,
         // Layer 4: ORBIT · SPACE (deep-space orbital reticle, Earth-Moon trajectory arc, celestial coordinates)
-        r##"<g id="mm-layer-orbit" class="mm-layer">"##,
+        r##"<g id="mm-layer-orbit" class="mm-layer" style="display:none">"##,
         r##"<rect width="128" height="128" fill="url(#mm-orbit-bg)"/>"##,
         r##"<circle cx="16" cy="22" r="0.9" fill="#d8e2ff" opacity="0.7"/><circle cx="34" cy="14" r="0.7" fill="#ffffff" opacity="0.55"/><circle cx="84" cy="18" r="0.8" fill="#c6d4ff" opacity="0.65"/><circle cx="112" cy="54" r="0.9" fill="#ffffff" opacity="0.6"/><circle cx="106" cy="96" r="0.8" fill="#b8c4ff" opacity="0.65"/><circle cx="22" cy="102" r="0.7" fill="#ffffff" opacity="0.5"/><circle cx="72" cy="110" r="0.9" fill="#d2dbff" opacity="0.55"/>"##,
         r##"<circle cx="64" cy="64" r="46" fill="none" stroke="rgba(164,174,255,0.22)" stroke-width="0.9"/>"##,

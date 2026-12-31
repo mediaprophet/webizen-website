@@ -24,7 +24,7 @@ mod tests_core;
 #[cfg(test)]
 mod tests_terrain;
 
-pub use self::core::LocomotionCore;
+pub use self::core::{set_cartridge_default_spawn, LocomotionCore};
 #[cfg(target_arch = "wasm32")]
 pub use input::{
     apply_look_input, apply_zoom_input, clear_all_inputs, clear_joystick_input,

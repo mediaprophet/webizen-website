@@ -9,8 +9,6 @@
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-#![allow(dead_code)]
-
 mod session;
 mod world_bridge;
 
@@ -28,8 +26,9 @@ pub use session::{
 #[allow(unused_imports)]
 pub use world_bridge::{
     apply_receipt_value, boarded_craft, booster_plume_scale, camera_parented_to_cabin,
-    ensure_boarded_chase, handle_key_core, is_boarded, near_visitor, note_core_pose,
-    reset_session, try_alight_core, try_board_core, walk_avatar_hidden, with_session,
+    current_warp_speed_label, current_warp_speed_mps, ensure_boarded_chase, handle_key_core,
+    is_boarded, near_visitor, note_core_pose, reset_session, set_warp_throttle, try_alight_core,
+    try_board_core, walk_avatar_hidden, with_session,
 };
 #[cfg(target_arch = "wasm32")]
 pub use world_bridge::{handle_world_key, note_world_pose, try_alight_world, try_board_world};

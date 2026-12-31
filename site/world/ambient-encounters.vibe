@@ -41,15 +41,15 @@ pure fn policy() -> Record {
 
         magpie_slug: "ambient-gymnorhina-family",
         magpie_url: "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d",
-        magpie_sha256: "77488c92f0f29a59f13e5cf0e023838af60dc6b39200f1e7a579157dde546906",
+        magpie_sha256: "bada9d658046bd792d185549191d33a97aab2ad51016addc226468b1644120d9",
 
         kangaroo_graze_slug: "ambient-macropus-graze",
         kangaroo_graze_url: "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
-        kangaroo_graze_sha256: "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc",
+        kangaroo_graze_sha256: "ef64ee699bb5d11bbd99568233bd0c618379a34b954521adb6a5fcc76fa4e17a",
 
         kangaroo_play_slug: "ambient-macropus-play",
         kangaroo_play_url: "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
-        kangaroo_play_sha256: "52c289fa3a3e51e155c603f30116586324f883c07d28bc9cc7813f6e4737e9dc"
+        kangaroo_play_sha256: "ef64ee699bb5d11bbd99568233bd0c618379a34b954521adb6a5fcc76fa4e17a"
     };
 }
 

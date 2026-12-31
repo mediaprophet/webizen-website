@@ -1,66 +1,93 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//! GPU CDLOD Quadtree Terrain, 8-Tile Cotter DEM Mosaic, Curved PMTiles/MVT Vector Overlays,
-//! and Planetary Horizon Sky Limb wiring via `webizen-render::geo_viewport` (`SOTA-07`).
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! GPU CDLOD Quadtree Terrain, dynamic Cotter DEM Mosaic, Curved PMTiles/MVT Vector Overlays,
+//! `WmsTileStreamer` 32-layer drape LRU cache, and Planetary Horizon Sky Limb (`SOTA-07`).
 
 use super::geo_vectors::decode_pmtiles_v3_to_curved_overlays;
+use qualia_geospatial::wms_streamer::{TileCoordinate, WmsTileStreamer};
 use serde::{Deserialize, Serialize};
 use std::cell::RefCell;
 use std::collections::BTreeMap;
+use std::fmt;
 use webizen_render::geo_viewport::{
     build_cdlod_unit_patch_mesh, evaluate_cdlod_vertex_world_rel_cpu,
     evaluate_limb_optical_depth_cpu, max_adjacent_dem_seam_delta_m,
     prepare_cdlod_nodes_floating_origin_f64, sample_dem_bilinear_cpu, select_cdlod_quadtree_nodes,
     AtmosphereLimbUniforms, AtmosphereParams, CdlodFrameUniforms, CdlodNodeInstanceGpu,
-    CdlodPatchVertex, VectorOverlayVertex, DEFAULT_CDLOD_PATCH_SUBDIVISIONS,
-    MIN_CDLOD_SKIRT_DROP_M, WGS84_MEAN_RADIUS_M,
+    CdlodPatchVertex, VectorOverlayVertex, ATMOSPHERE_LIMB_WGSL, CDLOD_TERRAIN_WGSL,
+    DEFAULT_CDLOD_PATCH_SUBDIVISIONS, MIN_CDLOD_SKIRT_DROP_M, VECTOR_OVERLAY_WGSL,
+    WGS84_MEAN_RADIUS_M,
 };
 
 /// Maximum permitted elevation discrepancy across adjacent `1 km x 1 km` DEM tile edges (metres).
 pub const MAX_DEM_EDGE_SEAM_DELTA_M: f32 = 0.05;
+/// URL of the dynamic Cotter DEM tile catalog.
+pub const COTTER_DEM_TILES_CATALOG_URL: &str = "/data/ewm/gis/cotter-dem-tiles.json";
 
-/// Descriptor for each of the 8 `1 km x 1 km` (`251 x 251`, `4 m` spacing) Cotter DEM tiles.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct CotterDemTileSpec {
-    pub tile_id: &'static str,
+/// Return upstream `webizen_render::geo_viewport` WGSL shader sources for host Etalon pipelines.
+pub const fn geo_viewport_wgsl_sources() -> (&'static str, &'static str, &'static str) {
+    (CDLOD_TERRAIN_WGSL, VECTOR_OVERLAY_WGSL, ATMOSPHERE_LIMB_WGSL)
+}
+
+/// Wrapper giving `qualia_geospatial::WmsTileStreamer` `Clone` + `Debug` for controller state.
+pub struct DrapeTileCache(pub WmsTileStreamer);
+
+impl Default for DrapeTileCache {
+    fn default() -> Self {
+        Self(WmsTileStreamer::default())
+    }
+}
+
+impl Clone for DrapeTileCache {
+    fn clone(&self) -> Self {
+        Self(WmsTileStreamer {
+            slots: self.0.slots,
+            current_frame: self.0.current_frame,
+        })
+    }
+}
+
+impl fmt::Debug for DrapeTileCache {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let valid = self.0.slots.iter().filter(|s| s.is_valid).count();
+        f.debug_struct("DrapeTileCache")
+            .field("valid_slots", &valid)
+            .field("current_frame", &self.0.current_frame)
+            .finish()
+    }
+}
+
+/// Descriptor for a `1 km x 1 km` (`251 x 251`, `4 m` spacing) DEM tile loaded from JSON catalog.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct DemTileSpec {
+    pub tile_id: String,
     pub grid_ij: [i32; 2],
     pub origin_enu_m: [f64; 2],
     pub spacing_m: f64,
     pub grid_side: usize,
-    pub local_url: &'static str,
-    pub external_url: &'static str,
+    pub local_url: String,
+    pub external_url: String,
 }
 
-const fn cotter_tile(
-    tile_id: &'static str,
-    gx: i32,
-    gz: i32,
-    ox: f64,
-    oz: f64,
-    local_url: &'static str,
-    external_url: &'static str,
-) -> CotterDemTileSpec {
-    CotterDemTileSpec {
-        tile_id,
-        grid_ij: [gx, gz],
-        origin_enu_m: [ox, oz],
-        spacing_m: 4.0,
-        grid_side: 251,
-        local_url,
-        external_url,
+/// JSON envelope for `/data/ewm/gis/cotter-dem-tiles.json`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct CotterDemTileCatalog {
+    #[serde(default)]
+    pub schema: String,
+    #[serde(default)]
+    pub region_id: String,
+    #[serde(default)]
+    pub tiles: Vec<DemTileSpec>,
+}
+
+/// Parse a typed [`DemTileSpec`] list from `/data/ewm/gis/cotter-dem-tiles.json` bytes.
+pub fn parse_dem_tile_catalog_json(raw: &[u8]) -> Result<Vec<DemTileSpec>, String> {
+    let catalog: CotterDemTileCatalog =
+        serde_json::from_slice(raw).map_err(|e| format!("Invalid DEM tile catalog JSON: {e}"))?;
+    if catalog.tiles.is_empty() {
+        return Err("DEM tile catalog contains zero tiles".into());
     }
+    Ok(catalog.tiles)
 }
-
-/// All 8 `1 km x 1 km` Cotter Valley `.f32` DEM tiles covering `[-2000..2000] x [-1000..1000] m`.
-pub const COTTER_8_DEM_TILES: [CotterDemTileSpec; 8] = [
-    cotter_tile("tile_m2_m1", -2, -1, -2000.0, -1000.0, "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m2_m1.f32", "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m2_m1.f32"),
-    cotter_tile("tile_m1_m1", -1, -1, -1000.0, -1000.0, "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m1_m1.f32", "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m1_m1.f32"),
-    cotter_tile("tile_0_m1",   0, -1,     0.0, -1000.0, "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_0_m1.f32",  "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_0_m1.f32"),
-    cotter_tile("tile_1_m1",   1, -1,  1000.0, -1000.0, "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_1_m1.f32",  "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_1_m1.f32"),
-    cotter_tile("tile_m2_0",  -2,  0, -2000.0,     0.0, "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m2_0.f32",  "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m2_0.f32"),
-    cotter_tile("tile_m1_0",  -1,  0, -1000.0,     0.0, "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_m1_0.f32",  "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_m1_0.f32"),
-    cotter_tile("tile_0_0",    0,  0,     0.0,     0.0, "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_0_0.f32",   "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_0_0.f32"),
-    cotter_tile("tile_1_0",    1,  0,  1000.0,     0.0, "/data/ewm/datasets/regional-packs/cotter/world-tiles/tile_1_0.f32",   "/intenteco/cotter-bend-terrain/dist/world-tiles/tile_1_0.f32"),
-];
 
 /// Validated resident `.f32` DEM tile held inside the CDLOD viewport controller.
 #[derive(Clone, Debug)]
@@ -74,27 +101,11 @@ pub struct DemTileRecord {
 }
 
 impl DemTileRecord {
-    pub fn from_f32_le_bytes(
-        tile_id: impl Into<String>,
-        grid_ij: [i32; 2],
-        origin_enu_m: [f64; 2],
-        spacing_m: f64,
-        grid_side: usize,
-        raw: &[u8],
-    ) -> Result<Self, String> {
-        let expected_samples = grid_side
-            .checked_mul(grid_side)
-            .ok_or_else(|| "DEM grid dimensions overflow".to_string())?;
-        if raw.len() != expected_samples * 4 {
-            return Err(format!("DEM tile byte length {} != expected {}", raw.len(), expected_samples * 4));
-        }
-        let heights_m: Vec<f32> = raw
-            .chunks_exact(4)
-            .map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]))
-            .collect();
-        if !heights_m.iter().all(|v| v.is_finite()) {
-            return Err("DEM tile contains non-finite elevation samples".into());
-        }
+    pub fn from_f32_le_bytes(tile_id: impl Into<String>, grid_ij: [i32; 2], origin_enu_m: [f64; 2], spacing_m: f64, grid_side: usize, raw: &[u8]) -> Result<Self, String> {
+        let expected = grid_side.checked_mul(grid_side).ok_or_else(|| "DEM grid dimensions overflow".to_string())?;
+        if raw.len() != expected * 4 { return Err(format!("DEM tile byte length {} != expected {}", raw.len(), expected * 4)); }
+        let heights_m: Vec<f32> = raw.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect();
+        if !heights_m.iter().all(|v| v.is_finite()) { return Err("DEM tile contains non-finite elevation samples".into()); }
         Ok(Self { tile_id: tile_id.into(), grid_ij, origin_enu_m, spacing_m, grid_side, heights_m })
     }
 }
@@ -106,22 +117,26 @@ pub struct CdlodFrameSummary {
     pub resident_dem_tiles: usize,
     pub cdlod_nodes_selected: usize,
     pub cdlod_mesh_triangles: usize,
+    pub cdlod_gpu_uploaded: bool,
     pub active_terrain_pipeline: String,
     pub max_seam_delta_m: f32,
     pub curved_vector_vertices: usize,
     pub curved_vector_indices: usize,
+    pub wms_drape_slots_active: usize,
     pub limb_zenith_transmittance: [f32; 3],
     pub limb_camera_altitude_m: f32,
     pub limb_sun_dir: [f32; 3],
 }
 
 /// Live `webizen-render::geo_viewport` CDLOD quadtree, curved PMTiles/MVT overlay,
-/// and planetary atmosphere limb controller (`SOTA-07`).
+/// `WmsTileStreamer` 32-layer LRU cache, and planetary atmosphere limb controller (`SOTA-07`).
 #[derive(Clone, Debug)]
 pub struct GeoViewportCdlodController {
     pub active_region_id: String,
     pub active_terrain_pipeline: &'static str,
+    pub cdlod_gpu_uploaded: bool,
     pub tiles: BTreeMap<[i32; 2], DemTileRecord>,
+    pub drape_cache: DrapeTileCache,
     pub unit_patch_verts: Vec<CdlodPatchVertex>,
     pub unit_patch_indices: Vec<u32>,
     pub last_instances: Vec<CdlodNodeInstanceGpu>,
@@ -147,7 +162,9 @@ impl GeoViewportCdlodController {
         Self {
             active_region_id: region_id.into(),
             active_terrain_pipeline: "portal_terrain_wgsl",
+            cdlod_gpu_uploaded: false,
             tiles: BTreeMap::new(),
+            drape_cache: DrapeTileCache::default(),
             unit_patch_verts,
             unit_patch_indices,
             last_instances: Vec::new(),
@@ -160,15 +177,23 @@ impl GeoViewportCdlodController {
         }
     }
 
+    /// Allocate or touch a 2D texture-array slice inside `qualia_geospatial::WmsTileStreamer`.
+    pub fn register_drape_tile_slot(&mut self, zoom: u8, x: u32, y: u32) -> u32 {
+        self.drape_cache.0.allocate_slot(&TileCoordinate { zoom, x, y })
+    }
+
+    /// Record whether host renderer actually uploaded CDLOD node instances to the GPU pipeline.
+    pub fn set_cdlod_gpu_uploaded(&mut self, uploaded: bool) {
+        self.cdlod_gpu_uploaded = uploaded;
+    }
+
     /// Mount a `.f32` DEM tile and fail-closed verify adjacent tile edge seams `< 0.05 m`.
     pub fn mount_dem_tile(&mut self, tile: DemTileRecord) -> Result<f32, String> {
         let [gx, gz] = tile.grid_ij;
         let mut worst = 0.0_f32;
         for (neighbor_ij, is_ew, new_is_second) in [
-            ([gx - 1, gz], true, true),
-            ([gx + 1, gz], true, false),
-            ([gx, gz - 1], false, true),
-            ([gx, gz + 1], false, false),
+            ([gx - 1, gz], true, true), ([gx + 1, gz], true, false),
+            ([gx, gz - 1], false, true), ([gx, gz + 1], false, false),
         ] {
             if let Some(nb) = self.tiles.get(&neighbor_ij) {
                 if nb.grid_side == tile.grid_side {
@@ -177,9 +202,7 @@ impl GeoViewportCdlodController {
                     } else {
                         (tile.heights_m.as_slice(), nb.heights_m.as_slice())
                     };
-                    if let Some(delta) =
-                        max_adjacent_dem_seam_delta_m(a, b, tile.grid_side, is_ew)
-                    {
+                    if let Some(delta) = max_adjacent_dem_seam_delta_m(a, b, tile.grid_side, is_ew) {
                         if delta >= MAX_DEM_EDGE_SEAM_DELTA_M {
                             return Err(format!(
                                 "DEM seam delta {delta:.4} m between '{}' and '{}' exceeds 0.05 m cap",
@@ -219,9 +242,7 @@ impl GeoViewportCdlodController {
         }
         let min_x = min_gx as f64 * (step as f64 * spacing);
         let min_z = min_gz as f64 * (step as f64 * spacing);
-        let max_x = min_x + (nx - 1) as f64 * spacing;
-        let max_z = min_z + (nz - 1) as f64 * spacing;
-        Some((composite, nx, nz, [min_x, min_z], [max_x, max_z], spacing))
+        Some((composite, nx, nz, [min_x, min_z], [min_x + (nx - 1) as f64 * spacing, min_z + (nz - 1) as f64 * spacing], spacing))
     }
 
     /// Stitch all mounted DEM tiles into a contiguous heightfield and register into `locomotion`.
@@ -254,19 +275,19 @@ impl GeoViewportCdlodController {
         Ok((nx, nz))
     }
 
-    /// Evaluate GPU CDLOD quadtree leaves (`select_cdlod_quadtree_nodes` + floating-origin
-    /// `prepare_cdlod_nodes_floating_origin_f64`) and planetary horizon limb uniforms for this frame.
+    /// Evaluate CDLOD quadtree leaves (`select_cdlod_quadtree_nodes` + floating-origin
+    /// `prepare_cdlod_nodes_floating_origin_f64`), advance `WmsTileStreamer` LRU clock, and
+    /// evaluate planetary horizon limb uniforms for this frame.
     pub fn update_frame(
         &mut self,
         cam_enu_f64: [f64; 3],
         camera_altitude_m: f64,
         sun_dir: [f32; 3],
     ) -> CdlodFrameSummary {
-        let (root_min, root_size) = if let Some(first) = self.tiles.values().next() {
-            let mut min_x = f64::INFINITY;
-            let mut min_z = f64::INFINITY;
-            let mut max_x = f64::NEG_INFINITY;
-            let mut max_z = f64::NEG_INFINITY;
+        self.drape_cache.0.advance_frame();
+        let (root_min, root_size) = if !self.tiles.is_empty() {
+            let (mut min_x, mut min_z) = (f64::INFINITY, f64::INFINITY);
+            let (mut max_x, mut max_z) = (f64::NEG_INFINITY, f64::NEG_INFINITY);
             for t in self.tiles.values() {
                 let span = (t.grid_side.saturating_sub(1) as f64) * t.spacing_m;
                 min_x = min_x.min(t.origin_enu_m[0]);
@@ -274,9 +295,7 @@ impl GeoViewportCdlodController {
                 max_x = max_x.max(t.origin_enu_m[0] + span);
                 max_z = max_z.max(t.origin_enu_m[1] + span);
             }
-            let _ = first;
-            let span = (max_x - min_x).max(max_z - min_z).max(100.0) as f32;
-            ([min_x as f32, min_z as f32], span)
+            ([min_x as f32, min_z as f32], (max_x - min_x).max(max_z - min_z).max(100.0) as f32)
         } else {
             ([-2_000.0_f32, -1_000.0_f32], 4_000.0_f32)
         };
@@ -286,83 +305,49 @@ impl GeoViewportCdlodController {
             camera_altitude_m.max(1.5) as f32,
         ];
         let specs = select_cdlod_quadtree_nodes(
-            [0.0, 0.0],
-            root_size,
-            5,
-            cam_local,
-            1080.0,
-            60.0_f32.to_radians(),
-            12.0,
-            512 * 1024,
+            [0.0, 0.0], root_size, 5, cam_local, 1080.0, 60.0_f32.to_radians(), 12.0, 512 * 1024,
         )
         .unwrap_or_default();
 
         self.last_instances = prepare_cdlod_nodes_floating_origin_f64(
-            &specs,
-            [root_min[0] as f64, root_min[1] as f64],
-            root_size as f64,
-            cam_enu_f64,
-            MIN_CDLOD_SKIRT_DROP_M,
-            4.0,
+            &specs, [root_min[0] as f64, root_min[1] as f64], root_size as f64,
+            cam_enu_f64, MIN_CDLOD_SKIRT_DROP_M, 4.0,
         );
-
         let mut frame_u = CdlodFrameUniforms::default();
-        frame_u.camera_rel_pos_and_planet_r = [
-            0.0,
-            camera_altitude_m.max(0.5) as f32,
-            0.0,
-            WGS84_MEAN_RADIUS_M as f32,
-        ];
+        frame_u.camera_rel_pos_and_planet_r = [0.0, camera_altitude_m.max(0.5) as f32, 0.0, WGS84_MEAN_RADIUS_M as f32];
         frame_u.sun_dir_and_intensity = [sun_dir[0], sun_dir[1], sun_dir[2], 1.35];
         self.last_frame_uniforms = frame_u;
 
         let atmo = AtmosphereParams {
-            planet_radius_m: WGS84_MEAN_RADIUS_M as f32,
-            atmosphere_top_m: 100_000.0,
-            rayleigh_scale_h_m: 8_000.0,
-            mie_scale_h_m: 1_200.0,
-            beta_rayleigh: [5.802e-6, 13.558e-6, 33.100e-6],
-            mie_g: 0.76,
-            beta_mie: [21.0e-6, 21.0e-6, 21.0e-6],
-            sun_intensity: 20.0,
-            sun_dir,
-            ozone_peak_h_m: 25_000.0,
+            planet_radius_m: WGS84_MEAN_RADIUS_M as f32, atmosphere_top_m: 100_000.0,
+            rayleigh_scale_h_m: 8_000.0, mie_scale_h_m: 1_200.0,
+            beta_rayleigh: [5.802e-6, 13.558e-6, 33.100e-6], mie_g: 0.76,
+            beta_mie: [21.0e-6, 21.0e-6, 21.0e-6], sun_intensity: 20.0,
+            sun_dir, ozone_peak_h_m: 25_000.0,
         };
         self.last_limb_uniforms = AtmosphereLimbUniforms::from_atmosphere_params(
-            &atmo,
-            camera_altitude_m.max(0.0),
-            [
-                [1.0, 0.0, 0.0, 0.0],
-                [0.0, 1.0, 0.0, 0.0],
-                [0.0, 0.0, 1.0, 0.0],
-                [0.0, 0.0, 0.0, 1.0],
-            ],
-            16,
-            6,
+            &atmo, camera_altitude_m.max(0.0),
+            [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]],
+            16, 6,
         );
         let (_tau, zenith_trans) =
             evaluate_limb_optical_depth_cpu(&self.last_limb_uniforms, [0.0, 1.0, 0.0], 120_000.0);
         self.last_zenith_transmittance = zenith_trans;
-        let patch_tris = self.unit_patch_indices.len() / 3;
         let nodes_selected = self.last_instances.len();
+        let wms_drape_slots_active = self.drape_cache.0.slots.iter().filter(|s| s.is_valid).count();
 
         CdlodFrameSummary {
-            active_region_id: self.active_region_id.clone(),
-            resident_dem_tiles: self.tiles.len(),
-            cdlod_nodes_selected: nodes_selected,
-            cdlod_mesh_triangles: nodes_selected.saturating_mul(patch_tris),
-            active_terrain_pipeline: self.active_terrain_pipeline.to_string(),
-            max_seam_delta_m: self.max_seam_delta_m,
-            curved_vector_vertices: self.curved_vector_vertices.len(),
-            curved_vector_indices: self.curved_vector_indices.len(),
+            active_region_id: self.active_region_id.clone(), resident_dem_tiles: self.tiles.len(),
+            cdlod_nodes_selected: nodes_selected, cdlod_mesh_triangles: nodes_selected.saturating_mul(self.unit_patch_indices.len() / 3),
+            cdlod_gpu_uploaded: self.cdlod_gpu_uploaded, active_terrain_pipeline: self.active_terrain_pipeline.to_string(),
+            max_seam_delta_m: self.max_seam_delta_m, curved_vector_vertices: self.curved_vector_vertices.len(),
+            curved_vector_indices: self.curved_vector_indices.len(), wms_drape_slots_active,
             limb_zenith_transmittance: zenith_trans,
-            limb_camera_altitude_m: self.last_limb_uniforms.cam_from_center_and_alt_m[3],
-            limb_sun_dir: sun_dir,
+            limb_camera_altitude_m: self.last_limb_uniforms.cam_from_center_and_alt_m[3], limb_sun_dir: sun_dir,
         }
     }
 
-    /// Return the live `webizen_render::geo_viewport` CDLOD quadtree node instances selected
-    /// for the latest camera pose.
+    /// Return the live `webizen_render::geo_viewport` CDLOD quadtree node instances.
     pub(crate) fn last_selected_cdlod_nodes(&self) -> &[CdlodNodeInstanceGpu] {
         &self.last_instances
     }
@@ -377,8 +362,7 @@ impl GeoViewportCdlodController {
         self.active_terrain_pipeline = pipeline;
     }
 
-    /// Resample mounted DEM tiles driven by the live `select_cdlod_quadtree_nodes` selection,
-    /// returning `(heights, side, side, min_xz, max_xz, selected_node_count)` for `regional_mesh.rs`.
+    /// Resample mounted DEM tiles driven by the live `select_cdlod_quadtree_nodes` selection.
     pub(crate) fn build_cdlod_quadtree_heightfield_grid(
         &self,
         out_side: usize,
@@ -396,23 +380,12 @@ impl GeoViewportCdlodController {
         Some((resampled, dst, dst, min_xz, max_xz, self.last_instances.len()))
     }
 
-    /// Decode a PMTiles v3 archive MVT tile via `locus-geospatial-codecs` and project roads,
-    /// waterways, and 2.5D buildings onto the curved WGS84 surface via `webizen-render::geo_viewport`.
+    /// Decode a PMTiles v3 archive MVT tile via `locus-geospatial-codecs` and project features
+    /// onto the curved WGS84 surface via `webizen-render::geo_viewport`.
     #[allow(clippy::too_many_arguments)]
-    pub fn mount_pmtiles_v3_tile(
-        &mut self,
-        pmtiles_bytes: &[u8],
-        z: u8,
-        tx: u32,
-        ty: u32,
-        datum_lat: f64,
-        datum_lon: f64,
-        datum_alt_m: f64,
-        floating_origin_enu: [f64; 3],
-    ) -> Result<usize, String> {
-        let (verts, idxs, feature_count) = decode_pmtiles_v3_to_curved_overlays(
-            pmtiles_bytes, z, tx, ty, datum_lat, datum_lon, datum_alt_m, floating_origin_enu,
-        )?;
+    pub fn mount_pmtiles_v3_tile(&mut self, pmtiles_bytes: &[u8], z: u8, tx: u32, ty: u32, datum_lat: f64, datum_lon: f64, datum_alt_m: f64, floating_origin_enu: [f64; 3]) -> Result<usize, String> {
+        let _ = self.register_drape_tile_slot(z, tx, ty);
+        let (verts, idxs, feature_count) = decode_pmtiles_v3_to_curved_overlays(pmtiles_bytes, z, tx, ty, datum_lat, datum_lon, datum_alt_m, floating_origin_enu)?;
         self.curved_vector_vertices = verts;
         self.curved_vector_indices = idxs;
         Ok(feature_count)

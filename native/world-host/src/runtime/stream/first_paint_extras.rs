@@ -100,7 +100,10 @@ pub(super) async fn hydrate_camp_vehicle_extras(
         .iter()
         .filter(|e| {
             (e.scene_id.starts_with("car-passat-b7--")
-                || e.scene_id.starts_with("field-studio-operator-"))
+                || e.scene_id.starts_with("field-studio-operator-")
+                || e.scene_id.starts_with("observatory--")
+                || e.scene_id.starts_with("tidal-vessel--")
+                || e.scene_id.starts_with("canopy--"))
                 && !selection.ids.iter().any(|id| id == &e.scene_id)
         })
         .cloned()
@@ -194,6 +197,8 @@ pub(super) async fn hydrate_camp_vehicle_extras(
     if appended_any {
         super::slot_sync::with_slot_tracker_mut(|tracker| {
             tracker.remove_slot(portal, "prototype-eucalyptus-lush-mid");
+            tracker.remove_slot(portal, "prototype-eucalyptus-lush-near");
+            tracker.remove_slot(portal, "canberra-reference-terrain");
         });
         let pipe_js = portal.shader_pipeline_receipt();
         let material_pipeline = js_sys::JSON::stringify(&pipe_js)

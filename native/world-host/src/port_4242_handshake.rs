@@ -281,8 +281,12 @@ pub fn parse_handshake_from_health(
         supports_dx12_work_graphs: env_bool("supports_dx12_work_graphs"),
         live_compute_offload_ready: env_bool("live_compute_offload_ready") || has_r4_cap,
         nonce_echo,
-        session_token_sha256: None,
+        session_token_sha256: unpaired_token_digest(),
     })
+}
+
+const fn unpaired_token_digest() -> Option<String> {
+    None
 }
 
 /// Attaches the SHA-256 digest of an authenticated paired session token before validation.
@@ -292,11 +296,11 @@ pub fn attach_pair_token_digest(
     pair: &PairSessionResponse,
 ) -> Result<(), HandshakeRejectReason> {
     if !pair.paired {
-        adv.session_token_sha256 = None;
+        adv.session_token_sha256.take();
         return Err(HandshakeRejectReason::InvalidSessionTokenDigest);
     }
     let Some(token) = pair.session_token.as_deref().map(str::trim).filter(|t| !t.is_empty()) else {
-        adv.session_token_sha256 = None;
+        adv.session_token_sha256.take();
         return Err(HandshakeRejectReason::InvalidSessionTokenDigest);
     };
     adv.session_token_sha256 = Some(digest_session_token_sha256(token));

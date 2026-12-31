@@ -1,5 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! EWM streaming boot (PR6a/6b). Woodland scene graph is Q42 (CBOR-LD).
 //! Flag off fails closed to the reading view; it does not fetch scene.json.
 //! Camera-move SelectionIntent recompile is [`selection`].
@@ -16,20 +15,18 @@ mod catchment_snapshot;
 mod catchment_upload;
 mod first_paint;
 mod first_paint_extras;
-#[allow(dead_code)]
 mod flag;
+pub(in crate::runtime) mod hmc_chunk_streamer;
 pub(in crate::runtime) mod hooks;
 mod rdf;
-#[allow(dead_code)]
 pub mod selection;
 pub(in crate::runtime) mod slot_sync;
+mod slot_sync_celestial;
 pub(in crate::runtime) mod slot_sync_materials;
 pub(in crate::runtime) mod species_lod;
 #[cfg(test)]
 mod tests;
-#[allow(dead_code)]
 pub(super) mod tiles;
-#[allow(dead_code)]
 pub mod unload;
 mod worker_bridge;
 
@@ -54,6 +51,10 @@ pub use cache::{
 pub(crate) use cache::configured_asset_cdn_origin;
 pub(in crate::runtime) use catchment_loop::spawn_catchment_streaming_loop;
 pub use first_paint::load_first_paint;
+pub(in crate::runtime) use hmc_chunk_streamer::{
+    count_m64_cells_in_container, with_hmc_streamer, with_hmc_streamer_mut, HmcChunkStreamer,
+    HmcStreamerTelemetry, LegacyReplacementPolicy,
+};
 pub(in crate::runtime) use hooks::request_coalesced_force_tick;
 pub(in crate::runtime) use species_lod::upload_has_catchment_terrain;
 
@@ -101,21 +102,6 @@ pub(super) async fn sleep_ms(ms: i32) {
     let promise = js_sys::Promise::new(&mut |resolve, _reject| {
         if let Some(win) = web_sys::window() {
             let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(&resolve, ms);
-        } else {
-            let _ = resolve.call0(&JsValue::NULL);
-        }
-    });
-    let _ = JsFuture::from(promise).await;
-}
-
-/// Yield back to the browser event loop until the next `requestAnimationFrame` boundary
-/// (bounded by a 32 ms timer fallback so backgrounded tabs never stall) (`WP-02`).
-#[allow(dead_code)]
-pub(super) async fn next_animation_frame() {
-    let promise = js_sys::Promise::new(&mut |resolve, _reject| {
-        if let Some(win) = web_sys::window() {
-            let _ = win.request_animation_frame(&resolve);
-            let _ = win.set_timeout_with_callback_and_timeout_and_arguments_0(&resolve, 32);
         } else {
             let _ = resolve.call0(&JsValue::NULL);
         }

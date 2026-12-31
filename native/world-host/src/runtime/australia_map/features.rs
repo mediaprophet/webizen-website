@@ -1,15 +1,93 @@
-//! Plenum spatial index loading, feature filtering, and category marker styling.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Plenum spatial index loading, dynamic vector overlay loading, bookmark registration into
+//! `open_earth_viewport`, feature filtering, and category marker styling.
 
 use super::canvas_painter::schedule_redraw;
 use super::inspector_dom::{refresh_selected_card_dom, refresh_zone_list_dom};
 use super::types::{
-    MapFeature, MarkerAction, RawPlenumIndex, AUS_MAP, COTTER_ANCHOR_LAT, COTTER_ANCHOR_LON,
+    MapFeature, MarkerAction, RawPlenumIndex, VectorFallbackData, AUS_MAP, COTTER_ANCHOR_LAT,
+    COTTER_ANCHOR_LON, VECTOR_FALLBACK_URL,
+};
+use crate::runtime::world_grid::open_earth_viewport::{
+    open_earth_register_bookmarks, OpenEarthBookmark,
 };
 use wasm_bindgen_futures::spawn_local;
 
+fn feature_to_bookmark(f: &MapFeature) -> OpenEarthBookmark {
+    OpenEarthBookmark {
+        id: f.id.clone(),
+        title: f.title.clone(),
+        region: f.region.clone(),
+        category: f.category.clone(),
+        lat_deg: f.lat,
+        lon_deg: f.lon,
+        alt_m: f.alt_m,
+        default_zoom: if f.priority >= 96 { 15.0 } else { 13.5 },
+        default_tilt_deg: 0.0,
+        source_url: f.repo_url.clone(),
+    }
+}
+
+fn ensure_vector_fallback_loaded() {
+    let should_fetch = AUS_MAP.with(|m| {
+        let mut st = m.borrow_mut();
+        if st.vector_loaded || st.vector_loading {
+            false
+        } else {
+            st.vector_loading = true;
+            true
+        }
+    });
+    if !should_fetch {
+        return;
+    }
+    spawn_local(async move {
+        let url = super::super::resolve_fetch_url(VECTOR_FALLBACK_URL);
+        if let Ok(raw) = super::super::bytes(&url, 1024 * 1024).await {
+            match serde_json::from_slice::<VectorFallbackData>(&raw) {
+                Ok(mut parsed) => {
+                    AUS_MAP.with(|m| {
+                        let mut st = m.borrow_mut();
+                        st.vector_loaded = true;
+                        st.vector_loading = false;
+                        if st.biomes.is_empty() && !parsed.default_biomes.is_empty() {
+                            st.biomes = std::mem::take(&mut parsed.default_biomes);
+                        }
+                        for core in std::mem::take(&mut parsed.core_features) {
+                            let f = core.into_map_feature();
+                            if !st.features.iter().any(|existing| existing.id == f.id) {
+                                st.features.push(f);
+                            }
+                        }
+                        if st.selected_id.is_none() && st.features.iter().any(|f| f.id == "field-studio") {
+                            st.selected_id = Some("field-studio".to_string());
+                        }
+                        st.vector_data = parsed;
+                    });
+                    let bookmarks: Vec<OpenEarthBookmark> = AUS_MAP.with(|m| {
+                        m.borrow().features.iter().map(feature_to_bookmark).collect()
+                    });
+                    open_earth_register_bookmarks(bookmarks);
+                    refresh_zone_list_dom();
+                    refresh_selected_card_dom();
+                    schedule_redraw();
+                    return;
+                }
+                Err(e) => {
+                    web_sys::console::warn_1(&super::super::err(format!(
+                        "Open Earth vector fallback decode failed ({VECTOR_FALLBACK_URL}): {e}"
+                    )));
+                }
+            }
+        }
+        AUS_MAP.with(|m| {
+            m.borrow_mut().vector_loading = false;
+        });
+    });
+}
+
 pub(super) fn ensure_plenum_index_loaded() {
+    ensure_vector_fallback_loaded();
     let should_fetch = AUS_MAP.with(|m| {
         let mut st = m.borrow_mut();
         if st.index_loaded || st.index_loading {
@@ -36,6 +114,9 @@ pub(super) fn ensure_plenum_index_loaded() {
                         st.biomes = parsed.biomes;
                     }
                     for z in parsed.zones {
+                        if z.zone_id.starts_with("aaa-") {
+                            continue;
+                        }
                         if !z.wgs84_anchor.lat_deg.is_finite()
                             || !z.wgs84_anchor.lon_deg.is_finite()
                             || (z.wgs84_anchor.lat_deg == 0.0 && z.wgs84_anchor.lon_deg == 0.0)
@@ -130,6 +211,10 @@ pub(super) fn ensure_plenum_index_loaded() {
                         });
                     }
                 });
+                let bookmarks: Vec<OpenEarthBookmark> = AUS_MAP.with(|m| {
+                    m.borrow().features.iter().map(feature_to_bookmark).collect()
+                });
+                open_earth_register_bookmarks(bookmarks);
                 refresh_zone_list_dom();
                 refresh_selected_card_dom();
                 schedule_redraw();

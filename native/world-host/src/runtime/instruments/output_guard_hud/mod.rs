@@ -1,15 +1,14 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Output Guard HUD: `OUT-01..06` Output Adaptation Inspector, `OUT-05` ITU-R BT.1702
-//! Harding `< 3.0 Hz` Safe-Strobe Stress Test, and `OUT-06` Morton Z-Order 2D Atlas Explorer.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+//! Harding `< 3.0 Hz` live telemetry reader, and `OUT-06` Morton Z-Order 2D Atlas Explorer.
 
 mod harding_sim;
 mod inspector;
 mod morton_view;
 
 use super::*;
-use harding_sim::run_harding_stress_test;
-use inspector::{read_active_host_snapshot, render_output_inspector, MODE_SPECS, STIMULI};
+use harding_sim::publish_harding_telemetry;
+use inspector::{read_active_host_snapshot, render_output_inspector, MODE_SPECS};
 use morton_view::render_morton_explorer;
 
 pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
@@ -21,7 +20,7 @@ pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
         &root,
         "p",
         "",
-        "Compare each Etalon output adaptation mode against your active Anvil host profile, run the real OUT-05 ITU-R BT.1702 Harding < 3.0 Hz flash guard across 24 frames, and inspect OUT-06 Morton Z-order atlas packing.",
+        "Compare each Etalon output adaptation mode against your active Anvil host profile, inspect real OUT-05 ITU-R BT.1702 Harding < 3.0 Hz readback telemetry from anvil_output_guard, and explore OUT-06 Morton Z-order atlas packing.",
     )?;
 
     add(&root, "label", "", "Output adaptation mode")?.set_attribute("for", "native-output-mode")?;
@@ -51,23 +50,23 @@ pub(super) fn controls(state: &Lab) -> Result<(), JsValue> {
         &root,
         "h3",
         "",
-        "OUT-05 Harding < 3.0 Hz Safe-Strobe Stress Test",
+        "OUT-05 Harding < 3.0 Hz Live Readback Telemetry",
     )?;
-    add(&root, "label", "", "Flash stimulus (24 frames @ 24 fps)")?
-        .set_attribute("for", "native-output-harding-stimulus")?;
-    let stim_sel = add(&root, "select", "native-output-harding-stimulus", "")?;
-    for &(_, id, label) in &STIMULI {
-        option(&stim_sel, id, label)?;
-    }
+    add(
+        &root,
+        "p",
+        "",
+        "Reads real 16x16 GPU framebuffer readback metrics from world.receipt[\"anvil_output_guard\"][\"out05_harding\"]. Reports AwaitingGpuReadback when no live readback frame is present.",
+    )?;
     let run_btn = button(
         &root,
         "native-output-harding-run",
-        "Run Real Harding Guard Simulation",
+        "Inspect Live Harding Telemetry Receipt",
     )?;
     add(&root, "div", "native-output-harding-summary", "")?;
     let st = state.clone();
     event(run_btn.unchecked_ref(), "click", move |_| {
-        if let Err(e) = run_harding_stress_test(&st) {
+        if let Err(e) = publish_harding_telemetry(&st) {
             error(e);
         }
     })?;

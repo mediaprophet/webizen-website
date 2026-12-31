@@ -404,4 +404,4 @@
     ocs:shexHydrationTransition "WireframeStub->LoadedHmcPayload" ;
     ocs:realmVibeUrl "/realms/heliosphere-tour.vibe" ;
     ocs:realmQ42Url "/data/ewm/realms/heliosphere-tour.q42" ;
-    ocs:zoneBundleUrl "/poiesis/starman-roadster-exhibit/dist/starman-roadster-exhibit.hmc" .
+    ocs:zoneBundleUrl "/poiesis/orbital-roadster-exhibit/dist/orbital-roadster-exhibit.hmc" .

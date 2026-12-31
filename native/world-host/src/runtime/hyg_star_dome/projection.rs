@@ -1,6 +1,6 @@
-//! Screen projection of HYG stars, Southern Cross/Pointers segments, and WASM SVG overlay.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Projection helpers and retired accessibility-only `<svg id="hyg-star-dome-svg">` fallback.
+//! Primary rendering is handled by the GPU-instanced 3D HEALPix `stellar_octree`.
 
 use super::catalog::{
     HygStar, HygStarDome, ProjectedConstellationSegment, ProjectedStar, CONSTELLATION_SEGMENTS,
@@ -86,11 +86,32 @@ impl HygStarDome {
         segments
     }
 
-    /// Render a lightweight pointer-events-none `<svg id="hyg-star-dome-svg">` behind the HUD
-    /// (`z-index: 1; position: fixed; inset: 0; pointer-events: none;`).
+    /// Build an accessible screen-reader summary of visible navigational stars (used when
+    /// GPU rendering is unavailable and the accessibility fallback activates).
+    pub fn aria_fallback_summary(&self, yaw: f32, pitch: f32, aspect: f32) -> String {
+        let visible = self.project_visible_stars(yaw, pitch, aspect, HYG_DEFAULT_FOV_Y_RAD);
+        let names: Vec<&str> = visible
+            .iter()
+            .filter(|s| s.show_label)
+            .take(8)
+            .map(|s| s.iau_name.as_str())
+            .collect();
+        if names.is_empty() {
+            format!("Starfield accessibility view ({} stars in catalog)", self.stars.len())
+        } else {
+            format!(
+                "Starfield accessibility view: {} visible ({} catalog stars)",
+                names.join(", "),
+                self.stars.len()
+            )
+        }
+    }
+
+    /// Retired primary `<svg id="hyg-star-dome-svg">` path.
     ///
-    /// Updates the DOM only when `(active, yaw, pitch, show_labels)` changes (`yaw`/`pitch`
-    /// threshold `> 0.002 rad`), opacity shifts materially (`> 0.01`), or the viewport resizes.
+    /// When the GPU-instanced 3D `stellar_octree` renderer is available (default), this
+    /// keeps `#hyg-star-dome-svg` empty and hidden (`display:none; data-renderer="retired-gpu-octree-primary"`).
+    /// Only when GPU rendering is unavailable does it emit an optional accessibility ARIA fallback.
     #[cfg(target_arch = "wasm32")]
     pub fn render_overlay_dom(
         &mut self,
@@ -105,7 +126,9 @@ impl HygStarDome {
         } else {
             0.0
         };
-        let effective_active = active && clamped_opacity > 0.01;
+        let gpu_primary = self.gpu_star_renderer_active
+            && crate::runtime::stellar_octree::is_gpu_renderer_available();
+        let effective_active = active && clamped_opacity > 0.01 && !gpu_primary;
 
         let Some(win) = web_sys::window() else {
             return;
@@ -125,6 +148,28 @@ impl HygStarDome {
             .and_then(|v| v.as_f64())
             .filter(|h| h.is_finite() && *h > 0.0)
             .unwrap_or(720.0) as f32;
+
+        if gpu_primary {
+            if let Some(existing) = doc.get_element_by_id(HYG_STAR_DOME_SVG_ID) {
+                existing.set_text_content(None);
+                let _ = existing.set_attribute(
+                    "style",
+                    "position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:none;",
+                );
+                let _ = existing.set_attribute("data-renderer", "retired-gpu-octree-primary");
+                let _ = existing.set_attribute("aria-hidden", "true");
+            }
+            self.last_render = Some(DomeRenderCache {
+                active: false,
+                yaw,
+                pitch,
+                show_labels,
+                opacity: clamped_opacity,
+                width,
+                height,
+            });
+            return;
+        }
 
         let unchanged = self.last_render.as_ref().is_some_and(|prev| {
             prev.active == effective_active
@@ -188,6 +233,11 @@ impl HygStarDome {
 
         let _ = svg.set_attribute("viewBox", &format!("0 0 {width:.0} {height:.0}"));
         let _ = svg.set_attribute("preserveAspectRatio", "none");
+        let _ = svg.set_attribute("role", "img");
+        let _ = svg.set_attribute("data-renderer", "accessibility-aria-fallback");
+        let _ = svg.set_attribute("aria-hidden", "false");
+        let aspect = (width / height.max(1.0)).max(0.05);
+        let _ = svg.set_attribute("aria-label", &self.aria_fallback_summary(yaw, pitch, aspect));
         let _ = svg.set_attribute(
             "style",
             &format!(
@@ -196,7 +246,6 @@ impl HygStarDome {
         );
         svg.set_text_content(None);
 
-        let aspect = (width / height.max(1.0)).max(0.05);
         let w64 = width as f64;
         let h64 = height as f64;
 

@@ -152,69 +152,38 @@ pub(super) fn set_camera(w: &mut World) -> Result<(), JsValue> {
     let cam_alt_m = locomotion::with_core_mut(|core| core.altitude_m())
         .max((sub_target[1] as f64 + sub_zoom as f64).max(0.0));
     let (near_m, far_m) = camera_director::recommended_near_far_m(cam_mode, cam_alt_m, sub_zoom);
-    let rev_z = w.portal.is_reverse_z_infinite();
-    w.portal.set_camera_fov(fov_y_deg);
-    w.portal.set_camera_near_plane(near_m);
-    w.portal.set_camera_far_plane(far_m);
-
     let (target_eye, target_quat) =
         camera_director::orbit_camera_to_pose_6dof(sub_target, sub_yaw, sub_pitch, sub_zoom);
-    camera_director::with_director_mut(|d| {
-        d.record_frame_telemetry(
-            cam_mode,
-            target_eye,
-            target_quat,
-            sub_yaw,
-            sub_pitch,
-            sub_zoom,
+    let eye_pivot_offset = if cam_mode == camera_director::CameraMode::FirstPersonWalk {
+        0.0
+    } else {
+        sub_zoom
+    };
+    camera_director::commit_frame_pose_global(
+        &mut w.portal,
+        w.last_frame.max(now_ms),
+        camera_director::CameraPoseCommit {
+            mode: cam_mode,
+            eye: target_eye,
+            quat: target_quat,
+            orbit_target: Some(sub_target),
+            force_6dof: false,
+            yaw: sub_yaw,
+            pitch: sub_pitch,
+            zoom: sub_zoom,
             fov_y_deg,
-            vw,
-            vh,
+            viewport_w: vw,
+            viewport_h: vh,
             near_m,
             far_m,
             occluded,
             hit_rays,
             pitch_whip_rad,
-            0.0,
-            if cam_mode == camera_director::CameraMode::FirstPersonWalk { 0.0 } else { sub_zoom },
-            rev_z,
-        );
-    });
-
-    if camera_director::is_transition_active() {
-        camera_director::apply_pose_with_transition(
-            &mut w.portal,
-            w.last_frame.max(now_ms),
-            target_eye,
-            target_quat,
-            fov_y_deg,
-            near_m,
-            w.reduced,
-        );
-        if !camera_director::is_transition_active() {
-            let res = w.portal.set_camera_target(
-                sub_yaw,
-                sub_pitch,
-                sub_zoom,
-                sub_target[0],
-                sub_target[1],
-                sub_target[2],
-            );
-            camera_director::publish_camera_telemetry();
-            return res;
-        }
-        return Ok(());
-    }
-    let res = w.portal.set_camera_target(
-        sub_yaw,
-        sub_pitch,
-        sub_zoom,
-        sub_target[0],
-        sub_target[1],
-        sub_target[2],
-    );
-    camera_director::publish_camera_telemetry();
-    res
+            cockpit_lag_m: 0.0,
+            eye_pivot_offset_m: eye_pivot_offset,
+        },
+        w.reduced,
+    )
 }
 
 pub(super) fn eval(w: &mut World, name: &str, args: &[Value]) -> Result<Value, JsValue> {
@@ -362,10 +331,10 @@ pub(super) fn camera_input(w: &mut World, kind: &str, dx: f32, dy: f32) -> Resul
     if !dx.is_finite() || !dy.is_finite() {
         return Ok(());
     }
-    if kind == "pan" {
+    if matches!(kind, "orbit" | "pan" | "zoom") {
         play::note_manual_camera_pan(true);
     }
-    let mut next = w.camera.clone();
+    let mut next = w.goal.clone();
     match kind {
         "orbit" => {
             next.yaw = wrap_angle_pi_f32(next.yaw - dx * 0.0052);
@@ -403,7 +372,11 @@ pub(super) fn camera_input(w: &mut World, kind: &str, dx: f32, dy: f32) -> Resul
         return Err(err("Invalid camera input state"));
     }
     clamp_camera_to_ground_in_local_enu(&mut next);
-    w.camera = next;
-    w.goal = w.camera.clone();
-    set_camera(w)
+    w.goal = next;
+    if w.reduced {
+        w.camera = w.goal.clone();
+        set_camera(w)
+    } else {
+        Ok(())
+    }
 }

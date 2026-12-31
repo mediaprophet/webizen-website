@@ -1,11 +1,12 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Native spatial world boot orchestrator (`boot::boot`), decomposed into cartridge boot,
 //! VibeScript resolution, Q42 admission, and `QualiaPortal` initialization.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 mod cartridge_boot;
+mod grounds_hydrate;
 mod portal_init;
 mod q42_admit;
+mod realism_rig_status;
 mod static_scene_load;
 mod vibe_resolve;
 
@@ -15,8 +16,6 @@ use std::sync::atomic::AtomicBool;
 
 pub(crate) use vibe_resolve::scene_asset_object;
 pub(super) use vibe_resolve::place_scene_volume_if_differs;
-#[allow(unused_imports)]
-pub(super) use vibe_resolve::place_logic_volume_if_differs;
 
 pub async fn boot() -> Result<(), JsValue> {
     super::creation_loader::install(true);
@@ -36,7 +35,8 @@ pub async fn boot() -> Result<(), JsValue> {
     let vibe_slot: Rc<RefCell<Option<Result<(String, Vec<u8>), JsValue>>>> =
         Rc::new(RefCell::new(None));
     let id_slot: Rc<RefCell<Option<Result<Value, JsValue>>>> = Rc::new(RefCell::new(None));
-    let cart_slot: Rc<RefCell<Option<(Vec<String>, Option<Value>)>>> = Rc::new(RefCell::new(None));
+    let cart_slot: Rc<RefCell<Option<cartridge_boot::BootCartridgeResult>>> =
+        Rc::new(RefCell::new(None));
 
     let vibe_c = canvas.clone();
     let vibe_s = vibe_slot.clone();
@@ -67,13 +67,13 @@ pub async fn boot() -> Result<(), JsValue> {
         .borrow_mut()
         .take()
         .ok_or_else(|| err("Runtime identity fetch dropped"))??;
-    let (mounted_cartridges, realism_rig_json) = cart_slot
-        .borrow_mut()
-        .take()
-        .unwrap_or_else(|| (Vec::new(), None));
+    let cart_res = cart_slot.borrow_mut().take().unwrap_or_default();
+    let mounted_cartridges = cart_res.mounted_ids;
+    let realism_rig_json = cart_res.realism_rig_json;
     let source = String::from_utf8(source_bytes.clone()).map_err(err)?;
-
     let mut admitted_graph = q42_admit::admit_initial_graph(&canvas, &source).await?;
+    let admitted_cart_q42 =
+        cartridge_boot::admit_cartridge_volumes(&mut admitted_graph.host, cart_res.admitted_q42_volumes);
     super::vibe_theme::evaluate_and_apply_vibe_theme(&mut admitted_graph.host, &source, &canvas);
     let gpu_timing = query
         .trim_start_matches('?')
@@ -94,43 +94,18 @@ pub async fn boot() -> Result<(), JsValue> {
 
     let raw_dpr = web_sys::window().unwrap().device_pixel_ratio();
     let settings_max_dpr = admitted_graph.settings["max_dpr"].as_f64();
-    let pre_requested = super::graphics::parse_requested_backend(
-        &query,
-        canvas.get_attribute("data-backend").as_deref(),
-    );
-    let pre_budget = super::graphics::DeviceTier::pre_init_estimate(
-        pre_requested,
-        super::graphics::detect_mobile_viewport(),
-    )
-    .budget();
+    let pre_requested = super::graphics::parse_requested_backend(&query, canvas.get_attribute("data-backend").as_deref());
+    let pre_budget = super::graphics::DeviceTier::pre_init_estimate(pre_requested, super::graphics::detect_mobile_viewport()).budget();
     let pre_dpr = super::graphics::clamp_dpr(raw_dpr, settings_max_dpr, &pre_budget);
     let (base_w, base_h) = super::graphics::resolve_initial_canvas_css_size(&canvas);
-    let (pre_w, pre_h) = super::graphics::clamp_render_dimensions(
-        base_w,
-        base_h,
-        pre_dpr,
-        pre_budget.max_render_dim,
-    );
+    let (pre_w, pre_h) = super::graphics::clamp_render_dimensions(base_w, base_h, pre_dpr, pre_budget.max_render_dim);
     canvas.set_width(pre_w);
     canvas.set_height(pre_h);
-
-    let mut graphics_init =
-        super::graphics::initialise_with_query(canvas.clone(), &query).await?;
+    let mut graphics_init = super::graphics::initialise_with_query(canvas.clone(), &query).await?;
     let canvas = graphics_init.canvas.clone();
-    let live_boot_raw_dpr = web_sys::window()
-        .map(|win| win.device_pixel_ratio())
-        .unwrap_or(raw_dpr);
-    let dpr = super::graphics::clamp_dpr(
-        live_boot_raw_dpr,
-        settings_max_dpr,
-        &graphics_init.tier_budget,
-    );
-    let (clamped_w, clamped_h) = super::graphics::clamp_render_dimensions(
-        base_w,
-        base_h,
-        dpr,
-        graphics_init.tier_budget.max_render_dim,
-    );
+    let live_boot_raw_dpr = web_sys::window().map(|win| win.device_pixel_ratio()).unwrap_or(raw_dpr);
+    let dpr = super::graphics::clamp_dpr(live_boot_raw_dpr, settings_max_dpr, &graphics_init.tier_budget);
+    let (clamped_w, clamped_h) = super::graphics::clamp_render_dimensions(base_w, base_h, dpr, graphics_init.tier_budget.max_render_dim);
     let dpr_changed = clamped_w != canvas.width() || clamped_h != canvas.height();
     if dpr_changed {
         canvas.set_width(clamped_w);
@@ -193,8 +168,19 @@ pub async fn boot() -> Result<(), JsValue> {
         None
     };
 
+    let hydrate_textures: Vec<super::textures::Texture> = if ewm_streaming {
+        bundle
+            .scene
+            .textures
+            .iter()
+            .filter(|t| !t.url.contains("/cotter-woodland-foliage-assemblage/"))
+            .cloned()
+            .collect()
+    } else {
+        bundle.scene.textures.clone()
+    };
     let texture_receipts =
-        super::textures::hydrate(&mut portal_setup.portal, &canvas, &bundle.scene.textures).await?;
+        super::textures::hydrate(&mut portal_setup.portal, &canvas, &hydrate_textures).await?;
     if let Some(skipped) = texture_receipts["skipped_count"].as_u64().filter(|&n| n > 0) {
         super::graphics::record_boot_phase(
             "textures-fallback-skipped",
@@ -203,7 +189,7 @@ pub async fn boot() -> Result<(), JsValue> {
     }
 
     let total_bytes: usize;
-    let mut pointer_sha256 = String::new();
+    let mut ewm_catalog_engine: Option<String> = None;
     let mut overlapping = Vec::new();
     let mut infosphere = false;
     let mut ewm_live = None;
@@ -217,7 +203,12 @@ pub async fn boot() -> Result<(), JsValue> {
         )
         .await?;
         total_bytes = paint.total_bytes;
-        pointer_sha256 = paint.pointer_sha256;
+        if paint.pointer_sha256.trim().is_empty() {
+            return Err(err(
+                "EWM streaming catalog engine identifier missing (fail-closed)",
+            ));
+        }
+        ewm_catalog_engine = Some(paint.pointer_sha256);
         overlapping = paint.overlapping;
         infosphere = paint.infosphere;
         ewm_live = Some(EwmLive {
@@ -365,7 +356,12 @@ pub async fn boot() -> Result<(), JsValue> {
         "login_required": false,
         "zero_json_boot": true,
         "cartridges_mounted": mounted_cartridges,
+        "cartridge_q42_admitted": admitted_cart_q42,
+        "mirror_directory_admitted": cart_res.mirror_directory_admitted,
+        "manifest_pins_admitted": cart_res.manifest_pins_admitted,
+        "hmc_tocs_probed": cart_res.hmc_tocs_probed,
         "realism_rig": realism_rig_json,
+        "realism_rig_status": portal_setup.realism_rig_status.to_receipt_json(),
     });
     let (initial_shader_js, initial_shader_receipt) = portal_init::publish_initial_shader_timeline(
         &portal_setup.portal,
@@ -378,7 +374,7 @@ pub async fn boot() -> Result<(), JsValue> {
         }
         let _ = js_sys::Reflect::set(&win, &"__webizenShaderPipeline".into(), &initial_shader_js);
     }
-    let receipt = json!({"schema":"webizen.native-world-receipt/v1","spatial_runtime":spatial_runtime,"shader_pipeline":initial_shader_receipt,"gpu_timing_requested":gpu_timing,"ewm_streaming":ewm_streaming,"ewm_catalog_engine":pointer_sha256,"ewm_overlapping":overlapping,"ewm_infosphere":infosphere,"ewm_live_place":live_place,"ewm_live_place_base":live_place_base,"ewm_unload":ewm_unload,"streaming":{"enabled":ewm_streaming,"default":false},"scene_graph":bundle.scene_graph_receipt,"served_build_identity":runtime_identity,"backend":backend,"graphics_backend":backend,"renderer":backend,"evicted_count":0,"ewm_evicted_total":0,"sky_lighting_ready":true,"requested_backend":graphics_init.requested_backend,"device_tier":graphics_init.device_tier.as_str(),"tier_budget":super::graphics::tier_budget_json(&graphics_init.tier_budget),"is_mobile":graphics_init.is_mobile,"reading_fallback":super::graphics::READING_FALLBACK_URL,"q42_sha256":admitted_graph.q42_hash,"q42_rows":admitted_graph.graph.rows,"q42_reader":"PoetSnapshot::admit_q42_slice","q42_engine":"GraphDatabase.sparql","vibe_sha256":hash(&source_bytes),"vibe_evaluator":"PoetSnapshot::eval_fn","assets":asset_receipts,"asset_bytes":total_bytes,"default_language":"en-AU","authority":"anonymous-public","controller":"Rust/WASM","upload":upload_receipt,"instances":instance_receipt,"graphics_initialisation":graphics_init.report,"presentation_settings":admitted_graph.settings,"textures":texture_receipts,"verified_texture_bindings":texture_bindings,"camp":macros_live.as_ref().map(|live| live.receipt()).unwrap_or(serde_json::Value::Null)});
+    let receipt = json!({"schema":"webizen.native-world-receipt/v1","spatial_runtime":spatial_runtime,"shader_pipeline":initial_shader_receipt,"gpu_timing_requested":gpu_timing,"ewm_streaming":ewm_streaming,"ewm_catalog_engine":ewm_catalog_engine,"ewm_overlapping":overlapping,"ewm_infosphere":infosphere,"ewm_live_place":live_place,"ewm_live_place_base":live_place_base,"ewm_unload":ewm_unload,"streaming":{"enabled":ewm_streaming,"default":false},"scene_graph":bundle.scene_graph_receipt,"served_build_identity":runtime_identity,"backend":backend,"graphics_backend":backend,"renderer":backend,"evicted_count":0,"ewm_evicted_total":0,"sky_lighting_ready":true,"requested_backend":graphics_init.requested_backend,"device_tier":graphics_init.device_tier.as_str(),"tier_budget":super::graphics::tier_budget_json(&graphics_init.tier_budget),"is_mobile":graphics_init.is_mobile,"reading_fallback":super::graphics::READING_FALLBACK_URL,"q42_sha256":admitted_graph.q42_hash,"q42_rows":admitted_graph.graph.rows,"q42_reader":"PoetSnapshot::admit_q42_slice","q42_engine":"GraphDatabase.sparql","vibe_sha256":hash(&source_bytes),"vibe_evaluator":"PoetSnapshot::eval_fn","assets":asset_receipts,"asset_bytes":total_bytes,"default_language":"en-AU","authority":"anonymous-public","controller":"Rust/WASM","upload":upload_receipt,"instances":instance_receipt,"graphics_initialisation":graphics_init.report,"presentation_settings":admitted_graph.settings,"textures":texture_receipts,"verified_texture_bindings":texture_bindings,"camp":macros_live.as_ref().map(|live| live.receipt()).unwrap_or(serde_json::Value::Null)});
     let state = Rc::new(RefCell::new(World {
         portal: portal_setup.portal,
         canvas: canvas.clone(),
@@ -435,6 +431,9 @@ pub async fn boot() -> Result<(), JsValue> {
         super::hmc_zone_loader::spawn_community_grounds_hmc_streamer(state.clone());
     }
     super::anvil_output_guard::with_shared_runtime_mut(|rt| {
+        rt.set_cartridge_harding_max_flash_hz(Some(
+            portal_setup.realism_rig_status.harding_flash_guard_hz_max as f32,
+        ));
         if let Ok(mut w) = state.try_borrow_mut() {
             let _ = rt.sync_world(&mut w);
             let reduced = w.reduced;

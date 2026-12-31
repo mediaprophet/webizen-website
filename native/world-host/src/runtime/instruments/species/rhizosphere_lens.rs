@@ -112,7 +112,7 @@ pub struct RhizosphereTelemetrySnapshot {
 impl RhizosphereTelemetrySnapshot {
     fn missing(slug: String, ground_opacity: f32, status: &str, reason: String) -> Self {
         Self {
-            active: true, soil_translucency_active: true, ground_opacity, slug,
+            active: false, soil_translucency_active: true, ground_opacity, slug,
             status: status.into(), error: Some(reason), fabricated_telemetry: false, sha256_verified: false,
             root_triangles: 0, emf_cells: 0, m64_cells: 0, dominant_hz: 0.0, hydraulic_lift_l_per_day: 0.0,
         }
@@ -268,7 +268,9 @@ pub fn format_rhizosphere_emf_readout(
     };
     let band = if !entry.rhizosphere_signaling.trim().is_empty() { entry.rhizosphere_signaling.clone() } else { "0.1-50 Hz CMN action potentials".into() };
     let state_label = if lens.active {
-        format!("Rhizosphere X-Ray active (soil cutaway {:.0}%)", (1.0 - lens.ground_opacity) * 100.0)
+        let has_res = matches!(rhizosphere_buffer_status(&entry.slug), RhizosphereBufferStatus::Resident(ref b) if b.root_triangles > 0 || b.emf_cell_count > 0);
+        if has_res { format!("Rhizosphere X-Ray active (soil cutaway {:.0}%)", (1.0 - lens.ground_opacity) * 100.0) }
+        else { "Awaiting subterranean/anatomical volume mount".into() }
     } else {
         "Surface view (toggle X-Ray to stream rhizosphere.10d / .emf)".into()
     };
@@ -301,9 +303,9 @@ pub fn format_rhizosphere_emf_readout(
             format!("{state_label} | {prefix}{myco} | Expected band: {band} | ERROR: {reason} (no fabricated telemetry)"),
         ),
         RhizosphereBufferStatus::Unloaded => empty(
-            true, myco.clone(), band.clone(), "unloaded",
-            lens.active.then(|| "Subsurface rhizosphere.10d / .emf buffer unavailable — no fabricated telemetry".into()),
-            format!("{state_label} | {prefix}{myco} | Expected band: {band} | Subsurface rhizosphere.10d / .emf buffer not resident (no fabricated telemetry)"),
+            true, myco.clone(), band.clone(), "awaiting_mount",
+            lens.active.then(|| "Awaiting subterranean/anatomical volume mount".into()),
+            format!("{state_label} | {prefix}{myco} | Expected band: {band} | Awaiting subterranean/anatomical volume mount"),
         ),
     }
 }
@@ -453,13 +455,13 @@ pub(crate) fn ensure_rhizosphere_window_hooks(world_rc: &crate::runtime::Shared)
             publish_rhizosphere_telemetry(snap.clone());
             return snap_to_js(&snap);
         }
-        if let Some((entry, pos)) = super::field_guide_wasm::lookup_species_entry_and_pos(&slug) {
-            mount_or_fail_rhizosphere_async(w_set.clone(), entry, lens, pos);
-        } else {
-            let reason = format!("Missing subsurface asset: species '{slug}' has no resident rhizosphere.10d");
-            record_rhizosphere_missing(&slug, &reason);
-            publish_rhizosphere_telemetry(RhizosphereTelemetrySnapshot::missing(slug, lens.ground_opacity, "missing_asset", reason));
-        }
+            if let Some((entry, pos)) = super::field_guide_wasm::lookup_species_entry_and_pos(&slug) {
+                mount_or_fail_rhizosphere_async(w_set.clone(), entry, lens, pos);
+            } else {
+                let reason = format!("Awaiting subterranean/anatomical volume mount (no resident rhizosphere.10d for '{slug}')");
+                record_rhizosphere_missing(&slug, &reason);
+                publish_rhizosphere_telemetry(RhizosphereTelemetrySnapshot::missing(slug, lens.ground_opacity, "awaiting_mount", reason));
+            }
         snap_to_js(&LAST_RHIZOSPHERE_TELEMETRY.with(|c| c.borrow().clone()))
     });
     let _ = js_sys::Reflect::set(&win, &"__webizenSetRhizosphereXray".into(), set_cb.as_ref());

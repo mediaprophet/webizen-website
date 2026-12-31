@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Dynamic weather atmosphere model, photosensitive lightning clamp, and sky tint helpers.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::weather_fields::{
     sanitize_pressure_hpa, BarometricWindField, CloudLayerSpec, WeatherRegime,
@@ -37,7 +36,7 @@ pub struct WeatherAtmosphereModel {
 
 impl Default for WeatherAtmosphereModel {
     fn default() -> Self {
-        Self::new(WeatherRegime::ClearCirrus)
+        Self::new(WeatherRegime::FairCumulus)
     }
 }
 

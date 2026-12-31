@@ -17,19 +17,7 @@ pub(super) fn install_dynamic_pack_listeners(state: &Shared, win: &web_sys::Wind
         let query_utc = super::super::ui::parse_utc_query_param()
             .unwrap_or(1_792_031_400.0);
         let init_route = query_region.as_ref().map(|(slug, la, lo)| {
-            let (def_la, def_lo, def_alt) = match slug.as_str() {
-                "talbingo" | "talbingo-jounama" => (-35.581, 148.301, 545.0),
-                "omeo-1834" | "omeo" => (-37.100, 147.596, 685.0),
-                "sydney" | "sydney-cbd" => (-33.868, 151.209, 18.0),
-                _ => (
-                    super::super::world_grid::zone_routing::COTTER_DATUM_LAT,
-                    super::super::world_grid::zone_routing::COTTER_DATUM_LON,
-                    super::super::world_grid::zone_routing::COTTER_DATUM_ALT_M,
-                ),
-            };
-            super::super::world_grid::zone_routing::route_plenum_zone_wgs84(
-                slug, slug, la.unwrap_or(def_la), lo.unwrap_or(def_lo), def_alt,
-            )
+            continuum_open_earth_hooks::resolve_global_place_route(slug, slug, *la, *lo)
         });
         if let Some(ref route) = init_route {
             super::super::world_grid::set_active_region_early(

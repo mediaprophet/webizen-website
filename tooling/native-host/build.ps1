@@ -20,10 +20,6 @@ $oldTarget = $env:CARGO_TARGET_DIR
 $oldFlags = $env:RUSTFLAGS
 $oldEncodedFlags = $env:CARGO_ENCODED_RUSTFLAGS
 $oldToolchain = $env:RUSTUP_TOOLCHAIN
-$oldPinEd = $env:WEBIZEN_TRUSTED_RUNTIME_ED25519_PUBKEY_HEX
-$oldPinEdPk = $env:WEBIZEN_TRUSTED_RUNTIME_ED25519_PK_HEX
-$oldPinMl = $env:WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PUBKEY_SHA256
-$oldPinMlPk = $env:WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PK_SHA256
 
 function Get-NativeSourceFingerprint {
   param([string]$RootDir, [string]$NativeDir)
@@ -154,32 +150,8 @@ try {
     [Console]::Error.WriteLine('ERROR: WEBIZEN_QECP_SIGNING_SEED is required on CI/release gates (fail-closed).')
     exit 2
   }
-  if ($env:WEBIZEN_QECP_SIGNING_SEED) {
-    $pinArgs = @('--print-pins')
-    if ($isCiOrGate) { $pinArgs += '--gate' }
-    $savedFlags = $env:RUSTFLAGS
-    $savedEncodedFlags = $env:CARGO_ENCODED_RUSTFLAGS
-    $savedTargetDir = $env:CARGO_TARGET_DIR
-    try {
-      Remove-Item Env:RUSTFLAGS -ErrorAction SilentlyContinue
-      Remove-Item Env:CARGO_ENCODED_RUSTFLAGS -ErrorAction SilentlyContinue
-      Remove-Item Env:CARGO_TARGET_DIR -ErrorAction SilentlyContinue
-      $pinJson = (& cargo run --quiet --manifest-path "$crate\Cargo.toml" --bin sign_runtime_identity -- @pinArgs) -join "`n"
-      if ($LASTEXITCODE -ne 0) { throw 'sign_runtime_identity --print-pins failed' }
-    } finally {
-      $env:RUSTFLAGS = $savedFlags
-      $env:CARGO_ENCODED_RUSTFLAGS = $savedEncodedFlags
-      $env:CARGO_TARGET_DIR = $savedTargetDir
-    }
-    $pinObj = $pinJson | ConvertFrom-Json
-    $pinEdHex = [string]$pinObj.ed25519_pubkey_hex
-    $pinMlSha = [string]$pinObj.mldsa87_pubkey_sha256
-    if (-not $pinEdHex -or -not $pinMlSha) { throw 'sign_runtime_identity --print-pins returned empty keys' }
-    $env:WEBIZEN_TRUSTED_RUNTIME_ED25519_PUBKEY_HEX = $pinEdHex
-    $env:WEBIZEN_TRUSTED_RUNTIME_ED25519_PK_HEX = $pinEdHex
-    $env:WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PUBKEY_SHA256 = $pinMlSha
-    $env:WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PK_SHA256 = $pinMlSha
-  }
+  # 2-tier QECP root delegation decouples build identity from rotated leaf keys:
+  # no leaf keys are baked into Rust via option_env! during WASM compilation.
 
   Push-Location $crate
   try {
@@ -234,8 +206,4 @@ try {
   $env:RUSTFLAGS = $oldFlags
   $env:CARGO_ENCODED_RUSTFLAGS = $oldEncodedFlags
   $env:RUSTUP_TOOLCHAIN = $oldToolchain
-  $env:WEBIZEN_TRUSTED_RUNTIME_ED25519_PUBKEY_HEX = $oldPinEd
-  $env:WEBIZEN_TRUSTED_RUNTIME_ED25519_PK_HEX = $oldPinEdPk
-  $env:WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PUBKEY_SHA256 = $oldPinMl
-  $env:WEBIZEN_TRUSTED_RUNTIME_MLDSA87_PK_SHA256 = $oldPinMlPk
 }

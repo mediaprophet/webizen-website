@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Canvas picking, epistemic badge lookup, asset kind classification, and context menu dispatch.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 #![allow(unused_imports)]
 
@@ -181,17 +180,17 @@ pub(super) fn classify_picked_asset_kind(w: &World, asset_id: &str) -> &'static 
 }
 
 pub(super) fn display_label_for_picked_asset(w: &World, asset_id: &str) -> String {
-    if asset_id == "jayco-1980s-vintage-camper" {
-        return "1980s Vintage Jayco Camper".to_string();
+    if matches!(asset_id, "vintage-windup-camper-1980s" | "jayco-1980s-vintage-camper") {
+        return "1980s Vintage Camper".to_string();
     }
     if asset_id.starts_with("car-passat-b7") {
-        return "VW Passat B7 Wagon".to_string();
+        return "Station Wagon Field Car".to_string();
     }
     if asset_id == "ocs-star-taxi" {
         return "OCS Star Taxi".to_string();
     }
     if asset_id.starts_with("starlink-mini") {
-        return "Starlink Mini Dish".to_string();
+        return "Portable LEO Field Terminal".to_string();
     }
     if asset_id.starts_with("solar-array") {
         return "Solar Array".to_string();
@@ -273,6 +272,7 @@ pub(crate) fn open_context_menu_at(
 /// Primary-button (left-click) interaction in Observe / Walk modes (never in Drive or Fly):
 /// - Clicking terrain or a distant object (> 5.5 m) moves the character smoothly to that location.
 /// - Clicking a nearby object (<= 5.5 m) opens its semantic information and activatable actions.
+#[allow(dead_code)]
 pub(crate) fn navigate_or_inspect_at(
     w: &mut World,
     x: f32,

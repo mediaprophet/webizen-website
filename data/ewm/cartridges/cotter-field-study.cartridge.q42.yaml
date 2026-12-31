@@ -31,8 +31,8 @@ origin_wgs84: [-35.325045, 148.951647, 480.12]
 q42_volumes:
   - id: "species-catalog"
     url: "/data/ewm/species-catalog.q42"
-    sha256: "6ff1057d1bb7a87738243c98da4230cf532001c9aee4ab001f5466b8fac54ca0"
-    bytes: 164652
+    sha256: "4dba5486ee27412523787b061ceb3b2e25f9b553c5de2efa371019cc339250d1"
+    bytes: 155640
     role: "species-catalog"
     optional: false
   - id: "abs-erp-asgs2016-act-sa2"
@@ -63,74 +63,74 @@ vibe_scripts:
 hmc_bundles:
   - id: "cotter-bend-terrain-hmc"
     url: "/intenteco/cotter-bend-terrain/dist/cotter-bend-terrain.hmc"
-    sha256: "cf35a5655e9e2bf0d21854e99c1343c527b51a10fcdfac15a15d151a7f06d8b1"
-    bytes: 25128960
+    sha256: "e6e056e5406c9364d8f4669f25d1f3e6f80f701bf93b7ba61428682e69e42e69"
+    bytes: 13078468
     role: "terrain-bundle"
     optional: false
   - id: "cotter-bend-river-hmc"
     url: "/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc"
-    sha256: "d8147cf5a9c5fddb1b70372770e0e484aa3ed605b87a2461020c07445b3e1b91"
-    bytes: 21049344
+    sha256: "91a661fbbde7f89f9dd2015089e70e729151bdbe81e760b5ba107679961a9873"
+    bytes: 9244139
     role: "river-bundle"
     optional: false
   - id: "homo-sapiens-hmc"
     url: "/intenteco/homo-sapiens/dist/homo-sapiens.hmc"
-    sha256: "42e9e627f0dec35d22267a32b39dd6ddf57785714a7bad5753cdeaf637069fa4"
-    bytes: 137498624
+    sha256: "0882dadeb08d5a46e1c42ace534c8c72e31a1bfbe1b09522aae41ac036d7435e"
+    bytes: 22688085
     role: "humanoid-bundle"
     optional: false
   - id: "casuarina-cunninghamiana-hmc"
     url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana.hmc"
-    sha256: "68c4167e66805a3db42b9b4ef37322465deed441ddd648ab9468b75e1824437a"
-    bytes: 41164800
+    sha256: "678d920d8803203946598bb1a1b885c4abca0699e47a87008858565dde68d86c"
+    bytes: 18690331
     role: "flora-bundle"
     optional: false
   - id: "eucalyptus-blakelyi-hmc"
     url: "/intenteco/eucalyptus-blakelyi/dist/eucalyptus-blakelyi.hmc"
-    sha256: "4b1f7b34e021416d3dc7657caf5c9d27adc14f7b53296cfd86219b331f8cbdaf"
-    bytes: 41635840
+    sha256: "9aed4bfb74d76af4cbaa9257de0a831686545599f5481e2838e50074746b14fd"
+    bytes: 18923758
     role: "flora-bundle"
     optional: false
   - id: "eucalyptus-camaldulensis-hmc"
     url: "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.hmc"
-    sha256: "78a849b2feab2ebc899876bf195914c9b37bd9a62222db3037726e41c97c4d3f"
-    bytes: 38723584
+    sha256: "c01534747b7aedf2be7d815f0f6737390a08a124f8f354eb03ea9f589a3d407d"
+    bytes: 18194635
     role: "flora-bundle"
     optional: false
   - id: "acacia-dealbata-hmc"
     url: "/intenteco/acacia-dealbata/dist/acacia-dealbata.hmc"
-    sha256: "86dd4db99327511bde6c623cd2a0c3cb3bc09f4f4abf06bdd6cb9fe88f8fcc51"
-    bytes: 41263104
+    sha256: "7b14f997248ea606485d03a0ff9ed8e1e5f4e4d49d8a63d7be6e0b0f32ce543e"
+    bytes: 19218636
     role: "flora-bundle"
     optional: false
   - id: "bursaria-spinosa-hmc"
     url: "/intenteco/bursaria-spinosa/dist/bursaria-spinosa.hmc"
-    sha256: "878e8a4f2eb8c32f4a08f9855e8bbf7c835fb6be496c0319e025714c1ab971e3"
-    bytes: 38133760
+    sha256: "274f10a7c6ff7bdcb26339ab1871ad2077a23e642c8b1f7f4f76008b205d21e5"
+    bytes: 17306084
     role: "flora-bundle"
     optional: false
   - id: "anas-superciliosa-hmc"
     url: "/intenteco/anas-superciliosa/dist/anas-superciliosa.hmc"
-    sha256: "ff2bbf6dc8c57eb0f3b5ae9d581d3ea29f0432bf17785016b79abc6bed21a5e4"
-    bytes: 72482816
+    sha256: "7a53729c977d4a8fb0a05fff16a3b0bb17f789dcf34b9e91fefcdfe994ea32f6"
+    bytes: 14880187
     role: "fauna-bundle"
     optional: false
   - id: "macropus-giganteus-hmc"
     url: "/intenteco/macropus-giganteus/dist/macropus-giganteus.hmc"
-    sha256: "7a84bce3e69ddfe28b4be27b75563620b453916b6ecc284b3d6835f51460b8d4"
-    bytes: 72323072
+    sha256: "5ee975e0c33f800f46738658a7da54ebaef0ebbb593b0301539b23d6c2af8a2e"
+    bytes: 7499463
     role: "fauna-bundle"
     optional: false
   - id: "station-wagon-field-car-hmc"
     url: "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc"
-    sha256: "24d8055ecfdf3cc9bdbc94409d7dc3b64afd33fc245356dc08b13b5e4f4a8623"
-    bytes: 39460864
+    sha256: "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf"
+    bytes: 20325775
     role: "vehicle-bundle"
     optional: false
   - id: "community-grounds-kit-hmc"
     url: "/poiesis/community-grounds-kit/dist/community-grounds-kit.hmc"
-    sha256: "c608611bd88346e7a421538bc1912a49baf9416ec055a91868e6337d85605bbd"
-    bytes: 37543936
+    sha256: "d67e6b2ba3325b4cd2a326e1a3a37f84dea039a0e5f705f3c24d0a39b48ff80e"
+    bytes: 2869394
     role: "structure-bundle"
     optional: false
 assets:
@@ -154,65 +154,700 @@ assets:
     role: "roads"
   - id: "cotter-water"
     url: "/intenteco/cotter-bend-river/dist/variants/catchment-600m-water.10d"
-    sha256: "8eabb59cb8803e99ebdb4919c57aef974690864935fc12516acfc4b15d0ba751"
-    bytes: 361920
+    sha256: "ff8b560c15faeef9e77d5a2f93530d238e7dfc8536109d690700c870f5b48d80"
+    bytes: 113344
     triangles: 4640
     role: "water"
   - id: "homo-sapiens-lod0"
     url: "/intenteco/homo-sapiens/dist/lods/homo-sapiens-lod0.10d"
-    sha256: "a9ce5f7d84ddebc118d83106ae2fe8e57995914310acad363c1d3e3ffe8d57d5"
-    bytes: 178432
+    sha256: "a314f487aeea7b84e0be1e17974508992e5b9c9414baa9081ecf3bd571cc74d3"
+    bytes: 148128
     triangles: 7432
     role: "character-lod0"
   - id: "homo-sapiens-lod1"
     url: "/intenteco/homo-sapiens/dist/lods/homo-sapiens-lod1.10d"
-    sha256: "ebe7f0db2d86fb4c69c3b96668af89e266c826be78edf58cbfcffb8bb09a98bd"
-    bytes: 91136
+    sha256: "3fa4ca06582f9a67697db9da8a90952a957483b4711224645b818bd66a9b98f3"
+    bytes: 55952
     triangles: 3616
     role: "character-lod1"
   - id: "homo-sapiens-lod2"
     url: "/intenteco/homo-sapiens/dist/lods/homo-sapiens-lod2.10d"
-    sha256: "76146f1ccb6faeeb17e0b3b80ac6461389b83b2e1e0563fe9e53936be8eeadac"
-    bytes: 50560
+    sha256: "e29149dba14f6812ed83e02a72623237c839bfeb9b1faa844b352b35df34650f"
+    bytes: 29520
     triangles: 1900
     role: "character-lod2"
   - id: "homo-sapiens-anatomy-xray"
     url: "/intenteco/homo-sapiens/dist/lods/homo-sapiens-anatomy-xray.10d"
-    sha256: "947652868a52901d7706252ff46fda214441ad787c5b4c7f00cbb44edbb38b49"
-    bytes: 133184
+    sha256: "a0ef760690cade3e9d33aabbf78a2b6e6ad22f43c1249b0c80df72232e257716"
+    bytes: 104160
     triangles: 5088
     role: "character-xray"
 texture_digests:
-  - sha256: "cbfbdc9f89885b2390146928156051a8d1262f89218f100f7f422e329bf016b0"
+  - sha256: "b05919eb98d2564428b00181bf0fe0945fd1be48b18b3e2c63e8d73c5773d99c"
     role: 0
     candidates:
       - "/intenteco/cotter-bend-terrain/dist/textures/terrain-albedo.png"
     label: "terrain-albedo"
-  - sha256: "46fdc63a6bcabd92f1866ba468aa4dd823fadb75a07e9c662fd5caa897460e4d"
+  - sha256: "d7ae23e863d404fd65e61c31102794f7f95cd25073e1f055fa7496d82a7db73b"
     role: 1
     candidates:
       - "/intenteco/cotter-bend-terrain/dist/textures/terrain-normal.png"
     label: "terrain-normal"
-  - sha256: "76f910055e78df16e951bff7f51bffee7906e21783c547f4e2e618572392f5ba"
+  - sha256: "11c284acd0e59125d20413d9b92e10c56b0ff6424f7c82a052b498a15e6c642c"
     role: 2
     candidates:
       - "/intenteco/cotter-bend-terrain/dist/textures/terrain-orm.png"
     label: "terrain-orm"
-  - sha256: "7e878f0e92d3170e8b772ebc1a1c154cfc08ebb05ad46fafa09dc4ca541667e1"
+  - sha256: "90924fa98b8ef442706a0fc9e45f1485d6c9ce1c0735c2def82ec1f9ab02d4dd"
     role: 0
     candidates:
       - "/intenteco/cotter-bend-river/dist/textures/water-albedo.png"
     label: "water-albedo"
-  - sha256: "0d401a9d9964c6f46d70708bb77b88243c52568a39be5b525f8b37a311b7df5d"
+  - sha256: "a7f4c12ab00e1c018eaa07bf6a9ca58d1bb255baceebc3dec914af5acc6cf79d"
     role: 1
     candidates:
       - "/intenteco/cotter-bend-river/dist/textures/water-normal.png"
     label: "water-normal"
-  - sha256: "0c5a7cb018dc82971a19d7e2d530d9626491770e8e273879f8854d155877baca"
+  - sha256: "b8714df1ebaab34af9833fc7eae6cde9f8e7d19468c6cbe483afa9a36213a916"
     role: 2
     candidates:
       - "/intenteco/cotter-bend-river/dist/textures/water-orm.png"
     label: "water-orm"
+  - sha256: "a7c5f157d918c841bc6249be19f5dfc59d3a21ae2b716acac03e3800806118f5"
+    role: 3
+    candidates:
+      - "/intenteco/eucalyptus-camaldulensis/dist/textures/a7c5f157d918c841bc6249be19f5dfc59d3a21ae2b716acac03e3800806118f5.png"
+    label: "eucalyptus-camaldulensis-foliage-albedo-cutout"
+  - sha256: "1fe1f52c5fee42a2f25d751861e14b1661341ede181a36b7b754ef3e10f4d8a9"
+    role: 1
+    candidates:
+      - "/intenteco/eucalyptus-camaldulensis/dist/textures/1fe1f52c5fee42a2f25d751861e14b1661341ede181a36b7b754ef3e10f4d8a9.png"
+    label: "eucalyptus-camaldulensis-foliage-normal"
+  - sha256: "48b4b3fda210165d4c0885e36ac7c461d854aca7846d3b7a91fc557b26a04e82"
+    role: 2
+    candidates:
+      - "/intenteco/eucalyptus-camaldulensis/dist/textures/48b4b3fda210165d4c0885e36ac7c461d854aca7846d3b7a91fc557b26a04e82.png"
+    label: "eucalyptus-camaldulensis-foliage-orm"
+  - sha256: "432e772e74b1efeb9ff8ad52eb6c763935ac54db11325e8e57bd52c0bdddeba5"
+    role: 0
+    candidates:
+      - "/intenteco/eucalyptus-camaldulensis/dist/textures/432e772e74b1efeb9ff8ad52eb6c763935ac54db11325e8e57bd52c0bdddeba5.png"
+    label: "eucalyptus-camaldulensis-bark-albedo"
+  - sha256: "82da3d1c1d646b6b11766129ca8a5dc74332e6f24b27fa5dc02d765e51d3798a"
+    role: 1
+    candidates:
+      - "/intenteco/eucalyptus-camaldulensis/dist/textures/82da3d1c1d646b6b11766129ca8a5dc74332e6f24b27fa5dc02d765e51d3798a.png"
+    label: "eucalyptus-camaldulensis-bark-normal"
+  - sha256: "f447bf947e150ffa4a4788080130d7bec0802bbfe72ac3875cc3cd3b561cf414"
+    role: 2
+    candidates:
+      - "/intenteco/eucalyptus-camaldulensis/dist/textures/f447bf947e150ffa4a4788080130d7bec0802bbfe72ac3875cc3cd3b561cf414.png"
+    label: "eucalyptus-camaldulensis-bark-orm"
+  - sha256: "09f6c4df5d942582afa16a6bb4d18b4e9fce0ec7dae3a2d982fcb06905c41dea"
+    role: 3
+    candidates:
+      - "/intenteco/eucalyptus-blakelyi/dist/textures/09f6c4df5d942582afa16a6bb4d18b4e9fce0ec7dae3a2d982fcb06905c41dea.png"
+    label: "eucalyptus-blakelyi-09f6c4df"
+  - sha256: "4e5fe0ed2f0547e605b83a05e40b907f4b8e56c5e6e35629ddbc7a8ab8d0e6f6"
+    role: 1
+    candidates:
+      - "/intenteco/eucalyptus-blakelyi/dist/textures/4e5fe0ed2f0547e605b83a05e40b907f4b8e56c5e6e35629ddbc7a8ab8d0e6f6.png"
+    label: "eucalyptus-blakelyi-4e5fe0ed"
+  - sha256: "5f07fba1aaa1539514944d2aeacd24529a23578af756a2d2c77e675b8e14b606"
+    role: 1
+    candidates:
+      - "/intenteco/eucalyptus-blakelyi/dist/textures/5f07fba1aaa1539514944d2aeacd24529a23578af756a2d2c77e675b8e14b606.png"
+    label: "eucalyptus-blakelyi-5f07fba1"
+  - sha256: "6bd9c33dd1717328d2c68ad1c4dc804880256728084ca49b917b5cd0964c19e0"
+    role: 2
+    candidates:
+      - "/intenteco/eucalyptus-blakelyi/dist/textures/6bd9c33dd1717328d2c68ad1c4dc804880256728084ca49b917b5cd0964c19e0.png"
+    label: "eucalyptus-blakelyi-6bd9c33d"
+  - sha256: "923db76e8d992e8c555db5c93d8dcafc4434e195e72bd7468d8f77e052dd6822"
+    role: 0
+    candidates:
+      - "/intenteco/eucalyptus-blakelyi/dist/textures/923db76e8d992e8c555db5c93d8dcafc4434e195e72bd7468d8f77e052dd6822.png"
+    label: "eucalyptus-blakelyi-923db76e"
+  - sha256: "bf19b77a21d34adfbdca615ec3b0e00964a5286d3982ae4eee18e2496bb0a883"
+    role: 2
+    candidates:
+      - "/intenteco/eucalyptus-blakelyi/dist/textures/bf19b77a21d34adfbdca615ec3b0e00964a5286d3982ae4eee18e2496bb0a883.png"
+    label: "eucalyptus-blakelyi-bf19b77a"
+  - sha256: "0be71e9ce4fcc5f59576bf82fc3e1361984d8669a5a38da43912a87043331b8e"
+    role: 0
+    candidates:
+      - "/intenteco/casuarina-cunninghamiana/dist/textures/0be71e9ce4fcc5f59576bf82fc3e1361984d8669a5a38da43912a87043331b8e.png"
+    label: "casuarina-cunninghamiana-0be71e9c"
+  - sha256: "2808274df503906265f3937cba60692453e0a12c3113f5ef41767ba424125081"
+    role: 3
+    candidates:
+      - "/intenteco/casuarina-cunninghamiana/dist/textures/2808274df503906265f3937cba60692453e0a12c3113f5ef41767ba424125081.png"
+    label: "casuarina-cunninghamiana-2808274d"
+  - sha256: "3cc76efd326c8c6b4f9265938281eaee48c3f5cbb9c507b6a814a7b5c760cc5c"
+    role: 1
+    candidates:
+      - "/intenteco/casuarina-cunninghamiana/dist/textures/3cc76efd326c8c6b4f9265938281eaee48c3f5cbb9c507b6a814a7b5c760cc5c.png"
+    label: "casuarina-cunninghamiana-3cc76efd"
+  - sha256: "9a61ced979f958892d7f2b4d752cd1443741b5d02a5c5be921f75c7effa4a993"
+    role: 1
+    candidates:
+      - "/intenteco/casuarina-cunninghamiana/dist/textures/9a61ced979f958892d7f2b4d752cd1443741b5d02a5c5be921f75c7effa4a993.png"
+    label: "casuarina-cunninghamiana-9a61ced9"
+  - sha256: "aeb5664a984cf8037afa276ed3d120ecd5db68500de5a37194d95a6c4282cda1"
+    role: 2
+    candidates:
+      - "/intenteco/casuarina-cunninghamiana/dist/textures/aeb5664a984cf8037afa276ed3d120ecd5db68500de5a37194d95a6c4282cda1.png"
+    label: "casuarina-cunninghamiana-aeb5664a"
+  - sha256: "e9e463463eaeac65e7d670baf912106d0c4cb3bb5b628ec2d7281f797cae06df"
+    role: 2
+    candidates:
+      - "/intenteco/casuarina-cunninghamiana/dist/textures/e9e463463eaeac65e7d670baf912106d0c4cb3bb5b628ec2d7281f797cae06df.png"
+    label: "casuarina-cunninghamiana-e9e46346"
+  - sha256: "0c5a7cb018dc82971a19d7e2d530d9626491770e8e273879f8854d155877baca"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/sha256/0c5a7cb018dc82971a19d7e2d530d9626491770e8e273879f8854d155877baca"
+    label: "terrain-water-sha-0c5a7cb0"
+  - sha256: "0d401a9d9964c6f46d70708bb77b88243c52568a39be5b525f8b37a311b7df5d"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/sha256/0d401a9d9964c6f46d70708bb77b88243c52568a39be5b525f8b37a311b7df5d"
+    label: "terrain-water-sha-0d401a9d"
+  - sha256: "46fdc63a6bcabd92f1866ba468aa4dd823fadb75a07e9c662fd5caa897460e4d"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/sha256/46fdc63a6bcabd92f1866ba468aa4dd823fadb75a07e9c662fd5caa897460e4d"
+    label: "terrain-water-sha-46fdc63a"
+  - sha256: "76f910055e78df16e951bff7f51bffee7906e21783c547f4e2e618572392f5ba"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/sha256/76f910055e78df16e951bff7f51bffee7906e21783c547f4e2e618572392f5ba"
+    label: "terrain-water-sha-76f91005"
+  - sha256: "7e878f0e92d3170e8b772ebc1a1c154cfc08ebb05ad46fafa09dc4ca541667e1"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/sha256/7e878f0e92d3170e8b772ebc1a1c154cfc08ebb05ad46fafa09dc4ca541667e1"
+    label: "terrain-water-sha-7e878f0e"
+  - sha256: "861082d7d01ec3fab085c2bf581a7efaa7429397e56b80971e9a1b727e9db2b9"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/sha256/861082d7d01ec3fab085c2bf581a7efaa7429397e56b80971e9a1b727e9db2b9"
+    label: "terrain-water-sha-861082d7"
+  - sha256: "bb8ed6b6893ac067c36fd29ea7b1f206c46c2d83d2e0cb441d87f7238b55121d"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/sha256/bb8ed6b6893ac067c36fd29ea7b1f206c46c2d83d2e0cb441d87f7238b55121d"
+    label: "terrain-water-sha-bb8ed6b6"
+  - sha256: "cbfbdc9f89885b2390146928156051a8d1262f89218f100f7f422e329bf016b0"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/sha256/cbfbdc9f89885b2390146928156051a8d1262f89218f100f7f422e329bf016b0"
+    label: "terrain-water-sha-cbfbdc9f"
+  - sha256: "f9670ef00aa343116e3c9e659855800e72aa1025580cb2ca8b7c1de677bde696"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/sha256/f9670ef00aa343116e3c9e659855800e72aa1025580cb2ca8b7c1de677bde696"
+    label: "terrain-water-sha-f9670ef0"
+  - sha256: "a7cfdb8e46b471aaadea00bc32ad6958c3b8f0fc4f0d0f590a15f132afc121d1"
+    role: 2
+    candidates:
+      - "/intenteco/eucalyptus-camaldulensis/dist/textures/a7cfdb8e46b471aaadea00bc32ad6958c3b8f0fc4f0d0f590a15f132afc121d1.png"
+    label: "eucalyptus-camaldulensis-a7cfdb8e"
+  - sha256: "b7feb17ad03f11555d400a676277a68d2bb9ac3791bb771a3bca150abb223019"
+    role: 1
+    candidates:
+      - "/intenteco/eucalyptus-camaldulensis/dist/textures/b7feb17ad03f11555d400a676277a68d2bb9ac3791bb771a3bca150abb223019.png"
+    label: "eucalyptus-camaldulensis-b7feb17a"
+  - sha256: "f21a7ba1f5a1afb092d6099ebd066f02bf2d80ef2859c03767b239e2ff58cbb9"
+    role: 3
+    candidates:
+      - "/intenteco/eucalyptus-camaldulensis/dist/textures/f21a7ba1f5a1afb092d6099ebd066f02bf2d80ef2859c03767b239e2ff58cbb9.png"
+    label: "eucalyptus-camaldulensis-f21a7ba1"
+  - sha256: "127974c7a82bcd145c4ffee431207f676c7984feb5bb518ffa16056af6aed24f"
+    role: 1
+    candidates:
+      - "/intenteco/acacia-dealbata/dist/textures/127974c7a82bcd145c4ffee431207f676c7984feb5bb518ffa16056af6aed24f.png"
+    label: "acacia-dealbata-127974c7"
+  - sha256: "167fccd036299b8c2d7ec4643bc91befe3c27614f07df272afa6c79c95c78eb2"
+    role: 2
+    candidates:
+      - "/intenteco/acacia-dealbata/dist/textures/167fccd036299b8c2d7ec4643bc91befe3c27614f07df272afa6c79c95c78eb2.png"
+    label: "acacia-dealbata-167fccd0"
+  - sha256: "29d88f206b7669e7c25a210868746ba6fb3c8cb4a798f4ec4148adbae3a0b90d"
+    role: 2
+    candidates:
+      - "/intenteco/acacia-dealbata/dist/textures/29d88f206b7669e7c25a210868746ba6fb3c8cb4a798f4ec4148adbae3a0b90d.png"
+    label: "acacia-dealbata-29d88f20"
+  - sha256: "2b9340f42048572b134ac706c49e07c4e1c0b1200454d40dd4f79e9863fae793"
+    role: 1
+    candidates:
+      - "/intenteco/acacia-dealbata/dist/textures/2b9340f42048572b134ac706c49e07c4e1c0b1200454d40dd4f79e9863fae793.png"
+    label: "acacia-dealbata-2b9340f4"
+  - sha256: "a2d88eab9f3348c869c1de4259a316b362f50dac13426d14aa4fbdd99810ce9f"
+    role: 3
+    candidates:
+      - "/intenteco/acacia-dealbata/dist/textures/a2d88eab9f3348c869c1de4259a316b362f50dac13426d14aa4fbdd99810ce9f.png"
+    label: "acacia-dealbata-a2d88eab"
+  - sha256: "e19be6cc201907746ff109e8590d6da456ee73101573cfa94ab87a59430e797f"
+    role: 0
+    candidates:
+      - "/intenteco/acacia-dealbata/dist/textures/e19be6cc201907746ff109e8590d6da456ee73101573cfa94ab87a59430e797f.png"
+    label: "acacia-dealbata-e19be6cc"
+  - sha256: "018ef499aa26f45f33bf4478e8f9b58661f2bce6d4ce8cd1bacae3e28c3b45a8"
+    role: 2
+    candidates:
+      - "/intenteco/bursaria-spinosa/dist/textures/018ef499aa26f45f33bf4478e8f9b58661f2bce6d4ce8cd1bacae3e28c3b45a8.png"
+    label: "bursaria-spinosa-018ef499"
+  - sha256: "2280d76998f28335c26c6b1280e63525d7560890681b54b5acac980fe5314e62"
+    role: 1
+    candidates:
+      - "/intenteco/bursaria-spinosa/dist/textures/2280d76998f28335c26c6b1280e63525d7560890681b54b5acac980fe5314e62.png"
+    label: "bursaria-spinosa-2280d769"
+  - sha256: "44bedf0146f0711bba54389596a29e70970126e1064e6ef43601cb243e5af66c"
+    role: 2
+    candidates:
+      - "/intenteco/bursaria-spinosa/dist/textures/44bedf0146f0711bba54389596a29e70970126e1064e6ef43601cb243e5af66c.png"
+    label: "bursaria-spinosa-44bedf01"
+  - sha256: "acaaea0712b97e26cc3a42778da497470bfb60818c0855c4b6713c5341482fb5"
+    role: 3
+    candidates:
+      - "/intenteco/bursaria-spinosa/dist/textures/acaaea0712b97e26cc3a42778da497470bfb60818c0855c4b6713c5341482fb5.png"
+    label: "bursaria-spinosa-acaaea07"
+  - sha256: "afd76b8d624e76c5b6db9d0d4a6e3fdeb536c0e78a10fe9858f79f966b0093b6"
+    role: 0
+    candidates:
+      - "/intenteco/bursaria-spinosa/dist/textures/afd76b8d624e76c5b6db9d0d4a6e3fdeb536c0e78a10fe9858f79f966b0093b6.png"
+    label: "bursaria-spinosa-afd76b8d"
+  - sha256: "f6e644e0ecc8884ab8ff0f5fd7dc97f3536fdccf5e20bdd742cd5d59c7c5ed1d"
+    role: 1
+    candidates:
+      - "/intenteco/bursaria-spinosa/dist/textures/f6e644e0ecc8884ab8ff0f5fd7dc97f3536fdccf5e20bdd742cd5d59c7c5ed1d.png"
+    label: "bursaria-spinosa-f6e644e0"
+  - sha256: "a78bdcd7cd2ee3770b8bcdefedb86e9ae5865d8351d174d4670aa3da7e94efa1"
+    role: 1
+    candidates:
+      - "/poiesis/cotter-dome-field-tent/dist/textures/a78bdcd7cd2ee3770b8bcdefedb86e9ae5865d8351d174d4670aa3da7e94efa1.png"
+    label: "cotter-dome-field-tent-a78bdcd7"
+  - sha256: "c7780663b659052d16abd81628c93ec602dac0cfd38c60ead4ca15cb2efb6cbc"
+    role: 0
+    candidates:
+      - "/poiesis/cotter-dome-field-tent/dist/textures/c7780663b659052d16abd81628c93ec602dac0cfd38c60ead4ca15cb2efb6cbc.png"
+    label: "cotter-dome-field-tent-c7780663"
+  - sha256: "e7ea748eed6e8701536ac480ec4e60e13b53bb4f6fee4dfe17d3be30c174263c"
+    role: 2
+    candidates:
+      - "/poiesis/cotter-dome-field-tent/dist/textures/e7ea748eed6e8701536ac480ec4e60e13b53bb4f6fee4dfe17d3be30c174263c.png"
+    label: "cotter-dome-field-tent-e7ea748e"
+  - sha256: "0c8038f18eb85caaf718aa02f8e8fbe415d4de03e16dd351a57bbafd87934b6a"
+    role: 1
+    candidates:
+      - "/poiesis/tidal-vessel-sculpture/dist/textures/0c8038f18eb85caaf718aa02f8e8fbe415d4de03e16dd351a57bbafd87934b6a.png"
+    label: "tidal-vessel-sculpture-0c8038f1"
+  - sha256: "aa2447a7447ab6c53a8a9c848825421035f49152aa6911de86c9ab1ab01e0116"
+    role: 0
+    candidates:
+      - "/poiesis/tidal-vessel-sculpture/dist/textures/aa2447a7447ab6c53a8a9c848825421035f49152aa6911de86c9ab1ab01e0116.png"
+    label: "tidal-vessel-sculpture-aa2447a7"
+  - sha256: "f06acda8ea527934cda40e81175ef1e66c023750ab17e924b6fba9b0dd802cb1"
+    role: 2
+    candidates:
+      - "/poiesis/tidal-vessel-sculpture/dist/textures/f06acda8ea527934cda40e81175ef1e66c023750ab17e924b6fba9b0dd802cb1.png"
+    label: "tidal-vessel-sculpture-f06acda8"
+  - sha256: "3a926757e2e9c07aa62cc0caa60f1adef330ec5b8fc2850cce7bfc638b9e05bc"
+    role: 0
+    candidates:
+      - "/poiesis/station-wagon-field-car/dist/textures/3a926757e2e9c07aa62cc0caa60f1adef330ec5b8fc2850cce7bfc638b9e05bc.png"
+    label: "station-wagon-field-car-3a926757"
+  - sha256: "4021f2273d669b7abd3141747333c7f933644838797057b6039bc300985e85b8"
+    role: 0
+    candidates:
+      - "/poiesis/station-wagon-field-car/dist/textures/4021f2273d669b7abd3141747333c7f933644838797057b6039bc300985e85b8.png"
+    label: "station-wagon-field-car-4021f227"
+  - sha256: "59193571e8a68566b8110ab8dae356f97f79d59d77686f90961848aba3cb92c4"
+    role: 2
+    candidates:
+      - "/poiesis/station-wagon-field-car/dist/textures/59193571e8a68566b8110ab8dae356f97f79d59d77686f90961848aba3cb92c4.png"
+    label: "station-wagon-field-car-59193571"
+  - sha256: "caf6187a5848badc6fec2a789dc98166ece2f83b963dfe7d6998680c23a582ab"
+    role: 1
+    candidates:
+      - "/poiesis/station-wagon-field-car/dist/textures/caf6187a5848badc6fec2a789dc98166ece2f83b963dfe7d6998680c23a582ab.png"
+    label: "station-wagon-field-car-caf6187a"
+  - sha256: "d664dd0ca794aa681f7d5bd8bd7ffa0be889b2f51cdce0ddf7ec43c771c46ac4"
+    role: 1
+    candidates:
+      - "/poiesis/station-wagon-field-car/dist/textures/d664dd0ca794aa681f7d5bd8bd7ffa0be889b2f51cdce0ddf7ec43c771c46ac4.png"
+    label: "station-wagon-field-car-d664dd0c"
+  - sha256: "d6cdb6fe1547704693d2a76c84c03983dba64c707646da5a42f5315214b06c73"
+    role: 0
+    candidates:
+      - "/poiesis/station-wagon-field-car/dist/textures/d6cdb6fe1547704693d2a76c84c03983dba64c707646da5a42f5315214b06c73.png"
+    label: "station-wagon-field-car-d6cdb6fe"
+  - sha256: "1d73c42fd3f3b8eda23c74967813e36e65530f0fc93b7da0ce4c76386b870fbb"
+    role: 1
+    candidates:
+      - "/poiesis/vintage-windup-camper-1980s/dist/textures/1d73c42fd3f3b8eda23c74967813e36e65530f0fc93b7da0ce4c76386b870fbb.png"
+    label: "vintage-windup-camper-1980s-1d73c42f"
+  - sha256: "4a5fa76d8df04e982200f19e1a50945f2702f3e1bb56b0d27edb62402a2ebea4"
+    role: 2
+    candidates:
+      - "/poiesis/vintage-windup-camper-1980s/dist/textures/4a5fa76d8df04e982200f19e1a50945f2702f3e1bb56b0d27edb62402a2ebea4.png"
+    label: "vintage-windup-camper-1980s-4a5fa76d"
+  - sha256: "7ebf40c8d21293ad8aacf260af8aff6f3c18e1e3c958bc564921573397f1255c"
+    role: 1
+    candidates:
+      - "/poiesis/vintage-windup-camper-1980s/dist/textures/7ebf40c8d21293ad8aacf260af8aff6f3c18e1e3c958bc564921573397f1255c.png"
+    label: "vintage-windup-camper-1980s-7ebf40c8"
+  - sha256: "8f90009183cc210a4b63f6e52784afd871364775e4498342ad5321a0e61d1b15"
+    role: 0
+    candidates:
+      - "/poiesis/vintage-windup-camper-1980s/dist/textures/8f90009183cc210a4b63f6e52784afd871364775e4498342ad5321a0e61d1b15.png"
+    label: "vintage-windup-camper-1980s-8f900091"
+  - sha256: "f535bf55f741476087598998c9baab5e9dd745c3cba4126b637cf33499727288"
+    role: 0
+    candidates:
+      - "/poiesis/vintage-windup-camper-1980s/dist/textures/f535bf55f741476087598998c9baab5e9dd745c3cba4126b637cf33499727288.png"
+    label: "vintage-windup-camper-1980s-f535bf55"
+  - sha256: "fd25ab27de04b3e1ddd1ffac0dbfea4c1ce67a63a9a74d4c2d10e27315589e8b"
+    role: 0
+    candidates:
+      - "/poiesis/vintage-windup-camper-1980s/dist/textures/fd25ab27de04b3e1ddd1ffac0dbfea4c1ce67a63a9a74d4c2d10e27315589e8b.png"
+    label: "vintage-windup-camper-1980s-fd25ab27"
+  - sha256: "00188331792ec5b671150fa5178dd9d311030cd993ce92b6a3179714f2a1027c"
+    role: 0
+    candidates:
+      - "/poiesis/field-studio-explorer-kit/dist/textures/00188331792ec5b671150fa5178dd9d311030cd993ce92b6a3179714f2a1027c.png"
+    label: "field-studio-explorer-kit-00188331"
+  - sha256: "0303bc6fef558a2f8da536a69b3ca917df0e80241179822bc23af4237662b571"
+    role: 1
+    candidates:
+      - "/poiesis/field-studio-explorer-kit/dist/textures/0303bc6fef558a2f8da536a69b3ca917df0e80241179822bc23af4237662b571.png"
+    label: "field-studio-explorer-kit-0303bc6f"
+  - sha256: "1572909b726b5763e6634e80dcdf82e9cfba4dc4b472d1aa9cdd7e54dfc96d49"
+    role: 2
+    candidates:
+      - "/poiesis/field-studio-explorer-kit/dist/textures/1572909b726b5763e6634e80dcdf82e9cfba4dc4b472d1aa9cdd7e54dfc96d49.png"
+    label: "field-studio-explorer-kit-1572909b"
+  - sha256: "17837a7199050a2f9de75353a522895f08929331b9455205a2fead4bd21b9ed2"
+    role: 1
+    candidates:
+      - "/poiesis/field-studio-explorer-kit/dist/textures/17837a7199050a2f9de75353a522895f08929331b9455205a2fead4bd21b9ed2.png"
+    label: "field-studio-explorer-kit-17837a71"
+  - sha256: "17ff44e9774fa0a8505f91eaf6cd9ce0efea5a8d03b552e3aed7768c812a4385"
+    role: 1
+    candidates:
+      - "/poiesis/field-studio-explorer-kit/dist/textures/17ff44e9774fa0a8505f91eaf6cd9ce0efea5a8d03b552e3aed7768c812a4385.png"
+    label: "field-studio-explorer-kit-17ff44e9"
+  - sha256: "34378108a5a0af8879395e2e839538e7720c1cf276322dbe09bff2a212237095"
+    role: 2
+    candidates:
+      - "/poiesis/field-studio-explorer-kit/dist/textures/34378108a5a0af8879395e2e839538e7720c1cf276322dbe09bff2a212237095.png"
+    label: "field-studio-explorer-kit-34378108"
+  - sha256: "36920d8a7cb02d9d942935d2b6ca45f333056479e31f4887be998ba2be584f02"
+    role: 0
+    candidates:
+      - "/poiesis/field-studio-explorer-kit/dist/textures/36920d8a7cb02d9d942935d2b6ca45f333056479e31f4887be998ba2be584f02.png"
+    label: "field-studio-explorer-kit-36920d8a"
+  - sha256: "40adde188ef5002b4509ba61e17a01727bd6e25358b5b290ef86e4ffccdc6105"
+    role: 0
+    candidates:
+      - "/poiesis/field-studio-explorer-kit/dist/textures/40adde188ef5002b4509ba61e17a01727bd6e25358b5b290ef86e4ffccdc6105.png"
+    label: "field-studio-explorer-kit-40adde18"
+  - sha256: "b452f2ff14eff50664b72a4b62b41a7af7c930bdf9af143d06c1729c0d8a6e40"
+    role: 1
+    candidates:
+      - "/poiesis/field-studio-explorer-kit/dist/textures/b452f2ff14eff50664b72a4b62b41a7af7c930bdf9af143d06c1729c0d8a6e40.png"
+    label: "field-studio-explorer-kit-b452f2ff"
+  - sha256: "bab753cd88e169ea0a6c64291d731fd0b2fe4c09df098e041a3ea091d065a8ab"
+    role: 2
+    candidates:
+      - "/poiesis/field-studio-explorer-kit/dist/textures/bab753cd88e169ea0a6c64291d731fd0b2fe4c09df098e041a3ea091d065a8ab.png"
+    label: "field-studio-explorer-kit-bab753cd"
+  - sha256: "cdc48829d423379e42c52fc5783f7a25e22fe931b49920ee8242fa768a8b24d1"
+    role: 0
+    candidates:
+      - "/poiesis/field-studio-explorer-kit/dist/textures/cdc48829d423379e42c52fc5783f7a25e22fe931b49920ee8242fa768a8b24d1.png"
+    label: "field-studio-explorer-kit-cdc48829"
+  - sha256: "fe4de084332226fefb0065f14551b7a891455d13157feecbde22575aa023e936"
+    role: 2
+    candidates:
+      - "/poiesis/field-studio-explorer-kit/dist/textures/fe4de084332226fefb0065f14551b7a891455d13157feecbde22575aa023e936.png"
+    label: "field-studio-explorer-kit-fe4de084"
+  - sha256: "d3216eb6d992b3ddb52fc22ba72b8163147bbfbc008aa18d02ff0b05a8e83dd3"
+    role: 0
+    candidates:
+      - "/intenteco/macropus-giganteus/dist/textures/d3216eb6d992b3ddb52fc22ba72b8163147bbfbc008aa18d02ff0b05a8e83dd3.png"
+    label: "macropus-giganteus-pelage-albedo"
+  - sha256: "5ea77d00dade8fbcaf665509e2cdaac3f1f7f0653bfba8f1e5aa54af24742590"
+    role: 1
+    candidates:
+      - "/intenteco/macropus-giganteus/dist/textures/5ea77d00dade8fbcaf665509e2cdaac3f1f7f0653bfba8f1e5aa54af24742590.png"
+    label: "macropus-giganteus-pelage-normal"
+  - sha256: "839541c34b3cbe3e20bcceae4e24863dff58988abdfc8aac4318de06a1ddb9d7"
+    role: 2
+    candidates:
+      - "/intenteco/macropus-giganteus/dist/textures/839541c34b3cbe3e20bcceae4e24863dff58988abdfc8aac4318de06a1ddb9d7.png"
+    label: "macropus-giganteus-pelage-orm"
+  - sha256: "1a0c0a5dab822f38343fc2a51b8ca0247a39accbc923c43d2fb969f4ccea6e81"
+    role: 3
+    candidates:
+      - "/intenteco/acacia-pycnantha/dist/textures/1a0c0a5dab822f38343fc2a51b8ca0247a39accbc923c43d2fb969f4ccea6e81.png"
+    label: "acacia-pycnantha-1a0c0a5d"
+  - sha256: "684e8454d1a3da4429e33517d714d9a0625fa5099bda9b596492f33f8f12c7f3"
+    role: 1
+    candidates:
+      - "/intenteco/acacia-pycnantha/dist/textures/684e8454d1a3da4429e33517d714d9a0625fa5099bda9b596492f33f8f12c7f3.png"
+    label: "acacia-pycnantha-684e8454"
+  - sha256: "b763dba3cd838eaa56ddf22feca4f04982f6b47efd59e01566c04d6c5558641a"
+    role: 2
+    candidates:
+      - "/intenteco/acacia-pycnantha/dist/textures/b763dba3cd838eaa56ddf22feca4f04982f6b47efd59e01566c04d6c5558641a.png"
+    label: "acacia-pycnantha-b763dba3"
+  - sha256: "3118115e9dcbe52cf54cc65864d8f3f45bf345da63df8ddb2bbd804bab2ebf43"
+    role: 3
+    candidates:
+      - "/intenteco/austrostipa-scabra/dist/textures/3118115e9dcbe52cf54cc65864d8f3f45bf345da63df8ddb2bbd804bab2ebf43.png"
+    label: "austrostipa-scabra-3118115e"
+  - sha256: "5bc6fbd179fac81995d4740cc5932971dfec8594e49c0ea4a05ed8c623b4eb21"
+    role: 1
+    candidates:
+      - "/intenteco/austrostipa-scabra/dist/textures/5bc6fbd179fac81995d4740cc5932971dfec8594e49c0ea4a05ed8c623b4eb21.png"
+    label: "austrostipa-scabra-5bc6fbd1"
+  - sha256: "b23abcc11f3649aebc3ae61dabac12a15d7f91743dab3ceef4d7e7f3d90a40b3"
+    role: 2
+    candidates:
+      - "/intenteco/austrostipa-scabra/dist/textures/b23abcc11f3649aebc3ae61dabac12a15d7f91743dab3ceef4d7e7f3d90a40b3.png"
+    label: "austrostipa-scabra-b23abcc1"
+  - sha256: "91593a07afdf63ed4e5c32fd2654c8f4424abd80f3fdac2855536446430e72db"
+    role: 3
+    candidates:
+      - "/intenteco/banksia-integrifolia/dist/textures/91593a07afdf63ed4e5c32fd2654c8f4424abd80f3fdac2855536446430e72db.png"
+    label: "banksia-integrifolia-91593a07"
+  - sha256: "a488e6c7d5d9f86f342aab448a48cdbfbfcf95bc400354f8444958281f4e08f7"
+    role: 3
+    candidates:
+      - "/intenteco/bulbine-bulbosa/dist/textures/a488e6c7d5d9f86f342aab448a48cdbfbfcf95bc400354f8444958281f4e08f7.png"
+    label: "bulbine-bulbosa-a488e6c7"
+  - sha256: "f91243a7ca381b46d2c9af760ce7dfeb1eb060ef7ffed92ee54177901d131c9f"
+    role: 3
+    candidates:
+      - "/intenteco/chrysocephalum-apiculatum/dist/textures/f91243a7ca381b46d2c9af760ce7dfeb1eb060ef7ffed92ee54177901d131c9f.png"
+    label: "chrysocephalum-apiculatum-f91243a7"
+  - sha256: "0f53703e7d1dbec7777719a2ff1747cc6f3ce03ef853f60259342472cb8c8acd"
+    role: 1
+    candidates:
+      - "/poiesis/commons-rig-workshop/dist/textures/0f53703e7d1dbec7777719a2ff1747cc6f3ce03ef853f60259342472cb8c8acd.png"
+    label: "commons-rig-workshop-0f53703e"
+  - sha256: "c741b7fa965f46a33a8ce5f0bf1d50425dded8afe91f0f0b7721a9172b21adbf"
+    role: 2
+    candidates:
+      - "/poiesis/commons-rig-workshop/dist/textures/c741b7fa965f46a33a8ce5f0bf1d50425dded8afe91f0f0b7721a9172b21adbf.png"
+    label: "commons-rig-workshop-c741b7fa"
+  - sha256: "b913f922bf8f83b55ff370a96e934ba2e71b4fecf20770420a9188e13a63fe20"
+    role: 0
+    candidates:
+      - "/poiesis/community-civic-hall/dist/textures/b913f922bf8f83b55ff370a96e934ba2e71b4fecf20770420a9188e13a63fe20.png"
+    label: "community-civic-hall-b913f922"
+  - sha256: "8cc1bf24d123caebe3da12054f9229d2aa11574bfc215f5d57f309414aa28222"
+    role: 0
+    candidates:
+      - "/poiesis/community-grounds-growing-station/dist/textures/8cc1bf24d123caebe3da12054f9229d2aa11574bfc215f5d57f309414aa28222.png"
+    label: "community-grounds-growing-station-8cc1bf24"
+  - sha256: "de7672f872b601668f2187cb3a988bc5551c4391e7ca732e45c1f529c2e36c1d"
+    role: 0
+    candidates:
+      - "/poiesis/community-mesh-comms-mast/dist/textures/de7672f872b601668f2187cb3a988bc5551c4391e7ca732e45c1f529c2e36c1d.png"
+    label: "community-mesh-comms-mast-de7672f8"
+  - sha256: "0c5a7cb018dc82971a19d7e2d530d9626491770e8e273879f8854d155877baca"
+    role: 2
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/sha256/0c5a7cb018dc82971a19d7e2d530d9626491770e8e273879f8854d155877baca"
+    label: "cotter-bend-terrain-0c5a7cb0"
+  - sha256: "0d401a9d9964c6f46d70708bb77b88243c52568a39be5b525f8b37a311b7df5d"
+    role: 1
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/sha256/0d401a9d9964c6f46d70708bb77b88243c52568a39be5b525f8b37a311b7df5d"
+    label: "cotter-bend-terrain-0d401a9d"
+  - sha256: "46fdc63a6bcabd92f1866ba468aa4dd823fadb75a07e9c662fd5caa897460e4d"
+    role: 1
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/sha256/46fdc63a6bcabd92f1866ba468aa4dd823fadb75a07e9c662fd5caa897460e4d"
+    label: "cotter-bend-terrain-46fdc63a"
+  - sha256: "76f910055e78df16e951bff7f51bffee7906e21783c547f4e2e618572392f5ba"
+    role: 2
+    candidates:
+      - "/intenteco/cotter-bend-terrain/dist/textures/sha256/76f910055e78df16e951bff7f51bffee7906e21783c547f4e2e618572392f5ba"
+    label: "cotter-bend-terrain-76f91005"
+  - sha256: "002b9fe98b22ffa670b92c95ffe5d98e23ae3967ee2ef01b900f93b7f5f9c789"
+    role: 1
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/002b9fe98b22ffa670b92c95ffe5d98e23ae3967ee2ef01b900f93b7f5f9c789.png"
+    label: "cotter-woodland-foliage-assemblage-002b9fe9"
+  - sha256: "0e5c183727fbe034b05cc9e8f86f89a18443d22f593a677774d744dff1b813db"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/0e5c183727fbe034b05cc9e8f86f89a18443d22f593a677774d744dff1b813db.png"
+    label: "cotter-woodland-foliage-assemblage-0e5c1837"
+  - sha256: "10375a5438fda98f05824377eff9ed836a6be98f6c256fc8c18c14919813bc4e"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/10375a5438fda98f05824377eff9ed836a6be98f6c256fc8c18c14919813bc4e.png"
+    label: "cotter-woodland-foliage-assemblage-10375a54"
+  - sha256: "10dfb1394995650797cf12375dcec2afa48739d57d7a46c588128ded95638ac5"
+    role: 2
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/10dfb1394995650797cf12375dcec2afa48739d57d7a46c588128ded95638ac5.png"
+    label: "cotter-woodland-foliage-assemblage-10dfb139"
+  - sha256: "29d21ed68653800c2941c298092c90ea6e6f8d42b590233e34fbbcb9a4d8dc72"
+    role: 1
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/29d21ed68653800c2941c298092c90ea6e6f8d42b590233e34fbbcb9a4d8dc72.png"
+    label: "cotter-woodland-foliage-assemblage-29d21ed6"
+  - sha256: "3ef70d57430c96395506e88d157ab2564436e9b4a40592fd4ede24a8bdf4ddb7"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/3ef70d57430c96395506e88d157ab2564436e9b4a40592fd4ede24a8bdf4ddb7.png"
+    label: "cotter-woodland-foliage-assemblage-3ef70d57"
+  - sha256: "5101ff8a4b8333e241ee2fc7a349d3301d1bc0cb06703175605709d250a1efb4"
+    role: 1
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/5101ff8a4b8333e241ee2fc7a349d3301d1bc0cb06703175605709d250a1efb4.png"
+    label: "cotter-woodland-foliage-assemblage-5101ff8a"
+  - sha256: "6db9a283cfb80f45cabeb29d41c95ab801439cd93c9559a998f9e3e41ff9571d"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/6db9a283cfb80f45cabeb29d41c95ab801439cd93c9559a998f9e3e41ff9571d.png"
+    label: "cotter-woodland-foliage-assemblage-6db9a283"
+  - sha256: "6eff3d0e194bba15f3a466e78a1acfff502e5756c0996ddc513d130ddcfe8f32"
+    role: 2
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/6eff3d0e194bba15f3a466e78a1acfff502e5756c0996ddc513d130ddcfe8f32.png"
+    label: "cotter-woodland-foliage-assemblage-6eff3d0e"
+  - sha256: "7aeeb8f212b1c7414aca532ff82403c2de824fd5fe186d7b0405af2ea76a3112"
+    role: 1
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/7aeeb8f212b1c7414aca532ff82403c2de824fd5fe186d7b0405af2ea76a3112.png"
+    label: "cotter-woodland-foliage-assemblage-7aeeb8f2"
+  - sha256: "b76d2b524a7104cc82ebdc99f0da05057e03d0df8db3ea9ae87e467e5f5cbbda"
+    role: 1
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/b76d2b524a7104cc82ebdc99f0da05057e03d0df8db3ea9ae87e467e5f5cbbda.png"
+    label: "cotter-woodland-foliage-assemblage-b76d2b52"
+  - sha256: "ce751beab59466c30bce318cd67227f4505ce7ad615c41b94766e961beb4c382"
+    role: 2
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/ce751beab59466c30bce318cd67227f4505ce7ad615c41b94766e961beb4c382.png"
+    label: "cotter-woodland-foliage-assemblage-ce751bea"
+  - sha256: "e1cbd060c122e0f2ca9aa19d53160463a3a7df413b4120ed47197a985ac9b58f"
+    role: 2
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/e1cbd060c122e0f2ca9aa19d53160463a3a7df413b4120ed47197a985ac9b58f.png"
+    label: "cotter-woodland-foliage-assemblage-e1cbd060"
+  - sha256: "f2d43a6ba1b5852e8a254e20f428ef80652ed6513efe0401e50c3ff92b81a352"
+    role: 2
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/f2d43a6ba1b5852e8a254e20f428ef80652ed6513efe0401e50c3ff92b81a352.png"
+    label: "cotter-woodland-foliage-assemblage-f2d43a6b"
+  - sha256: "fbb08ae36713324a60163524d7d34a8fcb56cb08767cc5a749b5ded89a4df37e"
+    role: 0
+    candidates:
+      - "/intenteco/cotter-woodland-foliage-assemblage/dist/textures/fbb08ae36713324a60163524d7d34a8fcb56cb08767cc5a749b5ded89a4df37e.png"
+    label: "cotter-woodland-foliage-assemblage-fbb08ae3"
+  - sha256: "b226deab7d8efcf07de25eda2561cf1e29b7e63fd8c6cc2890a8e4f498cba667"
+    role: 3
+    candidates:
+      - "/intenteco/dichondra-repens/dist/textures/b226deab7d8efcf07de25eda2561cf1e29b7e63fd8c6cc2890a8e4f498cba667.png"
+    label: "dichondra-repens-b226deab"
+  - sha256: "2ff806b4b720934667dbc3df1c2d4192e355f351cfb2218dc16d7461ce2557db"
+    role: 3
+    candidates:
+      - "/intenteco/dicksonia-antarctica/dist/textures/2ff806b4b720934667dbc3df1c2d4192e355f351cfb2218dc16d7461ce2557db.png"
+    label: "dicksonia-antarctica-2ff806b4"
+  - sha256: "62cd2dbb8ebfb614a151208a55e6d0d3160fbe80abdd9bdec879431188123a91"
+    role: 3
+    candidates:
+      - "/intenteco/eucalyptus-dalrympleana/dist/textures/62cd2dbb8ebfb614a151208a55e6d0d3160fbe80abdd9bdec879431188123a91.png"
+    label: "eucalyptus-dalrympleana-62cd2dbb"
+  - sha256: "e59338e90fb3ce79adc235c769dc09f342da60679a336a0e25f3492f8645efa5"
+    role: 3
+    candidates:
+      - "/intenteco/eucalyptus-melliodora/dist/textures/e59338e90fb3ce79adc235c769dc09f342da60679a336a0e25f3492f8645efa5.png"
+    label: "eucalyptus-melliodora-e59338e9"
+  - sha256: "740024fd5b0e0c740126ae4d8ee1f0efb798d009d2897de4194dfacc57fc46ca"
+    role: 3
+    candidates:
+      - "/intenteco/eucalyptus-regnans/dist/textures/740024fd5b0e0c740126ae4d8ee1f0efb798d009d2897de4194dfacc57fc46ca.png"
+    label: "eucalyptus-regnans-740024fd"
+  - sha256: "72329e218009044b76e7c37582b0b4f409f15ab9893e142a440d6723e19be993"
+    role: 3
+    candidates:
+      - "/intenteco/hypochaeris-radicata/dist/textures/72329e218009044b76e7c37582b0b4f409f15ab9893e142a440d6723e19be993.png"
+    label: "hypochaeris-radicata-72329e21"
+  - sha256: "aab881c251dc38dadb7bab1bad44cae39c142cf3d546be880282d712e1c1c12d"
+    role: 3
+    candidates:
+      - "/intenteco/lolium-perenne/dist/textures/aab881c251dc38dadb7bab1bad44cae39c142cf3d546be880282d712e1c1c12d.png"
+    label: "lolium-perenne-aab881c2"
+  - sha256: "798d58bb5c3979418dfe290c49c1b819e557cb7237887673132221b91d392533"
+    role: 3
+    candidates:
+      - "/intenteco/lomandra-longifolia/dist/textures/798d58bb5c3979418dfe290c49c1b819e557cb7237887673132221b91d392533.png"
+    label: "lomandra-longifolia-798d58bb"
+  - sha256: "9937dd3164bae3425db76cec40a91e0282205dd0302dbf3ca99c2501f334f5f0"
+    role: 3
+    candidates:
+      - "/intenteco/microlaena-stipoides/dist/textures/9937dd3164bae3425db76cec40a91e0282205dd0302dbf3ca99c2501f334f5f0.png"
+    label: "microlaena-stipoides-9937dd31"
+  - sha256: "88ece8d47b3a8b37342ce29da35a935ec82235784d49f7fa680160354fd46fc0"
+    role: 3
+    candidates:
+      - "/intenteco/microseris-walteri/dist/textures/88ece8d47b3a8b37342ce29da35a935ec82235784d49f7fa680160354fd46fc0.png"
+    label: "microseris-walteri-88ece8d4"
+  - sha256: "1cd20179b0e0342292739d6bfa677fe36e9a5477df06848bc755fa2cc275888f"
+    role: 3
+    candidates:
+      - "/intenteco/plantago-lanceolata/dist/textures/1cd20179b0e0342292739d6bfa677fe36e9a5477df06848bc755fa2cc275888f.png"
+    label: "plantago-lanceolata-1cd20179"
+  - sha256: "aee92f2ef845463f030e66303500371538aaccb7fe4b5a090d4847c62df83f53"
+    role: 3
+    candidates:
+      - "/intenteco/poa-labillardierei/dist/textures/aee92f2ef845463f030e66303500371538aaccb7fe4b5a090d4847c62df83f53.png"
+    label: "poa-labillardierei-aee92f2e"
+  - sha256: "cdd50f0149df33f76a5b2c8836544017200547df459153aad2008d1a35a28659"
+    role: 3
+    candidates:
+      - "/intenteco/rytidosperma-caespitosum/dist/textures/cdd50f0149df33f76a5b2c8836544017200547df459153aad2008d1a35a28659.png"
+    label: "rytidosperma-caespitosum-cdd50f01"
+  - sha256: "3a926757e2e9c07aa62cc0caa60f1adef330ec5b8fc2850cce7bfc638b9e05bc"
+    role: 2
+    candidates:
+      - "/poiesis/station-wagon-field-car/dist/textures/3a926757e2e9c07aa62cc0caa60f1adef330ec5b8fc2850cce7bfc638b9e05bc.png"
+    label: "station-wagon-field-car-3a926757"
+  - sha256: "9cf4672c4e38f6081be12d8ff7ff808b5015478479788015b77bc6e8f47dcec3"
+    role: 3
+    candidates:
+      - "/intenteco/taraxacum-officinale/dist/textures/9cf4672c4e38f6081be12d8ff7ff808b5015478479788015b77bc6e8f47dcec3.png"
+    label: "taraxacum-officinale-9cf4672c"
+  - sha256: "73fda9cfdc8180ad008e6e5e96e3cc2f756bf79e0cbacdea968c4435cc464d82"
+    role: 3
+    candidates:
+      - "/intenteco/themeda-triandra/dist/textures/73fda9cfdc8180ad008e6e5e96e3cc2f756bf79e0cbacdea968c4435cc464d82.png"
+    label: "themeda-triandra-73fda9cf"
+  - sha256: "634761b4715f61e680cf5ec80ff94f205475b583fabe0e06198dfd3c2d12e696"
+    role: 3
+    candidates:
+      - "/intenteco/trifolium-repens/dist/textures/634761b4715f61e680cf5ec80ff94f205475b583fabe0e06198dfd3c2d12e696.png"
+    label: "trifolium-repens-634761b4"
+  - sha256: "f535bf55f741476087598998c9baab5e9dd745c3cba4126b637cf33499727288"
+    role: 2
+    candidates:
+      - "/poiesis/vintage-windup-camper-1980s/dist/textures/f535bf55f741476087598998c9baab5e9dd745c3cba4126b637cf33499727288.png"
+    label: "vintage-windup-camper-1980s-f535bf55"
+  - sha256: "1442fa22ad8e33f55a9fea99b41d8fb5f980142c295330e67233ea2db623221a"
+    role: 3
+    candidates:
+      - "/intenteco/wahlenbergia-capillaris/dist/textures/1442fa22ad8e33f55a9fea99b41d8fb5f980142c295330e67233ea2db623221a.png"
+    label: "wahlenbergia-capillaris-1442fa22"
 species:
   - taxon_iri: "did:q42:taxon:casuarina-cunninghamiana"
     slug: "casuarina-cunninghamiana"
@@ -229,8 +864,8 @@ species:
     rhizosphere_signaling: "0.1-50 Hz bio-electric root potentials; Frankia nitrogen fixation & riparian bank stabilisation"
     natural_sway_freq_hz: 0.72
     url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d"
-    remote_url: "https://raw.githubusercontent.com/intenteco/casuarina-cunninghamiana/main/dist/casuarina-cunninghamiana.10d"
-    sha256: "fa137597ae5875651641e57711032e17992963b0f7d80e30438c6af89a52c5aa"
+    remote_url: null
+    sha256: "c84db70fd6e7c9aeaddc654dfe57c0a7163e30cdcf15289c4f7aa279124a16f8"
     taxon_q42_url: "/intenteco/casuarina-cunninghamiana/dist/taxon.q42"
     field_emf_url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-field.emf"
     substrate_m64_url: null
@@ -256,8 +891,8 @@ species:
     rhizosphere_signaling: ""
     natural_sway_freq_hz: 0.0
     url: "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d"
-    remote_url: "https://raw.githubusercontent.com/intenteco/anas-superciliosa/main/dist/anas-superciliosa.10d"
-    sha256: "9aeee76b44f5c333419adffd2cbd2f9eba417b89734a7e9a7eed32b5343ee484"
+    remote_url: null
+    sha256: "ac3d4d4ce035d90e95fa8c15014c61c31fecad4dd8dac991209ecf813bd0417b"
     taxon_q42_url: "/intenteco/anas-superciliosa/dist/taxon.q42"
     field_emf_url: "/intenteco/anas-superciliosa/dist/anas-superciliosa-field.emf"
     substrate_m64_url: null

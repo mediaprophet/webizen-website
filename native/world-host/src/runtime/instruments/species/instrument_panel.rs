@@ -43,7 +43,7 @@ pub(in crate::runtime::instruments) fn controls(lab: &Lab) -> Result<(), JsValue
     let root = doc()
         .get_element_by_id("native-lab-species")
         .ok_or_else(|| err("Missing species biosphere panel"))?;
-    add(&root, "h3", "", "SE Australia Living Biosphere (13 Species)")?;
+    add(&root, "h3", "", "SE Australia Living Biosphere")?;
     add(
         &root,
         "p",

@@ -1,6 +1,7 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Full and budgeted QualiaPortal mesh instance group binding.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+
+use super::plumb_transform;
 
 use super::super::*;
 use super::epoch::{
@@ -8,7 +9,6 @@ use super::epoch::{
 };
 use super::portal_fast::{is_dynamic_hideable_asset_id, runtime_cull_radius_m};
 use super::types::{is_stowed_scale, Placement};
-use qualia_core_db::render::portal::slot_residency::SlotTransform;
 
 pub(in super::super) fn bind(
     portal: &mut QualiaPortal,
@@ -151,12 +151,21 @@ fn bind_parts(
     }
 
     if upload["loader"].as_str() == Some("QualiaPortal::incremental_slots") {
+        #[cfg(target_arch = "wasm32")]
+        let non_local = super::super::locomotion::current_regime()
+            != super::super::ocs_frames::ScaleRegime::LocalEnu;
+        #[cfg(not(target_arch = "wasm32"))]
+        let non_local = false;
         let mut total_visible = 0usize;
         let mut unique_proto_tris = 0u64;
         for part in parts {
             let part_id = part["id"]
                 .as_str()
                 .ok_or(err("Native prototype part missing id"))?;
+            if non_local && !super::portal_fast::is_visible_in_non_local_regime(part_id) {
+                let _ = portal.set_slot_instances(part_id, Vec::new());
+                continue;
+            }
             let index_count = part["index_count"].as_u64().unwrap_or(0);
             if index_count == 0 {
                 continue;
@@ -177,24 +186,20 @@ fn bind_parts(
                         {
                             continue;
                         }
-                        slot_transforms.push(SlotTransform {
-                            translation: [
-                                (placement.translation[0] + extra[0]) as f32,
-                                (placement.translation[1] + extra[1]) as f32,
-                                (placement.translation[2] + extra[2]) as f32,
+                        slot_transforms.push(plumb_transform::normalize_placement_transform(
+                            part_id,
+                            [
+                                placement.translation[0] + extra[0],
+                                placement.translation[1] + extra[1],
+                                placement.translation[2] + extra[2],
                             ],
-                            rotation: [
-                                placement.rotation[0] as f32,
-                                placement.rotation[1] as f32,
-                                placement.rotation[2] as f32,
-                                placement.rotation[3] as f32,
+                            placement.rotation,
+                            [
+                                placement.scale[0] * extra_scale[0],
+                                placement.scale[1] * extra_scale[1],
+                                placement.scale[2] * extra_scale[2],
                             ],
-                            scale: [
-                                (placement.scale[0] * extra_scale[0]) as f32,
-                                (placement.scale[1] * extra_scale[1]) as f32,
-                                (placement.scale[2] * extra_scale[2]) as f32,
-                            ],
-                        });
+                        ));
                     }
                 } else if !is_dynamic_hideable_asset_id(part_id) {
                     let extra = overlay
@@ -204,15 +209,12 @@ fn bind_parts(
                         .map(|live| live.overlay_scale(part_id))
                         .unwrap_or([1.; 3]);
                     if !is_stowed_scale(extra_scale) {
-                        slot_transforms.push(SlotTransform {
-                            translation: [extra[0] as f32, extra[1] as f32, extra[2] as f32],
-                            rotation: [0.0, 0.0, 0.0, 1.0],
-                            scale: [
-                                extra_scale[0] as f32,
-                                extra_scale[1] as f32,
-                                extra_scale[2] as f32,
-                            ],
-                        });
+                        slot_transforms.push(plumb_transform::normalize_placement_transform(
+                            part_id,
+                            extra,
+                            [0.0, 0.0, 0.0, 1.0],
+                            extra_scale,
+                        ));
                     }
                 }
             }
@@ -291,11 +293,16 @@ fn bind_parts(
                 if is_stowed_scale(sc_mul) {
                     continue;
                 }
-                push_instance(
+                plumb_transform::push_packed_instance_btree(
                     &mut transforms,
                     &mut ids,
                     &mut semantic_ids,
-                    placement,
+                    interned_placement_semantic_id(&placement.id),
+                    part_id,
+                    &placement.id,
+                    placement.translation,
+                    placement.rotation,
+                    placement.scale,
                     offset,
                     sc_mul,
                 )?;
@@ -316,11 +323,16 @@ fn bind_parts(
             };
             groups.extend([covered_indices, remainder, first_record, 1]);
             expanded += u64::from(remainder / 3);
-            push_instance(
+            plumb_transform::push_packed_instance_btree(
                 &mut transforms,
                 &mut ids,
                 &mut semantic_ids,
-                &identity,
+                interned_placement_semantic_id(&identity.id),
+                &identity.id,
+                &identity.id,
+                identity.translation,
+                identity.rotation,
+                identity.scale,
                 [0.; 3],
                 [1.; 3],
             )?;
@@ -403,55 +415,4 @@ pub(super) fn validate_suffix_remainder(
 fn suffix_indices(portal: &QualiaPortal, covered: u32) -> Result<Option<u32>, JsValue> {
     let gpu_indices = query_portal_index_count(portal)?;
     validate_suffix_remainder(gpu_indices, covered)
-}
-
-fn push_instance(
-    transforms: &mut Vec<f32>,
-    ids: &mut Vec<u32>,
-    semantic_ids: &mut BTreeSet<u64>,
-    placement: &Placement,
-    extra: [f64; 3],
-    extra_scale: [f64; 3],
-) -> Result<(), JsValue> {
-    if placement
-        .translation
-        .iter()
-        .chain(placement.scale.iter())
-        .chain(extra_scale.iter())
-        .any(|v| !v.is_finite())
-        || placement.scale.iter().any(|v| v.abs() < 1e-8)
-        || extra_scale.iter().any(|v| v.abs() < 1e-8)
-    {
-        return Err(err("Invalid authored prototype placement"));
-    }
-    let [qx, qy, qz, qw] = placement.rotation;
-    let q_norm_sq = qx * qx + qy * qy + qz * qz + qw * qw;
-    let unit_q = if q_norm_sq.is_finite() && q_norm_sq > 1e-12 {
-        let inv = 1.0 / q_norm_sq.sqrt();
-        [qx * inv, qy * inv, qz * inv, qw * inv]
-    } else {
-        [0.0, 0.0, 0.0, 1.0]
-    };
-    let rotation = qualia_core_db::audio::qac::spatial_dsp::wigner_rotation::rotation_matrix_from_quaternion_f64(
-        unit_q,
-    )
-    .map_err(|e| err(format!("Invalid native placement quaternion for {}: {e:?}", placement.id)))?;
-    for col in 0..3 {
-        for row in 0..3 {
-            transforms.push((rotation[row][col] * placement.scale[col] * extra_scale[col]) as f32);
-        }
-        transforms.push(0.);
-    }
-    transforms.extend([
-        (placement.translation[0] + extra[0]) as f32,
-        (placement.translation[1] + extra[1]) as f32,
-        (placement.translation[2] + extra[2]) as f32,
-    ]);
-    transforms.push(1.);
-    let semantic = interned_placement_semantic_id(&placement.id);
-    if !semantic_ids.insert(semantic) {
-        return Err(err("Duplicate native placement identity"));
-    }
-    ids.extend([semantic as u32, (semantic >> 32) as u32]);
-    Ok(())
 }

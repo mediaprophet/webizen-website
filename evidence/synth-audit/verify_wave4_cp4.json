@@ -1,0 +1,41 @@
+{
+  "schema": "synth.audit-receipt/v1",
+  "name": "verify_wave4_cp4",
+  "generated_at": "2026-12-30T14:10:11.2514559Z",
+  "human_review_status": "PENDING_HUMAN_REVIEW",
+  "passed": false,
+  "assertions_passed": 1,
+  "steps": [
+    {
+      "index": 0,
+      "capability": "audit.preflight.hygiene",
+      "passed": true,
+      "detail": {
+        "findings": [],
+        "path": "\\\\?\\C:\\github\\webizen-website\\data\\ewm\\cartridges",
+        "valid": true
+      }
+    },
+    {
+      "index": 1,
+      "capability": "audit.preflight.inspect",
+      "passed": false,
+      "detail": {
+        "category": "audit.preflight.inspect",
+        "message": "stat \\\\?\\C:\\github\\webizen-website\\intenteco\\eucalyptus-camaldulensis\\dist\\lods\\eucalyptus-camaldulensis-rhizosphere.10d",
+        "owning_hint": "native/world-host/src/runtime/admission/verify.rs",
+        "phase": "asset-admit",
+        "url": null
+      }
+    }
+  ],
+  "soft_checks": [],
+  "result": null,
+  "structured_failure": {
+    "phase": "asset-admit",
+    "category": "audit.preflight.inspect",
+    "message": "stat \\\\?\\C:\\github\\webizen-website\\intenteco\\eucalyptus-camaldulensis\\dist\\lods\\eucalyptus-camaldulensis-rhizosphere.10d",
+    "url": null,
+    "owning_hint": "native/world-host/src/runtime/admission/verify.rs"
+  }
+}

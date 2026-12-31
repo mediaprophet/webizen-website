@@ -14,8 +14,9 @@ pub(super) fn install_world_config_listeners(state: &Shared, win: &web_sys::Wind
         let Some(detail) = event_detail(&e) else {
             return;
         };
-        let (rig, anim_s, summary) = PLAY_BRIDGE.with(|b| {
+        let (rig, anim_s, summary, changed) = PLAY_BRIDGE.with(|b| {
             let mut br = b.borrow_mut();
+            let mut changed = false;
             if let Some(sex_raw) = detail_str(&detail, "sex") {
                 let next_sex = if sex_raw.eq_ignore_ascii_case("female") {
                     "female"
@@ -25,29 +26,38 @@ pub(super) fn install_world_config_listeners(state: &Shared, win: &web_sys::Wind
                 if br.player_explorer.sex != next_sex {
                     br.player_explorer.sex = next_sex.into();
                     br.player_explorer.active_clip.clear(); // force clip re-sync on newly active SKL1 rig
+                    changed = true;
                 }
             }
             if let Some(name) = detail_str(&detail, "name") {
-                if !name.trim().is_empty() {
-                    br.player_explorer.name = name.trim().to_string();
+                let trimmed = name.trim();
+                if !trimmed.is_empty() && br.player_explorer.name != trimmed {
+                    br.player_explorer.name = trimmed.to_string();
+                    changed = true;
                 }
             }
             if let Some(hs) = detail_f64(&detail, "height_scale") {
-                br.player_explorer.height_scale = hs.clamp(0.88, 1.12);
+                let clamped = hs.clamp(0.88, 1.12);
+                if (br.player_explorer.height_scale - clamped).abs() > 1e-4 {
+                    br.player_explorer.height_scale = clamped;
+                    changed = true;
+                }
             }
             let summary = format!(
                 "Explorer updated: {} ({}).",
                 br.player_explorer.name,
                 if br.player_explorer.sex == "female" { "Female" } else { "Male" }
             );
-            (br.vehicle.clone(), br.wildlife_clock_s, summary)
+            (br.vehicle.clone(), br.wildlife_clock_s, summary, changed)
         });
         if let Ok(mut w) = s_char.try_borrow_mut() {
             if apply_player_explorer_placement(&mut w, &rig, anim_s) {
                 flush_resident_instances(&mut w);
             }
         }
-        text("native-world-status", &summary);
+        if changed && super::super::locomotion::current_regime() == ScaleRegime::LocalEnu {
+            text("native-world-status", &summary);
+        }
     })?;
 
     // CustomEvent: webizen:character-action (stand, crouch, sit, jump, wave, interact, toggle-perspective)
@@ -403,23 +413,11 @@ pub(super) fn install_world_config_listeners(state: &Shared, win: &web_sys::Wind
                 text("native-world-status", "Switching to Earth & Solar Orbit.");
             }
             _ => {
-                let (default_la, default_lo, default_alt) = match zone_key.as_str() {
-                    "omeo-1834" | "omeo" | "hist-lake-omeo-kariwon-1835" => (-37.100, 147.596, 685.0),
-                    "sydney" | "sydney-cbd" | "port-jackson" => (-33.868, 151.209, 18.0),
-                    _ => (
-                        super::super::world_grid::zone_routing::COTTER_DATUM_LAT,
-                        super::super::world_grid::zone_routing::COTTER_DATUM_LON,
-                        super::super::world_grid::zone_routing::COTTER_DATUM_ALT_M,
-                    ),
-                };
-                let la = lat.unwrap_or(default_la);
-                let lo = lon.unwrap_or(default_lo);
-                let route = super::super::world_grid::zone_routing::route_plenum_zone_wgs84(
+                let route = continuum_open_earth_hooks::resolve_global_place_route(
                     if zone_key.is_empty() { "plenum-zone" } else { &zone_key },
                     &label,
-                    la,
-                    lo,
-                    default_alt,
+                    lat,
+                    lon,
                 );
                 #[cfg(target_arch = "wasm32")]
                 super::super::world_grid::stream_regional_pack_for_zone(&s_zone, route.clone());

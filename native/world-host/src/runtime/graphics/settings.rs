@@ -1,19 +1,18 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Bounded WebGPU timeout policy, fallback decision rules, and boot phase telemetry.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::dpr_viewport::{parse_requested_backend, should_force_webgl2};
 
 pub(crate) const READING_FALLBACK_URL: &str = "/publication/reading.html";
-pub(crate) const DEFAULT_WEBGPU_TIMEOUT_MS: u32 = 3_500;
+pub(crate) const DEFAULT_WEBGPU_TIMEOUT_MS: u32 = 8_000;
 /// Cold WebGPU shader/pipeline compilation budget once `navigator.gpu.requestAdapter()` has
 /// already succeeded (prevents false timeout aborts on first-visit cold browser GPU caches).
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-pub(crate) const WEBGPU_INIT_COLD_BUDGET_MS: u32 = 18_000;
+pub(crate) const WEBGPU_INIT_COLD_BUDGET_MS: u32 = 45_000;
 pub(crate) const MIN_WEBGPU_TIMEOUT_MS: u32 = 500;
 pub(crate) const MAX_WEBGPU_TIMEOUT_MS: u32 = 10_000;
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-pub(crate) const MAX_PORTAL_INIT_TIMEOUT_MS: u32 = 20_000;
+pub(crate) const MAX_PORTAL_INIT_TIMEOUT_MS: u32 = 45_000;
 #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
 pub(super) const MAX_BOOT_PHASE_RECORDS: usize = 128;
 
@@ -39,7 +38,7 @@ pub(crate) fn parse_webgpu_timeout_ms(query: &str) -> u32 {
     default_webgpu_timeout_ms()
 }
 
-/// Clamp portal WebGPU init timeout budget (`500..=20000` ms) to accommodate cold D3D12 caches
+/// Clamp portal WebGPU init timeout budget (`500..=45000` ms) to accommodate cold D3D12 caches
 /// without relaxing the pre-canvas adapter probe ceiling (`500..=10000` ms).
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 pub(crate) fn clamp_portal_init_timeout_ms(ms: u32) -> u32 {

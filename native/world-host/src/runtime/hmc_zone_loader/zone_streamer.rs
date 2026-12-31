@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//! Progressive Community Grounds `.hmc` zone streamer task.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Progressive `.hmc` zone streamer task driven by manifest / DOM zone metadata.
 
 use super::entity_mount::{
     fetch_and_mount_hmc_entity_batched, fetch_and_mount_hmc_zone,
@@ -146,7 +146,7 @@ pub(in crate::runtime) fn spawn_community_grounds_hmc_streamer(state: crate::run
                     1600,
                 ));
 
-            if !super::super::world_grid::is_cotter_region_active() {
+            if super::super::world_grid::active_region_id().is_empty() {
                 sleep_zone_ms(480).await;
                 continue;
             }
@@ -202,6 +202,9 @@ pub(in crate::runtime) fn spawn_community_grounds_hmc_streamer(state: crate::run
                             });
                         }
                         loaded_manifest = Some(manifest);
+                        crate::runtime::stream::with_hmc_streamer_mut(|s| {
+                            s.record_hmc_package_mounted();
+                        });
                         *epoch_dirty.borrow_mut() = true;
                     }
                     Err(_) => {
@@ -337,6 +340,9 @@ pub(in crate::runtime) fn spawn_community_grounds_hmc_streamer(state: crate::run
                                 kit_lods.insert(slug.clone(), sel_lod);
                             }
                             if pkg.transferred_bytes > 0 {
+                                crate::runtime::stream::with_hmc_streamer_mut(|s| {
+                                    s.record_hmc_package_mounted();
+                                });
                                 if let Ok(mut w) = state.try_borrow_mut() {
                                     w.receipt["hmc_zone_loader"]["packages"][&slug] =
                                         serde_json::json!({

@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //!
 //! Drivable Multi-Rig Peaceful Touring & Living Vehicle Physics.
 //!
@@ -16,9 +16,8 @@
 //!   jackknife warning (`|angle| > 55°`) & clamp, 2-wheel terrain-conforming pitch/roll,
 //!   polite horn (`G`), and parked Camp Deploy / Pack (`K`).
 
-#![allow(dead_code)]
-
 pub mod constants;
+pub mod contacts;
 pub mod corridor;
 pub mod descriptor;
 pub mod drivetrain;
@@ -28,6 +27,7 @@ pub mod surface;
 pub mod suspension;
 pub mod telemetry;
 pub mod trailer_hitch;
+pub mod verified_digest;
 
 #[cfg(test)]
 mod tests;
@@ -37,6 +37,10 @@ mod tests_corridor;
 mod tests_multi_rig;
 
 pub use constants::*;
+pub use contacts::{
+    sample_eight_point_contacts, sample_road_probe_heights, ContactMotor,
+    EightPointContactSample, RigContactGeometry,
+};
 pub use corridor::{
     corridor_height_at, corridor_river_x, corridor_road_centreline_z, corridor_zone_at,
     default_corridor_obstacles, forward_xz, paddys_river_road_x, right_xz, surface_type_at,
@@ -50,6 +54,7 @@ pub use drivetrain::ThermalState;
 pub use surface::{CorridorZone, DriveCameraMode, Gear, SurfaceType};
 pub use suspension::{ackermann_wheel_angles, SuspensionConfig, WheelState};
 pub use trailer_hitch::JaycoTrailer;
+pub use verified_digest::{VerifiedAssetRef, VerifiedSha256};
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct VehicleInput {

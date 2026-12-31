@@ -20,6 +20,11 @@ use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
 
 const WORKER_SCRIPT_URL: &str = "/world/asset-worker.js";
+const SAB_RING_MAGIC: i32 = 0x5341_4252; // "SABR"
+const SAB_RING_VERSION: i32 = 1;
+const SAB_HEADER_BYTES: u32 = 24;
+const SAB_DEFAULT_MAX_PAYLOAD_BYTES: usize = 4 * 1024 * 1024;
+const SAB_HARD_MAX_PAYLOAD_BYTES: usize = 16 * 1024 * 1024;
 
 type PendingOutcome = Result<(Vec<u8>, String, bool), JsValue>;
 type PendingSlot = Rc<RefCell<Option<PendingOutcome>>>;
@@ -31,9 +36,32 @@ struct WorkerInner {
     scope_label: String,
     transport_label: String,
     completed: u64,
-    pending: HashMap<u64, (RequestToken, PendingSlot, js_sys::Function)>,
+    isolated: bool,
+    sab_transfers: u64,
+    ranged_wasm_inspections: u64,
+    pending: HashMap<u64, (RequestToken, PendingSlot, js_sys::Function, Option<js_sys::SharedArrayBuffer>)>,
     on_message: Option<Closure<dyn FnMut(web_sys::MessageEvent)>>,
     on_error: Option<Closure<dyn FnMut(web_sys::Event)>>,
+}
+
+fn try_alloc_sab_packet(isolated: bool, payload_cap: usize) -> Option<js_sys::SharedArrayBuffer> {
+    if !isolated || payload_cap == 0 || payload_cap > SAB_HARD_MAX_PAYLOAD_BYTES {
+        return None;
+    }
+    if !js_sys::Reflect::has(&js_sys::global(), &"SharedArrayBuffer".into()).unwrap_or(false) {
+        return None;
+    }
+    let cap_u32 = u32::try_from(payload_cap).ok()?;
+    let total = SAB_HEADER_BYTES.checked_add(cap_u32)?;
+    let sab = js_sys::SharedArrayBuffer::new(total);
+    let hdr = js_sys::Int32Array::new(&sab);
+    hdr.set_index(0, SAB_RING_MAGIC);
+    hdr.set_index(1, SAB_RING_VERSION);
+    hdr.set_index(2, cap_u32 as i32);
+    hdr.set_index(3, 0);
+    hdr.set_index(4, 0);
+    hdr.set_index(5, 0);
+    Some(sab)
 }
 
 impl Drop for WorkerInner {
@@ -46,7 +74,7 @@ impl Drop for WorkerInner {
         self.on_message = None;
         self.on_error = None;
         self.steward.terminate();
-        for (_, (_, slot, resolver)) in self.pending.drain() {
+        for (_, (_, slot, resolver, _)) in self.pending.drain() {
             *slot.borrow_mut() = Some(Err(err("Asset worker terminated")));
             let _ = resolver.call0(&JsValue::NULL);
         }
@@ -64,11 +92,8 @@ impl WorkerAssetBridge {
             .and_then(|w| js_sys::Reflect::get(&w, &"crossOriginIsolated".into()).ok())
             .and_then(|v| v.as_bool())
             .unwrap_or(false);
-        let transport_mode = select_worker_transport(isolated);
-        let transport_label = match transport_mode {
-            etalon_wasm::TransportMode::SharedArrayBufferRing => "transferable".to_string(),
-            etalon_wasm::TransportMode::TransferableArrayBuffer => "transferable".to_string(),
-        };
+        let transport_label = "initializing".to_string();
+        let _ = select_worker_transport(isolated);
 
         let inner = Rc::new(RefCell::new(WorkerInner {
             worker: None,
@@ -77,6 +102,9 @@ impl WorkerAssetBridge {
             scope_label: "unconfirmed".to_string(),
             transport_label,
             completed: 0,
+            isolated,
+            sab_transfers: 0,
+            ranged_wasm_inspections: 0,
             pending: HashMap::new(),
             on_message: None,
             on_error: None,
@@ -98,7 +126,7 @@ impl WorkerAssetBridge {
                     st.status = WorkerRuntimeStatus::FallbackMainThread;
                     st.scope_label = "main-thread".to_string();
                     let pending_items: Vec<_> = st.pending.drain().collect();
-                    for (_, (token, slot, resolver)) in pending_items {
+                    for (_, (token, slot, resolver, _)) in pending_items {
                         st.steward.cancel_request(token);
                         *slot.borrow_mut() = Some(Err(err("Asset worker runtime error")));
                         let _ = resolver.call0(&JsValue::NULL);
@@ -155,6 +183,84 @@ impl WorkerAssetBridge {
         self.inner.borrow().completed
     }
 
+    pub(in crate::runtime) fn sab_transfers(&self) -> u64 {
+        self.inner.borrow().sab_transfers
+    }
+
+    pub(in crate::runtime) fn ranged_wasm_inspections(&self) -> u64 {
+        self.inner.borrow().ranged_wasm_inspections
+    }
+
+    pub(in crate::runtime) async fn fetch_ranged_verified(
+        &self,
+        logical_url: &str,
+        range_start: u64,
+        range_end_inclusive: u64,
+        max_bytes: usize,
+    ) -> Result<(Vec<u8>, bool), JsValue> {
+        if range_end_inclusive < range_start {
+            return Err(err("Invalid worker ranged slice bounds"));
+        }
+        for _ in 0..50 {
+            if self.inner.borrow().status != WorkerRuntimeStatus::Initializing {
+                break;
+            }
+            super::sleep_ms(30).await;
+        }
+        let span_u64 = range_end_inclusive
+            .checked_sub(range_start)
+            .and_then(|d| d.checked_add(1))
+            .ok_or_else(|| err("Invalid worker ranged slice span overflow"))?;
+        let span = usize::try_from(span_u64)
+            .map_err(|_| err("Worker ranged slice exceeds addressable memory"))?;
+        let dispatch = {
+            let mut st = self.inner.borrow_mut();
+            if st.status == WorkerRuntimeStatus::ConfirmedWorkerGlobalScope && st.worker.is_some() {
+                st.steward.begin_request().ok().and_then(|token| {
+                    let worker = st.worker.as_ref()?.clone();
+                    let sab = try_alloc_sab_packet(st.isolated, span.min(SAB_HARD_MAX_PAYLOAD_BYTES));
+                    Some((worker, token, sab))
+                })
+            } else {
+                None
+            }
+        };
+        let Some((worker, token, sab)) = dispatch else {
+            return Err(err("Dedicated asset worker unavailable for ranged HTTP 206 verification"));
+        };
+        let slot: PendingSlot = Rc::new(RefCell::new(None));
+        let resolved_url = super::super::resolve_fetch_url(logical_url);
+        let wait_promise = js_sys::Promise::new(&mut |resolve, _reject| {
+            let req = js_sys::Object::new();
+            let _ = js_sys::Reflect::set(&req, &"kind".into(), &"fetch-verify".into());
+            let _ = js_sys::Reflect::set(&req, &"id".into(), &JsValue::from_f64(token.id as f64));
+            let _ = js_sys::Reflect::set(&req, &"url".into(), &resolved_url.as_str().into());
+            let _ = js_sys::Reflect::set(&req, &"expectedSha256".into(), &"".into());
+            let _ = js_sys::Reflect::set(&req, &"rangeStart".into(), &JsValue::from_f64(range_start as f64));
+            let _ = js_sys::Reflect::set(&req, &"rangeEnd".into(), &JsValue::from_f64(range_end_inclusive as f64));
+            let _ = js_sys::Reflect::set(&req, &"maxBytes".into(), &JsValue::from_f64(max_bytes as f64));
+            if let Some(ref sab_buf) = sab {
+                let _ = js_sys::Reflect::set(&req, &"sabControl".into(), sab_buf);
+            }
+            self.inner.borrow_mut().pending.insert(token.id, (token, slot.clone(), resolve, sab.clone()));
+            if let Err(post_err) = worker.post_message(&req) {
+                let mut st = self.inner.borrow_mut();
+                if let Some((tok, s, res, _)) = st.pending.remove(&token.id) {
+                    st.steward.cancel_request(tok);
+                    *s.borrow_mut() = Some(Err(post_err));
+                    let _ = res.call0(&JsValue::NULL);
+                }
+            }
+        });
+        let _ = JsFuture::from(wait_promise).await;
+        let outcome = slot.borrow_mut().take();
+        match outcome {
+            Some(Ok((bytes, _url, used_worker))) => Ok((bytes, used_worker)),
+            Some(Err(e)) => Err(e),
+            None => Err(err("Worker ranged fetch dropped result")),
+        }
+    }
+
     pub(in crate::runtime) async fn fetch_verified(
         &self,
         id: &str,
@@ -169,14 +275,18 @@ impl WorkerAssetBridge {
             if confirmed && st.worker.is_some() {
                 st.steward.begin_request().ok().and_then(|token| {
                     let worker = st.worker.as_ref()?.clone();
-                    Some((worker, token))
+                    let sab = try_alloc_sab_packet(
+                        st.isolated,
+                        max_bytes.min(SAB_DEFAULT_MAX_PAYLOAD_BYTES),
+                    );
+                    Some((worker, token, sab))
                 })
             } else {
                 None
             }
         };
 
-        if let Some((worker, token)) = worker_dispatch {
+        if let Some((worker, token, sab)) = worker_dispatch {
             let slot: PendingSlot = Rc::new(RefCell::new(None));
             let resolved_url = super::super::resolve_fetch_url(logical_url);
             let wait_promise = js_sys::Promise::new(&mut |resolve, _reject| {
@@ -184,23 +294,18 @@ impl WorkerAssetBridge {
                 let _ = js_sys::Reflect::set(&req, &"kind".into(), &"fetch-verify".into());
                 let _ = js_sys::Reflect::set(&req, &"id".into(), &JsValue::from_f64(token.id as f64));
                 let _ = js_sys::Reflect::set(&req, &"url".into(), &resolved_url.as_str().into());
-                let _ = js_sys::Reflect::set(
-                    &req,
-                    &"expectedSha256".into(),
-                    &expected_sha256.into(),
-                );
-                let _ = js_sys::Reflect::set(
-                    &req,
-                    &"maxBytes".into(),
-                    &JsValue::from_f64(max_bytes as f64),
-                );
+                let _ = js_sys::Reflect::set(&req, &"expectedSha256".into(), &expected_sha256.into());
+                let _ = js_sys::Reflect::set(&req, &"maxBytes".into(), &JsValue::from_f64(max_bytes as f64));
+                if let Some(ref sab_buf) = sab {
+                    let _ = js_sys::Reflect::set(&req, &"sabControl".into(), sab_buf);
+                }
                 self.inner
                     .borrow_mut()
                     .pending
-                    .insert(token.id, (token, slot.clone(), resolve));
+                    .insert(token.id, (token, slot.clone(), resolve, sab.clone()));
                 if let Err(post_err) = worker.post_message(&req) {
                     let mut st = self.inner.borrow_mut();
-                    if let Some((tok, s, res)) = st.pending.remove(&token.id) {
+                    if let Some((tok, s, res, _)) = st.pending.remove(&token.id) {
                         st.steward.cancel_request(tok);
                         *s.borrow_mut() = Some(Err(post_err));
                         let _ = res.call0(&JsValue::NULL);
@@ -209,12 +314,14 @@ impl WorkerAssetBridge {
             });
             let _ = JsFuture::from(wait_promise).await;
             let outcome = slot.borrow_mut().take();
-            if let Some(Ok(ok)) = outcome {
-                return Ok(ok);
-            }
+            return match outcome {
+                Some(Ok(ok)) => Ok(ok),
+                Some(Err(e)) => Err(e),
+                None => Err(err("Worker fetch dropped result")),
+            };
         }
 
-        // Honest fallback when WorkerGlobalScope is unavailable or rejected the candidate.
+        // Honest fallback only when WorkerGlobalScope is unavailable/unconfirmed.
         let (bytes, source) =
             fetch_verified_asset(id, logical_url, expected_sha256, allowlist, max_bytes, None)
                 .await?;
@@ -244,12 +351,7 @@ fn handle_worker_message(inner: &Rc<RefCell<WorkerInner>>, ev: web_sys::MessageE
             st.status = WorkerRuntimeStatus::ConfirmedWorkerGlobalScope;
             st.scope_label = "WorkerGlobalScope".to_string();
             st.steward.set_ready();
-            if let Some(t) = js_sys::Reflect::get(&data, &"transport".into())
-                .ok()
-                .and_then(|v| v.as_string())
-            {
-                st.transport_label = t;
-            }
+            st.transport_label = "ready-awaiting-transfer".to_string();
             if let Some(win) = web_sys::window() {
                 let _ = js_sys::Reflect::set(
                     &win,
@@ -262,16 +364,8 @@ fn handle_worker_message(inner: &Rc<RefCell<WorkerInner>>, ev: web_sys::MessageE
                     .unwrap_or_else(|| js_sys::Object::new().into());
                 let _ = js_sys::Reflect::set(&stats_obj, &"worker_scope".into(), &"WorkerGlobalScope".into());
                 let _ = js_sys::Reflect::set(&stats_obj, &"worker_active".into(), &JsValue::TRUE);
-                let _ = js_sys::Reflect::set(
-                    &stats_obj,
-                    &"worker_status".into(),
-                    &worker_status_label(st.status).into(),
-                );
-                let _ = js_sys::Reflect::set(
-                    &stats_obj,
-                    &"worker_transport".into(),
-                    &st.transport_label.as_str().into(),
-                );
+                let _ = js_sys::Reflect::set(&stats_obj, &"worker_status".into(), &worker_status_label(st.status).into());
+                let _ = js_sys::Reflect::set(&stats_obj, &"worker_transport".into(), &st.transport_label.as_str().into());
                 let _ = js_sys::Reflect::set(&win, &"__webizenStreamStats".into(), &stats_obj);
             }
             if let Some(el) = doc().get_element_by_id("native-stream-status") {
@@ -291,7 +385,7 @@ fn handle_worker_message(inner: &Rc<RefCell<WorkerInner>>, ev: web_sys::MessageE
         .map(|n| n as u64)
         .unwrap_or(0);
     let mut st = inner.borrow_mut();
-    let Some((token, slot, resolver)) = st.pending.remove(&req_id) else {
+    let Some((token, slot, resolver, sab_opt)) = st.pending.remove(&req_id) else {
         return;
     };
     let ok_token = st.steward.complete_request(token);
@@ -300,17 +394,58 @@ fn handle_worker_message(inner: &Rc<RefCell<WorkerInner>>, ev: web_sys::MessageE
             .ok()
             .and_then(|v| v.as_string())
             .unwrap_or_default();
-        let bytes_res = js_sys::Reflect::get(&data, &"buffer".into()).map(|ab| {
-            let arr = js_sys::Uint8Array::new(&ab);
-            arr.to_vec()
-        });
+        let reported_transport = js_sys::Reflect::get(&data, &"transport".into())
+            .ok()
+            .and_then(|v| v.as_string())
+            .unwrap_or_else(|| "transferable".to_string());
+        let is_ranged = js_sys::Reflect::get(&data, &"ranged".into())
+            .ok()
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let wasm_worker_active = js_sys::Reflect::get(&data, &"wasmWorkerActive".into())
+            .ok()
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+
+        let (bytes_res, used_sab) = if reported_transport == "SharedArrayBufferRing" {
+            if let Some(sab) = sab_opt {
+                let hdr = js_sys::Int32Array::new(&sab);
+                let magic = hdr.get_index(0);
+                let version = hdr.get_index(1);
+                let state = hdr.get_index(4);
+                let cap = hdr.get_index(2);
+                let len = hdr.get_index(3);
+                if magic == SAB_RING_MAGIC && version == SAB_RING_VERSION && state == 1 && len >= 0 && len <= cap {
+                    let view = js_sys::Uint8Array::new_with_byte_offset_and_length(
+                        &sab,
+                        SAB_HEADER_BYTES,
+                        len as u32,
+                    );
+                    (Ok(view.to_vec()), true)
+                } else {
+                    (Err(err("Invalid SharedArrayBuffer ring header from worker")), false)
+                }
+            } else {
+                (Err(err("Worker reported SharedArrayBufferRing without attached SAB")), false)
+            }
+        } else {
+            let res = js_sys::Reflect::get(&data, &"buffer".into()).map(|ab| {
+                js_sys::Uint8Array::new(&ab).to_vec()
+            });
+            (res, false)
+        };
         match bytes_res {
             Ok(bytes) => {
-                if js_sys::Reflect::get(&data, &"wasmWorkerActive".into())
-                    .ok()
-                    .and_then(|v| v.as_bool())
-                    .unwrap_or(false)
-                {
+                if used_sab {
+                    st.sab_transfers = st.sab_transfers.saturating_add(1);
+                    st.transport_label = "SharedArrayBufferRing".to_string();
+                } else if st.sab_transfers == 0 {
+                    st.transport_label = "transferable".to_string();
+                }
+                if is_ranged && wasm_worker_active {
+                    st.ranged_wasm_inspections = st.ranged_wasm_inspections.saturating_add(1);
+                }
+                if wasm_worker_active {
                     if let Some(worker_sha) =
                         js_sys::Reflect::get(&data, &"workerWasmSha256".into())
                             .ok()
@@ -318,16 +453,15 @@ fn handle_worker_message(inner: &Rc<RefCell<WorkerInner>>, ev: web_sys::MessageE
                     {
                         super::super::chunk_loader::record_worker_chunk_verified(&worker_sha);
                     }
-                    if let Some(win) = web_sys::window() {
-                        if let Ok(stats_obj) =
-                            js_sys::Reflect::get(&win, &"__webizenStreamStats".into())
-                        {
-                            if stats_obj.is_object() {
-                                let _ = js_sys::Reflect::set(
-                                    &stats_obj,
-                                    &"worker_wasm_active".into(),
-                                    &JsValue::TRUE,
-                                );
+                }
+                if let Some(win) = web_sys::window() {
+                    if let Ok(stats_obj) = js_sys::Reflect::get(&win, &"__webizenStreamStats".into()) {
+                        if stats_obj.is_object() {
+                            let _ = js_sys::Reflect::set(&stats_obj, &"worker_transport".into(), &st.transport_label.as_str().into());
+                            let _ = js_sys::Reflect::set(&stats_obj, &"sab_transfers".into(), &JsValue::from_f64(st.sab_transfers as f64));
+                            let _ = js_sys::Reflect::set(&stats_obj, &"worker_ranged_wasm_inspections".into(), &JsValue::from_f64(st.ranged_wasm_inspections as f64));
+                            if wasm_worker_active {
+                                let _ = js_sys::Reflect::set(&stats_obj, &"worker_wasm_active".into(), &JsValue::TRUE);
                             }
                         }
                     }

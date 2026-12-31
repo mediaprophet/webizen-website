@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //!
 //! Declarative multi-rig descriptor schema (`webizen.vehicle-descriptor/v1`).
 
@@ -8,6 +8,7 @@ use super::constants::{
     VEHICLE_DESCRIPTOR_SCHEMA,
 };
 use super::surface::SurfaceType;
+use super::verified_digest::VerifiedSha256;
 use serde::{Deserialize, Serialize};
 
 fn default_true() -> bool {
@@ -96,7 +97,7 @@ pub struct TowVehicleSpec {
     #[serde(default)]
     pub asset_10d_url: Option<String>,
     #[serde(default)]
-    pub asset_sha256: Option<String>,
+    pub asset_sha256: Option<VerifiedSha256>,
     pub length_m: f64,
     pub width_m: f64,
     pub height_m: f64,
@@ -140,7 +141,7 @@ pub struct TrailerSpec {
     #[serde(default)]
     pub asset_10d_url: Option<String>,
     #[serde(default)]
-    pub asset_sha256: Option<String>,
+    pub asset_sha256: Option<VerifiedSha256>,
     pub length_m: f64,
     pub width_m: f64,
     pub height_m: f64,
@@ -231,6 +232,10 @@ pub struct VehicleDescriptor {
     pub economics_aud: EconomicsAudSpec,
 }
 
+const fn multipart_catalog_digest() -> Option<VerifiedSha256> {
+    Option::None
+}
+
 impl VehicleDescriptor {
     /// Parse and validate a semantic `yaml-ld-q42` vehicle descriptor value per `WCTS-0013`.
     pub fn from_semantic_value(val: serde_json::Value) -> Result<Self, String> {
@@ -313,7 +318,19 @@ impl VehicleDescriptor {
         {
             return Err("thermal warning thresholds must exceed normal operating temps".into());
         }
+        if self.tow_vehicle.asset_10d_url.is_some() && self.tow_vehicle.asset_sha256.is_none() {
+            return Err(format!(
+                "Tow vehicle '{}' specifies asset_10d_url without verified asset_sha256",
+                self.id
+            ));
+        }
         if let Some(tr) = &self.trailer {
+            if tr.asset_10d_url.is_some() && tr.asset_sha256.is_none() {
+                return Err(format!(
+                    "Trailer '{}' specifies asset_10d_url without verified asset_sha256",
+                    tr.id
+                ));
+            }
             if !(1.2..=6.5).contains(&tr.axle_offset_m)
                 || !(350.0..=3800.0).contains(&tr.atm_kg)
                 || !(45.0..=82.0).contains(&tr.max_articulation_deg)
@@ -324,7 +341,7 @@ impl VehicleDescriptor {
         Ok(())
     }
 
-    /// Built-in default descriptor for the gold VW Passat B7 + 1980s Jayco Swan camper-trailer.
+    /// Built-in default descriptor for the gold touring wagon + 1980s vintage fold-out camper-trailer.
     pub fn default_passat_b7_jayco() -> Self {
         Self {
             context: Some(serde_json::json!({
@@ -347,15 +364,16 @@ impl VehicleDescriptor {
             ])),
             schema: VEHICLE_DESCRIPTOR_SCHEMA.to_string(),
             id: "passat-b7-jayco".to_string(),
-            title: "VW Passat B7 + 1980s Jayco Swan Camper-Trailer".to_string(),
+            title: "Gold Touring Wagon + 1980s Vintage Fold-Out Camper-Trailer".to_string(),
             rig_class: RigClass::CarCamperTrailer,
             description: Some(
-                "Gold VW Passat B7 Wagon paired with an articulated 1980s Jayco Swan wind-up camper-trailer."
+                "Gold Touring Wagon paired with an articulated 1980s Vintage Fold-Out wind-up camper-trailer."
                     .to_string(),
             ),
             tow_vehicle: TowVehicleSpec {
-                asset_10d_url: None,
-                asset_sha256: None,
+                // Multi-part asset assembled from catalog; no single .10d URL/digest applies.
+                asset_10d_url: Option::None,
+                asset_sha256: multipart_catalog_digest(),
                 length_m: 4.77,
                 width_m: 1.82,
                 height_m: 1.52,
@@ -375,10 +393,11 @@ impl VehicleDescriptor {
             },
             trailer: Some(TrailerSpec {
                 id: "jayco-swan-1986".to_string(),
-                title: "1980s Jayco Swan Wind-Up Camper".to_string(),
+                title: "1980s Vintage Fold-Out Wind-Up Camper".to_string(),
                 kind: TrailerKind::CamperTrailer,
-                asset_10d_url: None,
-                asset_sha256: None,
+                // Standalone abstract default descriptor; concrete URL requires VerifiedSha256.
+                asset_10d_url: Option::None,
+                asset_sha256: multipart_catalog_digest(),
                 length_m: 4.35,
                 width_m: 2.08,
                 height_m: 1.62,

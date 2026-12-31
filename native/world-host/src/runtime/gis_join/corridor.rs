@@ -1,6 +1,8 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! NSW / EcoPunk forest-to-town-outskirts corridor and dataset-driven placement generator.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+
+use qualia_core_db::q42::m64_matter::M64StrataColumnRecord;
+use qualia_geospatial::corridor::{CorridorKind, HermiteCorridorSegment, SplineControlPoint};
 
 #[cfg(target_arch = "wasm32")]
 use super::super::instances::InstanceState64;
@@ -438,4 +440,50 @@ pub fn generate_tile_placements(
     }
 
     out
+}
+
+/// Build an upstream `qualia_geospatial::HermiteCorridorSegment` for a corridor tile's road.
+pub fn build_tile_road_corridor_segment(
+    tile: TileCoord,
+    profile: &DatasetTileProfile,
+) -> Option<HermiteCorridorSegment> {
+    let rz_local = profile.road_centreline_z_local?;
+    let (ox, oz) = tile.world_origin_xz();
+    let elev_mm = (profile.mean_elevation_m * 1000.0).round() as i32;
+    let z_mm = (f64::from(oz) + f64::from(rz_local)) * 1000.0;
+    let x0_mm = f64::from(ox) * 1000.0;
+    let len_mm = f64::from(TILE_METRES) * 1000.0;
+    Some(HermiteCorridorSegment {
+        p0: SplineControlPoint { pos_xy_mm: [x0_mm, z_mm], elevation_mm: elev_mm, tangent_xy: [len_mm, 0.0] },
+        p1: SplineControlPoint { pos_xy_mm: [x0_mm + len_mm, z_mm], elevation_mm: elev_mm, tangent_xy: [len_mm, 0.0] },
+        kind: CorridorKind::Road {
+            width_mm: (profile.road_half_width_m * 2_000.0).round().max(1000.0) as u32,
+            crown_height_mm: 150,
+        },
+    })
+}
+
+/// Sample a `HermiteCorridorSegment` point `([x_m, z_m], elev_m)` at parameter `t` in `[0, 1]`.
+pub fn sample_corridor_world_point(seg: &HermiteCorridorSegment, t: f64) -> ([f64; 2], f64) {
+    let ([x_mm, z_mm], elev_mm) = seg.sample_centerline(t.clamp(0.0, 1.0));
+    ([x_mm * 0.001, z_mm * 0.001], elev_mm * 0.001)
+}
+
+/// Conform a real `M64StrataColumnRecord` against `seg`, returning
+/// `(surface_elev_m, surface_fluid_depth_mm, layer0_compaction_pct, modified)`.
+pub fn conform_corridor_strata_column(
+    seg: &HermiteCorridorSegment,
+    x_m: f64,
+    z_m: f64,
+    base_elev_m: f64,
+) -> (f64, u16, u8, bool) {
+    let mut rec = M64StrataColumnRecord::default();
+    rec.surface_elevation_mm = (base_elev_m * 1000.0).round() as i32;
+    let modified = seg.conform_strata_column(x_m * 1000.0, z_m * 1000.0, &mut rec);
+    (
+        f64::from(rec.surface_elevation_mm) * 0.001,
+        rec.surface_fluid_depth_mm,
+        rec.layer_compaction_pct[0],
+        modified,
+    )
 }

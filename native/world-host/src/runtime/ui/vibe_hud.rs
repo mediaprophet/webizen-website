@@ -1,15 +1,13 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! VibeScript v0.02 live HUD stylesheet and layout projection boundary
 //! (`PoetSnapshot` -> `ui.stylesheet` + `ui.patch_batch` DOM boundary, REQ-CORE-07 / ENF-13).
+//! Sources are loaded dynamically at runtime from `/world/hud-layout.vibe` and
+//! `/world/hud-style.vibe` (no compile-time string baking).
 
 use serde_json::{json, Value};
 #[cfg(target_arch = "wasm32")]
 use std::cell::{Cell, RefCell};
 
-pub(crate) const EMBEDDED_HUD_LAYOUT_VIBE: &str =
-    include_str!("../../../../../site/world/hud-layout.vibe");
-pub(crate) const EMBEDDED_HUD_STYLE_VIBE: &str =
-    include_str!("../../../../../site/world/hud-style.vibe");
 #[cfg(target_arch = "wasm32")]
 const HUD_LAYOUT_VIBE_URL: &str = "/world/hud-layout.vibe";
 #[cfg(target_arch = "wasm32")]
@@ -81,8 +79,8 @@ const PX_PROPS: &[&str] = &[
 
 #[cfg(target_arch = "wasm32")]
 thread_local! {
-    static ACTIVE_HUD_VIBE: RefCell<String> = RefCell::new(EMBEDDED_HUD_LAYOUT_VIBE.to_string());
-    static ACTIVE_STYLE_VIBE: RefCell<String> = RefCell::new(EMBEDDED_HUD_STYLE_VIBE.to_string());
+    static ACTIVE_HUD_VIBE: RefCell<String> = const { RefCell::new(String::new()) };
+    static ACTIVE_STYLE_VIBE: RefCell<String> = const { RefCell::new(String::new()) };
     static LAST_LAYOUT_SIG: RefCell<String> = const { RefCell::new(String::new()) };
     static LAST_STYLE_SIG: RefCell<String> = const { RefCell::new(String::new()) };
     static LAST_STYLE_RULES: Cell<usize> = const { Cell::new(0) };
@@ -97,10 +95,6 @@ pub(crate) fn request_vibe_hud_refresh() {
     LAST_STYLE_SIG.with(|s| s.borrow_mut().clear());
     FORCE_REFRESH.with(|f| f.set(true));
 }
-
-#[cfg(not(target_arch = "wasm32"))]
-#[allow(dead_code)]
-pub(crate) fn request_vibe_hud_refresh() {}
 
 pub(crate) fn format_patch_value(prop: &str, val: &Value) -> Option<String> {
     let raw = match val {
@@ -154,22 +148,44 @@ pub(super) fn ensure_live_hud_vibe_loaded(state: super::super::Shared) {
         return;
     }
     wasm_bindgen_futures::spawn_local(async move {
-        let mut updated = false;
-        if let Ok(raw) = super::super::bytes(HUD_STYLE_VIBE_URL, 192 * 1024).await {
-            if let Ok(src) = String::from_utf8(raw) {
-                if src.contains("fn hud_stylesheet") {
-                    ACTIVE_STYLE_VIBE.with(|slot| *slot.borrow_mut() = src);
-                    updated = true;
+        let style_slot: std::rc::Rc<std::cell::RefCell<Option<String>>> = Default::default();
+        let layout_slot: std::rc::Rc<std::cell::RefCell<Option<String>>> = Default::default();
+        let promises = js_sys::Array::new();
+        {
+            let slot = style_slot.clone();
+            promises.push(&wasm_bindgen_futures::future_to_promise(async move {
+                if let Ok(raw) = super::super::bytes(HUD_STYLE_VIBE_URL, 192 * 1024).await {
+                    if let Ok(src) = String::from_utf8(raw) {
+                        if src.contains("fn hud_stylesheet") {
+                            *slot.borrow_mut() = Some(src);
+                        }
+                    }
                 }
-            }
+                Ok(wasm_bindgen::JsValue::UNDEFINED)
+            }));
         }
-        if let Ok(raw) = super::super::bytes(HUD_LAYOUT_VIBE_URL, 128 * 1024).await {
-            if let Ok(src) = String::from_utf8(raw) {
-                if src.contains("fn hud_layout") {
-                    ACTIVE_HUD_VIBE.with(|slot| *slot.borrow_mut() = src);
-                    updated = true;
+        {
+            let slot = layout_slot.clone();
+            promises.push(&wasm_bindgen_futures::future_to_promise(async move {
+                if let Ok(raw) = super::super::bytes(HUD_LAYOUT_VIBE_URL, 128 * 1024).await {
+                    if let Ok(src) = String::from_utf8(raw) {
+                        if src.contains("fn hud_layout") {
+                            *slot.borrow_mut() = Some(src);
+                        }
+                    }
                 }
-            }
+                Ok(wasm_bindgen::JsValue::UNDEFINED)
+            }));
+        }
+        let _ = wasm_bindgen_futures::JsFuture::from(js_sys::Promise::all(&promises)).await;
+        let mut updated = false;
+        if let Some(src) = style_slot.borrow_mut().take() {
+            ACTIVE_STYLE_VIBE.with(|s| *s.borrow_mut() = src);
+            updated = true;
+        }
+        if let Some(src) = layout_slot.borrow_mut().take() {
+            ACTIVE_HUD_VIBE.with(|s| *s.borrow_mut() = src);
+            updated = true;
         }
         if updated {
             request_vibe_hud_refresh();
@@ -351,10 +367,15 @@ fn apply_patch_batch(batch: &Value) -> usize {
             continue;
         };
         let Some(el) = d.get_element_by_id(target_id) else { continue };
+        let effective_val = if prop == "display" && el.has_attribute("hidden") {
+            "none"
+        } else {
+            val_str.as_str()
+        };
         if let Ok(style) = js_sys::Reflect::get(el.as_ref(), &"style".into()) {
             if let Ok(set_prop) = js_sys::Reflect::get(&style, &"setProperty".into()) {
                 if let Some(f) = wasm_bindgen::JsCast::dyn_ref::<js_sys::Function>(&set_prop) {
-                    if f.call3(&style, &prop.into(), &val_str.into(), &"important".into()).is_ok() {
+                    if f.call3(&style, &prop.into(), &effective_val.into(), &"important".into()).is_ok() {
                         applied += 1;
                     }
                 }
@@ -381,17 +402,19 @@ pub(super) fn sync_vibe_hud_layout(state: &super::super::Shared, force_arg: bool
     let mut style_rules = LAST_STYLE_RULES.with(Cell::get);
     if need_style {
         let style_src = ACTIVE_STYLE_VIBE.with(|s| s.borrow().clone());
-        match evaluate_hud_style_vibe(&mut tmp_host, &style_src, &ctx) {
-            Ok(sheet) => {
-                if let Some(css_text) = sheet.get("css_text").and_then(Value::as_str) {
-                    if project_stylesheet(css_text) {
-                        style_rules = sheet.get("rule_count").and_then(Value::as_u64).unwrap_or(0) as usize;
-                        LAST_STYLE_RULES.with(|c| c.set(style_rules));
-                        LAST_STYLE_SIG.with(|s| *s.borrow_mut() = style_sig);
+        if !style_src.is_empty() {
+            match evaluate_hud_style_vibe(&mut tmp_host, &style_src, &ctx) {
+                Ok(sheet) => {
+                    if let Some(css_text) = sheet.get("css_text").and_then(Value::as_str) {
+                        if project_stylesheet(css_text) {
+                            style_rules = sheet.get("rule_count").and_then(Value::as_u64).unwrap_or(0) as usize;
+                            LAST_STYLE_RULES.with(|c| c.set(style_rules));
+                            LAST_STYLE_SIG.with(|s| *s.borrow_mut() = style_sig);
+                        }
                     }
                 }
+                Err(e) => web_sys::console::warn_1(&format!("[webizen::vibe_style] {e}").into()),
             }
-            Err(e) => web_sys::console::warn_1(&format!("[webizen::vibe_style] {e}").into()),
         }
     }
 
@@ -400,6 +423,9 @@ pub(super) fn sync_vibe_hud_layout(state: &super::super::Shared, force_arg: bool
         .ok()
         .and_then(|w| w.source.contains("fn hud_layout").then(|| w.source.clone()))
         .unwrap_or_else(|| ACTIVE_HUD_VIBE.with(|s| s.borrow().clone()));
+    if vibe_src.is_empty() {
+        return;
+    }
     let mut total_applied = 0usize;
     let mut final_ctx = ctx;
     let mut final_sig = layout_sig;

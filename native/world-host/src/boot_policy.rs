@@ -14,8 +14,9 @@ pub const DAYLIGHT_SKY_PRESET_ID: u32 = 1;
 /// Daylight clear RGB matching `AtmospherePreset::from_id(1)` (`#5c94dc`).
 pub const DAYLIGHT_CLEAR_RGB: [f64; 3] = [0.36, 0.58, 0.86];
 
-/// Daylight sun direction + radiance + ambient irradiance matching `AtmospherePreset::from_id(1)`.
-pub const DAYLIGHT_SUN_DEFAULT: [f32; 5] = [0.42, 0.86, 0.30, 1.65, 0.32];
+/// Daylight sun direction + radiance + ambient irradiance tuned for crisp directional shadows,
+/// aerial perspective, and visibly sunlit clouds (`sky.wgsl` avoids pegging `fair_to_clear` at 1.0).
+pub const DAYLIGHT_SUN_DEFAULT: [f32; 5] = [0.66, 0.56, 0.50, 1.28, 0.36];
 
 /// Convert a raw `requestAnimationFrame` delta in milliseconds into clamped seconds (`<= 0.1 s`).
 #[inline]

@@ -145,6 +145,7 @@ pub(super) fn load_space_datasets(state: &Shared) {
             return;
         };
         if let Ok(dome) = super::super::hyg_star_dome::HygStarDome::from_q42_bytes(&raw) {
+            super::super::stellar_octree::sync_dome_into_octree(&dome);
             PLAY_BRIDGE.with(|b| {
                 b.borrow_mut().star_dome = dome;
             });

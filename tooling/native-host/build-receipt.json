@@ -97,12 +97,16 @@
       "sha256": "6411c9e270e5982e69325c395de7e4864b57903d8b479c00b8074683bbce0ac2"
     },
     {
+      "path": "native/crates/webizen-kinematics/src/vehicle/contacts.rs",
+      "sha256": "e985d0d879c2839018287228aefcae4e87ada9e21d56ce8c5995cebba0abe621"
+    },
+    {
       "path": "native/crates/webizen-kinematics/src/vehicle/corridor.rs",
       "sha256": "f5897b6e8912d5a7bad86f0ce41cb404f293fa40cd1ecf65cbb57fc0f2740b26"
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/descriptor.rs",
-      "sha256": "57b17d550941122e95c2b05a3c4c646e1bea9868ac9fb605a1df4eff97a1d865"
+      "sha256": "923f88818345afb45b099c054a4e79db665fb25b3565a398b65a2cf0c5dd0b45"
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/drivetrain.rs",
@@ -110,7 +114,7 @@
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/mod.rs",
-      "sha256": "fd93e4dcbf86725db9d245356372d3437cf01e2f9685b5b7506c2294c17b6aa5"
+      "sha256": "9b3ee7889059c9ed8e9d8ff3befefbd10d3f43dbf6eafefab692fdb18a2a0fba"
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/rig_step.rs",
@@ -146,7 +150,11 @@
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle/trailer_hitch.rs",
-      "sha256": "c89f1d7b8368ec23ba8a89b25a7515cdc6012f047d13a5d64715a5ed8f21ff6a"
+      "sha256": "cbbd12a68b81d7dedf9cb651734470d592ec31a790d403a16f542e8f581ab6d2"
+    },
+    {
+      "path": "native/crates/webizen-kinematics/src/vehicle/verified_digest.rs",
+      "sha256": "b0e238709e4e2fd1d239517d4f42682677d051e11f37b5b52e7f0eb0000422c0"
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle_camera/chase.rs",
@@ -158,7 +166,7 @@
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle_camera/mod.rs",
-      "sha256": "b9cfdb112cf19ac1e89d9065402d6248664e0f4b0d446dd08c1d279fc3b34df3"
+      "sha256": "d3deb9343d06ef6ff3839dd46f11542eb7bd7235a9a3efd52b0b68f7e10af3fe"
     },
     {
       "path": "native/crates/webizen-kinematics/src/vehicle_camera/tests.rs",
@@ -174,7 +182,7 @@
     },
     {
       "path": "native/crates/webizen-kinematics/src/wildlife_yield/mod.rs",
-      "sha256": "7f42e62017d1bb2d7b37bc9b2e01f06ba88cf9aea5436729f58dc4023361a3f5"
+      "sha256": "277316a4617901207a4b35242c9340ba09e334f3f846052952d7fb68a71bbeba"
     },
     {
       "path": "native/crates/webizen-kinematics/src/wildlife_yield/tests.rs",
@@ -190,7 +198,7 @@
     },
     {
       "path": "native/crates/webizen-plenum/src/plenum_render_governor/mod.rs",
-      "sha256": "2d77f6f813028a3fa6cc61f39b8c702c065661ff810986f36cd7bf95821e852e"
+      "sha256": "69e618b4bfd997f57c0aca13c541a3a13d8c29c66f91a7e03b3d35e08f17a6eb"
     },
     {
       "path": "native/crates/webizen-plenum/src/plenum_render_governor/tests.rs",
@@ -214,7 +222,7 @@
     },
     {
       "path": "native/crates/webizen-plenum/src/plenum_safety/mod.rs",
-      "sha256": "96a0b951440954f989755f498325aa4c3121ef0e44fffa4077d78a4a503877ce"
+      "sha256": "fe8be4e37ffd2a43cfe6af4ca3542764e0f2c13218f7918bc1909477638ec2fa"
     },
     {
       "path": "native/crates/webizen-plenum/src/plenum_safety/supervisor.rs",
@@ -238,31 +246,63 @@
     },
     {
       "path": "native/crates/webizen-plenum/src/plenum_world_expansion/mod.rs",
-      "sha256": "92a39a8e7994c7ac1f9d8033a4f4a13515667026ecaada7cfb864f2e35df2a12"
+      "sha256": "c461eb566128ba5078cb5cab12a38068204fc1deafebdf9b46af5685b28e1d98"
     },
     {
       "path": "native/crates/webizen-plenum/src/plenum_world_expansion/tests.rs",
-      "sha256": "e7b01db5af6987815eecb4082929929eb63e05cefc548b0d5f7a90fd231f716f"
+      "sha256": "af5245b66dde24c8fb38068a093fcc16e2e94b1657158cbdb2077bc5a378758e"
+    },
+    {
+      "path": "native/crates/world-canvas-core/src/error.rs",
+      "sha256": "c374d1da9cca8a1e5c5b8ec57fc272f6165bce2f0eb52eac3549f6911ba73d53"
+    },
+    {
+      "path": "native/crates/world-canvas-core/src/hmc_toc.rs",
+      "sha256": "2925c7774bffcf178f211b1efce1b84e4c649381cc09247cb527a703bbaf5e23"
+    },
+    {
+      "path": "native/crates/world-canvas-core/src/holo.rs",
+      "sha256": "53b111dec45b5894e724088b4b2863b717105a8adf776c2705353eb7531df37b"
+    },
+    {
+      "path": "native/crates/world-canvas-core/src/hooks.rs",
+      "sha256": "88682f083aef0079dda938826491acee25cca55a4791f083fc8a3c6a13e0ddb0"
+    },
+    {
+      "path": "native/crates/world-canvas-core/src/lib.rs",
+      "sha256": "d7e1c780503170d84322eceac4379446f8a53801d2e26902cbfe42abc2cdc8f9"
+    },
+    {
+      "path": "native/crates/world-canvas-core/src/runtime.rs",
+      "sha256": "bd2efd207852693b3c4847aec15e73ed69f208ecc3ac385639bbeb2b04794180"
+    },
+    {
+      "path": "native/crates/world-canvas-core/src/vibe_runtime.rs",
+      "sha256": "6af599b631739553abe3c155273516356816c5e5f04d99869a32259523017374"
+    },
+    {
+      "path": "native/crates/world-canvas-core/tests/cotter_cartridge.rs",
+      "sha256": "ca2eb29a918373eb3dc1b36c1f6d49fa135b847bda823c46265e6461a3f5cd1f"
     },
     {
       "path": "native/crates/world-gis-chunk/src/cog.rs",
-      "sha256": "51e0badf97ab4158d1e88ce5f02c18ffc29acfff43734c4287c8b808b1b42280"
+      "sha256": "07e46fb0c47d91305f6e8fbe9525614764030928b41b33183df8ac0152ae8407"
     },
     {
       "path": "native/crates/world-gis-chunk/src/decode.rs",
-      "sha256": "cf18d0ddd5d216d0617b7a6accc5fe6c4333c56c0b8849d675c8fa190cd0a57f"
+      "sha256": "6af348be3ac41686890dac82d7a8a9387b55f0671ab6bedd7d7e9337c3e86152"
     },
     {
       "path": "native/crates/world-gis-chunk/src/lib.rs",
-      "sha256": "196366fd659ea2a70c14ffa1f37fd47e09d086689678e6a4f35fe57219810c09"
+      "sha256": "a364cd90eac19a281ff57b1100366a8fac52f5e0bd809a640848816ba836fbf0"
     },
     {
       "path": "native/crates/world-gis-chunk/src/raster_codecs.rs",
-      "sha256": "c821f9d450728a23f2f1fe3ed11dea63dfc5726a3d55cfe34b2ae4ca52498b87"
+      "sha256": "0fdff90adfbfb777eae01638f5a05dabb6d83ffb145d945150a930befc02ab13"
     },
     {
       "path": "native/crates/world-gis-chunk/src/tests.rs",
-      "sha256": "229ff11994f1f034002b4b8371ed1a5bfdc02e50bc7e6578edb64ac78c8169d9"
+      "sha256": "a15045d7dd88be65e6693022778ebea23fcc34ff524597896045cb476e650166"
     },
     {
       "path": "native/crates/world-worker-chunk/src/decode.rs",
@@ -270,11 +310,15 @@
     },
     {
       "path": "native/crates/world-worker-chunk/src/lib.rs",
-      "sha256": "a5982d6477fbb863a624c021bf9d477aeca6ecdbd46e336357408b4870a3162a"
+      "sha256": "2b4da4bbb90c99b81f248401c8493870a075ce6b2ce1181146b2ce31d54c5b63"
+    },
+    {
+      "path": "native/crates/world-worker-chunk/src/ranged.rs",
+      "sha256": "6d2d429283ce1fd61781984d0f23c3555e67896833620e81c6acf2a7143b77fd"
     },
     {
       "path": "native/crates/world-worker-chunk/src/tests.rs",
-      "sha256": "ff65a956aedd07528059449d33628132f09807e80dca94e84a41efbcd73850ec"
+      "sha256": "56ad1d8fc5af62d0ad516717e933b6a8934b658af1c7dc78ccdda4e420f212b8"
     },
     {
       "path": "native/data-pack-builder/main.rs",
@@ -321,16 +365,20 @@
       "sha256": "f97175f38e451d2d2f6d7b0d01dc051d448564b42769e6a708d71fe6c1becf59"
     },
     {
+      "path": "native/world-host/src/bin/sign_federation.rs",
+      "sha256": "05639300aa1c8095e92a2380faee5427cfe58a6fc9c843e130455461e371424c"
+    },
+    {
       "path": "native/world-host/src/bin/sign_runtime_identity.rs",
-      "sha256": "d9bf8b6d972d2ffd6d7237f217e44d7a9551396191683bb6593a0ebd8d80e09c"
+      "sha256": "0aae4ce98b660d3495e95e522ef9a994bb96a5c7fb56e8b1bdf1ec1a61d3d736"
     },
     {
       "path": "native/world-host/src/boot_policy.rs",
-      "sha256": "a84cc56281cca100d61addc56e9edd211eff795088e381c47576c94c6424fb00"
+      "sha256": "2f31d456d153ddc0ab51d8fe84519a89cc0059dcd4dba09c775edf0440c0418d"
     },
     {
       "path": "native/world-host/src/cartridge_bridge.rs",
-      "sha256": "3fd059b943fd6040ca2caf37ec1c19808d68af2c4442412c8c5f0964e92d86d2"
+      "sha256": "3b5dbdc9f73e79d00efab03db917783a0a08e1859b6e83253a5588dcebdfe1d4"
     },
     {
       "path": "native/world-host/src/graph.rs",
@@ -338,7 +386,7 @@
     },
     {
       "path": "native/world-host/src/lib.rs",
-      "sha256": "4be75fc296928e4ff81f03c7932247db255d8d26aefb0329b02659fa1fabdccd"
+      "sha256": "5dbcf56c5c275ff70e912a4b8fbc9ece7682e205f32bd5a1237a378dd82e6b59"
     },
     {
       "path": "native/world-host/src/native_accelerator.rs",
@@ -370,7 +418,7 @@
     },
     {
       "path": "native/world-host/src/port_4242_handshake.rs",
-      "sha256": "3e5b4e7d9e2b401416ab2bbae01c0ec4c28abfa357dc976941f84dff2f9e3949"
+      "sha256": "6d79a358343e5bfcdf8a1b29d5540a4addfb75f130c4c2f552d38a8e70f4f5ef"
     },
     {
       "path": "native/world-host/src/port_4242_native_client.rs",
@@ -389,6 +437,10 @@
       "sha256": "bc10d9b56014735d735c9059971aa7bbc571119801b5fa53578354d8a408123f"
     },
     {
+      "path": "native/world-host/src/qecp_signatures/cert.rs",
+      "sha256": "8ad88f480fab3db333e1a794551df12aa15548cb450bc28ad08a9457b47a497b"
+    },
+    {
       "path": "native/world-host/src/qecp_signatures/helpers.rs",
       "sha256": "42d19b850de46259bc64cb0ce97da658ce1fa0c707f2dcaf56f38d617ddeac5b"
     },
@@ -398,19 +450,19 @@
     },
     {
       "path": "native/world-host/src/qecp_signatures/mod.rs",
-      "sha256": "07dc3f64555d9f646a68b611fc3bd79deb4e7507b18b8b1feb77530628f3a095"
+      "sha256": "76f7b7bfe46c4ea6461196252eab14bd99b0dacceac09d12136df160533e10c1"
     },
     {
       "path": "native/world-host/src/qecp_signatures/tests.rs",
-      "sha256": "44e0c77ac0dc47f240238cb4e06fcd5170ebde2f4dc7ff1e277c1356c9e0ed16"
+      "sha256": "b5699e777cb01fed478243fe62957ae221ff7c4b7f9041224741251487b1da41"
     },
     {
       "path": "native/world-host/src/qecp_signatures/verify.rs",
-      "sha256": "969c29e9b96b7a64d338abaacc2df4d6c9081b16d6b1e1efba56a496035b03bf"
+      "sha256": "defc13e3f2cc73ff9380a8253b13ee495b6edd44355d6d5a66a997854a00b03c"
     },
     {
       "path": "native/world-host/src/runtime/activity/mod.rs",
-      "sha256": "50c1d367fc400c6cb4ffef1431411b2c2a02380977efbb7fa78a0f9a22bbef47"
+      "sha256": "66938491efd39c4858460bed098412e4b86d9013cfd0ce8b47c90d0f06ef3b84"
     },
     {
       "path": "native/world-host/src/runtime/activity/pack.rs",
@@ -466,7 +518,7 @@
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/harding_readback.rs",
-      "sha256": "cb341cc4096fadf3d74bf6dea54518e7403bb0292269dbc073458573b945d49e"
+      "sha256": "2c6f5047509788c9cd9bfbf16759998e0a87177db0bb0468d326d25513cef455"
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/mod.rs",
@@ -494,7 +546,7 @@
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/runtime_state.rs",
-      "sha256": "05328c89a62c90f1f322d407f0da3ef67548620d02b6884dee6b1d30083c200f"
+      "sha256": "bfae983ce4bd6833de05ea90d36835d36f1a4475d45d19aeec4ab7d76bb84031"
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/tests_harding.rs",
@@ -506,87 +558,99 @@
     },
     {
       "path": "native/world-host/src/runtime/anvil_output_guard/wasm_portal_bridge.rs",
-      "sha256": "356c9fced4a45923408ef23d32887e0db97a156b9c94464b025c488d87ffc07c"
+      "sha256": "b7bf814129736dfc61316f40b7e69d098eb7877ca5624dfefbb40f084bea649d"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/canvas_painter.rs",
-      "sha256": "83dde2819ce4e39457351a49289b5babd3693af210a6c65044829cde259e9e4e"
+      "sha256": "aed035bbe32677b33474595b6d200fd215563aa7f5d5e51c3b5ffb75cc7a4deb"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/controls.rs",
-      "sha256": "aaa880ede63188af967c954767bca05ce22006e04aa14b9fa417ca9f0c651c2d"
+      "sha256": "53db9e56a990a85f33b5e94bd896a4e4c8df0b9ef08f71725fe1b198a80e85df"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/features.rs",
-      "sha256": "8414a634354284707adf442ad6f55cf8da35133bb10b7062210c49df042b3131"
-    },
-    {
-      "path": "native/world-host/src/runtime/australia_map/features_data.rs",
-      "sha256": "ae660136cffc9c35ab81b55f7989fb7b0b60b9bf23652909b7a1f2b236e4be32"
+      "sha256": "eaea7e0afb3518abc932e23af251d9066ed12b8ea958495d9142b36c20fcae04"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/inspector_dom.rs",
-      "sha256": "ec643a405b816dd11e75397829759f6134b549a8d0043946114e41605faf7e43"
+      "sha256": "1269572cd3a99257f5560789aaa6c8d13830bc5d505db9374be75d8736676fe3"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/interactions.rs",
-      "sha256": "2dc6033dfca0e89bf7a186531c7fd14ba9828e403f69c2226a708ef1c862df90"
+      "sha256": "2657fdfd5a54651c04cde14b6dceb7c4a0fb98c9a01bf8054c7bfe0ceb791304"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/labels.rs",
-      "sha256": "2314a158fe0d98125fdd4f8177ee25a4e0c2de604430ffb07d36bab9fec7ed1c"
+      "sha256": "7ef1a8b4434f9e4fe8363dfa6b9a5cf27cea8d38fb8fef39bc797b5b81fe48d5"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/mercator.rs",
-      "sha256": "c0319744aec0323807556e5295c756b453f7a193550cfe6f662486d299bec652"
+      "sha256": "a5e7d30ad8ed74fa3e3f3f00321204ca3fd4747f12576fc2910fb08b16ee7b78"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/mod.rs",
-      "sha256": "df34b023942259b3512e3539750fbff3751894e756bdf563fcbb220f4b053aa9"
+      "sha256": "9c8e9937d506b2d1bc3ec6d5007201e2369358b2c611079a86c0cff089c65714"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/overlays.rs",
-      "sha256": "3128e80a612f777f5c68c924f0ae51ea3b8916a13bfdf810752278f918af14da"
+      "sha256": "c8f3fa0a6598e8572d321ad4dfcf41e7fdea3be4ed8ef6b554b442f5925cd18b"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/tile_fetcher.rs",
-      "sha256": "ab06c7547573082e9237dcd4ddedd0bfc9aba6dfa428a570ee75ce7003043c70"
+      "sha256": "9cdf75a0035d656b1e510d2eae02a6fc096f04e112e0b8790f0ae1647b404c1f"
     },
     {
       "path": "native/world-host/src/runtime/australia_map/types.rs",
-      "sha256": "4455e549b09db83040fa8a7326f440aed7dd33a63db1b70e2e2c726efaa039f4"
+      "sha256": "81802983b8116cb9fc9290bbe4aba8ad74784d443f508d12a4a8a0cc56ce8efa"
     },
     {
       "path": "native/world-host/src/runtime/boot/cartridge_boot.rs",
-      "sha256": "f19352400155ee360c8b350755d56c1fa99965cbfb9a250247f5379f3f25cf5d"
+      "sha256": "d498dd28c17c61b1f5067215d24b9f544ec5ad57588a5a6c2b9d81f13d3f94fc"
+    },
+    {
+      "path": "native/world-host/src/runtime/boot/grounds_hydrate.rs",
+      "sha256": "ab1b5ce7e8b395340fc4252f01c31351a8815ea463c1db180125a584aab541b8"
     },
     {
       "path": "native/world-host/src/runtime/boot/mod.rs",
-      "sha256": "c819cd056c4ac3f0a4e35a88d4b713fe07361957b93758ee76489789a553bedc"
+      "sha256": "e3429aa2f276249b5c8aa320d17806201417d910e67491537c8160e3f25aa91c"
     },
     {
       "path": "native/world-host/src/runtime/boot/portal_init.rs",
-      "sha256": "21d11a0c42b4cf3cb312800d637dbcdbfba612adad0ebf4f527955d879a8fbcd"
+      "sha256": "e3cfd7dafa7aaba3e4887268864b48b3cc422ab2ed7730edba3c9269a42624ff"
     },
     {
       "path": "native/world-host/src/runtime/boot/q42_admit.rs",
-      "sha256": "113e2b82bf7db56d957cf2a89ec23a5525e3a4342cc055803cf0719b0cadd3f0"
+      "sha256": "248c2cde0404d3b33980549196589e56dfd9288362182ed5d88ce9640f6ef86e"
+    },
+    {
+      "path": "native/world-host/src/runtime/boot/realism_rig_status.rs",
+      "sha256": "fabcd65275337793c7fd09efe3fd5a9a643c66f25e1eb63efc011a4c50348467"
+    },
+    {
+      "path": "native/world-host/src/runtime/boot/sota_gpu_wiring.rs",
+      "sha256": "5c3db1fa5225258339e5863af5a30d8d85629cbf9b69cf7c4ed5caa2d36ca68c"
     },
     {
       "path": "native/world-host/src/runtime/boot/static_scene_load.rs",
-      "sha256": "1d73fb75d2e6f574a7866ada6049667e3974e2ea343e3f17d7049032691cdbfb"
+      "sha256": "168a0b4b70c5c497860aa8c5eef9acabd66ee386655d3c3aba535c43af8c11e8"
     },
     {
       "path": "native/world-host/src/runtime/boot/vibe_resolve.rs",
-      "sha256": "fe9c4ce4009639542191986e997d7d790c263f8f807d5c70909017fa67da4a03"
+      "sha256": "6cb4e91587861f920d56215647d3ed958f463954373d6a4cb521da65cbf3a02e"
     },
     {
       "path": "native/world-host/src/runtime/camera_ctrl.rs",
-      "sha256": "14bd532abd34155324f590dadd56842122bcea0f6978886e3596e149f405f74b"
+      "sha256": "302ec758d6b5a6030a732a07b4ac0c13d3936980e5c91adfc7c72b2699fb0391"
+    },
+    {
+      "path": "native/world-host/src/runtime/camera_director/commit.rs",
+      "sha256": "3f25d7116d5eb70f37bd668c28eb87ebd91575bc81c2b60552abb1cd38a3c87e"
     },
     {
       "path": "native/world-host/src/runtime/camera_director/mod.rs",
-      "sha256": "5cc80373ca794d2a04239711935d320dc0734356fa3fbb20bf542fadb3c25ef7"
+      "sha256": "52c4cde131522a7a8b9a3cf2153fab6118e9fa7defcb0e37108e76a6671fc571"
     },
     {
       "path": "native/world-host/src/runtime/camera_director/modes.rs",
@@ -602,7 +666,7 @@
     },
     {
       "path": "native/world-host/src/runtime/camera_director/tests.rs",
-      "sha256": "a3f41346265a91bb7061caf0611be2db0c023dd08f1a6a526375418eb78bb913"
+      "sha256": "8cdbff18f8fefb7f790893c7f4c609e2adbea0a474909ac5b23644da95000da6"
     },
     {
       "path": "native/world-host/src/runtime/cartridge_mount.rs",
@@ -626,35 +690,43 @@
     },
     {
       "path": "native/world-host/src/runtime/celestial_bodies/catalog.rs",
-      "sha256": "e61c4e020c231e594d80a68db0701059a53baae937b4dadadb993adbe508c341"
+      "sha256": "a0edce511b2fe01ee592c7987b7e4158808ffa86f233cdbcfe2b4e60f6a43d1d"
+    },
+    {
+      "path": "native/world-host/src/runtime/celestial_bodies/cdlod.rs",
+      "sha256": "314129c3eb75dcce32bc3707146ec89bcb757dc29a7cc9cbf75c6dde259acb88"
+    },
+    {
+      "path": "native/world-host/src/runtime/celestial_bodies/ephemeris.rs",
+      "sha256": "99f439e65c8a1d28d68bbdb9fe9aaaa2e8e56479a02062d723f9cf0f9861ddc7"
     },
     {
       "path": "native/world-host/src/runtime/celestial_bodies/instancing.rs",
-      "sha256": "7019336a3555b3309b710cb2e666b18e73faba5336668a3becd9e18f94433b3c"
+      "sha256": "f36fd415065cd4aa94800ab0b345fd3057d3c220dbbaae2c799191180a6debb2"
     },
     {
       "path": "native/world-host/src/runtime/celestial_bodies/mod.rs",
-      "sha256": "71c7f530e6dc09c95703b2977574ce756aa45d344bc5ebab4d4a3da92f67afcc"
+      "sha256": "9b041049b60c74f07d4c285657c816befecc801d3719c842cf6b8590c0576795"
     },
     {
       "path": "native/world-host/src/runtime/celestial_bodies/placement.rs",
-      "sha256": "9212d29088c206935a79e16d64f503d96204325bba8b1f8ad5c3c2460a14da30"
+      "sha256": "70f569f410c3f92635cd90442d91ac71c73fb7beee63f213374741d55212696b"
     },
     {
       "path": "native/world-host/src/runtime/celestial_bodies/tests_catalog.rs",
-      "sha256": "acafb1e11df7e82ec81cf25cd4edd67c51926b803d6c432db9831e2ace4b0f3e"
+      "sha256": "a934e11b9581307ceb6a2ee5fe1668a35254edc22414d601b20d6e395cc47c65"
     },
     {
       "path": "native/world-host/src/runtime/celestial_bodies/tests_instancing.rs",
-      "sha256": "2099a6f84a315119d77e0ded18aa66c7a54ebfb3fbc3f1be38b1660afd9eb80d"
+      "sha256": "967ea0d7dcf178c098aded8d24fd9ad99cdef338cce54f807ef337e3f78e25f8"
     },
     {
       "path": "native/world-host/src/runtime/celestial_sky/mod.rs",
-      "sha256": "772ebb682447db109e34f0e08915cad3463e12bcb051a2596402ebb2abbe17d5"
+      "sha256": "cad3c049b37fccd64296c3af67d720d78eccd5134127c6c71feae1eebefee86f"
     },
     {
       "path": "native/world-host/src/runtime/celestial_sky/session.rs",
-      "sha256": "a7b6983589dfee4ae9ec41ce2e26119cf9905775d43f50cda1eb08fb0581a441"
+      "sha256": "f80c7dcf75cabe2c3c2677d88f425fb81e9f6dbf5d3a515972a9ae33e0eba103"
     },
     {
       "path": "native/world-host/src/runtime/celestial_sky/tests_sky.rs",
@@ -666,11 +738,11 @@
     },
     {
       "path": "native/world-host/src/runtime/celestial_sky/types.rs",
-      "sha256": "6b67f7aa9a4ef7dc1b91a72727da090af0f40521a6e3f9cef86254ba6b0bbc8c"
+      "sha256": "165642ad0c0eac58d20c2bb6ab7ed029b9b1c1914b00e35a0ad69080996f5e56"
     },
     {
       "path": "native/world-host/src/runtime/celestial_sky/weather.rs",
-      "sha256": "99469d638cecd7598da966097dd7f2716a5acbfb4aa22fc98ad397d49dd8bb39"
+      "sha256": "4f5d23838c8bd67663e0295df873b22090215398ca590dfc5eafce74544ff10d"
     },
     {
       "path": "native/world-host/src/runtime/celestial_sky/weather_fields.rs",
@@ -678,7 +750,7 @@
     },
     {
       "path": "native/world-host/src/runtime/chunk_loader.rs",
-      "sha256": "f73008376ca1bbd74021ab6110257e15248344c4d47748c185a815526b86f6b6"
+      "sha256": "75765a2500145e9259fbacc7a8b237fdf44aadfb83a0f7b1ec93c1cb5bd3ca85"
     },
     {
       "path": "native/world-host/src/runtime/civics_sim/effects.rs",
@@ -694,7 +766,7 @@
     },
     {
       "path": "native/world-host/src/runtime/civics_sim/mod.rs",
-      "sha256": "1b20fb8fcf722c948d466d58180db3722d71415b632fd69e5c7520b4f6defdbf"
+      "sha256": "777ce296954966209b2abb45f7c0696d3b6f94a3c7545a582b0d2907bb9c89ec"
     },
     {
       "path": "native/world-host/src/runtime/civics_sim/replay.rs",
@@ -706,7 +778,7 @@
     },
     {
       "path": "native/world-host/src/runtime/consent.rs",
-      "sha256": "c451c9ccbade16341701b2eb82596630295ff985cbbaf4fb99359ed322c25287"
+      "sha256": "18da301ee7b44c4393ddaa9ba5bdd59004c364ee4df257e9cf1c60f01aab4230"
     },
     {
       "path": "native/world-host/src/runtime/creation_loader/lifecycle.rs",
@@ -714,7 +786,7 @@
     },
     {
       "path": "native/world-host/src/runtime/creation_loader/mod.rs",
-      "sha256": "5fe55e208c905e7a82941f876341779676fa4f88635cb9b553748296469de945"
+      "sha256": "63a84e6950fcb435f9d1f26ac724cc3fa8718fb1a536244275949dbea156bd3a"
     },
     {
       "path": "native/world-host/src/runtime/creation_loader/state.rs",
@@ -726,11 +798,11 @@
     },
     {
       "path": "native/world-host/src/runtime/drive_region.rs",
-      "sha256": "534786a4e4fcf74dd7b5d200c2162498c1a856a8c6c9b6abd3487dd43553b2f3"
+      "sha256": "1d134a90b7ebd6dc87ac316163c53e3eeca1521b5553a76a2dc1e62b98a56dba"
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/cdn.rs",
-      "sha256": "c62394ec84bf4d799b8c566c0c6a84ed7a3c2da9b8c81876f8a7f7734d68e8ef"
+      "sha256": "bfed5b671377b5cd886100f452f47832fdf8fa33bff5be185679402260a1f647"
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/contribution.rs",
@@ -742,7 +814,7 @@
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/loader_mesh.rs",
-      "sha256": "cee4d831c8128849453e405167c1c3083ebbe11dea822d1590b4ae54a8855bb6"
+      "sha256": "502734d83a55fef10ecdcae62a60d25c186b7caee9fdf6abf00d36e7ea6e2b93"
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/loader_pack.rs",
@@ -750,7 +822,7 @@
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/mod.rs",
-      "sha256": "0e3ec85dcbbe154833698ab20a0a5ceb7eedb1783e261984d0a3ecb9ef735e46"
+      "sha256": "30846a60b2db6b726c365260760efac40c045211a087c41ad06e658f67bf5df1"
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/social.rs",
@@ -758,7 +830,7 @@
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/tests.rs",
-      "sha256": "4dad1e9a0b943dc30b4acca6f1db14a6f04f57a16cd43c7644fb47e7466a09b2"
+      "sha256": "4a59f9e489bd36f4fe8988479b584fbd5079f31aa96ad86059acfa486bfb71e7"
     },
     {
       "path": "native/world-host/src/runtime/dynamic_world/types.rs",
@@ -770,7 +842,7 @@
     },
     {
       "path": "native/world-host/src/runtime/epistemic_grid/mod.rs",
-      "sha256": "15710db33f3e0ac78feeaf22af15a5103e846f854468dfdffc9904b175e6349e"
+      "sha256": "e7787bd3e9f1a2393f3dd333ba4b9e0636fa60325fbdba7900ef781674f7ada7"
     },
     {
       "path": "native/world-host/src/runtime/epistemic_grid/proximity.rs",
@@ -830,15 +902,15 @@
     },
     {
       "path": "native/world-host/src/runtime/explorer_ui/state.rs",
-      "sha256": "b846c888bf6fca1f99d149b920138607dc9e774478f9672cd857ca00b5942992"
+      "sha256": "d9ba1762a3e15473413321c390b79c184d01d342726f63b64714c4fa5b5deba1"
+    },
+    {
+      "path": "native/world-host/src/runtime/federation/admission.rs",
+      "sha256": "0ad6492c526802b7d083d172b6896fd15f7f5d8424eabcadab0f9f06cefd3642"
     },
     {
       "path": "native/world-host/src/runtime/federation/anvil_governor.rs",
       "sha256": "c3fa244b38afea3b7e6b1543ef08f335658acc673bc2a627de8e9ff8ffbd7220"
-    },
-    {
-      "path": "native/world-host/src/runtime/federation/manifest_pins.rs",
-      "sha256": "803056da218db6ab48983b310708e23db84bc121364f36a59e8431d3b1fd1c98"
     },
     {
       "path": "native/world-host/src/runtime/federation/merkle_range.rs",
@@ -850,7 +922,7 @@
     },
     {
       "path": "native/world-host/src/runtime/federation/mod.rs",
-      "sha256": "5e76df8781bd37c4ab08ccc26b6c643207404f31125c2c441f47b9a5569e1553"
+      "sha256": "249ad72c0f11274c24c8d251378f00e950baebd80abfd40c13f0672d85ed1547"
     },
     {
       "path": "native/world-host/src/runtime/federation/sanctuary_peer.rs",
@@ -858,7 +930,7 @@
     },
     {
       "path": "native/world-host/src/runtime/federation/tests.rs",
-      "sha256": "03d90a44e69f28ba300e27d037782e66ee75f0ce50b12597e880bf323b2151c7"
+      "sha256": "2bf026ebfce0d87599a027df1d421b4a9856c35d2d79866ed2c7c6214ebbad3a"
     },
     {
       "path": "native/world-host/src/runtime/federation/wasm_hooks.rs",
@@ -866,7 +938,7 @@
     },
     {
       "path": "native/world-host/src/runtime/frame_loop.rs",
-      "sha256": "4e884f012c6cb031c66577555c97f0be8b28f650554bec694831bbc63e69d6a3"
+      "sha256": "dad61514af69966c5f3740508f6a748fbf12dc9b29f1bc2c6a01d021860cd95c"
     },
     {
       "path": "native/world-host/src/runtime/frame_telemetry.rs",
@@ -874,15 +946,15 @@
     },
     {
       "path": "native/world-host/src/runtime/gis_ingest.rs",
-      "sha256": "8f307e382e9bc2deab410d6a40d887b9732fac3c787a34efde9b68df3badc70a"
+      "sha256": "bfec8bd2728503c1cfd43694f815f33d818a3899e0c7a19256aad495db35aea4"
     },
     {
       "path": "native/world-host/src/runtime/gis_join/corridor.rs",
-      "sha256": "62f821ed50f1f2cfe98dd6840ef613c3e7f8c66358906bb4f0e4bcdd7484d0ae"
+      "sha256": "d2682f54cc7b39781a29cee34b75b3fb633279081ee2c2fb1483a4fcc5cd613a"
     },
     {
       "path": "native/world-host/src/runtime/gis_join/mod.rs",
-      "sha256": "6e1ec555e682199ae600ebff518482cff9e024c72487c752ab4e989b20005b63"
+      "sha256": "3e809cfa7b28b18499284de77751ecaa97444f8eb25b22f390a5b91485b35ded"
     },
     {
       "path": "native/world-host/src/runtime/gis_join/query.rs",
@@ -895,6 +967,34 @@
     {
       "path": "native/world-host/src/runtime/gis_join/tile_ring.rs",
       "sha256": "613ffac8e25b12d95543048433756cb022c39d09dde613ce195b5b49d843b150"
+    },
+    {
+      "path": "native/world-host/src/runtime/gis_layers/bitemporal.rs",
+      "sha256": "dc2952563f5cfb26ecf33fde7bb11702d0bd2c5ce78a776436ada6a03cae2acb"
+    },
+    {
+      "path": "native/world-host/src/runtime/gis_layers/catalog_parse.rs",
+      "sha256": "4a03743d0ea443c530d0a76f466e0e8fd73aced1962f3ce3f7294dd9d2dc4375"
+    },
+    {
+      "path": "native/world-host/src/runtime/gis_layers/consent_gate.rs",
+      "sha256": "7e7bb02601d0ce412b4d17cb0d813bcae585bea81f7d147f1ca66b857d10f6b8"
+    },
+    {
+      "path": "native/world-host/src/runtime/gis_layers/geodesy_bridge.rs",
+      "sha256": "5d6dacd7195d4a60fa5d895272acc46496add6a198c0d163c280f1a02fa70880"
+    },
+    {
+      "path": "native/world-host/src/runtime/gis_layers/mod.rs",
+      "sha256": "c3988534dd82e3644946cafeacbd8b74c5cc124b6efeaa19fb1601f37f995100"
+    },
+    {
+      "path": "native/world-host/src/runtime/gis_layers/registry.rs",
+      "sha256": "d530796bfa96f6a7bb5c205e2b45e41ea8f3c78a3dd94ea3a6964109e1f19424"
+    },
+    {
+      "path": "native/world-host/src/runtime/gis_layers/tests.rs",
+      "sha256": "650f323248a55af1add1052fb89db6e7954536788d0fb52d66fd0d65d3f103cf"
     },
     {
       "path": "native/world-host/src/runtime/graphics/adapter_facts.rs",
@@ -926,7 +1026,7 @@
     },
     {
       "path": "native/world-host/src/runtime/graphics/settings.rs",
-      "sha256": "71d9445dfb4cf8b3a793a60ddf229bdc047cea89704c9eac13b0983d7831f785"
+      "sha256": "1c90e95a586353b9e57092ebc69d54ca854ce0b89b5694d82e6317d422a7ff8f"
     },
     {
       "path": "native/world-host/src/runtime/graphics/telemetry_wasm.rs",
@@ -938,23 +1038,19 @@
     },
     {
       "path": "native/world-host/src/runtime/graphics/tests_policy.rs",
-      "sha256": "bc3dacdb98bdc3e24228f3bc446eac41d204514b5ed70a2c2f571a25b542f245"
+      "sha256": "7e2e4b7ccc863ac7bfaa5adede60a157a2a0233247dea6005d14c7ee481d4b05"
     },
     {
       "path": "native/world-host/src/runtime/history_dossier/data.rs",
-      "sha256": "b3a6c9c85b25a3be1f2c86b3d6c0d3177c87067720e2dd634f420b7160367ef8"
+      "sha256": "16720d2b66810e42506c936664d162d4552f3d6e9daaa765d0029129444d5de8"
     },
     {
       "path": "native/world-host/src/runtime/history_dossier/drawer.rs",
-      "sha256": "e8c8c166b3a3e41a324ac0508d5090a0374b36d3cf43c3f9c9cfafbe1219a9c3"
-    },
-    {
-      "path": "native/world-host/src/runtime/history_dossier/fallback_exhibits.rs",
-      "sha256": "7c22fe1fdc590f69c2a82dd41a5bf848358d2005b8f9e33e255033bcb48c89ed"
+      "sha256": "da5fa5002f4492b650219807b8ba773b51e097c3d3d27e23a1381d0da135dc59"
     },
     {
       "path": "native/world-host/src/runtime/history_dossier/mod.rs",
-      "sha256": "0c49e1c4abd0062a697d869fcb87fd3681ff4ce55b55687ae45b9f4452859055"
+      "sha256": "3c040f6d8f90094851be8f53bb44ecbd6b86bd01a8bc8cd015c86f7c349dc1e2"
     },
     {
       "path": "native/world-host/src/runtime/history_dossier/navigator.rs",
@@ -966,7 +1062,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/actuation.rs",
-      "sha256": "40e1a89bc92d28cb65f007ff5f0e74e11e304a14c8c26b6811210d24bae7437d"
+      "sha256": "ee4d675283cebbe9827dff5a989912cac360e1a04ce98f5226423c99a8b261c1"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/emf_parser.rs",
@@ -982,15 +1078,15 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/live_runtime.rs",
-      "sha256": "6ce8141e3cac14fae0fa0a835adf6fb2f84b65034aef6542e8993e965e8bd4b7"
+      "sha256": "fcfd919322b9a4ca880252202272ba1277ca0793869efcb101d9a1da36fb1738"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/live_seed.rs",
-      "sha256": "e13a151ef8ca0b2daff6339e11bf3a5c80b772070af0ab63cedaf809f233d82f"
+      "sha256": "ddb6bfffa3884ea1896d472daff29f9f563f983c8e6eb4e8b66c83fbb3ef3f76"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/mod.rs",
-      "sha256": "2b13c47989d2984a10008277ff04f0444b5f0916f3399c50ea217d9cdeb8254f"
+      "sha256": "976c98fa22d832e9d41e03b51d789df7f97cee0f6619e4808e9691f9082e5d87"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/rdf_parse.rs",
@@ -1010,11 +1106,11 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/tests_vibe_live.rs",
-      "sha256": "beddc227024f13c2bdcdaa321767d2af5829dc1d59cc2af8a265d2cfd817ca2a"
+      "sha256": "c4f2e9eb29fb9bf92d024effd358d41b276cb0afcf2a32e24f813c0a02e4498f"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/tests_world.rs",
-      "sha256": "f1ffc5b1324e5bd6f8772b25d3c6cdb666469bbabaa49ad7efd9edbe9735ff48"
+      "sha256": "10cf50f3798945f53c04186138839fcb5fb522e9e7ba46b65fb4b6c3b6b38ace"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/types.rs",
@@ -1022,7 +1118,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/water_field.rs",
-      "sha256": "b14f49a4ca9658b91b818d344cb8a107704698c0d7b3ab86c5e484e50e0fcf86"
+      "sha256": "a48144c9788400466a30622cecc86da4bb9c5714edfe05bb7cd4a0b64efae116"
     },
     {
       "path": "native/world-host/src/runtime/hmc_physics/world.rs",
@@ -1038,7 +1134,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/entity_mount.rs",
-      "sha256": "fd041a1ec01025a132a0418294dd323096f3bb2964f0fc80fc7636f863237a18"
+      "sha256": "1397ab3d8ac81517baa731c499ee7fdae0669edc38774f9647be90bfa6e11404"
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/http_streamer.rs",
@@ -1046,7 +1142,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/mod.rs",
-      "sha256": "b2f83006605d88cc89ae808bca6b499bcc32c5b65f8592ec7e3b3f733f7de708"
+      "sha256": "888e78bf59be61f3e1d17193f85b097ed75f10b2985b2f17c759edb53521c492"
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/policy.rs",
@@ -1078,7 +1174,7 @@
     },
     {
       "path": "native/world-host/src/runtime/hmc_zone_loader/zone_streamer.rs",
-      "sha256": "f1648ff0947b501bbd719c1615435eb4167e80f2fe6519dc5c4279bd5592e829"
+      "sha256": "bf7fa3a30d60ba882cc102a2063c273a5f2d3ef255e0758ef2dabba7ebdff4be"
     },
     {
       "path": "native/world-host/src/runtime/http_fetch.rs",
@@ -1086,23 +1182,23 @@
     },
     {
       "path": "native/world-host/src/runtime/hyg_star_dome/catalog.rs",
-      "sha256": "db256b8be0a832ab503f56f16bb9b32ecebac56a7f192a82273fce0c1589ab8d"
+      "sha256": "d626aaa506f3de817b7f7181c7c53a6853aaef330e760e2e41771f42d7ef1214"
     },
     {
       "path": "native/world-host/src/runtime/hyg_star_dome/mod.rs",
-      "sha256": "72352f6423181c52dc37a7045b5f5150f4eb12b2ccbd82f7c8a30022e5035093"
+      "sha256": "9b4f367569f39b97d958fb417ad162b7fcdeaa23fab7f8c53c2f67ae09cf9276"
     },
     {
       "path": "native/world-host/src/runtime/hyg_star_dome/projection.rs",
-      "sha256": "c6c67a790b8c4d6f08a709032b8c34415742f765cbbf7a0a6e8d4db73e71200f"
+      "sha256": "d61442f681e07c240fbeadb861167d94666870933f9f4a5b78babed4b7950461"
     },
     {
       "path": "native/world-host/src/runtime/hyg_star_dome/tests.rs",
-      "sha256": "5609c31f08f9a19d7efc3f806ffc733022d22fe14eee329105d3ec67e4f25d1c"
+      "sha256": "effbc646071193948c51da400276cd9ad2d017b21822c92f52ff6feddf38063c"
     },
     {
       "path": "native/world-host/src/runtime/input/keyboard.rs",
-      "sha256": "58fd5473bbb29bf560002ce8a6009c7e1f8d9a6f6d8b34b6ab115d346e306ffb"
+      "sha256": "8eed7113d00318ac640e15fde3facb668e3c70c30ad221eb9c33899a5b08b178"
     },
     {
       "path": "native/world-host/src/runtime/input/mod.rs",
@@ -1114,7 +1210,7 @@
     },
     {
       "path": "native/world-host/src/runtime/input/pointer.rs",
-      "sha256": "61a6e8161cd7e719560bcc36533a863fa8063c38c87a989ad35bb0a56cc4563e"
+      "sha256": "5883b56224c1a8dab85a92b88000a88b3711f0e0fbb8fa87fb210445faa96cfe"
     },
     {
       "path": "native/world-host/src/runtime/instances/epoch.rs",
@@ -1122,19 +1218,23 @@
     },
     {
       "path": "native/world-host/src/runtime/instances/mod.rs",
-      "sha256": "b64e9190f097ee4499e096a01b183c97563337cca19d9ac262deb88458d28712"
+      "sha256": "5b18c971c5e02b065f8d01d66a24712de22939e93de4b424d83b00bdb88bd317"
+    },
+    {
+      "path": "native/world-host/src/runtime/instances/plumb_transform.rs",
+      "sha256": "c3bd1b721f174e722a48cd039cc403e8b3ddb752f4b9515e5fe9ab7a3c502ee2"
     },
     {
       "path": "native/world-host/src/runtime/instances/portal_bind.rs",
-      "sha256": "4f5b52c38b816d543cce2cdc4c1faa1ea6551cda76f79e289d069100ec7c9cc5"
+      "sha256": "662afd92dd06838a42f1995e480e198632bb4b5d2c159b492e39a9579d088886"
     },
     {
       "path": "native/world-host/src/runtime/instances/portal_fast.rs",
-      "sha256": "fd78c2efa5861fa105ab15bff685d85faa96e9bd9cc43e2e6f3a696209e4637b"
+      "sha256": "52acc27ce6d07a2afe2e4636c269e2d0cf828a9698fcc69e7798dde5fba72a55"
     },
     {
       "path": "native/world-host/src/runtime/instances/slope_root.rs",
-      "sha256": "954b893c3246ea53495fe95a491c607aa9834db04b5efaca33f4d8e03ca4cb38"
+      "sha256": "5d84e52025d311f7aace574fd209e032191071dc72d534cdc7fb1751395cda71"
     },
     {
       "path": "native/world-host/src/runtime/instances/state64.rs",
@@ -1142,7 +1242,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instances/tests.rs",
-      "sha256": "eb4153db0b0079da63cb5c83e1dd9824747677ab98bc6ca8852b9e45c386800a"
+      "sha256": "b8d2a5002900e2b176e5583ca17e86388a8a6687fcad7d067883719fb72da7f3"
     },
     {
       "path": "native/world-host/src/runtime/instances/types.rs",
@@ -1158,7 +1258,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/civics_kit_hud/mod.rs",
-      "sha256": "223d4686396adcc35656b9372ef925a970f09f6d7595f1c36c38b034bdd56bad"
+      "sha256": "fd50db5713eea6e0ed1bb738c011ab2676debdd92bb2b494566cd73734f9790f"
     },
     {
       "path": "native/world-host/src/runtime/instruments/civics_kit_hud/presets.rs",
@@ -1194,19 +1294,19 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/output_guard_hud/harding_sim.rs",
-      "sha256": "3bd05c292586b02fc7f40aba981deaa0bdbe1b374cba3328b75b99dacde00874"
+      "sha256": "ca66aa0467281d0ebab4f5dbaf49ffab1b1d736cfd9f79465b2452cf9ef6c5a7"
     },
     {
       "path": "native/world-host/src/runtime/instruments/output_guard_hud/inspector.rs",
-      "sha256": "8fe5e333b87d99e1b819266d062b1d3e1abb73233d34832c881fd0e8f0100d97"
+      "sha256": "4ba967d201b8462a19282807095925fd6c1768a21964c12d5290dd246453e145"
     },
     {
       "path": "native/world-host/src/runtime/instruments/output_guard_hud/mod.rs",
-      "sha256": "650f318b2e0ca6fd034cf7c4fe13ba51d3b8c5513e72a1835e856d6a045ba007"
+      "sha256": "1a80ab508787a6a2fd6652a13e886df600bfbdefb0cf093ff75fba5bb9481f3b"
     },
     {
       "path": "native/world-host/src/runtime/instruments/output_guard_hud/morton_view.rs",
-      "sha256": "28d5ee82a8f0474bc4de4f0ee81489bd402c23f9f9f36112f5ae4e154bd767a2"
+      "sha256": "7d667e098ebc14514aa15677ee7ff6e66103fe68dcc5cf1d0137411ef1be1190"
     },
     {
       "path": "native/world-host/src/runtime/instruments/production.rs",
@@ -1222,11 +1322,11 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/space_weather_hud/mod.rs",
-      "sha256": "20fe0f906588e3a001f34786fea57c8a045786ed861ec47eeff525b2fd2a998b"
+      "sha256": "ea1d9747267b09e508df32cce826f7151ebdd4c1f80492fe64de19c8d68683d3"
     },
     {
       "path": "native/world-host/src/runtime/instruments/space_weather_hud/state.rs",
-      "sha256": "af6951a32bbacb18d6c834e592ce4750bf6e85c229c7342ac8d12290c91ad327"
+      "sha256": "467117164352bf870af247899f763bbb6e7e5712f4197b0c2e3ab1f17dd4284f"
     },
     {
       "path": "native/world-host/src/runtime/instruments/space_weather_hud/tests.rs",
@@ -1254,7 +1354,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/field_guide_wasm.rs",
-      "sha256": "f6b40cdc06f6d597bf78f819a03d0eeeaf0babc1581fdcaf664b982ca457fc23"
+      "sha256": "ff1bef721a02095a8ae4319f3cae3a2e8cb734ae0845a716f1f62fa7eedbae59"
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/flora_kinematics.rs",
@@ -1266,11 +1366,11 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/instrument_panel.rs",
-      "sha256": "adf45dbe1a82ee755de7e39d461b3b139826d78629505ea0788e3a8ae84fe522"
+      "sha256": "ee01bef7bd908afaf704b59d04cc2348ce4fde8e502f3b77cae164479c5ec7d9"
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/mod.rs",
-      "sha256": "e1cb2b8654c776e2f071fda0d58aba06a7b2d7c0a839ade86cdbcf7c9f0640b9"
+      "sha256": "76c46ac61d221cea3d63d05cf99d518aa1363a359e76b01ef9ccf7fb91bb1e5e"
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/q42_index.rs",
@@ -1286,7 +1386,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/rhizosphere_lens.rs",
-      "sha256": "e7e85a4b69973f11ceeed0b9ae7db556be2949158e937c734fbb0f36de6a607a"
+      "sha256": "e8fd131df410b6222cbe790bb06791111a8da0496d896b95f452e98b54626c83"
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/soundscape_wasm.rs",
@@ -1302,7 +1402,7 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/tour_atmosphere.rs",
-      "sha256": "f889d08008fa022a4c996db3f84a68b0dbfedbdb0b19d0883f1eedfa7c8c3ced"
+      "sha256": "774ba0c008f73bc8b2be6414be523c6c892c3cd16231e63ac643073f727b8fbd"
     },
     {
       "path": "native/world-host/src/runtime/instruments/species/vocalization.rs",
@@ -1310,35 +1410,35 @@
     },
     {
       "path": "native/world-host/src/runtime/instruments/star_taxi_hud/dom.rs",
-      "sha256": "db4b93bd8aa624079e93420e50dfd456045d8668326052b104d553d7e49f06d0"
+      "sha256": "258190dcd1e1e5916d5821bc4168a503c524203ea7d243c528632af8aee909cb"
     },
     {
       "path": "native/world-host/src/runtime/instruments/star_taxi_hud/mod.rs",
-      "sha256": "a71ea52f569427b2fbcb23feb646bd579540d7cc50e053cd7c5a6a6a76f40246"
+      "sha256": "a4201a52efeeb1ef081435ff0be61f3c404a5e0842446d390668496a2adcd69c"
     },
     {
       "path": "native/world-host/src/runtime/instruments/star_taxi_hud/model.rs",
-      "sha256": "c2e12462f50fb1617bf1e93e7dc4ff386a49c55f5b69b0d5a9e708175db297fb"
+      "sha256": "613bf827d0b56c7445c12bcc3676c88d07e57533e588b725da35928fe2a21834"
     },
     {
       "path": "native/world-host/src/runtime/instruments/star_taxi_hud/tests.rs",
-      "sha256": "045ee2c5939806ab4874c6b3e8c33585a7ae6a422dc1aec027d0c85dd94f6c3f"
+      "sha256": "66335adab3bd8bc1add81588d67d70765a5b93226c01fe813cb3cd3fd29384f6"
     },
     {
       "path": "native/world-host/src/runtime/instruments/statistics_hud/catalog.rs",
-      "sha256": "fea93f43eec9ca9e2bf58e37cd4ba393b66dcf766d1e17da8897eb98af926dce"
+      "sha256": "c56f31030ca2b25254fbf5a3eee0d99e116c3f72e662449ff6d4e3e1de3542ce"
     },
     {
       "path": "native/world-host/src/runtime/instruments/statistics_hud/eval.rs",
-      "sha256": "9af6e97f60575ee6d8fb3dcb7531d330b99d41ee8419101c28dde1012f61c44c"
+      "sha256": "8a32b10e0c6a05d9c4973eb38969268d6cb8d11a5e7f8f270a54aaaefaa2a09f"
     },
     {
       "path": "native/world-host/src/runtime/instruments/statistics_hud/mod.rs",
-      "sha256": "d29bb5d3b00edca52608a2ea1ecbd3cd91180c454c31e4f092d2afc9246cf5e4"
+      "sha256": "c3669e38828dbec749804886091ded6c1d670a396b20f04c57c06c35f6cc0bc7"
     },
     {
       "path": "native/world-host/src/runtime/instruments/story_studio_hud.rs",
-      "sha256": "40a1aa748337fba5bd443fbddb0247d7d6591ee192768dde4323304664917e51"
+      "sha256": "a8b1dbc8232c8019487b3707271e9c169e5f59ab6df01606f9a10d5cd2b9959c"
     },
     {
       "path": "native/world-host/src/runtime/instruments/wesl_forge_hud.rs",
@@ -1346,11 +1446,19 @@
     },
     {
       "path": "native/world-host/src/runtime/journal/mod.rs",
-      "sha256": "3ebb26a18e94f729ee01abad62d5c6bd4ae787f786a5f67c8581179c18f3f31f"
+      "sha256": "e88017838f44d87876a68966f975447787a9d30b1ab21cd3903c31f8ee6cbf14"
     },
     {
       "path": "native/world-host/src/runtime/journal/model.rs",
-      "sha256": "0fc1ba94c2bb4411275b871e3572f023c4229855955cb986648a23a955c306b0"
+      "sha256": "573f2c258905b514acdf435f1a112aa7b3b0127d7c43b22d541c912981e0a78a"
+    },
+    {
+      "path": "native/world-host/src/runtime/journal/pack_validation.rs",
+      "sha256": "93516e0d99bc4052fce1a3aa21f1d9c343ded11918daeac446f7349bb2cce2fc"
+    },
+    {
+      "path": "native/world-host/src/runtime/journal/q42j_session.rs",
+      "sha256": "126cd9db5d85bd5e2df59a785e478585f729b01c67d7e3322f90c6c68f666650"
     },
     {
       "path": "native/world-host/src/runtime/journal/tests.rs",
@@ -1358,7 +1466,7 @@
     },
     {
       "path": "native/world-host/src/runtime/journal/wasm_storage.rs",
-      "sha256": "c256993b6f82054266391c8c7ba1a576cab41c14e72b98e741743f766ca805c3"
+      "sha256": "7c1c7b0f27a40f86d0d8bbe8afb4119ff865c2501a5acd2f26b68288800edbbe"
     },
     {
       "path": "native/world-host/src/runtime/knowledge.rs",
@@ -1366,7 +1474,7 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion/core.rs",
-      "sha256": "8673509384e21fe5717be81f9d5ff40bb223faea025d6cac269dbab4c253be39"
+      "sha256": "672ad5cb3401e7df9de5bedc7aa2e199c4b2dd1bbfd7b1cb0f4c52021294b4ae"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/core_step.rs",
@@ -1374,11 +1482,11 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion/effects.rs",
-      "sha256": "d2fb73dbe184fdd37bb84118375473953398a98b31d9cbe21363acc8ccf3af35"
+      "sha256": "d3246efd1da12d31ac6e2467f532a3cb27cd1247da663791009ce2b5d71b5913"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/input.rs",
-      "sha256": "f3e4bc2f33bf3e6b8ca53c1d2f68ce9ef80374c45301428f5edcb79a03ca7a36"
+      "sha256": "2e87b40497f06b1b019748bf59226460f31b2764c8013a1d17435e80ffe37296"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/math.rs",
@@ -1386,23 +1494,23 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion/mod.rs",
-      "sha256": "0c152b40b0ab317b157ff3eca727cfc473d2fc047a6735dd161a15d22bbfb913"
+      "sha256": "ccc1f671b6ad082bd471de0cb85b0474d8408f24a4afd4e00a443395f15b9b5c"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/state.rs",
-      "sha256": "105fa8fb75dc51047897d4fddbaf7f99e8cfc4faaeebdc18fd9395c6c7280869"
+      "sha256": "d5872ce8155d97e09c0dbd522b382fc8437a81cbf8d1479af10c7e5211a6650e"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/terrain.rs",
-      "sha256": "62f1d5683d7e5a0f9597353cb8374787506168c17a18f012533bdfc0c08e6cc3"
+      "sha256": "90edc9d049bf64f22e376dc90bd898ae26c925838e24de39526dbf54a1d576f5"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/tests_core.rs",
-      "sha256": "8e220fbc7d5ab2b3c6ed91c34b52674e74c6561cfd4cd54681f1e2d4c8af9c52"
+      "sha256": "745ff877eaaccaa409aac07cacc6fedfe00cb6a1902e90dcd7375b626a8d7181"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/tests_terrain.rs",
-      "sha256": "eaca1dbbce148fa52dc7bccfeb046eb51796be1d144dd37346cd8e614b69f1d7"
+      "sha256": "893a64735eeef1cf88f02f53e778f9a5bdaaa616944f33c995463bdef23feb47"
     },
     {
       "path": "native/world-host/src/runtime/locomotion/tick.rs",
@@ -1410,7 +1518,7 @@
     },
     {
       "path": "native/world-host/src/runtime/locomotion/types.rs",
-      "sha256": "d10a52bbadf3c7919ef0028e4f76c5664b508c115ad8927ca5fdde062ef61eea"
+      "sha256": "9448b8e648fd6ae368e2c3dcb24481dc0ef7b05a5620ff09a1a9cdc84606d75a"
     },
     {
       "path": "native/world-host/src/runtime/macros/biosphere.rs",
@@ -1450,11 +1558,11 @@
     },
     {
       "path": "native/world-host/src/runtime/mod.rs",
-      "sha256": "ff2b0c9a078162ffccb5ed2aa3d9a989a45570d77c601f2065c23953efd2396c"
+      "sha256": "76dc84cfd1dd3380e13d540805e49ac164d2d946f0f17d69b7b10b704b778ac3"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/colocated.rs",
-      "sha256": "a90a5d8a790ec06853be6743c4cc6a769576996b1f6d7396be51806e8707b4cf"
+      "sha256": "1b37c86b27b1bc42c2b39f2de12e4c0bd0bce47a8ef01885aea72ec43e6d0557"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/compass.rs",
@@ -1462,27 +1570,35 @@
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/mod.rs",
-      "sha256": "5ac13c7eaf3c01421ed07a321ad71ba77f459cc6118b3375551e1944fd0fabd7"
+      "sha256": "c6230284b8fbb69d3740f3a39d9a6580f8eaa3e2e5f145fd22a0045528c20f49"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/origin.rs",
-      "sha256": "05fc7b0ad29d6bbdec624cb761c5bc5d538826c76f38e8e33bcb85128c2e12ac"
+      "sha256": "4307ae58c390e742ae7f3c9374636b678cf21694346a5ad3788be72bd29a0e97"
+    },
+    {
+      "path": "native/world-host/src/runtime/ocs_frames/origin_pose.rs",
+      "sha256": "d6535e8eb4f77ad6c7538a77a774b95c69327fa4dbc6af776da637afc4473135"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/tests_compass.rs",
-      "sha256": "4b13d5e2132581fd9ec941daa14807fb999dc46382347274146e87a4d1e88cfd"
+      "sha256": "07e59907093554f744a2048dfafada05354b77db9dad474c812d3619a1b6e920"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/tests_core.rs",
-      "sha256": "c4dc9b366a2b0ec0b678930d39df3919ee7b1cf1ae2270603a986ac845dda300"
+      "sha256": "7bfe1a631eae52f85b3933b8f1d049daaaff4769eceb05beef4c9cbf4017cdd2"
+    },
+    {
+      "path": "native/world-host/src/runtime/ocs_frames/tests_w4_pose.rs",
+      "sha256": "bac562fdc5e68c25054b6afc10ba600cab7fb1abdb80b8571a6c95e7c67af947"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/tree.rs",
-      "sha256": "93d6b2c1baac88f2de3a1d38fac30f03cbc520e41679ca3cc9520caed0201d72"
+      "sha256": "89a15730a9fa7e382c92d1134b60629ee06fa42a4147d4cef27169fc6db385e6"
     },
     {
       "path": "native/world-host/src/runtime/ocs_frames/tree_q42.rs",
-      "sha256": "c8f11831d3b8f84f12bb129874f3f6d5c11944a73e4598d1199b0b347f34c462"
+      "sha256": "04c74f8d623afea2487b95f7d251693d92f599f7aeb86079442936186eab2d10"
     },
     {
       "path": "native/world-host/src/runtime/play/ambient_encounters.rs",
@@ -1494,11 +1610,11 @@
     },
     {
       "path": "native/world-host/src/runtime/play/anatomy_atlas.rs",
-      "sha256": "6d03b6e824edcb18bc4bd8d2aa7bd445020ca06837e89b3ac43066f1e0b365e4"
+      "sha256": "914fe23a22587d93ee82fb70f0e03ace90aaaaf1e1b3ae52f1caea5bbb8d46dd"
     },
     {
       "path": "native/world-host/src/runtime/play/anatomy_stream.rs",
-      "sha256": "f16e4c6383109f9b5d1ec051f27d5a5a40fa767d2ca7fc3936ccabfa50166c78"
+      "sha256": "eccbd0c5328dbfea58881a26405238ef98fa2614a2261c04b6afcff804d22a57"
     },
     {
       "path": "native/world-host/src/runtime/play/bridge.rs",
@@ -1506,11 +1622,11 @@
     },
     {
       "path": "native/world-host/src/runtime/play/cabin_hud.rs",
-      "sha256": "a0bcbb5b9200c93533635b9cf7ce03e60ad8218f306cdd0cde02c2d16fa4e5a0"
+      "sha256": "5a389b13bdcdf2326548bbff9119bba6c07bf14e43967705d0b040cdb4fffe68"
     },
     {
       "path": "native/world-host/src/runtime/play/camera_sync.rs",
-      "sha256": "bc1bbde442c557059b7ce2101c14e9dc2076f0db32cf094549f6b165de3295a7"
+      "sha256": "7ce7d6b544dbb03bbc05824478a4708672a9c9e20ed42941fc1e2ab65296506e"
     },
     {
       "path": "native/world-host/src/runtime/play/celestial_placements.rs",
@@ -1518,11 +1634,15 @@
     },
     {
       "path": "native/world-host/src/runtime/play/celestial_stream.rs",
-      "sha256": "7f5942793c59b01f0ed36094c2ee612d5ffee8b0e7cf9e62c5843479592955d1"
+      "sha256": "3af4653ed567ce7eddf829761507161e3fb8c6aefd4d4ca1e0f022d997eb5580"
     },
     {
       "path": "native/world-host/src/runtime/play/character_placement.rs",
-      "sha256": "f37982102c823459bb2074c18a227f61631ee32476167014d27b2f4a7691b982"
+      "sha256": "5cb7da5f0eb7377350e24db3e360bb0e1165f24ceedbd17350fec3c7609ad99e"
+    },
+    {
+      "path": "native/world-host/src/runtime/play/continuum_open_earth_hooks.rs",
+      "sha256": "4bb5fd9298361a8747e617859483edc649005118d94c99efcd3b3d5a6d291d77"
     },
     {
       "path": "native/world-host/src/runtime/play/convertible_craft_placements.rs",
@@ -1534,11 +1654,11 @@
     },
     {
       "path": "native/world-host/src/runtime/play/dynamic_packs.rs",
-      "sha256": "0d6e85b166e473804447b5b094e5cf2665740501ee2647a6a2994adddcd32829"
+      "sha256": "9c1da3b39c75462f4edcffd495d515614b194a79123a49c94e5902d74fb96326"
     },
     {
       "path": "native/world-host/src/runtime/play/era_vehicles.rs",
-      "sha256": "bd91bfd633fd1322bdda54f6b2f605fd5a34027c9dd526d688ec7046d6d76d73"
+      "sha256": "6c77d8d077540b08df504312e08e7d7f18f1196ddb3e67689f2aa2a51aa7702c"
     },
     {
       "path": "native/world-host/src/runtime/play/ewm_tick.rs",
@@ -1550,7 +1670,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/geometry_obstacles.rs",
-      "sha256": "e5a548135a8563a26f026c2a5edf830727335915ccf49c8070d2bb4208a48a24"
+      "sha256": "9d43863af334008a198082436a84efdb93fb0619c516b2d7f7a66639721f4917"
     },
     {
       "path": "native/world-host/src/runtime/play/interaction_camera.rs",
@@ -1558,7 +1678,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/keyboard_dispatch.rs",
-      "sha256": "e39ba5f7a20600212309d18f42a70c5fed638aec1bf6c7486eea7fd3c64b702d"
+      "sha256": "be9fb721b47125cb7c2d53308a9a29af60df02dbfa0863fad4937d88c1a70ff7"
     },
     {
       "path": "native/world-host/src/runtime/play/lights_sync.rs",
@@ -1566,15 +1686,15 @@
     },
     {
       "path": "native/world-host/src/runtime/play/local_asset_streams.rs",
-      "sha256": "6de573d6c4a4fa9f7a494154ef71504b9ad6a8def5ef01c9080ce78fec8fe1fb"
+      "sha256": "4f8880b552e78df282c6fc75ac1e03a9af2229995396069849acfe5482d93944"
     },
     {
       "path": "native/world-host/src/runtime/play/mod.rs",
-      "sha256": "fecfb8ebe135f1d0cdb0b107d1a6b3ab267006462cb0beec0110a478e8c46e7e"
+      "sha256": "6c2d22211d8d053fec75ba7db78fc7a4795e298b66484f38323bf6e2a1285a01"
     },
     {
       "path": "native/world-host/src/runtime/play/orb_and_visit_events.rs",
-      "sha256": "4d3c9d1ce8bf6f5c614b81ea1bb326c85a96625724eaf335dd15ff0218abd8ec"
+      "sha256": "fd1ebeb306cbf4d3c13ce087f5f5cbfb669b0511e2439ff879be960b50b646f7"
     },
     {
       "path": "native/world-host/src/runtime/play/physics/character_step.rs",
@@ -1598,11 +1718,11 @@
     },
     {
       "path": "native/world-host/src/runtime/play/picking.rs",
-      "sha256": "d6549fad4a37868b8feb8d88f958d043d1f23d435704fc82b2203ab696d0bbf9"
+      "sha256": "192a0bfefbd623e2519030219d2e5e76745d0f7411443fecc0d9f57691adae73"
     },
     {
       "path": "native/world-host/src/runtime/play/picking_math.rs",
-      "sha256": "6a285b624311fece2dc7d1b11e4441f6023af9238208cacece9028504b16e70e"
+      "sha256": "11f4e70f35e496c104ce8ff0c96ad3763856eda92e94a6d965728c280a7db13b"
     },
     {
       "path": "native/world-host/src/runtime/play/place_relocation.rs",
@@ -1622,11 +1742,11 @@
     },
     {
       "path": "native/world-host/src/runtime/play/space_camp_camera.rs",
-      "sha256": "833fbdeb60901a7163026f20b337c91088033c8e52ec09fc23cb4b9b337faaa8"
+      "sha256": "4f828e25db4bf885c696c76e199b6227fc049e50f2f1a17a50328bf9452d8840"
     },
     {
       "path": "native/world-host/src/runtime/play/space_camp_terrestrial.rs",
-      "sha256": "a89477b18369836e10e163eef1bb8c81d65dee4a20ae2ea00c9dc1abf34cc456"
+      "sha256": "12a3cf8dfadcc60d59d2d9a1d731b68214ca551783fc7b32178bd1890ca41f50"
     },
     {
       "path": "native/world-host/src/runtime/play/space_placements.rs",
@@ -1634,7 +1754,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/state.rs",
-      "sha256": "e6bf094fbdc174b5ecb69cda1eacfcc1e144684ad2d44b85ee3d506e17a32ba0"
+      "sha256": "28a86887dbac6b7840aa1239a3f3ec9035552b1bcb4c3bc6389f89caaa233a93"
     },
     {
       "path": "native/world-host/src/runtime/play/telemetry_bridge.rs",
@@ -1642,7 +1762,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/tests.rs",
-      "sha256": "88e0ac9ac9e5febd0f41ab708c0d0812bfa7fc199356c7076962f6a58106b31f"
+      "sha256": "ea7591bcc267c1b57a5eebc3a099a462a541b5fa2be578575ddb5ade0a9da9a6"
     },
     {
       "path": "native/world-host/src/runtime/play/toolbox_dom.rs",
@@ -1654,7 +1774,7 @@
     },
     {
       "path": "native/world-host/src/runtime/play/vehicle_placements.rs",
-      "sha256": "7039c1a2c41a1fb8d7514bf82ab1e7fb60b62540ae2cb9accd6f41ae7366251a"
+      "sha256": "58cbd4074d5d834efbb79c100f0050dc662b5dceaac5a7868f96ac6f6b7e5f1b"
     },
     {
       "path": "native/world-host/src/runtime/play/vehicles/dismount.rs",
@@ -1666,15 +1786,15 @@
     },
     {
       "path": "native/world-host/src/runtime/play/vehicles/rigs.rs",
-      "sha256": "7ffb4a9c0714fc1d30635d9b1a9b075660dff90d02af3fa480cef1e9d908f962"
+      "sha256": "5cb52154ec8d548b63f31c3ec26aae37e8c1a70a197dcb5deca6d18728b15aa6"
     },
     {
       "path": "native/world-host/src/runtime/play/vehicles/tests.rs",
-      "sha256": "4f9d9c4ea42a491979f7885e74a87c3bf28e039e461d1d2b7d29ec7d4b936d94"
+      "sha256": "86caea368b52ef01538bfd0b49fca6f3b2ccb65429ebbf2d3cceb228ccd045aa"
     },
     {
       "path": "native/world-host/src/runtime/play/vehicles/thermal_vibe.rs",
-      "sha256": "7255b70a680c3e032daf5b1750a127bfb71eb84333b0236c8a7d0e3af4082977"
+      "sha256": "7919bfe365c49b8d96fe532148c824dac3731802f51050a6bfd40c2a60adbcda"
     },
     {
       "path": "native/world-host/src/runtime/play/vehicles/towing_hitch.rs",
@@ -1690,15 +1810,15 @@
     },
     {
       "path": "native/world-host/src/runtime/play/world_events.rs",
-      "sha256": "d1fa10fb7d6ee0ec1baa10b1fe73db3e6d3e7aa0ae85c2b08b4ddfae19a899a7"
+      "sha256": "75b4815c349b532d0db40acfbab8d4831b883ef89ac29cf2974fe3cfd2d54352"
     },
     {
       "path": "native/world-host/src/runtime/plenum_actor.rs",
-      "sha256": "d5cab88e6e4fe223a1279f24f9e5afa2ff821712f4d5d69c6b3cb3f5732bfc79"
+      "sha256": "c710e28e02df3f8dd794956c794bc783d77e5ccfcb16d88406a68a265fd5f47e"
     },
     {
       "path": "native/world-host/src/runtime/plenum_choreography/mod.rs",
-      "sha256": "e762c837799fe487e2de336c7d1fa96ba26394d7c3daba2b9d5c9130e69d9b5a"
+      "sha256": "888341dce26d229d84b525f730f781b2d1818d6ca8919c73e006296f7e157baf"
     },
     {
       "path": "native/world-host/src/runtime/plenum_choreography/pedagogy_civics.rs",
@@ -1718,7 +1838,7 @@
     },
     {
       "path": "native/world-host/src/runtime/plenum_events.rs",
-      "sha256": "5c7386c9389c6c3ec69794e36be837c7fde650e12a35d82e3db8112a30240e0a"
+      "sha256": "a147b1088914fe1f6383522b2b5e19db1d06afce7be6235e63836854c3bff645"
     },
     {
       "path": "native/world-host/src/runtime/plenum_world/clock.rs",
@@ -1746,7 +1866,7 @@
     },
     {
       "path": "native/world-host/src/runtime/plenum_world/mod.rs",
-      "sha256": "67b17d042c085c5dbde5978b7e4d7110d8153754a0c2cd166e7737382e7c9e82"
+      "sha256": "9fb30b4be19effe98dafc9441281acee653d6de153a32dbeb2961cee36baa57e"
     },
     {
       "path": "native/world-host/src/runtime/plenum_world/tests.rs",
@@ -1766,11 +1886,11 @@
     },
     {
       "path": "native/world-host/src/runtime/proximity_scheduler/mod.rs",
-      "sha256": "a035f19c77f25a68ef109a8e7a27d2857412bc132e43077048e63239bda8d78c"
+      "sha256": "c6cd35ac0b2d159d603ae5c9c795feb0ba0c426351e811f597fa889e833c9cbe"
     },
     {
       "path": "native/world-host/src/runtime/proximity_scheduler/policy.rs",
-      "sha256": "a5cc077c0dbad8bf19475e9620e074be3e49381ca86cae5f5a1fdd1163b5bd90"
+      "sha256": "04001a31cb23e74f04c2dd04803255ff3a978affaaa9a0a9d229fcf54fa0bc81"
     },
     {
       "path": "native/world-host/src/runtime/proximity_scheduler/scheduler.rs",
@@ -1794,7 +1914,7 @@
     },
     {
       "path": "native/world-host/src/runtime/rdf_diagnostics/tests.rs",
-      "sha256": "bea3cfb8b7f01b5616bfa8bdaf7743f5438ebcd76a7dd027cbc1e0e3b16dfa00"
+      "sha256": "6017a6a87589b0105824e6010387d14791df66ff5e8ff272e117d93abc2eab6f"
     },
     {
       "path": "native/world-host/src/runtime/rdf_diagnostics/timeline.rs",
@@ -1802,7 +1922,7 @@
     },
     {
       "path": "native/world-host/src/runtime/rdf_diagnostics/types.rs",
-      "sha256": "86481984be4a875c21baca9dcb4efce83760ca4b350b65ae1dca9e973796d010"
+      "sha256": "ba7845ef197260bbc4eda2bca25847331e5ff2169712e1bd8c149c80242304ca"
     },
     {
       "path": "native/world-host/src/runtime/recovery.rs",
@@ -1834,19 +1954,19 @@
     },
     {
       "path": "native/world-host/src/runtime/rigging/mod.rs",
-      "sha256": "250794e7ff2b0f180499a5535fb4d1b3bf98c300537c18f4aa3bf9a5240a2041"
+      "sha256": "908208714e22699595189d3edfa9f6ff341bb58bf02a3f931c5233ed50d35911"
     },
     {
       "path": "native/world-host/src/runtime/rigging/skl2_palette.rs",
-      "sha256": "aaf96644c0af8560bae3334a98f3be796ba1743f647dddb32352b64c436cb674"
+      "sha256": "cea33319fca4668071ab2e69bda974fb619e5bb00e86192f01ff890078529781"
+    },
+    {
+      "path": "native/world-host/src/runtime/rigging/skl2_rest_native.rs",
+      "sha256": "84ec1307d1cbf42aff8e420df436a2e3cd2db2df47f10ed94f15dc5a77b9738e"
     },
     {
       "path": "native/world-host/src/runtime/rigging/tests.rs",
-      "sha256": "4e6b55420669dfc46c93b5ba990ffc79822bcceaf7868e15f63db1e06a089343"
-    },
-    {
-      "path": "native/world-host/src/runtime/scatter_physics_ring.rs",
-      "sha256": "bbf732113b7e7c71d05f51ad26e932d56fc26e6212fe4d1a980c319d47f23048"
+      "sha256": "d8b8de2cf91d49a9172ea911bef29750071b32abddc8938f90fc2886962375f1"
     },
     {
       "path": "native/world-host/src/runtime/scene_q42.rs",
@@ -1854,39 +1974,63 @@
     },
     {
       "path": "native/world-host/src/runtime/space_paths/mod.rs",
-      "sha256": "f918e78a1d53fa553ffb11126dac3e14591f7e157e8aa568f779e867e27f867e"
+      "sha256": "33e6fb6f14a7c96a54cc90d5844d74a4df87ca012c2c948407c6a9848cd667f2"
     },
     {
       "path": "native/world-host/src/runtime/space_paths/player.rs",
-      "sha256": "51baf73aae90701141e98de2deed0c190287811b365b0702d90a6f5aa3a9b25a"
+      "sha256": "13998ee21f84ccd5553c35419fe306a6e08b242461f0e00133af40165b127d43"
     },
     {
       "path": "native/world-host/src/runtime/space_paths/q42_loader.rs",
-      "sha256": "b5435d73ee2967d3424362f12eb4f22114169ed744b6856cf4e1d9c9c38ff6e3"
+      "sha256": "69567add7b7ea1fb3115983482c51aabfcd0602dffca068e2b8b6af587c70c6e"
     },
     {
       "path": "native/world-host/src/runtime/space_paths/tests.rs",
-      "sha256": "870125fd74e20384c188cd43ff39f29615bb6f9cb66bc804cbe612c97b6d7791"
+      "sha256": "cadaf37ac31bd47e8e31afa2bdd3e0003e7f3c312522439c1e97c41c42b8d672"
     },
     {
       "path": "native/world-host/src/runtime/space_taxi/mod.rs",
-      "sha256": "b73170793369c85594449efebecc8d173a7cbc7a0b3796f0e4aa594972deb9b5"
+      "sha256": "ee56c402b95644fbd9516b56c50a6e65abfa3d280ac91f5a12c3050b7357ae2b"
     },
     {
       "path": "native/world-host/src/runtime/space_taxi/session.rs",
-      "sha256": "7d2b019218c7de280836b54fff4c5d3ef33ee2baec1677831b014f1213b85dd4"
+      "sha256": "b82e3429296a995f354fbdebeefb6befa518bebc15aa8535e885dce4e19c7d29"
     },
     {
       "path": "native/world-host/src/runtime/space_taxi/tests.rs",
-      "sha256": "0fe56b36cf9aff72d76f50b68b3d55c54c9152bf54c45eb04d4b9d5b55b83210"
+      "sha256": "f080da6182c2014067f2bf90d925a8d94924deed845c5b26d908a7348744fae8"
     },
     {
       "path": "native/world-host/src/runtime/space_taxi/world_bridge.rs",
-      "sha256": "6f319d6836c7cb81b90bf38d208f3d81d2b9918060f49b55efa071b6359dce48"
+      "sha256": "bf318ba6ddf8ddd4753085a8644985552f025ed3e59b1b3eefc2fcb3394d8599"
+    },
+    {
+      "path": "native/world-host/src/runtime/stellar_octree/healpix.rs",
+      "sha256": "72cc426ea1bc161ed081bae16d72d2de910fabac24661be20784159c1cf8f43c"
+    },
+    {
+      "path": "native/world-host/src/runtime/stellar_octree/milky_way.rs",
+      "sha256": "4d1da87ce3cb0b52cb49f24c9a5ce559f21b36b8e9646ceaaf4b7fecdf90c680"
+    },
+    {
+      "path": "native/world-host/src/runtime/stellar_octree/mod.rs",
+      "sha256": "dae3b30e3b2e42e492cf3b19e6c7b2965d6232a230ca2d2f2d440679a8b61f8a"
+    },
+    {
+      "path": "native/world-host/src/runtime/stellar_octree/octree.rs",
+      "sha256": "27434201682f2827105fde358de61c0f2d7674f82ce76881974d3dea63f55ec5"
+    },
+    {
+      "path": "native/world-host/src/runtime/stellar_octree/tests.rs",
+      "sha256": "2fef3cef0fd09a90e72d20ca0e4c11e7c1da1fde9ee15f3d34add8cf979001d8"
+    },
+    {
+      "path": "native/world-host/src/runtime/stellar_octree/warp.rs",
+      "sha256": "ad00c8337f7fb5ed3ad584f151db493f60aa8f56723b6ed6c74cb1f0a1d0a9c7"
     },
     {
       "path": "native/world-host/src/runtime/stream/admit_fetch.rs",
-      "sha256": "8f0a1f668edfc573afc3e51a464627c2a85a1a19c31af4b673dbbd5ca0182367"
+      "sha256": "7fde013b3a59a6b895d8f6d326cc5d926f4349617d04fddf1cfd5e68dedd775f"
     },
     {
       "path": "native/world-host/src/runtime/stream/cache.rs",
@@ -1894,19 +2038,19 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_catalog.rs",
-      "sha256": "ebfdbe77905324755a9666fc5ff02cb6116860440ba220272b3d86e65a69044a"
+      "sha256": "f905e912896aadda5f1a3ebd83cb841743f3a62d5588922d234174926d7d57e1"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_fetch.rs",
-      "sha256": "6444641cafeff8de47017a54c0a9e019ce160412c37cfc51841cf4d1d37bee85"
+      "sha256": "7b5e3e76869c9c47c480fcf89264bb0f5454b419e88546cb30e1449b784f062d"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_loop.rs",
-      "sha256": "e0fbc374d8781c9a6c5e22ac43e19b7cb906640db62e8f99ca716602f750cdb4"
+      "sha256": "ded7e17ae5f1d9efb1a99fcec41423be10c6dcca93ab767907f0c909d9b1a01c"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_plan.rs",
-      "sha256": "02a621928f8872eb17c1d4419d89c2eee91c3507b541f54660990369586c9023"
+      "sha256": "0b90fdfc872df27ac4ef7a4274701ec2d70703a126a1f9638b50ea2af4fc38b9"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_rhizo.rs",
@@ -1914,15 +2058,15 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_setup.rs",
-      "sha256": "f228bcec715dd67b61a8466d10919eef2969fab9041d6026c846658b0ec61e69"
+      "sha256": "52f66e94ad3e5b5e932e22779d3f6987f85adad6f995e376057ea384ba25d16e"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_snapshot.rs",
-      "sha256": "4fa6601537e7a4ba02290c609cc8ed0738e3e1b4a887fe353d4b1653732e4f02"
+      "sha256": "9a1e03f312250accc33b9bba97a9d5b8221fdb7ae771cd8d21af4831e201e94f"
     },
     {
       "path": "native/world-host/src/runtime/stream/catchment_upload.rs",
-      "sha256": "dbdb97b6961ae97d4be46850d00e4cb934c87e2b14656b3469f9e189e523bd33"
+      "sha256": "5bdd47a148b3f5cc4a8807066cecf2865d8f1855b0c570b05c4e75e3db503851"
     },
     {
       "path": "native/world-host/src/runtime/stream/first_paint.rs",
@@ -1930,19 +2074,23 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/first_paint_extras.rs",
-      "sha256": "caa40bf04a1de956960d30a1b0280be22164f34abcd27a399551a91a5a5e1a04"
+      "sha256": "445203439a05000963f562e6c54bd24d76156735ce446ead2d4e49e75442df1c"
     },
     {
       "path": "native/world-host/src/runtime/stream/flag.rs",
       "sha256": "4fc9cf9d2ed47e05c9897d8e1e0af53cfe69776836d1c8706dca29a088e41603"
     },
     {
+      "path": "native/world-host/src/runtime/stream/hmc_chunk_streamer.rs",
+      "sha256": "901b637564d2b94a7af6a2c1f41401d326223b8e118f9f9d8115c410b7d9b65a"
+    },
+    {
       "path": "native/world-host/src/runtime/stream/hooks.rs",
-      "sha256": "9fcd7f8e54420903c607f966f9530d9ff675b60b3a2e37cdd0b56412a057254c"
+      "sha256": "9c0c98d6e7f08840093069e307ec7a522c352c80e7ebbf62203b369fc0a4fe8b"
     },
     {
       "path": "native/world-host/src/runtime/stream/mod.rs",
-      "sha256": "4da289d37af96587f71c3c41e7bf3a07e465ea318fcffadaef0ddf355881eb1c"
+      "sha256": "917f198d5608b98848723467d6339f8caada4688c79709298b268c6feea2b331"
     },
     {
       "path": "native/world-host/src/runtime/stream/rdf.rs",
@@ -1950,7 +2098,7 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/selection/mod.rs",
-      "sha256": "e5980fd81c2c5ce4ce37156b456bd4276b91ecabff14ef00ef3862c8896066cd"
+      "sha256": "5ddf6402e66d774100de955b621452948f9e8ab2c84bc43c316aab411280e36e"
     },
     {
       "path": "native/world-host/src/runtime/stream/selection/planner.rs",
@@ -1962,27 +2110,31 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/selection/window.rs",
-      "sha256": "270f9126778f7243b59e8b5c70472d8c0a52c65e555306fdee28e5256656c420"
+      "sha256": "bb624892996a1c11b8905c45af2f5b5de7da39ab6adf7096ca5af012905f539c"
     },
     {
       "path": "native/world-host/src/runtime/stream/slot_sync.rs",
-      "sha256": "83dee3350369f42bc1ff85a0ca5917b332216a8beada9ab72cb2eafe1936f3a1"
+      "sha256": "59be6974b4b1df105a63ceafb233f9cc88760747e183769e895d82cf57676db0"
+    },
+    {
+      "path": "native/world-host/src/runtime/stream/slot_sync_celestial.rs",
+      "sha256": "065f7e1e64c2e01c5fed3db8d12ad0b8d4a341a468d6787ad7b4e4b6a5b054a4"
     },
     {
       "path": "native/world-host/src/runtime/stream/slot_sync_materials.rs",
-      "sha256": "c333784d61194a36c32524269e58e6a2f6ece596d0ff52e71ea3f8c95d096523"
+      "sha256": "b6e942112bb7100a8d65ead70f2cbaa1553e676964d8f6910b1fe3dca8ddd994"
     },
     {
       "path": "native/world-host/src/runtime/stream/species_lod.rs",
-      "sha256": "e38da376d655fb879436abb940834002557cace7b2da89b852474303869d4b75"
+      "sha256": "1086185c03fc67b030abbdf9e7ccde8af763858bd14eef2c04912c4920a0602e"
     },
     {
       "path": "native/world-host/src/runtime/stream/tests.rs",
-      "sha256": "a25c759707d1df92bf2e6c48b26057f5ad56dc4c9fd72cfa7561759ce5f4e4ef"
+      "sha256": "3a4d75e3be9c66a16f0abfd502f8555af66c3dd291ee6d7e549e32e47cbe00e1"
     },
     {
       "path": "native/world-host/src/runtime/stream/tiles/mod.rs",
-      "sha256": "92a034cbed3ac7825021a3422c6e860233edcb5972da7e0ddc1f2a97821b8151"
+      "sha256": "1aa81ab18f647018e29be4a2f3bdb58cbbee4d0166d8b26cc2ae25479361d4ae"
     },
     {
       "path": "native/world-host/src/runtime/stream/tiles/scheduler.rs",
@@ -1998,7 +2150,7 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/unload/mod.rs",
-      "sha256": "dab919fa22e41bc37f3f53dfbc63fed468771919c2734d7041f6e65f8340a184"
+      "sha256": "4e7f38889440aa637d42b47458db01431b74fea062939fd96072c1f450289db6"
     },
     {
       "path": "native/world-host/src/runtime/stream/unload/tests.rs",
@@ -2006,7 +2158,7 @@
     },
     {
       "path": "native/world-host/src/runtime/stream/worker_bridge.rs",
-      "sha256": "562ee0121c30f5cf50a25857c81a51c1fef6b6530a94535f6845948b87caa764"
+      "sha256": "fe34b1b118b3b3b699baa648149b8330f25c7a5dcb53e8c498c33a67ca0a3826"
     },
     {
       "path": "native/world-host/src/runtime/terrain_bvh.rs",
@@ -2014,7 +2166,7 @@
     },
     {
       "path": "native/world-host/src/runtime/terrain_grid.rs",
-      "sha256": "ee2fed282ebf6eccf3929e4cfa77a98673199d01351edca9bff6f9dd262c3341"
+      "sha256": "16fdcb7b230edb2973673bd3114258452363a9acd3b6d0b427e72a8aba84572e"
     },
     {
       "path": "native/world-host/src/runtime/terrain_splats/foliage_scatter.rs",
@@ -2022,7 +2174,7 @@
     },
     {
       "path": "native/world-host/src/runtime/terrain_splats/layers.rs",
-      "sha256": "dcbdc1b5ff771b7d831df77ececfdca35d161345176df8efd235a75de58c412a"
+      "sha256": "500b3088a890391e61c60d30aeebf8ae68cfa7ec0d8c295c1ea392552e6abd47"
     },
     {
       "path": "native/world-host/src/runtime/terrain_splats/mod.rs",
@@ -2034,11 +2186,11 @@
     },
     {
       "path": "native/world-host/src/runtime/textures/fetch.rs",
-      "sha256": "d85c88e82c3bf07fecc67359dd06b019d5b82dac8ce5f449450da9d5e76d6155"
+      "sha256": "853e4b211b0b232cbb8c42e85bd36108e5ab2806790a15c9ca36f661d13138e9"
     },
     {
       "path": "native/world-host/src/runtime/textures/mod.rs",
-      "sha256": "602840efac1f3db1ef8ef64e0514dab4542a5cfe52ec2e5b00a720832235b054"
+      "sha256": "1c7d0c881779136a54172edf2487bf82b731f14f844209039c9310882bd2036a"
     },
     {
       "path": "native/world-host/src/runtime/textures/probe.rs",
@@ -2054,15 +2206,15 @@
     },
     {
       "path": "native/world-host/src/runtime/tile_region/loader_wasm.rs",
-      "sha256": "779fb2f4d07199d659b3a357cb4495b4e83221a609807a02dd1d771b05664d2b"
+      "sha256": "e76ef4ece5cc83a90b06e6edb3762b455383be3e6627122fe9f27b829ee2062e"
     },
     {
       "path": "native/world-host/src/runtime/tile_region/mod.rs",
-      "sha256": "24221fd16a08bed6ee845382023ecc02b37fad1d7021c77a0003bee4e811a605"
+      "sha256": "92930ef010822012f0f84cf9ec28ff1895ef0d015bf8e0fb354ecabdbed9f3ec"
     },
     {
       "path": "native/world-host/src/runtime/tile_region/registry.rs",
-      "sha256": "5913220aa43f1481d72b4f2e3a3c8f9267182a50373040e7ee4e45efb293b5f2"
+      "sha256": "c309c31dbe01de8b13a05964accc8134d318b99bbe3871e45683fe4d16233d66"
     },
     {
       "path": "native/world-host/src/runtime/tile_region/tests_index.rs",
@@ -2082,7 +2234,7 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/anatomy_drawer.rs",
-      "sha256": "0ab826bfae35c1606a79f01fecd4411afed5d2891e69b71e15cbbb18f6ae503c"
+      "sha256": "f732e58d3db65f04a37dfd044de9d5004573f02f72553728305f4bb138397c5c"
     },
     {
       "path": "native/world-host/src/runtime/ui/cartridge_deck_ui.rs",
@@ -2090,7 +2242,7 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/compass.rs",
-      "sha256": "9eb5bb62f9037d708b56ea2124da5973b700994002bc3fcb237c275ff5320026"
+      "sha256": "d22a711098b3553985574726d5f76e5126fc3e043a8022f043a5a1415a76febf"
     },
     {
       "path": "native/world-host/src/runtime/ui/controls.rs",
@@ -2098,11 +2250,11 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/dash_phone.rs",
-      "sha256": "d4fe07126f94fba6b8705a62fa688b101705e492f2403e8fcc5228bc1acf7df3"
+      "sha256": "5ae9626b8d47e300566802573752a7391995a8f787d65e45a818e3a0643ceb20"
     },
     {
       "path": "native/world-host/src/runtime/ui/diagnostics_drawer.rs",
-      "sha256": "60444567906c9fadb1b45f76ac2cab58a08bf82dd8ffc2043918886551e9c0f7"
+      "sha256": "bd9960af5435d9704b5ca7966abf16c25eba7cf01e028f4e53d5c233cefa2f9c"
     },
     {
       "path": "native/world-host/src/runtime/ui/download.rs",
@@ -2118,7 +2270,7 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/explore_hud.rs",
-      "sha256": "e92a9cd13d35fdc85bd4439b4dbf88978b256fd1083f250157667399881c3cf9"
+      "sha256": "f990e13786f40403bde62171c1bcab08b48968b9b084696080f0be1455a0a537"
     },
     {
       "path": "native/world-host/src/runtime/ui/field_guide_drawer.rs",
@@ -2130,7 +2282,7 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/hud_listeners.rs",
-      "sha256": "20c1374977735c2211813b6ba88ec8bd0adae3322319f0fbce906ef990583883"
+      "sha256": "c62e3517d3107afb2dc70bdc374664c257b7e96f80286617a03947afe6716ea4"
     },
     {
       "path": "native/world-host/src/runtime/ui/hud_styles.rs",
@@ -2138,23 +2290,23 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/hud_sync.rs",
-      "sha256": "6868ebd21f54b9e3be6740e69b4f00f09bf15c838c84df84e97dc84fa58ca594"
+      "sha256": "7617aa869b05d39f25f278b446326bc7a4f513e415b69975019ed8ea5f690397"
     },
     {
       "path": "native/world-host/src/runtime/ui/minimap.rs",
-      "sha256": "f152f1f7dfcbe648dc932ce844194fc9fbb992e5193e4f9e1a2b05f9f3036e19"
+      "sha256": "6e35990d7d305c69bc50ed8a3666715f1fb25d04213013ad91b31807251f7c65"
     },
     {
       "path": "native/world-host/src/runtime/ui/mod.rs",
-      "sha256": "18c3ec3fe81bc0f03b6036031333df124564cb3a59a942e6c04e96d4f3cd8b27"
+      "sha256": "c72272af222f084104c47332c92ba1c2bd3e2b9f807d40b150f3845bf9ca44d4"
     },
     {
       "path": "native/world-host/src/runtime/ui/mode_bar.rs",
-      "sha256": "9864e4ccb129e71d21dbf4a7e30be782d84f95a53b9222610785ad11b77e3c5a"
+      "sha256": "386638713a0803dba98974b9d962d17c8ae6e461ac65c5cbb6194938e619002e"
     },
     {
       "path": "native/world-host/src/runtime/ui/radial_orb.rs",
-      "sha256": "82de5159723e5e7a62582a8e47e16a3a7a9a515bcd1d4217554b605579155d25"
+      "sha256": "7d4bb883b219280b98d40377f0c999bad60c2667a2a65ce44d6d8620a7b7caca"
     },
     {
       "path": "native/world-host/src/runtime/ui/reference.rs",
@@ -2166,11 +2318,11 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/state.rs",
-      "sha256": "3e0a951db58d438110abd3118017d87e18fbdd97581399c6556af7eb46c54fb7"
+      "sha256": "6d5ffa2709f548a72902fde7e234649b3e8a3df1f58e96b558a524c967f59be5"
     },
     {
       "path": "native/world-host/src/runtime/ui/stats_drawer.rs",
-      "sha256": "cc173ec4a4a87f33b064649d59b4a0c1e02468fe526454ea5b75f85b0096580e"
+      "sha256": "29551183c9023c1ede6cbf5381b12c0bffe5d56fb5cd8cdba0254861ee49bdd5"
     },
     {
       "path": "native/world-host/src/runtime/ui/tests.rs",
@@ -2194,11 +2346,11 @@
     },
     {
       "path": "native/world-host/src/runtime/ui/vibe_hud.rs",
-      "sha256": "8fc2a703c2d20905875a41c438005278e6eabbdc432d736bebafd2cca5248a8c"
+      "sha256": "68480731b246e060a7d122e7dc6d59dce2581b835862674eba7a06468c716fa9"
     },
     {
       "path": "native/world-host/src/runtime/verified_digest.rs",
-      "sha256": "6afab5d0435816b95b4830d101085c5e9c2d062715b91afd4f761fa8a497b526"
+      "sha256": "d0690c8a468f020ee95c5e8d3e4d59b5364e11f2f046cf4a7bffb00f7260f36d"
     },
     {
       "path": "native/world-host/src/runtime/vibe_theme.rs",
@@ -2222,27 +2374,35 @@
     },
     {
       "path": "native/world-host/src/runtime/water_apply.rs",
-      "sha256": "fcaf287b4984399bd65cc74dadbb8e36c78cb9c3e352f38053d799f6ff9e3771"
+      "sha256": "dbaebf89f7a37630d6a200d6b4abbb496cda7b998eed6861a53a68303e52ec67"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/clipmap.rs",
       "sha256": "f7970537a646e7aaf475cbc5a87c387ea49bff2524f2dc4e681df4ca7f2c9771"
     },
     {
+      "path": "native/world-host/src/runtime/world_grid/cotter_reground.rs",
+      "sha256": "f6a8ba09bb0b5167ca3333d452e1edf5156b631086d71adb93e2b20ceea41d8a"
+    },
+    {
       "path": "native/world-host/src/runtime/world_grid/geo_cdlod.rs",
-      "sha256": "8593a8be6bcc7b925a06d64bb1719c4e62e76cc980887d3e3f0d713a0fce68a6"
+      "sha256": "ec361f002685b14c5c81f65a34ea8a9db0fd30be550a5942d622353e276a83a1"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/geo_vectors.rs",
-      "sha256": "42a4b6f639938243c899c7a174dd2036f28d61aeba44746ce76797358d3aca0f"
+      "sha256": "90758727a467068863fbc00c20d346600583915d139ac8148cd3a274a58c4601"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/gpu_types.rs",
-      "sha256": "1d4c2e4e5882009ec7faa1b1cfd54f488849dc7e3cfc89b59c7f0ba80205ce70"
+      "sha256": "7c8d78e2535e2cc4f17374ab906b3dddebdb19cba831ecac930f7fbdcae78b05"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/mod.rs",
-      "sha256": "62ff4ebd92bdced6fce8be7729eb04fe76e38d68dc481d4c792600549f4c87ad"
+      "sha256": "275b882549111f09b125fedd723a9e79c00b79c8cd6b28fc176e53d772af5e0e"
+    },
+    {
+      "path": "native/world-host/src/runtime/world_grid/open_earth_viewport.rs",
+      "sha256": "b7f3d73089ff926e28446e416ff6359056b6215fcb4f69085cc582dc7dd30f77"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/regional_mesh.rs",
@@ -2250,27 +2410,27 @@
     },
     {
       "path": "native/world-host/src/runtime/world_grid/regional_render.rs",
-      "sha256": "62fede5ec842a4e41f4e6c72ba8525ca2d71d9061da71ea19e0ce2b162559f4c"
+      "sha256": "6f29465079a50ee4dd928c91669520005f712d7c210cb2b9d202c336feab5ae0"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/tests.rs",
-      "sha256": "2874b8ae23ed2bc0a0f2ad30c1723b62298cff0296d5a02fcd7d03b461becf7d"
+      "sha256": "bca70456f03d17daf4b24356b68b8acdeae6d865793a078522b0138afffd222d"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/wasm_stream.rs",
-      "sha256": "d205be104db9121677cb061045eb4979e6c0767b5f6d3c33f3e8983bc82a0e9d"
+      "sha256": "de5a80c7a046087f4764a5fc169fa1d33c73c15c3fb6180b12a6acc625919a0d"
     },
     {
       "path": "native/world-host/src/runtime/world_grid/zone_routing.rs",
-      "sha256": "ca381926cb83e394e380549bc346b28c69f9fd65e06e03ef40a49d69e770504c"
+      "sha256": "578fb0bf3fc729b35a62989d43b3f40122a6330e3cda3c6dbdfd9549763c0518"
     },
     {
       "path": "native/world-host/src/terrain_grid.rs",
-      "sha256": "3b0d936c2f94bd2bfc7070cd66bc18ce5cb0f3c31816b3b932e24d028e3f2600"
+      "sha256": "b7ff8ac198f9a4c3d1454fe09064da4d24d64bbf9e6a2920ea9162199276ca0c"
     }
   ],
-  "cargo_lock_sha256": "7fb782744fa45f4aa0b1491827dc6f1b489748ddcb03f58f3f1b037b1410c66a",
-  "key_custody_mode": "local-dev-deterministic",
+  "cargo_lock_sha256": "fdafbb633cf9c07e9a857cd9602296103163e7607561e4b31710071149e492eb",
+  "key_custody_mode": "root-delegated-qecp-cert",
   "native_renderer": "QualiaPortal / PortalGpu / Etalon",
   "controller": "Rust/WASM",
   "vibe_runtime": "PoetSnapshot::eval_fn",
@@ -2279,63 +2439,63 @@
   "outputs": [
     {
       "path": "site/pkg/native-world/webizen_world.js",
-      "bytes": 339627,
-      "sha256": "56cf5720975ec7d6d50a757e6ad5ccecee44fb43219feee2d134045f8d9939ec"
+      "bytes": 349694,
+      "sha256": "8cda648cd9bd12da97c3265e47a016ad1e6927130cee4262eb1e0bf1b1d01d33"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 14536351,
-      "sha256": "1332aaf35ecfd629f3b6e8132739dd6208c8969bd01783114237d8f6432de998"
+      "bytes": 15061167,
+      "sha256": "6145721e89f439c863457fb7b57f3d1efa101099ec0c6f993d6cd25126f7e823"
     },
     {
       "path": "site/pkg/native-world/webizen_world.d.ts",
-      "bytes": 87976,
-      "sha256": "66914915025ce71a644dfdfcee1e7e76c04d578040c8b4420af8a54892f69e6f"
+      "bytes": 92424,
+      "sha256": "9e75318036d20b0efa26558772b86069715e782865394a43b11679eb79215468"
     },
     {
       "path": "site/pkg/native-world/webizen_world_bg.wasm.d.ts",
-      "bytes": 31849,
-      "sha256": "e78db35a3b13ee5fb3c1349227cd7ea83326ff7501e84a2657fe88eef2c99cd2"
+      "bytes": 34641,
+      "sha256": "64c8b7aac6c2b0f8049e04278f960bdc0693f886fd1254333c6d62eb0a50be61"
     },
     {
       "path": "site/pkg/native-world/webizen_gis.js",
-      "bytes": 14348,
-      "sha256": "a497564eaf86e0cc85536cc1c9163ca06ab117b12b8885ba083f020bfb20fe3b"
+      "bytes": 15154,
+      "sha256": "d6e375a8d90b5e2d19b432c6cb4e9926fb5a7cb1ab8cfda69dfc5be17896f585"
     },
     {
       "path": "site/pkg/native-world/webizen_gis_bg.wasm",
-      "bytes": 702105,
-      "sha256": "a5847980c70c0b0ccaa877cc60869631987ca8c0d32f3b21ef598406d124894f"
+      "bytes": 711546,
+      "sha256": "034a7adea0c6515416203da801f20606f3c77edce246f5f4937f408fea93f56b"
     },
     {
       "path": "site/pkg/native-world/webizen_gis.d.ts",
-      "bytes": 3681,
-      "sha256": "40149c827c69f4e6c0108fa703c2f774059c61a0fd4f4cd525841121a53f2339"
+      "bytes": 3908,
+      "sha256": "9bb302bb14bf6e7dc66db4f7729b77e05e32d49b4e64d8a9b67baa64df7a8746"
     },
     {
       "path": "site/pkg/native-world/webizen_gis_bg.wasm.d.ts",
-      "bytes": 1078,
-      "sha256": "e487e428e155195b10737e2743496ddd89f71cddb43e2c4a56dc5b1461ecc989"
+      "bytes": 1158,
+      "sha256": "b76c1b39f6c1a8de080858fa30430828f20623acc96b7918b70d040b226c1b97"
     },
     {
       "path": "site/pkg/native-world/webizen_worker.js",
-      "bytes": 10848,
-      "sha256": "b62df0fcebb105246494cca331131badc652d7653b9b612b7067cc16d4a3d2b9"
+      "bytes": 12069,
+      "sha256": "62d035dcc8dfaadb9f2df2c7c703b1e7f5a96e227044a2bab6fa6ef327f1f2be"
     },
     {
       "path": "site/pkg/native-world/webizen_worker_bg.wasm",
-      "bytes": 142324,
-      "sha256": "e0d4735134add627b1b64ffb44b018c1357dcb8ead279858c1734812e556072a"
+      "bytes": 146355,
+      "sha256": "887bc80bc2a689cccef69063f22902b592d55b799e0bf3aeb5193e88e3c6bd5d"
     },
     {
       "path": "site/pkg/native-world/webizen_worker.d.ts",
-      "bytes": 2316,
-      "sha256": "c7d7b8545de8128150afecf21a1004abdb03138b92a6c18b1607ee0c672517f0"
+      "bytes": 2731,
+      "sha256": "ee14d17df517de492b8d8c531b3391fb6f8b0946326efae4729a7dde5bf587cd"
     },
     {
       "path": "site/pkg/native-world/webizen_worker_bg.wasm.d.ts",
-      "bytes": 681,
-      "sha256": "dc62c2addf7b5f14ade30706450195eddac7b832d2a7243d50e95882a027337f"
+      "bytes": 825,
+      "sha256": "dd85a0e4ec578a23c6cca4b55e4b5811f21f08d47854ba34601678fde654ca51"
     },
     {
       "path": "site/pkg/native-world/snippets/webizen-world-host-90fa648773572e6e/inline0.js",
@@ -2347,10 +2507,10 @@
     "core": {
       "wasm_url": "/pkg/native-world/webizen_world_bg.wasm",
       "js_url": "/pkg/native-world/webizen_world.js",
-      "raw_bytes": 14536351,
-      "brotli_q11_bytes": 3679842,
-      "sha256": "1332aaf35ecfd629f3b6e8132739dd6208c8969bd01783114237d8f6432de998",
-      "js_sha256": "56cf5720975ec7d6d50a757e6ad5ccecee44fb43219feee2d134045f8d9939ec",
+      "raw_bytes": 15061167,
+      "brotli_q11_bytes": 3797334,
+      "sha256": "6145721e89f439c863457fb7b57f3d1efa101099ec0c6f993d6cd25126f7e823",
+      "js_sha256": "8cda648cd9bd12da97c3265e47a016ad1e6927130cee4262eb1e0bf1b1d01d33",
       "load_mode": "eager-boot",
       "snippets": {
         "./snippets/webizen-world-host-90fa648773572e6e/inline0.js": {
@@ -2362,19 +2522,19 @@
     "gis": {
       "wasm_url": "/pkg/native-world/webizen_gis_bg.wasm",
       "js_url": "/pkg/native-world/webizen_gis.js",
-      "raw_bytes": 702105,
-      "brotli_q11_bytes": 226256,
-      "sha256": "a5847980c70c0b0ccaa877cc60869631987ca8c0d32f3b21ef598406d124894f",
-      "js_sha256": "a497564eaf86e0cc85536cc1c9163ca06ab117b12b8885ba083f020bfb20fe3b",
+      "raw_bytes": 711546,
+      "brotli_q11_bytes": 228998,
+      "sha256": "034a7adea0c6515416203da801f20606f3c77edce246f5f4937f408fea93f56b",
+      "js_sha256": "d6e375a8d90b5e2d19b432c6cb4e9926fb5a7cb1ab8cfda69dfc5be17896f585",
       "load_mode": "lazy-on-demand"
     },
     "worker": {
       "wasm_url": "/pkg/native-world/webizen_worker_bg.wasm",
       "js_url": "/pkg/native-world/webizen_worker.js",
-      "raw_bytes": 142324,
-      "brotli_q11_bytes": 48190,
-      "sha256": "e0d4735134add627b1b64ffb44b018c1357dcb8ead279858c1734812e556072a",
-      "js_sha256": "b62df0fcebb105246494cca331131badc652d7653b9b612b7067cc16d4a3d2b9",
+      "raw_bytes": 146355,
+      "brotli_q11_bytes": 49539,
+      "sha256": "887bc80bc2a689cccef69063f22902b592d55b799e0bf3aeb5193e88e3c6bd5d",
+      "js_sha256": "62d035dcc8dfaadb9f2df2c7c703b1e7f5a96e227044a2bab6fa6ef327f1f2be",
       "load_mode": "lazy-worker"
     }
   },
@@ -2397,21 +2557,21 @@
     ],
     "schema": "webizen.native-runtime-identity/v1",
     "identity_kind": "served build identity; browser QA must compare served WASM bytes with this digest",
-    "key_custody_mode": "local-dev-deterministic",
+    "key_custody_mode": "root-delegated-qecp-cert",
     "wasm": {
       "url": "/pkg/native-world/webizen_world_bg.wasm",
-      "bytes": 14536351,
-      "sha256": "1332aaf35ecfd629f3b6e8132739dd6208c8969bd01783114237d8f6432de998"
+      "bytes": 15061167,
+      "sha256": "6145721e89f439c863457fb7b57f3d1efa101099ec0c6f993d6cd25126f7e823"
     },
-    "generated_loader_sha256": "56cf5720975ec7d6d50a757e6ad5ccecee44fb43219feee2d134045f8d9939ec",
+    "generated_loader_sha256": "8cda648cd9bd12da97c3265e47a016ad1e6927130cee4262eb1e0bf1b1d01d33",
     "wasm_chunks": {
       "core": {
         "wasm_url": "/pkg/native-world/webizen_world_bg.wasm",
         "js_url": "/pkg/native-world/webizen_world.js",
-        "raw_bytes": 14536351,
-        "brotli_q11_bytes": 3679842,
-        "sha256": "1332aaf35ecfd629f3b6e8132739dd6208c8969bd01783114237d8f6432de998",
-        "js_sha256": "56cf5720975ec7d6d50a757e6ad5ccecee44fb43219feee2d134045f8d9939ec",
+        "raw_bytes": 15061167,
+        "brotli_q11_bytes": 3797334,
+        "sha256": "6145721e89f439c863457fb7b57f3d1efa101099ec0c6f993d6cd25126f7e823",
+        "js_sha256": "8cda648cd9bd12da97c3265e47a016ad1e6927130cee4262eb1e0bf1b1d01d33",
         "load_mode": "eager-boot",
         "snippets": {
           "./snippets/webizen-world-host-90fa648773572e6e/inline0.js": {
@@ -2423,194 +2583,284 @@
       "gis": {
         "wasm_url": "/pkg/native-world/webizen_gis_bg.wasm",
         "js_url": "/pkg/native-world/webizen_gis.js",
-        "raw_bytes": 702105,
-        "brotli_q11_bytes": 226256,
-        "sha256": "a5847980c70c0b0ccaa877cc60869631987ca8c0d32f3b21ef598406d124894f",
-        "js_sha256": "a497564eaf86e0cc85536cc1c9163ca06ab117b12b8885ba083f020bfb20fe3b",
+        "raw_bytes": 711546,
+        "brotli_q11_bytes": 228998,
+        "sha256": "034a7adea0c6515416203da801f20606f3c77edce246f5f4937f408fea93f56b",
+        "js_sha256": "d6e375a8d90b5e2d19b432c6cb4e9926fb5a7cb1ab8cfda69dfc5be17896f585",
         "load_mode": "lazy-on-demand"
       },
       "worker": {
         "wasm_url": "/pkg/native-world/webizen_worker_bg.wasm",
         "js_url": "/pkg/native-world/webizen_worker.js",
-        "raw_bytes": 142324,
-        "brotli_q11_bytes": 48190,
-        "sha256": "e0d4735134add627b1b64ffb44b018c1357dcb8ead279858c1734812e556072a",
-        "js_sha256": "b62df0fcebb105246494cca331131badc652d7653b9b612b7067cc16d4a3d2b9",
+        "raw_bytes": 146355,
+        "brotli_q11_bytes": 49539,
+        "sha256": "887bc80bc2a689cccef69063f22902b592d55b799e0bf3aeb5193e88e3c6bd5d",
+        "js_sha256": "62d035dcc8dfaadb9f2df2c7c703b1e7f5a96e227044a2bab6fa6ef327f1f2be",
         "load_mode": "lazy-worker"
       }
     },
-    "host_source_fingerprint": "d0476d608203452724b8e72d43e7a6edec8bc9ed37d5745ac9efe1de2471fb36",
-    "cargo_lock_sha256": "7fb782744fa45f4aa0b1491827dc6f1b489748ddcb03f58f3f1b037b1410c66a",
+    "host_source_fingerprint": "4305f95dc6e1f9d11b9ff4c1d327be54f3f52ff2f9bce6e17b19ae8aeeb7afed",
+    "cargo_lock_sha256": "fdafbb633cf9c07e9a857cd9602296103163e7607561e4b31710071149e492eb",
     "chunk_manifests_fingerprint": "266dff4898305c5813bae1037d2378e89ba81cf9db4ffd555eaa3e8b1aa91b38",
     "render_provider": {
       "repository": "https://github.com/mediaprophet/etalon.git",
       "revision": "b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-      "source_kind": "pushed immutable Git revision; no local provider overrides",
-      "emf_shader_sha256": "1b2eb897a6375c491122192047eff5d2dcbeb759238db68b24bd2f486aa21d4a",
+      "source_kind": "local sibling path patches of mediaprophet/etalon at git revision b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
+      "emf_shader_sha256": "1da72c82476d8159fd66ed96b47548ab9b2d05523c3609a5b6b0e2d62ea3fc48",
       "emf_cpu_reference_sha256": "236e05220e00fe7fddaad82db16bfd1a06e122ecc9ccbca0158f447c56567f4b",
       "resolved_crates": [
         {
           "name": "etalon",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "etalon/Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/etalon/Cargo.toml"
         },
         {
           "name": "etalon-agent",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-agent/Cargo.toml"
         },
         {
           "name": "etalon-core",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/etalon-core/Cargo.toml"
         },
         {
           "name": "etalon-core-deps-wasm",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/etalon-core/platform-deps/wasm/Cargo.toml"
         },
         {
           "name": "etalon-hal",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/etalon-hal/Cargo.toml"
         },
         {
           "name": "etalon-inference",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-inference/Cargo.toml"
         },
         {
           "name": "etalon-inference-contract",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-inference-contract/Cargo.toml"
         },
         {
           "name": "etalon-inference-kernel",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-inference-kernel/Cargo.toml"
         },
         {
           "name": "etalon-model",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-model/Cargo.toml"
         },
         {
           "name": "etalon-nquin",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-nquin/Cargo.toml"
         },
         {
           "name": "etalon-prism-bridge",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/etalon-prism-bridge/Cargo.toml"
         },
         {
           "name": "etalon-render",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-render/Cargo.toml"
         },
         {
           "name": "etalon-resources",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-resources/Cargo.toml"
         },
         {
           "name": "etalon-sense-core",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-sense-core/Cargo.toml"
         },
         {
           "name": "etalon-signal",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-signal/Cargo.toml"
         },
         {
           "name": "etalon-sim",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-sim/Cargo.toml"
         },
         {
           "name": "etalon-sync",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/etalon-sync/Cargo.toml"
         },
         {
           "name": "etalon-tensor",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-tensor/Cargo.toml"
         },
         {
           "name": "etalon-types",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/etalon-types/Cargo.toml"
         },
         {
           "name": "etalon-vibe",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-vibe/Cargo.toml"
         },
         {
           "name": "etalon-wasm",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-wasm/Cargo.toml"
         },
         {
           "name": "etalon-wgsl-forge",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/crates/etalon-wgsl-forge/Cargo.toml"
         },
         {
           "name": "prism",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/prism/Cargo.toml"
         },
         {
           "name": "prism-types",
           "version": "0.0.3",
-          "source": "git+https://github.com/mediaprophet/etalon.git?rev=b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589#b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589",
-          "manifest_path": "Cargo.toml"
+          "source": null,
+          "manifest_path": "etalon/prism-types/Cargo.toml"
         }
       ],
       "resolved_wasm_provider_crates": 24,
-      "locked_all_platform_provider_crates": 31
+      "locked_all_platform_provider_crates": 0
     },
     "native_core": {
       "repository": "qualiaDB",
-      "revision": "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac",
-      "tracked_dirty": [],
-      "untracked_source_files": [],
-      "source_fingerprint": "e27a8a4ff4c0a5471091db88f3292c210c7fd95570a97de40946aba3e6066369",
-      "source_file_count": 4192
+      "revision": "b7bd0c44b4c59048d353811f2df85ee7b15a6e62",
+      "tracked_dirty": [
+        " M crates/qualia-core-db/src/container_10d/crc32c.rs",
+        " M crates/qualia-core-db/src/container_10d/manifold_identity_v2.rs",
+        " M crates/qualia-core-db/src/container_10d/manifold_identity_v2_tests.rs",
+        " M crates/qualia-core-db/src/container_10d/mod.rs",
+        " M crates/qualia-core-db/src/domains/geospatial/adapters/astrometry_adapter.rs",
+        " M crates/qualia-core-db/src/query/shacl_compiler.rs",
+        " M crates/qualia-core-db/src/render/anatomy/etalon_webgl2_substrate.rs",
+        " M crates/qualia-core-db/src/render/anatomy/mod.rs",
+        " M crates/qualia-core-db/src/render/anatomy/webgl2.rs",
+        " M crates/qualia-core-db/src/render/anatomy/webgl2_shaders.rs",
+        " M crates/qualia-core-db/src/render/anatomy/webgl2_skinning.rs",
+        " M crates/qualia-core-db/src/render/gpu/astro_and_diag_lenses.rs",
+        " M crates/qualia-core-db/src/render/gpu/material_pipelines.rs",
+        " M crates/qualia-core-db/src/render/gpu/material_webgl2.rs",
+        " M crates/qualia-core-db/src/render/gpu/materials.rs",
+        " M crates/qualia-core-db/src/render/gpu/mod.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/anvil_profile.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/constructors.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/gi_ddgi.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/gi_ddgi_atlas.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/init.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/init_helpers.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/init_pipelines.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/mod.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/picking.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/post_optics/mod.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/post_optics/output_adapt.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/render_frame.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/render_frame_hdr.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/render_frame_sdr.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/skinning.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/slot_buffers.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/sota16_bundle.rs",
+        " M crates/qualia-core-db/src/render/gpu/portal_gpu/volumetric_fog.rs",
+        " M crates/qualia-core-db/src/render/gpu/water.rs",
+        " M crates/qualia-core-db/src/render/gpu/water_geometry.rs",
+        " M crates/qualia-core-db/src/render/portal/mod.rs",
+        " M crates/qualia-core-db/src/render/portal/scene_loader.rs",
+        " M crates/qualia-core-db/src/render/portal/skl2_runtime.rs",
+        " M crates/qualia-core-db/src/render/portal/slot_residency.rs",
+        " M crates/qualia-core-db/src/render/portal/sota_passes.rs",
+        " M crates/qualia-core-db/src/render/portal/texture_upload.rs",
+        " M crates/qualia-core-db/src/render/portal/water_controls.rs",
+        " M crates/qualia-core-db/src/render/portal_camera_ext.rs",
+        " M crates/qualia-core-db/src/shaders/f16_gemv.wgsl",
+        " M crates/qualia-core-db/src/shaders/ternary_gemm_2bit.wgsl",
+        " M crates/qualia-core-db/src/sparql_library/sparql_planner.rs",
+        " M crates/qualia-core-db/src/storage_driver.rs",
+        " M crates/qualia-core-db/src/wal.rs",
+        " M crates/qualia-core-db/src/zns_storage.rs"
+      ],
+      "untracked_source_files": [
+        "src/container_10d/manifold_identity_v2_wire.rs",
+        "src/render/anatomy/etalon_webgl2_shader_wgsl.rs",
+        "src/render/anatomy/webgl2_mesh.rs",
+        "src/render/anatomy/webgl2_render.rs",
+        "src/render/anatomy/webgl2_slots.rs",
+        "src/render/gpu/portal_gpu/plenum_holo_pass.rs",
+        "src/render/gpu/portal_gpu/post_optics/harding_readback.rs",
+        "src/render/gpu/portal_gpu/skinning_plan.rs",
+        "src/render/gpu/portal_gpu/tile_emf_ring0.rs",
+        "src/render/portal/realism_rig_passes.rs",
+        "src/render/portal/skl2_rest_pose.rs",
+        "src/render/portal/skl2_runtime_tests.rs",
+        "src/render/portal/slot_residency_skl.rs",
+        "src/render/portal/texture_upload_tests.rs",
+        "src/render/portal_camera_ext_tests.rs",
+        "src/render/portal_camera_ray.rs"
+      ],
+      "source_fingerprint": "4ff102054e6c1e6fa8b2920eb7640913d692f1df7f0b22c44279b96135279201",
+      "source_file_count": 4208
     },
     "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
     "qecp_signature": {
-      "signer_identifier": "did:webizen:build:runtime-identity-v1",
+      "signer_identifier": "did:webizen:local-workstation:b7f8dc1fe4c4d404",
       "signature_alg": "ed25519+ml-dsa-87",
-      "public_key_hex": "4f9f1d808526bc440f694e3272855b4511e8ebf405c717ed143c8c810bffe48308251e1b1c84ff6cf2c39cf592553238b3488cfdca42a536cc4127f2cf7462e004585d45d27120ddc6becd20d29caf0a082e24ef9e7c2dc078da98f92595ef6dc2a5620f6e640badb2af2f5809676702fe5a803c65b0f71df5ed0d1d82222f1b7f81a1320a26082d6009547ef66c22151b6470bbdc555b8ae6f453d976091021d3b5c6ea831297e9c7b92ef9278a5e9cae8fe0db25f0e8ea44362738bcdf893dfdaeda99c12d12b0ef925bc6e1f7dd7e49b75c57ea2d8e6f92ecaf06c456fc5923e36bbaba94ceabfc8de82e0a1c05f80e0218652d524bcc27b7de64138e159ede6ec81e76627717c9b2900eb0cf8590efa2749abb13c003d8ff3fcbede177cf85fc83bdc872ec444ddfe9c7cfa796638981427ba0f439fa63eacdf0c07b35e63b9b2557d3e2c69b8703e0259a7fdea8b8c5daa0c69981ea122b32de812d582c4f75e6ebd32dd7d6e93bf5c0f917c51e7b05e7dfa6a7e01db945f86040723b7edf169ea556c3a05a166f479bb188ada550601ef8584081220ff36d26e56858fa13883b8b72410d53c05d621405b52ed3e7ac2cd8043b7bf4fecb505bb9b95c6d54b7c73192aef5a849f91d80630d8034ca707bc1bfb0bb36ec2c20cadac2767bb06be7365d1fc06972899e6178990fe1f3bf7194c907c876708aebc33a8eefc6218a9e28bc9bea3ee0123c0b655c14ea71b17ca7c7daa96151bffd1793c086bf7ca2265c27b5378aa583699f587d619022fdb0cb595c9b6fe4bc0a37125d016c898cffde2826d4f78ca1fee39921f818ca59f7167f0e1d7c66ddc8261ae51098152d886b63e5020d6b1acf83216dede049cc84c2e150c751636441d386102eba9000eabc3c02a96d765198f3fc1b4486faecc6198da557bb4bd6b7e1adebff60999abf29ae121962bdbe88c4154f96b67f97dbfc29015c6a3d387a24dc67400fcd628121d3e17d2f62d9630c436c5217f69c187b6ad0f66c3552a7cd73c7e50a7318efd1d44721c6acd69bb987d894ba2aa2cf300fa86a46e3c9b64d3aef7342199bf4c00db3d4321b85eeb1c1cb00be10d3cf5c236c101303b45f32ecf8b671547cc6a6a34844fd1e3a859b1459e3eb6d0b220f31fdebefe2331c0d04987a12c42420e2fb7ee144344b8e3bde0ce4cf701b5829029f87443c59d80a84f434613f33cf6c2d0dc82ab9f42948759be15c3d84dd177868e385bf74b8faecdb4e66144b0d585e70056488e11c93a7955b5a81f4275dfed605d0e015e5759add07778f1eaeaa8a5401b1853e6f0811922845ca5906cac6870eb4d78a38ddb9d0bf32c634e56db738e52637cb80a3856aec469240bb83c0e4a03ff6d16725fba5cb41832edd25a2da28c3802643c904cc14a35522b189f8914f98f1123ed8ad81ac8f15e420e0c56a164d976d4d5ce892affccfa9f2022900171e019540ffd0b0f252ae3a95b0e820d1f8ff0bef635f997d572ef966d62d55db97982245fe11e803b8943656aa488de2b692d904e469408c98563280b9493807273f86366618025dcbab1705b1e896e940e93f248962747da173bde5c8a44fed80b57aa5ce2c32dc38bcc8f0ecb60a1eb68b74544dc7b866ffeee47748a3fb26af7f5f4c3a213042e9d26b39af9d8e021c775d0170fdd61d9925af38d2b489ec4baca5dd7aaf78f225f652e2efb30331546ac7b572c26e306d72890103c69ca04771267b82e146910705a927d13af261b7c0a607819b47470d7d7e2059c504eb81d3bb05e9fc548e3d86bd065af0a4a9d49f6fd0ea78bd16827dc93c36899183cb75d53733d2c084b9cfcbdc0d0e2f2552812972f3a1ee82bd70cbe9f2893004f4e68ef7ea751c445f22473db9dceac824093503b86eba280bb798f55f5ff8d77d265dcad028598c226841a5b9165478de6055e578bcd93944b2b8beeb25dba32799315368a9cecc79fe0d755606ed92cd250bc40514709c9d09a78618ab1d203902f706faeb559814b57a28be3242c12a3aa793a20e86461a686f4d205d7442cc8c1ee6a14504e479600b5db86257e9d1afd05de82eb736e88cefec9feda8d2b135658d4b655f1ce15c33d333de2efe94abc79a301790416072dc4ffff491d5e14fe84b1709f62674572898d9534743a331f4ac60ffe62c73cdb195ecaeb050799d63d62d8f93edae77d81bd3baac22f9f0e65fb489697ff7d3e7ab64fc82dffa2e872d9d887bf113a95407f8599f43939aa198b94393a061fbba053d08b1307134faa75d1b820327070e3ab43baaee95577f2292d06e4349bc1ccc1f72b245c2eb2d3b332c987e54bdaa778b800da1e5177b65a8057b6c68cdf07a5babe8b77abc8c0c5aac4b859eac9db28a641f3367f64e5d0858b368726078ee7900935bbffcd0592e1898c709b34af3118cbaf30d9f4984791bcb43216f62a56e4558311135f713638ae8e287d6002b77ac980d52444344de9a7ad3a358aca16c35f679971ed9a6a83e30190bd5d10efd3ccfc2ac48cc0fd0b2449609ea4934ecf750f79100d133bd0c0c67a6de7bebf2734b34285501f37577054484b565bac6d5e19a529f08d21c1f882ed9b4dde54fba12439a2e816b8c1210d53146f977694398bc9f48eb20da17cc544a198e667adcfdaf244f93dae38700da3ef0691a6a5d9d4f6553d6810a6b992dde11789a84ce3479fde1428e6582587cb56ea90b7dac0a8b60181980705f5bd0d927908fc8942985ef57465f4c3c10fee1bc1815fd4bad883a4c2f639bbc13d428115229fa0b7f34010589478a34196c9df8acdb9add204e259a3b9ae6ce5c9147206183324a77725d07e11e567b052a2e39f91f0028c753edc8019c350ed304fef66eb85aea8aa82806f77f1acd7b4a152dd557edf452e7e2ad09cb43ff687ff123e138d475af864782d7e1399d85ed89abd8696522642ffcbd33a58c008a85a4dca6f388d00e0ffdc5e447a4d23eaa76a600ae8e11fa50ab0209abe01a7eddd398e44d6b56e1bf11058d5b747a8ec187908cf807b4d44c858665a3c63bb2192afbde4b1c4a408ce2f96990d6ce126e45a38dd14348d302b5ef38316a5a40e2714e82afc10860fc04fac150f1ca4d1f7e94ed265863684ef6a0f49d1f7fc46dfc5bc65cbbe62228d4dfd546c7d6ad7ac6f741fb40b4a9d583b8ae975b11519bb601f5930967382f254502330d82e5cf67826fe36a0a345db3a01a5819dbb70eb9064a7676924d78c980260e2676f4b694af7b338d2a56d7008c8066245281691e0370ef81e846a90491d2d9c0c137f5f89e2b855b33537357aac5cf8beb903b43b77d81e2125b57a5fbb7b7df588a76b404f78dfbe20caf957ea7ac56064a7e7d4ff065becf32c27d26f10d6721fc060475cb56a752acdf8a76eb55985601b0b14725880f44feaf5ee19fa14d2914e4323bd61d6edca74b5addd3f8d9ddfbf4309652868c9e638ac56b2f83d6bfacbccd2205f4a5433e45fe24212d3ccffb8b7650a40a273ecca77ffa1c9f248b273d9a627aa8e0b368755f1f966808aee2eb52ef2e81a1c24f66aaa6fa44e026ee7f3cbd03f63919fb8b3388d7790a7b7d8468d7de1b5d0d786449031cc99dc59fab58c181002c2d8d3350e60db7069cba57ddc952ea2080459c9832048cc2789a74655760be62086ad074eae4b0863da25fb1",
-      "signature_hex": "04033308909f01b1b1ed5e3a1104b08e9ecb812117fd50a0dcec4851399c553430e7a1f4b35f3ccbabe03b35ceb52a90e5e040fec08c9b434d4229dab294f805890e626edd446564c1bb3417dfbc6191a9b3763401fb98cdf7da2e71fd98acd69326afd7d69cfc8e7717d9a24afad7f595c63e6f20455d4fdfa2871aa164251d3b34af713c05422c463dde0adfae7f947dda641e7b946f8ec3464334bc722c2dc4a726c5b5d7b872368c92e67afb2281761d83c5e11678dd800a0e880bb9b9a92c56faf8edd688ef129fb7f85a57172ba357c844585bb3a15475f37d4742e5996c343e2fb6116ce3310e9ca6e6ebcdcfab118523ec9d316d9e5afc97fad75af0dc336d2dd2a83bef221e8d036387a0b4c9ab2dafcfb6cd882b1758dc35fe67ef4a1eb9cb05b59b8b191f73ab65aaad381b06e173574f9b4da3451f5b209c4cee29959546c3dd5a2416c9145f6cadc020c0e1fe76a1071666593f759ec6183edf9632c447fd3db5c4f873f7e76b62002490b5d822c265e71f6de3f02ff156bd05842eaed220acb4213de2771fe2570e25202a87aee11ea2ad1f72b06d55341f776cf711cbea5a1d78a385ab43908ccf88fe68a4261d6a70bfa77b9edddac70c8312c8b55a3ed4a78f3dc6474d564163bac542754b7f950ddc7e761860987c72cece0e86dd42a6296d1c6ebb8e39b607d4befcb86f831e32f463039b1f674cf36c569d3113b26e1ab2401d9e8618c92d59d738d01b964aca1a333414dc41a45ef70da167a283fd154ac10ddefb944b4db18cded4901313e9909be5e6c371d6534e55b09ebb14a0836cd472df77a463ba547203ff99584782e7e463df0c17584460857adf8adc3cc8b6fad980e1c9475fe5b09ab1445586324a8b0723d018de1beb7ff1c2cc0350b6dae268a4a07f27b8310d3690a78cedd45af2c7cd66d570b4fdca9fcf9417bed726d2e1a059d3b913be792088535398d44bf116c98d13e7c589ead197c311aca961bf83bf76ab286645dde85be22821e42937558d6b4d8624eb0bd8936f9500c0c528a18124a56cad1b9705dcbf9dddb1e55d258c7821a37d1ed1a95a7ac5a6c7b8c1dfbf969195b3c1e7eb8d42b1c39c5c2f6628dc5af362f8093dcc6b66e4b3eaad059a04458ab5be7546b41455fbde6923f9939f47f54800aaecb7905e0cb6c22ff2b58f659580cf9041846db09f4ea7950627135c7e2cb7f9fd1afa9b060bc547713982b9994af2492679c6aa1d382565c4eb3cb0dc73ec05d17cdadda6215c7510d9cd1da40c1f0fc3984aee545593a8325c1a514b45b9eafc4f9c486a9673992b60d1b29cb521f81de3bb9d2612510d2cd1e24b6400fca5a02ebe3a46824f198b7abb15e595d6f5d6bb02882a2c828f4c4f686bca0032db4ba3e75c7f58dd4357c4518fd7cdbd50a1e77c3dccaaedd6aff1bb7a0667cd10310f59bd0cacbcf7828997d8425845b345eedb8b3c4cba1f690bd779a50a88f304cf55324ec71133824e22b02aa4ddb7d683c5bc9637f55932bf24bfcadcef02c396d4330afa530f251f528f2212aa0746db69d8b929253adc466a9ff833317544f1fc593e42931d34ad0c9cdd2b39ef7f777a768fa3f5396c94f6b0652b7bb6f4697ef0cde457c0e4f165813de37361a4c99943508b109782c0159472c8dd24b9cdd782dbb7ade064cdfc2834241795ab88f1e769a527eef15f7557074933f7efea43d806598979ba1defa0f483f8322980ce1fc041f0e7be3316b64e90860d8707059d8920ab51313e77af15f6874cd4c4ce609ad2576418071f14154ab923cd031cb3db2c39588b6f640bbc1ce57e7931e3ae8398db2221fa04a8874ca93e47f1f18394e7e8b60a2e97de2ac8e5f52efda0f5a25842a269a3590d19c5c9166fb5102aef2bb3b456ac1ac9deb48cdb2a21addc163c64be2bbf45d27db50f4b35733ca727140302f57c0f6f5ff57f657bd71c6ac2473d5d93b948e7959613d36a4e8f9ef1e502c7e9b6fd9fdfda7a27d86d0e09d5ecce52bb2eed2bd7c7873fb34b37d73d5719d7002af900ff4558d2f7974ea6e989f807599fea531335508067509224d4edadfbcb43e6262e433c4ccc1571dc707fc93f3629e2ae3596a958b9c6a315d5efc31cb6dab5b7a7786d4913957adf06facb097c44e85dd9a08dd0e7cecc745fa6a9e792d48bf0e257ff881d33932eb999c225fd43d16b5a12465cf5af3fb1e6bb3b444cd9db5902acdef1fa37263624a9731b8772be625cc911c1d600ac67018a04e380c2e3aa0e1a5f990a18e66b8f41e9ec544e8e3c35d4578f62030959b8d2cfe1c887b2ce55b565d3b1627fe64c404c66db8fe933ac23658021908a51d8fb0d536a3a04d885eea843e2ede0a3a71f29d40c430dfffe46446de332f1723dec23a4f0bd7fde99b6f4660c23c935d7e96770cd68f2b56681e91426b054b24fc913c0968f79e985ab8d29799d0d66161eb6e81fdb298aa298aff03742cdcc4f87255292ed3b85f1b040da6d41a95aa69a566a8295c2d4db8065214bcea1f1b3764639642f714227222b91748fd61ec782cb7dfe89e786c28e10a4b816df5aa56856dcdbbeece9c4d40f47ef456bf8957956183ba87b5cd427ce767a6d8746866aa8f75c22adbc06384ecf5a87406d1e44f5d3145bbc52d067438b4c0be88df3253a436c3b5dd6532c4bed5bfca8819ea907d097a9e7083b78f33efa70b02cf95ec26535043ff3e5b7b13c7ae1fdc217187e0a2a0cdc72f5522017e3feb796c336d430c4d044db8b1441f65910c5838bea08df55ba6c758f78dd841b208e92920fb26f187a19375542ab82047d5cc188a43cb116ef8171436f8b7b49264296312686978dcb84efe6ed945565e6c207267cd7ca1e77aef25d231fc2854494f90333b6a83f2d033acacc49c298d91af2a2c4eac8da089cc91d7eb337bc71c9a286a9f2139f0490cfd4d7dfbdc4dccf24a3feca1cf03d68642baf2a61cee404ca87cc3f004ad8401724f65483b67d0d5c512c5c4033945f50a6edd4ab7c5874cec512f14c3a4f6c26ff3b77faef5dcda5db51e3477b33ef32e76454f082fb421caa4d1766356441969cc836328a70f334ea12e8b046a8a0e52764747616825712c31deeb6aa1e788cf52480fa0ae47fcf7a89298da4cd69e827844280619249d167e370cdeada676b4680cf3142f8ce074c38effad3a0be74be348e8ad78f537c1be0173748e51396fafb1f3b68241d73f93a510a81ae99dabd1ab21dc48be46f398b72898e6fa6c1086926fe0c8cfef4a313dd2d27fbf52271312f25563e18a2fbcd5b0f0f21a48dcb7822f428267aa1aec585c32546eb3f8c5c3d17e7df92019e80fc883ccaf5eb3b62402c4ae22d2103f947c572232516599b2e333cea72553b1709702fdb35219d75f5b9cff887843ee152724d4b62bd21b12ae8a644cb557ab6204f0bd5c69be4ab3e3e574447763f299233b8deaf88ce7c524bda049bd046a151bf3f50e6390a05e5bd7a5fbac8480d80114e21e2b1468cd5ee9113b2402c553e7deceb3e8e158382e1c2e745ec8dd389cf3dc9f80dee3a2442d89474778bebd16f0435e449c151a227eeef20b4322f1db9c3e8b1fc71197825b1335572af52c01f98e5a7666b2c4798de86ac4ebe5a062eb5cc0c25da6fee3328487ae40c1f04f1ba6bb3cd3cf993e53740d53fb32bce2bb784ed9fcdeef451ba3b190c687351a24ca1b5e3afa5ca2f0f019f78ef13bade1e6761b851dfaa272454860946010db1ca50c39ff8ee3f03c4b6a1b8a039983d7cc70f8da97ffe5cd400da4c1bf53851ef82f22274a537df2142c778fcc94ff46e0c2cb6e5c444dca6a5c7b7c3d177129f7da7ae04cbcd0b0287d37934ed0aced88791b58782b183c2e7934d05f1be20861d678c1cbf23b775be0a8a051d885630fc98e3398bcaade37c085abf4d9e5154e58583edafdd4dad191bde852d6bc3ed95d15a6a792129dda26c1f3ad7dfe1afed6771991d6d91d9caa8629877e5d91e95e3a7430d5e3e54ccbd8437d653f045b8d91f51a0e1352e10d054a28a88b011c3e9c901b1bbdbaf8baacdbf327275043aa502d3b42b95550c577ca055b415739e3564add746de1f9cf706b566dc597399beee9c12e6ddf11279ec7092021c96a5807ae2dc817dba919948fc469f2479986c3ec4e43b330870882e878093dcf2649571ba7af53406b56e463fc204005c5f4b146a0994c953587a62db538b6ce1541f61755b697c057e8653a68fcd8682e68610874fec557dd54e98b1085bd5c9f989ced00245d760e6a40a047968d56e8f03bfe132fd0fabad10f486b17d01c1a8ad0ea5bdb21f78a30627f77a6ea48423245894a66a8a196d4904ebd70db5ca838652e774d52cdff0356ac1e9ec8be5e38e072802c09f6c14ecc06c06db8d7e81695fbc1ee0df1b1462017fac3e75ea0082b37f68cff32825409dd6ca1f142935dad413796af3fec3d56547b3c73a20512a09519579425cbbc6f8e4a048676014ba2bcde54340e0681f7a461985a08ab6229d1510f3423b89260adedd0a29075874b5fed31060d83dd35096cc8cb8274031308cae4d940bbf2aa07d5e90b7f7f5913e8d7cb3bdd7e09211b4ee6528da86f4c3fdbd7ff146c4a8ba131fe299a1a1197d9b6f542ef8ee29657ca4eaf8c7e8405e8c73dc1f8b359cd082cd3f5d9c4f16413ed6d7f1381ed7d0c41c6fef912f72c057a5a17a0a753aa37121b07701f8fb778d1f540804128c4e735521c83ea2f01bd28bb669eef5418062ec98e6b99e03ec9ec0b021551ab523d1748b0e759b197989039c4849cc4dfeca922f2ad2d1256dab58344f0f18326bf1b29ce8281f87bd3ead3baecabc17a4ee7eb54ce38c1270f01ba0d449dd7351003c48fe2edb2252df369b347efabbfd9b124192df4bad6f56bb8baad6a0bab19657666a4a6ff8626a8355599577f77bb6d6efe5f257b263fcf7e1c00e8cde3f553b91a7d043e014a105ed2954025417f4182b76cfad6a50f158146e58f8ebbb3b9ffe4352698af4fd8de406d110fa9d46992f9d6c2a03daf3896b739f7402b3c28a3bb4943a0a0b5561dc1b25c65b89f98b1b07e73fd4835c19d1b00deafe3343deadfb7190078944315d8d27435960049331a301e03ba50a9170d61f717e3e23995f81bfeaf562786be532cd6276f25f62bd2266bcd052add02b4e850b1f100b231017e6af46c331b78f420c40e8982f7c7c7836f3629dbbee55180764a8c5f15d53972e9e99926294842c6c0f6aaadbff2e59b0c4791c9f4c44fdccaf5b67746a5d7739ac9097f7d2789af491f620ccc79b22ccd1f5e42222dace5d2c28160c0e4d785f5fc3a2837e1ddfc301044820efec71b7553e0c2259d23b8fdb0e810c168e0d343fa10a705b8cd498793c7bb079e8860e24f1ae9fec09cd9480000ac882bf763757557e3667a9032caa0c632d3bcc45c3308b792f5c862fdab42bafcd28b237be9e013d4538e339a504581d0bd1bbc576a5f5fc9f364b90aba836567975d18046c14153c4032bf0eed8d676d4cb57fb95c1159e9c15dea3e077fb81fb94b849ed9bf8418ce17ef2bc471d7791c1bd74d257b887d8e8f3e295b24e1f16390140b405183cc85235ee0bcade39ae0f633b1e9b9e2340fbea1e4b55e3d49aa04bc6dd74306410662eea8f869cd17174d306cd72257373d46969a5e3eea054c37c088c67014db1fb9b0bec9033cc4a38c54a77ddd2b514b4e0aaa53b83011126abcdad93b54732e627031130f810f9b7bc17ffb56a82f9620ea77cefa2ec61e9fa640a1fbb1144ea798012d41c121dfa292a94204a50a373beda1084ee510857efc9ef57ebfc68c2c205fca23e823545533906822d96f43d2fbd11c40185f5a0d7c8d4af5cfccad9e4534a1b33ee0241cd4adbf9bd1790089954600eb9e0d92f7e12473ea2536e05a3411605a1a3aab6d770528a004a370831922036420b6f15a287e0194b00f356f5bf396e05b88a5450772fb2e4a9e060f4c6d14d2ba30fc92c45982f702bec2c91f063bc4c1a90045259695b83abb8ca7442c90c7d3e2e97e278b5baaed085ba17d92a03b7e234dbdf7b2d34faa3f7e82104d7336264773f0d9fd8a2c2f848ca55bf38b6fb67e4c28a6d318dfbed3fd25e0c4b59837e9f2788857cd27dbc33c95eccb1febf2520b8b97ece8b39e7064c02803990d1ed8e60be1e0eb7e35fe96500011208244e7218036a05d13280f56d0592a0d662e17eafd62b8e09d3461ed1d1fe88a5450f9c48460d5d84a3baa8b4f396394f9ceebf8f1917530accb6b9d5b5d322c329f1cf47278bb9cecb58e97d4653ef8a3c5f7167c3c926a29ce107d6db34b69e8695a13106845b7ba5d0394099e14e1398c3997e3b17f50224dcb4a5e049741c2b2e1a22138d1ebc2f957553dc924dd5d024ec02e78641659e19c1e7dc7987b6c7368f189502b4ddf53af89678728409e53b53eb2ec0c1baef22538091ef0d006f8829d1e1c3f272f3b9685c0e07183b4e6077adcee7ec333450598892cfe9f4115bc2c9f4f7121b55608eaec6db1a849aa9c117224e8cced5e22c49629cb1bdddf61f44b1b20000000000000000000000000000000000000a131921262d3539"
+      "public_key_hex": "75e60408e0be4d5f507a50b6f575b9ee36bd65ce8009f8e3e7c9449d6ab03106dda8aa5a2d0d9692a8537a1869c29be3f6cd64bcc744bd54675ba0ee99b5dc802f0e795e6efe3ff84bc1c6d35c4b5e6b05269548a3af895b3a8c549a27d11169c979ac54d60e7603ca5f756d07dee99274897276b2651d6a05867203823743ea414562f41403de1d3df1546291e2b3b17a68016d3a3b09f8830e226dfcea148f40bfed60afc08eefc71832bbe1c16505ab14d3bc9b053c67e59b06277d746eaaa28eb4877583144176ee7e6a6c8f8a7c0bb7329e0401571c211e4b0b1a41286234b1da674b7d96cf16b78678cfe51886123fa1199d408d3c40ae5e84bbfc1b82f4bd34e93d2c58e12a9394675d2031c148811e75264a9c58518ab420625e49cf21159b3b9cd2840ac49321959044445f4990c8c0df4289b6651b20a9de1aaad157005abe0337eaf6ef75a37d4f154b3d7da10f575621e48e220966e1d542eac9a49d4cc88ce6a527b1c4309471e3e77dce12c3cd519aa32b40ce7322c7cf91c8841c5105527e6e0ac5dc763b7ef001bcf467310ed2bb85a2e4db63e37dbf4e8c448f4cc3f869c764cc85859bc1f2f976f9a87898d4b8b7540e6d5057f3d5cff519e3a0086ce2270cc95611e49358ffb8399785dd38ca01f0086796a2a7ddd17e66cd23966daa168bdd0736365aa0545a8069cd0a87e01859274f0c82fb32f2c90981dbb2a4e227166da1edb5ef59be43157a8ed1bb361fe686bad0c9d47cee5fbbf5aea940bcb494d7de92f309fb46f14a3485de9887cc2929870308b7105ac991b06cce372aaa74aef83fc0eda23b262d0dc9c273d812d0dc810e8221cdef85647bf3a1666d715877f4263f0442d43d04dbed0be5cf3212d264eb03031a81428963f37ee28f4bab0898ae0be2d623a7b17f5ed2e80d36eabfe9c1d5e307f21724e9530d0ce9ec2e6208f70a36c5f8e22e42186089fa1e624a477102e0480659b42d8d2bd923f9b3fa07bc01195dcbf51056394ca99e9040d9fa486391769d396e8ae44354b46440825c4f8426075ef1c9e7cdd1c372eadafb0cfbed882956d53d92f3180cdc3a177767e57a6ed32fb56b5e28996ce4879a832807dc5eb4447f681340437b72ad73130f9555f9269abcb4aee99c566a036bb4a045c699f2b217932201d6a7054bf63ac130783c7af1eff69fc5c39be0f6f1f0bb0281d74a80afa936a07b390ca66160188f9700cf0d0f7351b91471d53a56a61d643a297c625e15bdd1d9a25bd1f96471131b231f68a9ad89f8ae4b32fa0c2bb5ed259ef18e9a7fcaea0a9634904843ad56f0f427effaec7121eae9197eb63c88c8e9c4f4faa0fdb773029fb8da352d7fecadd28d5adab296e981db05fb16605e815262412fe1c04fcf83a4cf9f1e5e93aad55a28d773525eee0347ee20f2e529cfc7397b765413e0eb3f3e2d94d90070d8043ed640d19ac0c00b38acab233142d6cf56a0f390b1b56abea92ffe1b978e9847e5c34fc965391dc1be7b40249c247bb6517f257c7aefa30580e9ce9ac10429060a0270f9d3a60b5fdbb91676f778573a359681f57885de73d5b99c6335a345a6c2882011f9d56bc84a8f0c3000be28a629f2e062fcf43e48174d9bc85634131bfdd80e9c86f9c6d825a0ab8c74569dba894341f603c78ee8429cefcfc8bc640efce5fa3f1b4099ebd6ec649d00baabc4d9f9e9272dc220a7ab14c5f2290043683d0ba8977fab4c8ceb2afc0c4ea30f905326b6784c06d0247367682ae6bcf1dc6e0259b36f2592dc3e624d76a6eb525a456dc66e23a176d3799f4aa3f0a0170a8cbdb8c97c6057e6ebfc1b9271f74a1304ffba5e86154661dee8c01b7f303474f7fa556e73da75f613e827e3f623e4df699b7ed1d65c9bc033908c58a679ac77d309f2110576a449ef58cbff7922a79de4a42acb35ee46fa22440a8d62e515433fd0599b3ce0cfa4cf0a47429ccb8b1fd3d847af5ec523da003d5ced8dd01b4bd9d35b359ebb6dd734e63e2aaf6ef6f910d1f87c2c7812f04ce68a74765d57303f420b5fae63285e2cd2a945288abfb91b7f38939670ee6fd122240b35ee8c6de44cb6f8fb39e857ba76b166df1fb51e11ecf10323ec0c8ec99db7eb881a6534fea2a485b9b21b3eac6cf115cbaeb9be394f44ba4b394e1359e3fb9da40b0379383ed8d265c84cf7172c3be13234f93cc09ab982b77d8c6221bfda83bdbe8a37be133b8cac1f0ee63361bc64ec51587c83814abf2b828bb67f75cb6df34ea4fbdbe6d7e9e4e166600926d2fc70e5a57f66143ff0b5b01f77fb4457d44c69ab1c6eb1a84723c253e934b16b76058bdc82ea0e0a6d8e5b1756c03d994e0217a577084a1a37183ac510e3f3f3f66c7637aaa5e934d99c34dd3264765dcdd5345045fe4ea89e229569365ea386164cd3c1f86074a8383c8c9e39cb81e7ae40d37a04e7bc8c04a769a2a1b8dfd8cd02555dd8b4d51c57d0cb406f4530d1fe1cfc5dd229672a8621c9a9e795c5d5141808584e0c4a88265fc83301037af1f106be585c7002473b05539acf8bc762ef0a0850fbdcb52c6da0bdfb9a3094ed12a44e873fb5d5236c544befe5be600df4d6ffd84c4a1aed75c9ae9dad32fecdebbae042c6d76eaf9c1d9adf47b7239ccbf802fee4d2c2f921bf04162fb7b4eddfa50e744a467932c68a925e7012074df21035f4bc8e47d6a768546e0be80a80f417891743d1350f679e522e85f396d3e2713454cab5f22e9d7a56db6801a6882eb9c1b1bb04b8257a4491c529f1cddf5ce1dfc564dff62f772d139f51dac5f0b6c0cd06076fdc6257891440efd533d79bbfe0a0b29339ab6fc5ad4564852cf8287508263ed87503af89916ce8740fa2e624e7e2293dc145f2af4340da96bff84db03d5343042f500ecf08f24e2944b9c8e12bc79af00b37158f5ee8c78b2adf90ae855fc14df3ba7eecba1fd924b2f09cf84b7e4d6b43c1e89eb9af1b1ac2b7c00d388b967e0c93c043c0b7a8e57d9b4a893c6f7a8cb5613d3e52ba9d8e922c314babfe19455d1ff251c5bb87ba8095cc36df61bf0a9c64289963d105ef9e5bf6825e92acc2335c3e792032d19da66554ce7a6b99a3a3466a9c189aa249f25a0b7fba8719ef96666ebc3bf1a1e5dac82b4cb133a8c77ff414369e3bd5671a35251a47b58a7dceb89bd1f6cdc4ac747783edf20845090bf188cdca81e434e70abc0492036e66342428c5d3b02d75f1cff29d733a915f630a3ed2d162a7190277e591d371499361352414d98538ca074b767e33c4044447ecabc2c5a21cd0a6b58279d1e6896fa16c8161970b46906f3745707dfc5f86412b3ea0525c6cf1901c2c0440fffd1216a94d4331371ab1f2e143182412a27820158ea64fd8b43fa404af835fef924d553e1ce90c668e711efdaacfdbfd46dbcf33ce95386ab6c077bdcfdaf6b3e5651fd0ed663240b7fa07a56cbb4276fa2eceaade8939ee37f669b660bc6fc4d2b212e61fbf2c27f1bbf5320c5147731497de7d6b8bb369e80b13047d0af417074b02f1662e654d3e987d9c3e73a43fd2e7537f2f4f287c4a3124509b4abbc08452220fb7fff52450389f46eb685efbfdaf3518d4153d0ce877bc20ddf58b93d8c621f593a6bbdcc61ce37747e4e53398e5cce4d9a043d0945a9278ef4b99629c7561a34ba77d47825f17c48122c3bc8a2bd79431",
+      "signature_hex": "d77d4e578bce66177b2efa0170db477e74e3ce12c24f945f14428513c4ef057ef515300a086062d01242b63f6b3ec5e3a61bc23a72569176f616254cf6d18701733b53c0d29756e4bb2056be20c6ed31df1d730cf27b05e8e50a06d1c90a353cf930a0a5002644df259b758b12764db2d9c51a7b53a659b9087e9e7ab75f4ccc819113b896bdb4623be8f672214b3fa7b4042bfb127f289e4a92ea3d299135497a99a12b175d45d30e152991abdcea93fd8876b9c6f8225846e07d6c9b654393735898dd36519a9e77fd376bb9051c91e8401bf4fbdec9d0a91dd181a01b06cbf5e69f7e1776329cef48085d1a8b797f8e62f9e14f452ce38718f9d5c05088a1fe04f49209d8983dc6e1b5baa7c7e616aa89bbf9d973e692e27ca4bd0bb260a5bc0de19036e1b6379cce00255f5cb7a85f8fd2dfc6ac6fb5f4605d15600ccf1a59588464c742f66e34c52c4143894e7723a84aeb43dcd5827990a638bc87f6f4763fbb984eb51c1b49259ec53f76fedb6685d6a82714e9d8dfa29e531a2a42e575d2d46384af1eeb795f0ad85ba078713ef50551a0d72ac5b81043046c92a531596435a2d193c170ca444201bb32e0875afbd91be54b9acaf6c5734a93f6890b6f1c884aa6cffe14f84fa62794403212a36425a82eb5ea2a1389b89b19dd3fa8efbfef9d9a6427f0d56ff2960481917cc8b49e7440dccb65df5be72301cfed0f8bab43eea9269dae1dce68ec4ce3ec65c15137b4c3b122f760c4b165084ba696d74e35d3dca37771ec48d894f9915dc3537a2d15dc41c06f9f63459b7afefe352de9727941cdc22e8cf36dc33d283ada9d40a2cd97026d1da8341ffd4c4ccad6adcc9397a2084bf61488146785116cac109dbc3ed973578824e4af5d3c8fd0665e01291fe2b96b76dea629e34a53928786ed41b119187c9bb1c0dd9f17644cafab28dac94efa0b77064b51bd1d4a4061e95c1bdd034dde8cd0bc9d5773286708388752aae1e87997bcc026390cdd5c1229935a9be0e1e7c3864d03fa66bd1626cc74e2bdfd15bdc272445ac91c937104fa1018e639349e8459aeae7f198b2dab26c107365b1bb51a0f59d391216cb4cf79236c50fd109b18ba1b03dd6762b4e7322a37de6e05390f32aa6771947bc20390098d5feb85d67c6dae9e9f4e305a393292d4dacd1bfa26da56397de161f5448b16b2bd8d978fac8f52240046493756e5b3365ef33703387c5b356d89bbb3bed4605d2da45b4a36478fe803cc28c51e64a108a567b73f8585fe3ff57aeaedf8c0179189c8040ab52eb2089f4102defe7f86b31c18a89a82cdb4d84b63eb152e3c8d1652761d5c9e97d5409f2740f89a4ff8025370fd64cff8684d6245f4af25c92805885fa281b885d85643ec01068c9972d900535f766e755290e7f1e13278c9b3ee6faf808c4c1ce7e75b90a76b9ad04af5ebc41e998d303f72273c1a06d7fa34df0e4c1ff7802890bd17aa792d6f6abf06bfe05e12747f3da076db912f63111f3a8299e89694f202fbbc762fed44acb1c109493bdf72ca9baa7f8569e5ee34ca85ef37799d8e91b66b90c9a7d2cc6771281285848ad2c139f55f1c23d0e96a4af056373a9a3f4b432847c367964b6c8ee6aac5f767015bbb4ac4af69aac6e8af6fdf4008e1e746029133d903345ed80391b89f728c207e4aa0c905d34b5e3ab35ca28a5d67da16ccf4d8b8ac9d703b2762570000522dd79eb9765b30cf40e3a0244e8539289b81747b7852fc2e5488c1a15e8b0072c8bbbf68da8a330d0d88952aded5a7f5bf7d62adaf14f63b0372eeef30ad7a13c318e88e72a6e1a5e677eacce604c5d35fa9181c6041d38a8e9df4f5cdaede4a8cb781e6603c139f0c69510cb7d24f712e8ef19d161b517b097a7cdb0d933ded6bb648d317462a40b82ddcdc42e1f0f626cae5a41f3d8530fd82cb853941beaeb986537244346286e77990a8e40f3dabd4b57adbfed2818ac0cb3a3669babd44a90779cd858e9df4f91bd14ce7bc297958d7499e5f9e75d26efea1b93ef61daf160ca9c8a967f15a0d63a59ec6d403c45d54233055891430645b9544761e64c0f0230bff61158e1f25b013538d6be7ef6b4e9c629d61a610ba7b376e4c9860ca426ebf866647eb612065d00a3d2c8ba5bbb7522285496d5cf221b23887a6e333cf4591a2c2d1daa90537ce661aa7158d98b2091282d162549d73f9a39ca1f7af271139b2c4715e6c392fcf3250076cf37ccdb755d554a59b1916f7f6c8d57ba43db7ac5248e2fe37469eec39f6dc80b316ba8c34e103872a1b67bacfed7a34471cd53bdc7bf7453ecc35efe4532bcb1226b8c4f969b57ec0fdef910e5ecf7afbcd9d611781e92a6015f92ee82db4d8a74e7b535fb127b4a230328188247462588d48b5797c329a39254513b14628a67f92a2517c3a6865a8313746de7b9011579a4ebbd73d6f3ac7c5d1c11f2478ec5d53117debc85b272f8557ebac16a705f80bed0b3efd9b91c7f5d47ad58fb5a665a342cf289c833c49397ca1574551809230c579a4a72e176177d2e5534a5b711e54edffcb1ac5444142f08cd49c5b785404308ec47d5fae45744573ee9e1a7a422fbbf50ac747f98fc4322ea2fdadcbc250980e5be49f7b8b1a0a3e1cb5cb0c65c27cc1e1812b6608d93c867701cc8ee0022766543a43acd221c65f175c2d6f3f0dc0d4417f3caf4314d7a7c78c501bd8172025966857037f87e84cbdd16f30807b3e4bcee4773c6ae9e8eca873699e1805f6fbe1bbc047d1591675c1f6c46675fbfebaf51bf712262905968640182ef9028ce554dd546f92a3dbf397cb44f75e5cfb4e22c5903d48a28d7985ea076691a3c4985b7089d0afae307749afe261bfa0882eee377b2f89405883f1e2e827886598707d73fdfa24d53c8520868d90255580d2536c7ef5f12171a0a503e05a8ef015338de7869d8fc6c27a34ccf95651490f1130ca2a9ed4b4f50c484371c8c742b9da2ffb5d8ca9053c432147f38f82e81b067e703782c4e642ed9259c14d05495c7a7e47057119470a097715f422f50c539c48ecbe0d3f6f6aa9038703913485b3a9467c5a7fd67e496aab69b26fece0b0b7896c96590074566e87e5bc327ba05a2b4a8090fd99ed6bbc88a565ba3d20a209c8b25f367ced66f3d957c2df83208058b470455999335b7058c3ad5b064469a313290359fe5fe254f3f59929abc07ba6f3a4de46e2afb3d17a779a9d22508a58ee8adaccb053291156b1fb2c65b329db05c5f341b2c58de1b2d2dbe540888eba53936d274f03ebaf02f35fa6e0ef7308cccb39dcf08a073ead8c0662bda8a21a5b08936ded53a1a268f4f52e6e2b0dd1c7b730d1ea37072f302e2c2c10660c995ffa2bf7eadd6361d1070bf69b5a6b6edffa1f2bd60bc3997eb94a6ebd3db1bb2e8a12364aa1b84dd2d886809133b45f59ddf1d0d0e736ac234bbe05ac4076f32494d5c62776b265e35bdcd43c812645347a977a34df1a7ad75823737ba4232545f4c8868c99e03c90c9eabcd2f3bff4f4823b632608d8aad2b7e1c23d03d2bde82464f6eb2024f61b72169800c051a76b54a75e9db680d6d4a00d37a9629c549a980aa12a87044724dd108de4c578662cb510251e45c9a78b24e3ce4721d9b5c5bf6e21d7dc64778eb220b1810b2cd37faa6faf6745d4d97740d27226484eef2d5cc9680533e6f7cfbd7e2fae808ebcae81e667db27b78577cf00c76a14b9afb26381b1b9e2b02bf93203bf480a37e094fc1a4835303c858bc8e75b6aa4d3a6c3e8fdfc789ffea901618a12c778e68c95d5f27b02f49a114656225caf78b7e044ab8b7aeaae715018b5736721c589d1c3326a252eb28be99b3c9aaeac4e0287bae888842fa330ca8482b0a9ccb639a014c1affe46a1437433914580d0d0164ce57fb8480af3aeeb1133604f55874a2246f66582f93b4ab85e922c0b25afc3817c013e467519d4b4825521687aaaf8865d02f54e821aae8b7b548e8b7b73cdd810ea8237bda58936d9b11099fc0c8526c1bb067b3a10346e693371c31b90ad58427ea2a8ed06d056813c890b7db42660fa0d808ae44457e51e4e12ec2fbdc213659bbb6a12f72614c3fb90d319101082148ec31b477d82d9c06b28929a6f6bedb64beaf13405bb0fb34ced76f2e39b1f25018b7e4278d45a81fbb8219f55083cac5c8e449ad89e46867fa93dfabdaeccc355226ba608f087d166da578f5c017b4dcd790a8cee84b1b0a171adcea668fdaee68096eb70c2449142a36fbb3a9b84157f178eef917ab6c8b8ebd3b25c211e1f9807b2057e390c71ab7b244934b3574ec89d9632c15077774fdd2544b1b12f56aa5c9ec10cef49570d06ac2be5e0e51683563deb3726f50d8de0fdd600d9bb1015f87ad0cfd7890f0b772a1057ec781fb29c26d8a3bdf4a9fafb991c7bb4d36199d36b14f8cdf202e0fa05f73616108d8cb86913f33b532d200ef8067e1ff488fab3576da8808fa91e9d0968daae8328cde964f9c22d3795e872242c40a8826782f909373c1801ab43932e8f1f708e75d7cb1c6ca6c4e7e3e8ea20e8d012e4e303f6184e1dd51cd017a3f2b49ba74620ebb4cd9fb9cde143bcb5297112acaf145617996473b9ff30d5db408a2117aebe4901fcac7482c779c02e80964013a196f5cb4bd169a26a39a16c05b623d5ed55f32bbf63598e79ae88e602c0aec942f4174d49bd9d6c04aeb8606b54d1b42989dcbac1740dff818cbad9f87ea5278a3cce83931d3f3b8ada57976e90202aeac1ffa3bb3463b1c96474310226e55209e395f8ba6b56cff8681337c94199ff334be4ead25ad8d1279cd1b78282cf16051bdb615d45c867af6db510ddcf7fc41efe1f1dc56e33e697a696adb17e12c6ee816b23f2aa2ce4d5859799624e88e820dad7783188f782fff0db2b4e838c8fef28032bbba9e0640f16a8a53dc3c7d8913adbb16f976361746e927fee860fd42c9670af871e9c52c5cedb8f7cd1b1c0c3d975a06e852616ee15dba96d0b0deb32bc63d0feb297a31833916ebef313996d75bc43b24e417da1aab74546510afd0d1cc30beb0c20211e9ac81550644a6927f32c1ed30e326ed294df70b96990f53bf8c61206e9198a122586f0868e58eda61a60a32c8394f7886d4023e82eec799c659b05b13f29a2f140a196af68f1ef7bd92ac49972092c1fc5f124dfd251880d631365ccd203cad31df8ab06f12998c0eb734fd266369934598eaf28a5f42b3adbc3c0a262968e9a93c749be6c10355e4e5c32a561f10151f9886034af9fd1beb177e0c09ca4d29e074f066773c02820927dd638164c30fab15e237749a25b017ba1a37c71b20c46232ef1a1cd970635284d829a3021525e0cfa0481536ef9b61fe00c00e236f6fd3c8e4c84798a6373309d8131e21a8cd909dd12ab7c5a02dcee88b04df8d01005d3f201f27255978f8dd4ef90e17974ec346a9f3d52498f040871180db183957cb4d3bbf08b4fd5c99928bd51bcae59157a19c6ac2ca7a0f8cb90f3cfad440bb117cd52493e8ec6ee183ab518fdffe1dd910e1ab681cb19957c6bd0641e22e6ea221fbf253a6ae1ea4253244d76a1913584ce4832f2fc3985f6e82ef8f4f6c2bf4fff3d0c94e1efbe3b16dee5e6db56a55e26cc1d43a78f93b137ee6e0524d99a8fc596a342433af388a37393fb45bd10b067d8a0cad6fbe6651508c056d12393dcb896a6543f465a4becaec5d929589693a4dc45dbde626a3cd78c90f0a11a49de436f9005446a7d24cc2546d2bfff0fb68dc7d18aaf6d9d32556652bbf9b564e33e8f00886d30e2719069ff4f478f1319f79aac6a51fa53b4366ef7fe80b305cf3c24a1d6ef003c3e4afe8311e6f5037d7d55d7c2c3dda3b3af83dbdbc5d46dcff1c3613f0e7d6aa3960bf42a4982fd8e192038ad5581388be1c99003dd9c135cc4fce25e6fd1f8f5104f91b4e3919ac5ca2f9014ff28c7371c9615b6613f9a86cba7c65c3dd0148fbbe6b5b6de0337cbcc6fa22632cd27d9767d64145757e0bc97ddeeade4c459ea9db0d5f36e226dcb9a0a6bd9db6a16121cb2fc8d2cb41829b681d76078a8e7b8a179ed766dafec2c1e7aa3e92e9a098454cbb2da534f0eb7a1e2975172c085c86d4d1de04adc7506e49666e97e3fd73dd6c1c7038fcef7c3fe8c5dcc2fc606ae4483a312241ea42e17cfa34ff699f7c055ee8cc2e7e071fd705519482547602f206edbbe36ae2607ab9159f6693f808d9f694cfbc879882ee22c2e9bcea924f98aeb2c85b22be27cecbf8f22c5f5a0f53ee2aeb948acdff748fa00263ee01f32bc893e5cfc0c7dcac8c5a0f8859b4667a561914db0bf4fae0a47db784b0e25cfbf5bfcdcfaa483225aa14ba134a4d6572e600476b7aa773fc4340f97844ac5e68bc902e7bb4efeb8c8959971addaf931bc00f2f1486eda4fc2855054b66eec23d34c2090faf8c0f1bf1db9fc692458b277432a5ad2e02de461003b70d284ac9eb120b22210373a5f709ea4c41a5459636d829cc4e121678af9222f3862b4ddf6000e13515e72789db7d4f819363c475aa3e56595e8f3fb30384a5b6982a50000000000000000000000000000000000000710141b262d3239"
+    },
+    "qecp_delegation_cert": {
+      "schema": "webizen.qecp-delegation-cert/v1",
+      "cert_id": "local-workstation-b7f8dc1fe4c4d404-e1",
+      "issuer_did": "did:webizen:root:workstation-trust-anchor-v1",
+      "subject_did": "did:webizen:local-workstation:b7f8dc1fe4c4d404",
+      "delegated_alg": "ed25519+ml-dsa-87",
+      "delegated_public_key_hex": "75e60408e0be4d5f507a50b6f575b9ee36bd65ce8009f8e3e7c9449d6ab03106dda8aa5a2d0d9692a8537a1869c29be3f6cd64bcc744bd54675ba0ee99b5dc802f0e795e6efe3ff84bc1c6d35c4b5e6b05269548a3af895b3a8c549a27d11169c979ac54d60e7603ca5f756d07dee99274897276b2651d6a05867203823743ea414562f41403de1d3df1546291e2b3b17a68016d3a3b09f8830e226dfcea148f40bfed60afc08eefc71832bbe1c16505ab14d3bc9b053c67e59b06277d746eaaa28eb4877583144176ee7e6a6c8f8a7c0bb7329e0401571c211e4b0b1a41286234b1da674b7d96cf16b78678cfe51886123fa1199d408d3c40ae5e84bbfc1b82f4bd34e93d2c58e12a9394675d2031c148811e75264a9c58518ab420625e49cf21159b3b9cd2840ac49321959044445f4990c8c0df4289b6651b20a9de1aaad157005abe0337eaf6ef75a37d4f154b3d7da10f575621e48e220966e1d542eac9a49d4cc88ce6a527b1c4309471e3e77dce12c3cd519aa32b40ce7322c7cf91c8841c5105527e6e0ac5dc763b7ef001bcf467310ed2bb85a2e4db63e37dbf4e8c448f4cc3f869c764cc85859bc1f2f976f9a87898d4b8b7540e6d5057f3d5cff519e3a0086ce2270cc95611e49358ffb8399785dd38ca01f0086796a2a7ddd17e66cd23966daa168bdd0736365aa0545a8069cd0a87e01859274f0c82fb32f2c90981dbb2a4e227166da1edb5ef59be43157a8ed1bb361fe686bad0c9d47cee5fbbf5aea940bcb494d7de92f309fb46f14a3485de9887cc2929870308b7105ac991b06cce372aaa74aef83fc0eda23b262d0dc9c273d812d0dc810e8221cdef85647bf3a1666d715877f4263f0442d43d04dbed0be5cf3212d264eb03031a81428963f37ee28f4bab0898ae0be2d623a7b17f5ed2e80d36eabfe9c1d5e307f21724e9530d0ce9ec2e6208f70a36c5f8e22e42186089fa1e624a477102e0480659b42d8d2bd923f9b3fa07bc01195dcbf51056394ca99e9040d9fa486391769d396e8ae44354b46440825c4f8426075ef1c9e7cdd1c372eadafb0cfbed882956d53d92f3180cdc3a177767e57a6ed32fb56b5e28996ce4879a832807dc5eb4447f681340437b72ad73130f9555f9269abcb4aee99c566a036bb4a045c699f2b217932201d6a7054bf63ac130783c7af1eff69fc5c39be0f6f1f0bb0281d74a80afa936a07b390ca66160188f9700cf0d0f7351b91471d53a56a61d643a297c625e15bdd1d9a25bd1f96471131b231f68a9ad89f8ae4b32fa0c2bb5ed259ef18e9a7fcaea0a9634904843ad56f0f427effaec7121eae9197eb63c88c8e9c4f4faa0fdb773029fb8da352d7fecadd28d5adab296e981db05fb16605e815262412fe1c04fcf83a4cf9f1e5e93aad55a28d773525eee0347ee20f2e529cfc7397b765413e0eb3f3e2d94d90070d8043ed640d19ac0c00b38acab233142d6cf56a0f390b1b56abea92ffe1b978e9847e5c34fc965391dc1be7b40249c247bb6517f257c7aefa30580e9ce9ac10429060a0270f9d3a60b5fdbb91676f778573a359681f57885de73d5b99c6335a345a6c2882011f9d56bc84a8f0c3000be28a629f2e062fcf43e48174d9bc85634131bfdd80e9c86f9c6d825a0ab8c74569dba894341f603c78ee8429cefcfc8bc640efce5fa3f1b4099ebd6ec649d00baabc4d9f9e9272dc220a7ab14c5f2290043683d0ba8977fab4c8ceb2afc0c4ea30f905326b6784c06d0247367682ae6bcf1dc6e0259b36f2592dc3e624d76a6eb525a456dc66e23a176d3799f4aa3f0a0170a8cbdb8c97c6057e6ebfc1b9271f74a1304ffba5e86154661dee8c01b7f303474f7fa556e73da75f613e827e3f623e4df699b7ed1d65c9bc033908c58a679ac77d309f2110576a449ef58cbff7922a79de4a42acb35ee46fa22440a8d62e515433fd0599b3ce0cfa4cf0a47429ccb8b1fd3d847af5ec523da003d5ced8dd01b4bd9d35b359ebb6dd734e63e2aaf6ef6f910d1f87c2c7812f04ce68a74765d57303f420b5fae63285e2cd2a945288abfb91b7f38939670ee6fd122240b35ee8c6de44cb6f8fb39e857ba76b166df1fb51e11ecf10323ec0c8ec99db7eb881a6534fea2a485b9b21b3eac6cf115cbaeb9be394f44ba4b394e1359e3fb9da40b0379383ed8d265c84cf7172c3be13234f93cc09ab982b77d8c6221bfda83bdbe8a37be133b8cac1f0ee63361bc64ec51587c83814abf2b828bb67f75cb6df34ea4fbdbe6d7e9e4e166600926d2fc70e5a57f66143ff0b5b01f77fb4457d44c69ab1c6eb1a84723c253e934b16b76058bdc82ea0e0a6d8e5b1756c03d994e0217a577084a1a37183ac510e3f3f3f66c7637aaa5e934d99c34dd3264765dcdd5345045fe4ea89e229569365ea386164cd3c1f86074a8383c8c9e39cb81e7ae40d37a04e7bc8c04a769a2a1b8dfd8cd02555dd8b4d51c57d0cb406f4530d1fe1cfc5dd229672a8621c9a9e795c5d5141808584e0c4a88265fc83301037af1f106be585c7002473b05539acf8bc762ef0a0850fbdcb52c6da0bdfb9a3094ed12a44e873fb5d5236c544befe5be600df4d6ffd84c4a1aed75c9ae9dad32fecdebbae042c6d76eaf9c1d9adf47b7239ccbf802fee4d2c2f921bf04162fb7b4eddfa50e744a467932c68a925e7012074df21035f4bc8e47d6a768546e0be80a80f417891743d1350f679e522e85f396d3e2713454cab5f22e9d7a56db6801a6882eb9c1b1bb04b8257a4491c529f1cddf5ce1dfc564dff62f772d139f51dac5f0b6c0cd06076fdc6257891440efd533d79bbfe0a0b29339ab6fc5ad4564852cf8287508263ed87503af89916ce8740fa2e624e7e2293dc145f2af4340da96bff84db03d5343042f500ecf08f24e2944b9c8e12bc79af00b37158f5ee8c78b2adf90ae855fc14df3ba7eecba1fd924b2f09cf84b7e4d6b43c1e89eb9af1b1ac2b7c00d388b967e0c93c043c0b7a8e57d9b4a893c6f7a8cb5613d3e52ba9d8e922c314babfe19455d1ff251c5bb87ba8095cc36df61bf0a9c64289963d105ef9e5bf6825e92acc2335c3e792032d19da66554ce7a6b99a3a3466a9c189aa249f25a0b7fba8719ef96666ebc3bf1a1e5dac82b4cb133a8c77ff414369e3bd5671a35251a47b58a7dceb89bd1f6cdc4ac747783edf20845090bf188cdca81e434e70abc0492036e66342428c5d3b02d75f1cff29d733a915f630a3ed2d162a7190277e591d371499361352414d98538ca074b767e33c4044447ecabc2c5a21cd0a6b58279d1e6896fa16c8161970b46906f3745707dfc5f86412b3ea0525c6cf1901c2c0440fffd1216a94d4331371ab1f2e143182412a27820158ea64fd8b43fa404af835fef924d553e1ce90c668e711efdaacfdbfd46dbcf33ce95386ab6c077bdcfdaf6b3e5651fd0ed663240b7fa07a56cbb4276fa2eceaade8939ee37f669b660bc6fc4d2b212e61fbf2c27f1bbf5320c5147731497de7d6b8bb369e80b13047d0af417074b02f1662e654d3e987d9c3e73a43fd2e7537f2f4f287c4a3124509b4abbc08452220fb7fff52450389f46eb685efbfdaf3518d4153d0ce877bc20ddf58b93d8c621f593a6bbdcc61ce37747e4e53398e5cce4d9a043d0945a9278ef4b99629c7561a34ba77d47825f17c48122c3bc8a2bd79431",
+      "allowed_scopes": [
+        "runtime-identity",
+        "manifest-pins",
+        "mirror-directory"
+      ],
+      "not_before_unix": 1798599568,
+      "expires_at_unix": 1830135628,
+      "revocation_epoch": 1,
+      "root_signature": {
+        "signer_identifier": "did:webizen:root:workstation-trust-anchor-v1",
+        "signature_alg": "ed25519+ml-dsa-87",
+        "public_key_hex": "86b7d0cc91ecb7495221f484fcf96930401e922dcf1b3ad10499006e3d7bff451e6c4747a987bd8ba98f27ae21f86c7febf8ae618bb9803f0b040fa390280dc35a6e5b1edf5d223763bfdb80f18bd3f25b70640965f4761562f4816f9585c64af4dab178cbfa5cacd2fad09e37f61e4c05112df31e9393f1c96ead9df50baebe5971e75625cc112e1c7b994b603fe35e9c91d1af3daaf015499dff56785a1d056dde992b12af13830aa062c409f3864ddb69101726af4dca72878e5bb28cf23c86b748d6116237d11674b732937ab748db19c6a7ef34c2dffc8d871201726ee7e07e9997e6586c92e1cab85a24e779f7e960fd3c2ac45164d3c7db14e322d55163f9c19e42d182fe486ce0becccac13607d08372a29f7bfedff38bb40641449ff68036ae894a664e9d387a68e2aaf47d86c7bde4ead7abf24197ed5a7cf7689a1a01a9eb52a3f1165ebfacf835760e19bc4ef8191042a706600de1a57a78ec3d8ee79885450a2bfc0315e4adcd3b76ee31f2d22b006f4979bd0358be52d03b27569c3d8b98fa5cc3cdd0c485f2751abd2385d4f9f423732cbe02103a32e51311d51858951c9073529d3c9c254b5cadbfa32504a9f44417dc29036d551b8c100d55a062a64866432bc98e8686753d7608a1dcf09aa4dd18e8592df82beba8ce9f62d44ddcae93b71c0ac9ae979d262404ae02c35db44023cbc4e6dee4ce38c5e4e73004a8bc692a778d3e2e36c68959748feeadde25fb0c41c19413656eb1091452f53d1a1290c0ab17b47cdc194fc0ebb205607bba921fa7b328769c140b51b2f6fb6db7043307a63e7158af402851f54b66f87034d9dc39389cca08f3f31b8993e6e6e327921f0c511d79577206f64b88186b2024cbe5e28c86783893e8d5778ebb42d999e9a51d3d16de4b13130396fed442e0d0e814bfd8897349f0c8780b50957c563aaa2611374b342d03db528eb22525fb5c310f839e53246a0289a235a159a3c008398d64fa3f01da9670a0d8b5a1462fb84293e9ab40a473abef314be9bc7e8fe31bb613714422877ce1a97dfa0391ccf298e2b7a3f21b7cfdddc4bda4b6dbdbaba19092ce5140940ba9bb547117ceb5cf77a82209cf83fcae52f0b80f6a7e4e0335f493ab551408ed9c178a19f6fbc010c957299a9ef4ec6f7fbbfc4260b2525f2ed094404a4e335ed916a2d3027b899dd73139a96234391f5d864ad43a91ec1226e2b066cc029f61b8d4a1f534a8bb0d98dbcb81506cd4e50de06b4bcdbf7c23da45761491d5896ded17918b4d2c8c7603ed93c29db4b5615efab02322171d4687a7687a541fa09bd25326f6862d436e4535fd440f1a8faebfd010bdce196643a76cb7bf7000df771e03bc23964d5597c94cc28fc3f800355d1667210034909291cd5f99abdde88ad57e199b3db0f3a8d3336fc8b68720538f0fb4c63e0fd1963c0a80af27c0a0e464ea89df1f702f11eefbb56c0c064df50ffd3515244f00ab13129323c019fa97e31799e576f4ad772f1e0dc76be1e1a4850cac975361f1c707496d92e657c296ef9c576a9017e7b74d1161358bc00f4463bb6561a77e42694f4d4b5e0ce2bb65e25588f2695693633773fd88e4b489349448100f5a7d438a0a0a4e41d8d82a484816cf64e970c0dd987887fcc0ad912bc6d15aa03e71df6765a32775291d796899acc505588fe2584b369eaa92c9ed937caef7f1aee88c1c220c290a4f243e6ed2357dffd60f60c65f35ef1d20e0ed8adcd735ef41c1cc4892a321ff8b4b385baaebae1c04fd99559a304153dabd4b562abc5e35ddb90935c134d3a5a50343659fc41676597fba13a2045f912a053df28d15e78e4d7effea1dcb8109d1a96b48a6944fe8ef1e0505fe2531db4c830e584ab05a1fdd4679def18c14d9b5343b69826f8053b4d88c6683135d6d2bac02fb6f1dd92a0d510696db2f1adc108f971e6141e88c0c427e6207a6975d4f9d196e40452b68f468b01c14361c9b1ae51f3ad805200fe6a868dfe62c51466f89d7a7f5c1507a99aff0a7922fee0287a450a6b9eba020e4a36e30d29cd9d99661a9ba6819602d1e430bd2215feaad80dd4e1304e25622185d50a69cc7738460c6015a246c6d47e50fdbb0cee638fc1972bec40568a572b205f9cfb2a3e29c1b89f9e4eab47684a235a4ee4900ec20dcf04483145b9ed6ba7e1752a5b25ee440a1229f8f1a50d7a4fcfa94aaa45057edbc4bda9082cb19fc9ac7b6ddfd98a731cce4b941545dd8c07f2b3e0e90a00d1bb23e7f1f8d54c15cc2f003668920e80dd4ed1ddc39698b396d2b2b54dff9761e7e197de13eb6047bd3690097f1834f941d8e63e767eea905416b9bd842fd9c43c615ce111c75ea7f064f7f600be726b10c539a248525e32ee6e0451dc24ff543dccfa1b7a60f5e4cd83fa51d92a1a620cb848fa9da62f71df6b79263adc8c991903594797136697517860ee5bd0588d466a165dcd277d3770de5eb8e18ddc0936d787fc3bffc48704de98affedd3e4c5e14617d55a183812f3ec846753065150aa9cb9af65ae97d8cc4c1a4b8e9b5f30c131e1913c508bcc84ff001d2d53f43a1a847b6e5c253105eee721f99ea5c63492817565e8aff10a33f85c97eff89160f943d9d6a3114dcf045eabd6da663c29a5dbee3c09fe2df031fab1f79df992ed2eeab9a184d9fae391937218c5af2ddbfc0c9c162a031f3c2e48d62f30ba9efc1c02f1f616661850465fa898a3fcf143ef9873b24cbd33792ad4ba183e487ef7a1a5de2a1b3096fd5f6e3f7ef647e1fa4ee5409b7348dd93912022b0a544fcec266286f0de12416f7bebad85c30a4f3d3855a6aa597dc9b76709e745944ea3c08354e3e2bec5c1291caea08b56087e7725e39cc858a1d5fe99bacf61f00416b0feb49500bc70b2dc2c6bcb2d2f66bec8faf019f87168ae917fb15ae47f57a082c0e0a05c54a0f9ce0c91ab816875f4ad5b64b4e89adb38da22d62e490ccb6e69dafbd6e599850475990348f3844e1cfdb5b71bb5b9c47d4b3604f3744ca215d9156c2c88a6a280a0f27b3c711afac075fab0dbfdd3cec69884c7f069b7f00704e6b018fcf1982219a7299f06582194ca7cae64e7c2c38191e409e50482c0be61f75ac6b9339437148bd488c32dafc6ca376c1cf0f4fc54b8cad818b0a1ddc889db88928ff0c1b3d5be8cd3d9d5b8ff4f0abdbf259859587e1c6ef90c75abeaea02017ed015094248d355336cb003e557a8f7f9ab878c04ea6060a2232184d2169c53e588f6e82a95bbb4c8f26e3c1221f797183ec47babb5d3f11dde59f8fcbbe579eff79ca2d215602941d9c701e20a0cbfb76e02357d6712aed3b9e1cdfc5aad264b6a49956962eb853b7a2307d62dd90dd3dca3cdf5c10fb4717697889cf428ed6d39a54ec5d626f63d383f45a7d1242644ed7816da4d715c01ef782deeb9431b70c5d6d2b97ac9c1da6512e482658291843e393d8c42df12224831cc9b573e5d1cbe8a7640fd689e2706f78e71f587ce4a6a3fe2a4b8cd3eeec401acde34a7ccf1a4ca89f3be4d3bfe0f7930cfc23364e95380235746414df7cba0f4432e580344ef2dbd5aab0cf9466ef0ffb15955f4d0dbfd5b8e4c6c16fe2226b3466bb5e7b63e21b6b93e5cb5f7a1138feb655e54887a09c29d948eb459b9bb36ea1b1291b5eb46f9e854871d241c4abb95c7673c01e05c00",
+        "signature_hex": "54d367691abbfddaff53af1e1cdda57614bf5f4ae86926219d4cdec79062404f87575606aaf9a750f463a8fcf140507deed8811a51eb73a7ffbd187542a4d6071fa5e442a5174b472637a9a70a959dc1b8bd216475f1e68fd5a8b6341ea59e3c6579abb568eb96dce8051557e1bcab66377e8e85ddc99df43340c40f1507d84711327fae51f08c4bcb9cfc4086514d247bbe87a2f618974ebd8f3fda8b5371aa42bc1264519ff9fe29e6045174b376915f205e9819ee948cdb9d90ed5a3392a19610b42eccaf227141fe1ac4c90cb15d19319db9e540c4213a57d63875cd9d13fffb85f3144a6c64930062960eccb676b861cee1d95849f5a040c2160aaf8c60c1ce0bd5ea967101a15a0d7ecc8399f9f46485f90daa922d1b9cce5d347de9c0f7c732018f5344893c4b3fb161944c0912268ba8cdb4b69b1708e851d83914973d374a3db7b0bbacff33280a64faafb07b3497dac2377bf2e84ebd4588ad2f612ce894add38ffe9e9b8e24863fb14b146e38f20dee8c3e940a5dc77f0229e9df19a401cf6de15a60fa8b2bdc8df7a82d1a832d02d20a7a329ee342b0b30ada6eb90f0b83858e0c21000221661d12de21f568aa156aada1160b79951a4f5fc30bd51c5aef1c3353e78d1b2e3a75e73ddb172d3ad6c0966c4e537521f18a0ba82c013120729932ec79ca4308686fc29dd276bf023e215c20f533cae5322ef1d6eef89d9da2d76e99115cbf48adfa10b5176179a5a09e4edb6fb7b2a9578b68c3c3f4fb761e378a910a23fb24c456bccc5f956e150845b2433298ad15c6b7c5a5ed4495f6453ea1c8148e87e628fd2e8c801e07e13731f8b4e7f867a343c342df6f557818941a316f554a7e688978c0e73cea4c7aa5b6ee188a932ebdfb1e3eba418f2e9dc89bc31a9af495e77a8d7e95bcb73b37765e28e72c1d58f09ea16fa2877ba782e93e95afdb82f588c2e608adeff3aae1c0f0beb45e9f0b1089f3e38a8233ee39189579d716e958a66dc65575c20a62b76a66e29e125f1b5a3ea8bb001ce2240c134334e7bc232700ddbe7c0d8a7a1f69033b5116e4afaf0d9327d52551e0b9ffbbbdcf7496d87d2da60e5506bc8165f74a205aec56be783f0e860b155888143c74f2c9cc7b441344f8d1aaab91f0d6678fb315674e91928c1286627c7ee67d0162cc228b6621945b6efc4200ff8f794c7bf37bb756264f6f0c8adcc66bad6b1fabaeedb9c950840838908af4e06b7e37ed480f3d46f97e3abee0c132890ff7db1c1288bef1899df3b3b2bc0730d8b5bb55f55cf9c842aecc6bc39afa7cb7d69a2f859302eb35f586712ef7c584314b59ba7cdea2f351f3ced964e52084f8e2943a2620d92e3b0dc5601b117314816ad3ab76c0d021b71e20180274c4f776a6bd06d150cd57fcb3bee6dadb270ada8bdd0c9afceb6102b24a40e8e0fe0f92548e00c18c516584264b16272d7bc5d26ca8f905e837bb3104d6584228eb76eec0a4de349248c27fd417075854298163fa5c85fb376077a91ff1a69edb25e2bca1a380cc937e43da27996339e89bface96357fd0bd9e3155109c04caabb0d97eb50e4019ccf60ed44109fd16915947962278445ce580d93efd5b18168bd8f22274339fc7b170f8d1bc159145af6e3a7d4699af562c61222223be8883272a5960ec462996b9146173ea2c2c8aeb2e161544fd56941c3ea1b0b51cb40a3d306a6285c2c7400d1da84596a8501b35b3652dbdc2eba75b9a6dcef53c6f97551df226dc6817088966921f57b470c4a774170b5bd790155b05ca33d79042fdb6bc02f38ef9387aa43475a1fd0565ba4aaf9cce16f2e97cb5188e12b4b080cfbfc37c7496259ddc18c7def7c8f1d65e0076574d03b337da50a4e68f58129a30684208538bd92479c61983d41a07b0cd3569341849ba1b4366e83515c3cab4ddc017f2f1718a651bc3039a5655c6d76664941421b616f4227c7800caf0bfc144a79eff6ab4a625248b7b2aae643cb33845024a2184e27cb1f1875a61b2e0df234dfb102e1e11d1b25e48386fdc1debc83faa3f197f536311afa29ee99b8320b3c29bf574c688193dd828931d0e6f830a5161582495e803517eccd664ace111a84becfb00d5a8d2d4587a72d42d02a1656e4804e409721e6f9ec6c3a67f215b98ba76f69d649119fb04f44a9a12eeb31009bcbbbc458cb2110aa728797d02c48a03ef2a75fedb0a36756113452cb4f5ffea86fda5b79f6729b74ffd3a62ada5a2a9f6678515737738c5d7d263f651554f253d11c7cd846324c12d08de87476534037cd84d47e66632d4585be94987a8b78c5ca73d25703d5479f51444ce4e3903adf9ad939051c331e22964666a5be1cd0a4c3e86d2073f82ba126ca76418fcf464bf95326e16d6ca5f827e80bf499aa2173d75423ba3539e2543d840b090e496541d827e914afbabc80e4fe1e5f25d8dee1fb40adc5a3c564a6ed14c5e1adfdf5cb15d008aa556be3c819e4b83de9c3a6bfa2add928c42e12c0a22aa0ce6118a125ee3055bece41a363572f3ca4cf7bcf65fb09467d56f3116b6db500f37c3b841aafbdb735544be6eda89a6c69f8e9993b9dc6e200f971c9eef256ec943b35c5bed34cb271c217c521ab7dea15b906eaab09257298007bba3fa532d9830a70150fbab8073c1547468d6f95a048a4469d72c2df5448ef4ad25d76c9d41583b80b87e5b31fab4ab8cc6cecfd15172c576655ceb16bc43f034e2b77c8d4209fa6f5b8c40e22ee1aacd52bed465a6701ce8b9f47d61a93cd8fcafbcdeabd1306a78cd9ddca860c047be197443113aa94dd5b6d1632aced10beb8af19ed05219405578f20e60bdf23e5a4ca6a41441ff68e23191a7d0d5b0d42450c0e0d9ca8309f503ae8a68219e65e8dc005c3126736d9da6a595ee515843e4ebf31b9009bd542eabc4796f05611d366c832a8f888ba225e55e6f303c315fb3757fbee1a2de9418f94a2b4cd00ee01f329a0ffab11be9e585da794d7dd2452e74d51f465fd4b6fe3f689ecc5acdccb462e2d19e28112c03ba7fe55de13411b153faf6e39664ee0af1d1cd9435ccbc9da09fd895eb3bd974681b341515a929d6ad7c0aa30203ac45974a2fbcc7067a108a3fe91862393ea481966a130b9803e89b58845c5ca62c37246c341c0a40267ecfa0c40ebd7c3e2aa275ab1bb94063bd8bd7f32f3ba07e49ded7d79ae176f9cf182eda32a7e1ca9310f7fa1e83bf2609f6cc2101b64300f50cd179da0f23e0a5f49b4d5d2d009cdebbc46ad02c7cc0c3e208b7296e691719475626bf05f445bb4f6c0a48003f63203eb7b2de67220f38dbee335f6ef0e43f0fd98efede6085c8eec49700c8f4377dc9defb3d3e0efb3b7d1a97e138878a6f0ed2a7972a9b51df6393017249ef05250f8d26529e173b3917cc58a8b915351587ecdfda59eec027a8cf2cfb7f7e406b84b6062f4e126b5f36055ba37e1f4572cb763f5e02393b23dddec8f67e728d0610151dae04521dc88e73098a49335ad4a3db85bec4ab1c274da0e52ea3e8943acf0ae8957351566271f5c35fa54f3e7ffce8841d68523a055a80d4cab8e56242581ad6ca94aa42bc4dec16c501bf5b22e2d6b6fbfb7ff41bb92ec8e585b22e6e7b872e5386b720add6f9875caae9b2939217da58937bd888119eb57aa9b4bbef03ea270a295b63a7dc9256e8039de6e3ee5a8c622cfc679654ac62eeb9619cd643de0dcdb475ca841f78a21ae623e9ed785136f27fd8132ddd77ce77ebcbbe1aca483d1ac695182f812b4178d3b8cbeae0a3af1d3d65244ce3518e5b4ed42dabe3b531ee878db73f7a000b397aaab71c818851754eac6fe38c74bd27cf150c000e01518bd4ae4e95fbe9d5f01f07f48dea0955b1d0a575f1321d2bcb9d3a440abb6b0f01ffdce73a03c54c47779219e2aa9c7aee8218195ad19a11dbee34fff36d4705c5495053881d170566129f89e6ae829c487e6f50ec8cb065764f40f097739786f9cc0eb127970bce48ea63e1d503ff6c12a8b1e50919d76353bcb4d806ab7ae36c271bb95a01bea91e4b8036258a8c832a270bc6ac9b732cc8e2fdeaacf81051ed3cdd762d5532d350e64c906a280f3f24f9fc0b45029e35650770e0771227111079a4a5d272276a88d33094e59e652047a007f17e8947c7f74de4ca8b475dfbc7be30bbba5130ad44a6d114fb09a709e2cbd938226294cc6ac4be8bcecd1bc8b301ffb08c337438a4c7b4c69e84ee9a2e77cebb8e5d6d397ee402912567ae5e3f56127b5007eb06f81bbcc34df1f7560027d41dd6b033815aff8eb4f9a5124f92f0c35233ce44efe5a18a519623b7a405584654311ccfca6597da782b7eeb9f53ec28f8847771185b2e260df7bb7d8bd84cf1e8ca42fe12512dee49953b6a0587dd274968b1000cf040409f53c53fc1641eb7a7837ebe05f4dbb6a91a6051c4f4e7ce0d33dce32d24749be9209ede3e3718375243fa2f0e93640a50243b7877c61ef78806eed65f1a3043cbd210befd5a5df7577e670b161b1b6cbb2f565c75f3d5e5e5d415b0ebe974886911016f07959a64887d9f1dc02ba32dd69ef9e015c15957e0e044cdc6dfb23967614faccc0ddac1c33d4207266e7ce619dd2b15b5d451ed32c95f76aced112a292350cf7d91ca5ce92f0fee33c929e6d8463f5d7824edea1455c0c98e17cb78fd2368586a9c5fbb9ff28d29bf4c8adf3fabdd53aae4883e1c8c019913ccd52a1956841276b54b0469848ca55e1db06c382c4ca1d84aa3884e9b54b93001e521b5402db97e8d8a4848432da18e48e1124fed0fba7739a1b825e15fe62738f610300e633fd8277cf61660c95c1e0136a4b7c86121a5a7fcb1f97fbaa8e3d2011ba03220dac0a6e1e7771e3048f14779241fd8a5d480ce59784e211a1250bb3693b22e3833407249e58758728163843be782a253029bfeaa47854e99b2c3142bab84818f8c83cab840b26a40ecd9230e3cd72e15c5207e27bb208f9964264ad53855a19f71be5f99d1a0ab013e05011c16d1b3140780c43741f7836f008b537ae83d51f5cb2e8096a173e9e5296fed2a04b0efc139ef118167bc30e6877c50629fae354486882ac8437584b401f63cf82ad44a7e40e62b9139cfc2d811b0cb581b07de36cc06dd4e47856beca0e64d0b6d6cbee2f47595af11a9543113b758c022b5ddc627671eda3cdc79eeafb908eae2702eef4b4b1c17e99e501f37a62bc43e971a448ee32e3e3fcf348d840429ba4cf1bc60041a68db37dca67f7c52723a45b81fb003c254b69293d398a5546f4fc44ebc3dc778227ec4fd9c905d87549f2c80c3506c9fd0688a561286f1e91d51e831f0f84c7cb6a6946f03660027a1c2cbb2c5f6c711faa660ffea2ddbebbb52155156844d868b843636309426c8d18e42d9e6a29e0f409ac68cf66445e5a404e711f63ad82428c9ea1cca9998c8df6b87de53dfef7d57ee8c3ba2572f679e9e6f9b028fc4873bf8405ee09f21a1eb0bc29862d46c0346182f9cb2b2212215dacd51a932926f975e49108876bcf4f1e44e8e2bee39d74011f6aafd346085e06128dd803976868d5ce901a772460141e9a7c193325867973cbf931b445f9777fafe383aa38617fa24fe10f5aa1c26b8681ac0a3bd914d0b7cfa021c23d2f8fc0f8a017c2eb501b20fef95f931f868310fef3beef3bbcb6f0529beb18696857b39dc5f3d9d11f42befda43e294e37e64f6fea9b583e681184516c48d2b77a3edf04958479ed8405bf86b9311cb9dd9daf48ebd8f472e52ae43b82a38e81f5a6e35d9c22aba791bff8865e607cb0da93f71c641d98b0b02e81985815bcb72631fb7c561343e9464678d40e07421b6b0e721aad2877f3b64ea71f88823d672e5789d122c027a1040bb483c3e12ca7c6d07b55002e42e420f4618c1b66d8b9ec0e5edc236f975d18f6aa97cf3a14a1667f38209d1a4d2e9ef77eb937fe5024e1ad8b60e642f42204182027f534f08953cf5dfd7cbb6c5338b94824a185c6a092d9c7bebc9fcd66900fd2c2a7a852af6a6e7f4d5b6d8e8b570ae39359c80779c855dcffd34222bc7be083b9e94e31435ad4717a767646a1d14a3e37e3f733332dbbb959ba15bbd25ed6f6ba85d545b032a9a1b12c686408c86d643bbf8e0db0cf1d4d1dce62801ac0bdb4f05d1ff27de7564fc275397c295fbbfc9398635c0f588cbbbf66515eb57bb44d9abf65e6cd595118f21765506d22e76fcd7fe4b4499a4e30ea46018d9081b3636d89396c3e67fe23cf045e2cc2b3e06f281a084ddb911cdc779651f0025e56331a944122f1622266d187a0c5a8914e7505828f24f24a15639c01c2a80e2c1ef6481b3ce873a34d54bad691604b3fa32bb6444e8355be5cfb23b47a9214be8a78a3943cf39063692e9098ec6ebe635f6327a9cedbccb032a347b7e02b204ebecc1385a75ad2b158d70cf1ba824dac6484745d13307e821bd5c0bc3439ce123cac4b23f52cfbaea6525be6494e340650542676b74878995bac0263a52c8171c85f9133f69a4deeb324b6b6ea4a9aae62a3a98a2a7afb4d00d2d567a86eef60a72747c86fe000000000000000000000000000000000000000000000a0e121820282f35"
+      }
     }
   },
   "qualified_bundle": null

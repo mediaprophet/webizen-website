@@ -1,0 +1,394 @@
+{
+  "schema": "synth.audit-receipt/v1",
+  "name": "verify_wave2_cp2",
+  "generated_at": "2026-12-30T14:09:02.0667774Z",
+  "human_review_status": "PENDING_HUMAN_REVIEW",
+  "passed": true,
+  "assertions_passed": 7,
+  "steps": [
+    {
+      "index": 0,
+      "capability": "audit.preflight.snapshot",
+      "passed": true,
+      "detail": {
+        "bytes": 15027602,
+        "mtime_ns": 1798639247260564900,
+        "path": "\\\\?\\C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm",
+        "sha256": "b79eedb3e3436dd793b194db993df2a2bfb4fe881c8d10ab8e2d2beeaef32c49"
+      }
+    },
+    {
+      "index": 1,
+      "capability": "audit.server.start_static",
+      "passed": true,
+      "detail": {
+        "base_url": "http://127.0.0.1:49674",
+        "port": 49674,
+        "server": "srv_1"
+      }
+    },
+    {
+      "index": 2,
+      "capability": "audit.browser.launch",
+      "passed": true,
+      "detail": {
+        "browser": "br_2",
+        "reused": false,
+        "version": "Chrome/159.0.8154.113"
+      }
+    },
+    {
+      "index": 3,
+      "capability": "audit.browser.new_page",
+      "passed": true,
+      "detail": {
+        "page": "pg_4"
+      }
+    },
+    {
+      "index": 4,
+      "capability": "audit.browser.set_fail_fast",
+      "passed": true,
+      "detail": {
+        "enabled": true
+      }
+    },
+    {
+      "index": 5,
+      "capability": "audit.browser.goto",
+      "passed": true,
+      "detail": {
+        "url": "http://127.0.0.1:49674/?ewm=1&backend=webgpu&webgpu-timeout=10000"
+      }
+    },
+    {
+      "index": 6,
+      "capability": "audit.browser.wait_selector",
+      "passed": true,
+      "detail": {
+        "selector": "canvas"
+      }
+    },
+    {
+      "index": 7,
+      "capability": "audit.browser.wait_selector",
+      "passed": true,
+      "detail": {
+        "selector": "#creation-loader"
+      }
+    },
+    {
+      "index": 8,
+      "capability": "audit.browser.wait_attribute",
+      "passed": true,
+      "detail": {
+        "value": "2"
+      }
+    },
+    {
+      "index": 9,
+      "capability": "audit.browser.wait_ms",
+      "passed": true,
+      "detail": {
+        "ms": 3000
+      }
+    },
+    {
+      "index": 10,
+      "capability": "audit.browser.screenshot",
+      "passed": true,
+      "detail": {
+        "id": "w2_1280",
+        "path": "\\\\?\\C:\\github\\webizen-website\\artifacts\\overnight-review\\wave-2\\webgpu-1280x720.png",
+        "sha256": "55ab2e6af50a741bacf86771f31cb06a44e2d0d8efdbc8de7521d249e7245874",
+        "stats": {
+          "bytes": 1052790,
+          "height": 720,
+          "mean_luma": 128.86,
+          "mean_rgb": [
+            121.79,
+            130.35,
+            134.89
+          ],
+          "non_zero_alpha_ratio": 1.0,
+          "shannon_entropy_bits": 5.368,
+          "sky_r_over_b": 0.8119,
+          "sky_rgb": [
+            101.37,
+            117.76,
+            124.86
+          ],
+          "std_luma": 49.58,
+          "unique_colors": 64851,
+          "width": 1280
+        }
+      }
+    },
+    {
+      "index": 11,
+      "capability": "audit.browser.assert_scene",
+      "passed": true,
+      "detail": {
+        "bytes": 1052790,
+        "height": 720,
+        "mean_luma": 128.86,
+        "mean_rgb": [
+          121.79,
+          130.35,
+          134.89
+        ],
+        "non_zero_alpha_ratio": 1.0,
+        "shannon_entropy_bits": 5.368,
+        "sky_r_over_b": 0.8119,
+        "sky_rgb": [
+          101.37,
+          117.76,
+          124.86
+        ],
+        "std_luma": 49.58,
+        "unique_colors": 64851,
+        "width": 1280
+      }
+    },
+    {
+      "index": 12,
+      "capability": "audit.browser.layout_overlap",
+      "passed": true,
+      "detail": {
+        "pairs": [],
+        "total_overlap_px2": 0.0,
+        "visible_count": 3
+      }
+    },
+    {
+      "index": 13,
+      "capability": "audit.browser.viewport_coverage",
+      "passed": true,
+      "detail": {
+        "ratio": 0.0962
+      }
+    },
+    {
+      "index": 14,
+      "capability": "audit.browser.set_viewport",
+      "passed": true,
+      "detail": {
+        "height": 900,
+        "width": 1440
+      }
+    },
+    {
+      "index": 15,
+      "capability": "audit.browser.wait_ms",
+      "passed": true,
+      "detail": {
+        "ms": 600
+      }
+    },
+    {
+      "index": 16,
+      "capability": "audit.browser.screenshot",
+      "passed": true,
+      "detail": {
+        "id": "w2_1440",
+        "path": "\\\\?\\C:\\github\\webizen-website\\artifacts\\overnight-review\\wave-2\\webgpu-1440x900.png",
+        "sha256": "d3cbf16d1b4a04cdc14114841a181d1b7c91628987d2cc5fa6c105ae6b21fd0d",
+        "stats": {
+          "bytes": 1448321,
+          "height": 900,
+          "mean_luma": 75.64,
+          "mean_rgb": [
+            66.21,
+            78.81,
+            71.94
+          ],
+          "non_zero_alpha_ratio": 1.0,
+          "shannon_entropy_bits": 5.486,
+          "sky_r_over_b": 0.795,
+          "sky_rgb": [
+            62.48,
+            77.98,
+            78.59
+          ],
+          "std_luma": 32.67,
+          "unique_colors": 117263,
+          "width": 1440
+        }
+      }
+    },
+    {
+      "index": 17,
+      "capability": "audit.browser.assert_scene",
+      "passed": true,
+      "detail": {
+        "bytes": 1448321,
+        "height": 900,
+        "mean_luma": 75.64,
+        "mean_rgb": [
+          66.21,
+          78.81,
+          71.94
+        ],
+        "non_zero_alpha_ratio": 1.0,
+        "shannon_entropy_bits": 5.486,
+        "sky_r_over_b": 0.795,
+        "sky_rgb": [
+          62.48,
+          77.98,
+          78.59
+        ],
+        "std_luma": 32.67,
+        "unique_colors": 117263,
+        "width": 1440
+      }
+    },
+    {
+      "index": 18,
+      "capability": "audit.browser.set_viewport",
+      "passed": true,
+      "detail": {
+        "height": 1080,
+        "width": 1920
+      }
+    },
+    {
+      "index": 19,
+      "capability": "audit.browser.wait_ms",
+      "passed": true,
+      "detail": {
+        "ms": 600
+      }
+    },
+    {
+      "index": 20,
+      "capability": "audit.browser.screenshot",
+      "passed": true,
+      "detail": {
+        "id": "w2_1920",
+        "path": "\\\\?\\C:\\github\\webizen-website\\artifacts\\overnight-review\\wave-2\\webgpu-1920x1080.png",
+        "sha256": "4226f1517ce49d110fc4b81d40ad604a3540b6dcf62a50519998bf6a97f4cf22",
+        "stats": {
+          "bytes": 2314860,
+          "height": 1080,
+          "mean_luma": 74.32,
+          "mean_rgb": [
+            65.29,
+            77.53,
+            69.06
+          ],
+          "non_zero_alpha_ratio": 1.0,
+          "shannon_entropy_bits": 5.366,
+          "sky_r_over_b": 0.8333,
+          "sky_rgb": [
+            58.57,
+            73.21,
+            70.29
+          ],
+          "std_luma": 30.0,
+          "unique_colors": 138089,
+          "width": 1920
+        }
+      }
+    },
+    {
+      "index": 21,
+      "capability": "audit.browser.set_viewport",
+      "passed": true,
+      "detail": {
+        "height": 844,
+        "width": 390
+      }
+    },
+    {
+      "index": 22,
+      "capability": "audit.browser.wait_ms",
+      "passed": true,
+      "detail": {
+        "ms": 600
+      }
+    },
+    {
+      "index": 23,
+      "capability": "audit.browser.screenshot",
+      "passed": true,
+      "detail": {
+        "id": "w2_390",
+        "path": "\\\\?\\C:\\github\\webizen-website\\artifacts\\overnight-review\\wave-2\\webgpu-390x844.png",
+        "sha256": "9accce998ea16943cac2bdacced4272ff1a53438f98b9b878c44687798e75009",
+        "stats": {
+          "bytes": 319417,
+          "height": 844,
+          "mean_luma": 93.58,
+          "mean_rgb": [
+            82.98,
+            96.83,
+            92.64
+          ],
+          "non_zero_alpha_ratio": 1.0,
+          "shannon_entropy_bits": 5.126,
+          "sky_r_over_b": 0.6922,
+          "sky_rgb": [
+            100.48,
+            129.94,
+            145.16
+          ],
+          "std_luma": 44.6,
+          "unique_colors": 51444,
+          "width": 390
+        }
+      }
+    },
+    {
+      "index": 24,
+      "capability": "audit.browser.assert_zero_errors",
+      "passed": true,
+      "detail": {
+        "passed": true
+      }
+    },
+    {
+      "index": 25,
+      "capability": "audit.browser.assert_zero_egress",
+      "passed": true,
+      "detail": {
+        "passed": true
+      }
+    },
+    {
+      "index": 26,
+      "capability": "audit.browser.close_page",
+      "passed": true,
+      "detail": {
+        "closed": true
+      }
+    },
+    {
+      "index": 27,
+      "capability": "audit.browser.close",
+      "passed": true,
+      "detail": {
+        "closed": true
+      }
+    },
+    {
+      "index": 28,
+      "capability": "audit.preflight.verify_unchanged",
+      "passed": true,
+      "detail": {
+        "sha256": "b79eedb3e3436dd793b194db993df2a2bfb4fe881c8d10ab8e2d2beeaef32c49",
+        "unchanged": true
+      }
+    },
+    {
+      "index": 29,
+      "capability": "audit.server.stop",
+      "passed": true,
+      "detail": {
+        "stopped": true
+      }
+    }
+  ],
+  "soft_checks": [],
+  "result": null,
+  "structured_failure": null
+}

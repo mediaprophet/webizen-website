@@ -1,14 +1,10 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Boot-time VibeScript source resolution and `taxi-park.q42` enhancement helpers.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::*;
 
 pub(super) const SPATIAL_GRAPH_VOLUME: &str = "/data/ewm/spatial-graph.q42";
 pub(super) const DEFAULT_PUBLIC_REALM_VOLUME: &str = "/data/ewm/realms/public-field-atlas.q42";
-pub(super) const DEFAULT_CAMP_LOGIC_VOLUME: &str = "/data/ewm/camp.q42";
-#[allow(dead_code)]
-pub(super) const DEFAULT_TAXI_PARK_VOLUME: &str = "/data/ewm/space-camp/taxi-park.q42";
 const TAXI_PARK_FRAGMENT_IRI: &str = "https://webizen.au/catalog/space-camp-taxi-park";
 const SCENE_PLACEMENT_KIND: &str = "https://webizen.au/scene/placement";
 
@@ -27,13 +23,6 @@ pub(in super::super) fn place_scene_volume_if_differs(place_id: &str) -> Option<
     } else {
         Some(url)
     }
-}
-
-/// LW-06: admit a logic volume only when it is not the default camp logic volume.
-#[allow(dead_code)]
-pub(in super::super) fn place_logic_volume_if_differs(url: Option<&str>) -> Option<String> {
-    let url = url.filter(|u| !u.is_empty() && *u != DEFAULT_CAMP_LOGIC_VOLUME)?;
-    Some(url.to_string())
 }
 
 /// Resolve inline `<script type="application/vnd.qualia.vibescript">` (or `application/x-vibe`)

@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! OUT-06 Morton Z-Order 2D Atlas Explorer SVG & UV table renderer.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::*;
 use crate::runtime::anvil_output_guard::{morton_decode_2d, morton_encode_2d, MortonAtlas2D};

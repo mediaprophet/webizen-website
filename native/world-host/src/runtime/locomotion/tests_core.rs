@@ -75,6 +75,18 @@ fn fly_descend_keys_and_arrow_camera_look_work_reliably() {
 
 #[test]
 fn creek_wading_and_sprint_scale_walk_velocity() {
+    use super::terrain::{clear_dem_heightfield, register_dem_heightfield_f32};
+    // Dry bank at 1.5 m with a shallow creek bed at 0.0 m along x = 0.0.
+    let mut dem = vec![1.5_f32; 33 * 33];
+    for gz in 0..33 {
+        for gx in 0..33 {
+            let x = -64.0 + (gx as f64) * 4.0;
+            if x.abs() <= 4.0 {
+                dem[gz * 33 + gx] = 0.0;
+            }
+        }
+    }
+    register_dem_heightfield_f32(-64.0, 64.0, -64.0, 64.0, 33, 33, dem).unwrap();
     let mut dry = LocomotionCore::new();
     dry.set_mode(MovementMode::WalkExplore, 0.0, 0.0, 0.15, [-22.0, 5.49, 28.0]);
     dry.keys_forward = true;
@@ -98,11 +110,14 @@ fn creek_wading_and_sprint_scale_walk_velocity() {
     let wade_start_z = wade.pos[2];
     wade.step(0.05, false);
     let wade_dz = (wade_start_z - wade.pos[2]).abs();
+    clear_dem_heightfield();
     assert!(wade_dz < walk_dz * 0.75, "creek wading should slow walk ({wade_dz} vs {walk_dz})");
 }
 
 #[test]
 fn walk_explore_conforms_to_terrain_and_supports_hop() {
+    use super::terrain::{clear_dem_heightfield, register_dem_heightfield_f32};
+    register_dem_heightfield_f32(-64.0, 64.0, -64.0, 64.0, 9, 9, vec![2.5_f32; 81]).unwrap();
     let mut core = LocomotionCore::new();
     core.set_mode(MovementMode::WalkExplore, 0.0, 0.0, 0.15, [-22.0, 5.49, 28.0]);
     let start_ground = terrain_height_at(core.pos[0], core.pos[2]);
@@ -115,6 +130,7 @@ fn walk_explore_conforms_to_terrain_and_supports_hop() {
     for _ in 0..40 {
         core.step(0.05, false);
     }
+    clear_dem_heightfield();
     assert!(core.grounded, "player should land back on catchment");
 }
 

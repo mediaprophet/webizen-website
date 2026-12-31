@@ -1,12 +1,12 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Fast zero-JSON resident instance re-binding with camera-distance culling.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::*;
 use super::epoch::{
     interned_placement_semantic_id, is_placement_visible_in_epoch, FastInstancePackScratch,
     ACTIVE_INSTANCED_DRAW_BUDGET, CACHED_UPLOAD_INDEX_COUNT, FAST_PACK_SCRATCH,
 };
+use super::plumb_transform;
 use super::portal_bind::{query_portal_index_count, validate_suffix_remainder};
 use super::types::{is_stowed_scale, upload_index_cache_key};
 use qualia_core_db::render::portal::slot_residency::SlotTransform;
@@ -66,30 +66,36 @@ pub(super) fn runtime_cull_radius_m(
 }
 
 fn placement_to_slot_transform_with_overlay(
+    part_id: &str,
     translation: [f64; 3],
     rotation_q: [f64; 4],
     scale: [f64; 3],
     extra: [f64; 3],
     extra_scale: [f64; 3],
 ) -> SlotTransform {
-    SlotTransform {
-        translation: [
-            (translation[0] + extra[0]) as f32,
-            (translation[1] + extra[1]) as f32,
-            (translation[2] + extra[2]) as f32,
+    plumb_transform::normalize_placement_transform(
+        part_id,
+        [
+            translation[0] + extra[0],
+            translation[1] + extra[1],
+            translation[2] + extra[2],
         ],
-        rotation: [
-            rotation_q[0] as f32,
-            rotation_q[1] as f32,
-            rotation_q[2] as f32,
-            rotation_q[3] as f32,
+        rotation_q,
+        [
+            scale[0] * extra_scale[0],
+            scale[1] * extra_scale[1],
+            scale[2] * extra_scale[2],
         ],
-        scale: [
-            (scale[0] * extra_scale[0]) as f32,
-            (scale[1] * extra_scale[1]) as f32,
-            (scale[2] * extra_scale[2]) as f32,
-        ],
-    }
+    )
+}
+
+pub(in crate::runtime) fn is_visible_in_non_local_regime(part_id: &str) -> bool {
+    super::super::celestial_bodies::is_celestial_mesh_id(part_id)
+        || part_id == super::super::space_taxi::PLAYABLE_SLUG
+        || part_id == super::super::space_taxi::EVA_PILOT_SLUG
+        || part_id == super::super::space_taxi::BOOSTER_PLUME_SLUG
+        || part_id.starts_with("craft-")
+        || (super::super::play::is_convertible_craft_flying() && part_id.starts_with("car-passat-b7--"))
 }
 
 /// Fast zero-JSON resident instance re-bind with camera-distance culling, prototype-scoped
@@ -114,6 +120,7 @@ pub(in super::super) fn bind_resident_culled_fast(
         upload["loader"].as_str() == Some("QualiaPortal::incremental_slots");
 
     if is_incremental_slots {
+        let non_local = super::super::locomotion::current_regime() != super::super::ocs_frames::ScaleRegime::LocalEnu;
         let mut remaining_proto_tris = proto_tri_budget;
         let mut remaining_instances = max_scene_instances;
         let mut dist_order: Vec<(f64, usize)> = Vec::with_capacity(256);
@@ -122,6 +129,10 @@ pub(in super::super) fn bind_resident_culled_fast(
             let Some(part_id) = part["id"].as_str() else {
                 continue;
             };
+            if non_local && !is_visible_in_non_local_regime(part_id) {
+                let _ = portal.set_slot_instances(part_id, Vec::new());
+                continue;
+            }
             let index_count = part["index_count"].as_u64().unwrap_or(0);
             if index_count == 0 {
                 continue;
@@ -146,6 +157,7 @@ pub(in super::super) fn bind_resident_culled_fast(
                         && remaining_instances > 0
                     {
                         slot_transforms.push(placement_to_slot_transform_with_overlay(
+                            part_id,
                             placement.translation,
                             placement.rotation,
                             placement.scale,
@@ -186,6 +198,7 @@ pub(in super::super) fn bind_resident_culled_fast(
                             }
                             let placement = &a.placements[p_idx];
                             slot_transforms.push(placement_to_slot_transform_with_overlay(
+                                part_id,
                                 placement.translation,
                                 placement.rotation,
                                 placement.scale,
@@ -201,6 +214,7 @@ pub(in super::super) fn bind_resident_culled_fast(
                 && remaining_instances > 0
             {
                 slot_transforms.push(placement_to_slot_transform_with_overlay(
+                    part_id,
                     [0.0; 3],
                     [0.0, 0.0, 0.0, 1.0],
                     [1.0; 3],
@@ -281,17 +295,9 @@ pub(in super::super) fn bind_resident_culled_fast(
                         && remaining_instances > 0
                     {
                         let sem = interned_placement_semantic_id(&placement.id);
-                        push_instance_with_semantic(
-                            transforms,
-                            ids,
-                            seen_semantics,
-                            sem,
-                            &placement.id,
-                            placement.translation,
-                            placement.rotation,
-                            placement.scale,
-                            extra,
-                            extra_scale,
+                        plumb_transform::push_packed_instance_checked(
+                            transforms, ids, |s| seen_semantics.insert(s), sem, part_id, &placement.id,
+                            placement.translation, placement.rotation, placement.scale, extra, extra_scale,
                         )?;
                         first_record += 1;
                         remaining_proto_tris = remaining_proto_tris.saturating_sub(part_tris);
@@ -326,17 +332,9 @@ pub(in super::super) fn bind_resident_culled_fast(
                             }
                             let placement = &a.placements[p_idx];
                             let sem = interned_placement_semantic_id(&placement.id);
-                            push_instance_with_semantic(
-                                transforms,
-                                ids,
-                                seen_semantics,
-                                sem,
-                                &placement.id,
-                                placement.translation,
-                                placement.rotation,
-                                placement.scale,
-                                extra,
-                                extra_scale,
+                            plumb_transform::push_packed_instance_checked(
+                                transforms, ids, |s| seen_semantics.insert(s), sem, part_id, &placement.id,
+                                placement.translation, placement.rotation, placement.scale, extra, extra_scale,
                             )?;
                             first_record += 1;
                             remaining_instances = remaining_instances.saturating_sub(1);
@@ -348,17 +346,9 @@ pub(in super::super) fn bind_resident_culled_fast(
                 && remaining_instances > 0
             {
                 let sem = interned_placement_semantic_id(part_id);
-                push_instance_with_semantic(
-                    transforms,
-                    ids,
-                    seen_semantics,
-                    sem,
-                    part_id,
-                    [0.0; 3],
-                    [0.0, 0.0, 0.0, 1.0],
-                    [1.0; 3],
-                    extra,
-                    extra_scale,
+                plumb_transform::push_packed_instance_checked(
+                    transforms, ids, |s| seen_semantics.insert(s), sem, part_id, part_id,
+                    [0.0; 3], [0.0, 0.0, 0.0, 1.0], [1.0; 3], extra, extra_scale,
                 )?;
                 first_record += 1;
                 remaining_proto_tris = remaining_proto_tris.saturating_sub(part_tris);
@@ -372,17 +362,9 @@ pub(in super::super) fn bind_resident_culled_fast(
         if let Some(remainder) = suffix_indices_cached(portal, covered_indices, cache_key)? {
             let sem = interned_placement_semantic_id("urn:webizen:placement:gpu-suffix");
             groups.extend([covered_indices, remainder, first_record, 1]);
-            push_instance_with_semantic(
-                transforms,
-                ids,
-                seen_semantics,
-                sem,
-                "urn:webizen:placement:gpu-suffix",
-                [0.0; 3],
-                [0.0, 0.0, 0.0, 1.0],
-                [1.0; 3],
-                [0.0; 3],
-                [1.0; 3],
+            plumb_transform::push_packed_instance_checked(
+                transforms, ids, |s| seen_semantics.insert(s), sem, "urn:webizen:placement:gpu-suffix",
+                "urn:webizen:placement:gpu-suffix", [0.0; 3], [0.0, 0.0, 0.0, 1.0], [1.0; 3], [0.0; 3], [1.0; 3],
             )?;
         }
 
@@ -423,58 +405,4 @@ fn suffix_indices_cached(
         fresh
     };
     validate_suffix_remainder(gpu_indices, covered)
-}
-
-#[allow(clippy::too_many_arguments)]
-fn push_instance_with_semantic(
-    transforms: &mut Vec<f32>,
-    ids: &mut Vec<u32>,
-    seen_semantics: &mut std::collections::HashSet<u64>,
-    semantic: u64,
-    label_id: &str,
-    translation: [f64; 3],
-    rotation_q: [f64; 4],
-    scale: [f64; 3],
-    extra: [f64; 3],
-    extra_scale: [f64; 3],
-) -> Result<(), JsValue> {
-    if translation
-        .iter()
-        .chain(scale.iter())
-        .chain(extra_scale.iter())
-        .any(|v| !v.is_finite())
-        || scale.iter().any(|v| v.abs() < 1e-8)
-        || extra_scale.iter().any(|v| v.abs() < 1e-8)
-    {
-        return Err(err("Invalid authored prototype placement"));
-    }
-    let [qx, qy, qz, qw] = rotation_q;
-    let q_norm_sq = qx * qx + qy * qy + qz * qz + qw * qw;
-    let unit_q = if q_norm_sq.is_finite() && q_norm_sq > 1e-12 {
-        let inv = 1.0 / q_norm_sq.sqrt();
-        [qx * inv, qy * inv, qz * inv, qw * inv]
-    } else {
-        [0.0, 0.0, 0.0, 1.0]
-    };
-    let rotation = qualia_core_db::audio::qac::spatial_dsp::wigner_rotation::rotation_matrix_from_quaternion_f64(
-        unit_q,
-    )
-    .map_err(|e| err(format!("Invalid native placement quaternion for {label_id}: {e:?}")))?;
-    for col in 0..3 {
-        for row in 0..3 {
-            transforms.push((rotation[row][col] * scale[col] * extra_scale[col]) as f32);
-        }
-        transforms.push(0.);
-    }
-    transforms.extend([
-        (translation[0] + extra[0]) as f32,
-        (translation[1] + extra[1]) as f32,
-        (translation[2] + extra[2]) as f32,
-    ]);
-    transforms.push(1.);
-    if !seen_semantics.insert(semantic) {
-        return Err(err("Duplicate native placement identity"));
-    }
-    ids.extend([semantic as u32, (semantic >> 32) as u32]);
-    Ok(())
 }

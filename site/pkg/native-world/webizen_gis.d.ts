@@ -17,6 +17,11 @@ export function decode_geotiff_tile(raw: Uint8Array, ifd_index: number): any;
 export function decode_jpeg2000(raw: Uint8Array, max_res_level?: number | null): any;
 
 /**
+ * Parse and summarize a UTF-8 LandXML alignment/TIN surface payload.
+ */
+export function decode_landxml_summary(xml_bytes: Uint8Array): any;
+
+/**
  * Decode ASPRS LAS 1.1–1.4 or LASzip LAZ point cloud bytes with fail-closed bounds.
  */
 export function decode_lidar_points(raw: Uint8Array): any;
@@ -53,6 +58,7 @@ export interface InitOutput {
     readonly chunk_capabilities: () => number;
     readonly decode_geotiff_tile: (a: number, b: number, c: number, d: number) => void;
     readonly decode_jpeg2000: (a: number, b: number, c: number, d: number) => void;
+    readonly decode_landxml_summary: (a: number, b: number, c: number) => void;
     readonly decode_lidar_points: (a: number, b: number, c: number) => void;
     readonly decode_pmtiles_tile: (a: number, b: number, c: number, d: number, e: number, f: number) => void;
     readonly inspect_cog_geotiff: (a: number, b: number, c: number) => void;

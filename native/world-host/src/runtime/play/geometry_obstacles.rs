@@ -368,7 +368,7 @@ pub(super) fn sync_dynamic_obstacles_from_scene(assets: &[Asset]) {
             || asset.id.starts_with("regional-biome-scatter")
             || asset.id.starts_with("car-passat-b7--")
             || asset.id.starts_with("era-vehicle-")
-            || asset.id == "jayco-1980s-vintage-camper"
+            || matches!(asset.id.as_str(), "vintage-windup-camper-1980s" | "jayco-1980s-vintage-camper")
             || asset.id.starts_with("player-explorer-")
         {
             continue;
@@ -418,7 +418,6 @@ pub(super) fn sync_dynamic_obstacles_from_scene(assets: &[Asset]) {
     LAST_PATCH_CENTER_CELL.with(|c| c.set(cell));
 }
 
-#[allow(dead_code)]
 pub(super) fn clamp_outside_camp_obstacles(x: f64, z: f64, radius: f64) -> (f64, f64) {
     PLAY_BRIDGE.with(|b| {
         let Ok(br) = b.try_borrow() else {

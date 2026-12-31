@@ -7,8 +7,6 @@
 //! - Real Rhizosphere & Mycelium X-Ray Lens controller backed by decoded `.10d`/`.emf`/`.m64` buffers (`rhizosphere_lens.rs`).
 //! - Q42 SPARQL Species Inspection Card & Field Guide drawer builders (`card_renderer.rs`).
 
-#![allow(dead_code)]
-
 #[cfg(target_arch = "wasm32")]
 mod audio_wasm;
 mod card_renderer;
@@ -52,9 +50,9 @@ pub(crate) use field_guide_wasm::{
     set_current_time_of_day, set_field_guide_filter, species_count_loaded, sync_field_guide_ui,
 };
 #[cfg(not(target_arch = "wasm32"))]
-pub use field_guide_stub::hydrate_entries;
+pub use field_guide_stub::{hydrate_entries, hydrate_entries_with_placements};
 #[cfg(target_arch = "wasm32")]
-pub use field_guide_wasm::hydrate_entries;
+pub use field_guide_wasm::{hydrate_entries, hydrate_entries_with_placements};
 pub use flora_kinematics::{
     evaluate_flora_wind_sway, evaluate_guild_cohort_deflection, guild_cohort_descriptor,
 };
@@ -77,7 +75,12 @@ pub use vocalization::{is_audio_opt_in_granted, set_audio_opt_in, vocalize_speci
 
 #[cfg(not(target_arch = "wasm32"))]
 mod field_guide_stub {
-    use super::SpeciesCatalogEntry;
+    use super::{InstanceState64, SpeciesCatalogEntry};
 
     pub fn hydrate_entries(_entries: Vec<SpeciesCatalogEntry>) {}
+    pub fn hydrate_entries_with_placements(
+        _entries: Vec<SpeciesCatalogEntry>,
+        _placements: Vec<(String, String, InstanceState64, [f32; 3])>,
+    ) {
+    }
 }

@@ -64,28 +64,24 @@ pure fn hud_layout(ctx: Record) -> Record {
     } else if is_portrait_mobile {
         minimap_display = "none";
         let top_gap = 6.0;
-        let col_tree = ui.col({ padding: 0.0, gap: top_gap }, [
-            { id: "native-explore-dock", h: dock_h },
-            { id: "webizen-explorer-bar", h: explorer_h },
-            { id: "native-compass-scale", h: compass_h }
-        ]);
-        let solved = ui.solve(col_tree, vw - 16.0, dock_h + explorer_h + compass_h + top_gap * 2.0);
-        let dock_top = header_h + top_gap + solved.rects[0].y;
-        let exp_top = header_h + top_gap + solved.rects[1].y;
-        let compass_top = header_h + top_gap + solved.rects[2].y;
+        let row_top = header_h + top_gap;
+        let exp_budget = 76.0;
+        let dock_w = math.max(200.0, vw - exp_budget - 20.0);
+        let wrapped_dock_h = math.max(dock_h, 58.0);
+        let compass_top = row_top + wrapped_dock_h + top_gap;
         compass_bottom = compass_top + compass_h;
-        patches = patches.push(ui.patch("native-explore-dock", "top", px(dock_top)));
+        patches = patches.push(ui.patch("native-explore-dock", "top", px(row_top)));
         patches = patches.push(ui.patch("native-explore-dock", "left", "8px"));
-        patches = patches.push(ui.patch("native-explore-dock", "right", "8px"));
+        patches = patches.push(ui.patch("native-explore-dock", "right", "auto"));
         patches = patches.push(ui.patch("native-explore-dock", "flex-wrap", "wrap"));
         patches = patches.push(ui.patch("native-explore-dock", "overflow-x", "visible"));
-        patches = patches.push(ui.patch("native-explore-dock", "max-width", px(vw - 16.0)));
-        patches = patches.push(ui.patch("webizen-explorer-bar", "top", px(exp_top)));
-        patches = patches.push(ui.patch("webizen-explorer-bar", "left", "50%"));
-        patches = patches.push(ui.patch("webizen-explorer-bar", "right", "auto"));
-        patches = patches.push(ui.patch("webizen-explorer-bar", "transform", "translateX(-50%)"));
-        patches = patches.push(ui.patch("webizen-explorer-bar", "max-width", px(vw - 16.0)));
-        patches = patches.push(ui.patch("webizen-explorer-bar", "justify-content", "center"));
+        patches = patches.push(ui.patch("native-explore-dock", "max-width", px(dock_w)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "top", px(row_top)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "left", "auto"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "right", "8px"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "transform", "none"));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "max-width", px(exp_budget)));
+        patches = patches.push(ui.patch("webizen-explorer-bar", "justify-content", "flex-end"));
         patches = patches.push(ui.patch("webizen-explorer-bar", "overflow-x", "auto"));
         patches = patches.push(ui.patch("native-compass-scale", "top", px(compass_top)));
         patches = patches.push(ui.patch("native-compass-scale", "left", "50%"));
@@ -194,7 +190,7 @@ pure fn hud_layout(ctx: Record) -> Record {
     } else {
         math.min(520.0, math.max(240.0, vw - 440.0))
     };
-    let status_display = if m.clean_view || m.embed_mode || hide_touch_status { "none" } else { "block" };
+    let status_display = if m.clean_view || m.embed_mode || hide_touch_status || is_portrait_mobile { "none" } else { "block" };
     patches = patches.push(ui.patch("native-world-status", "display", status_display));
     patches = patches.push(ui.patch("native-world-status", "bottom", px(status_bottom)));
     patches = patches.push(ui.patch("native-world-status", "left", if is_mob { "12px" } else { "50%" }));

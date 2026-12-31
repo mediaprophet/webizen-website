@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//! Per-tick species LOD ranking, catchment road scheduling, multi-ring partitioning, and incremental residency planning.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Per-tick species LOD ranking, manifest-driven priority scheduling, multi-ring partitioning, and incremental residency planning.
 
 use super::super::catalog::SpeciesCatalogEntry;
 use super::super::instances::Placement;
@@ -108,7 +108,7 @@ pub(super) async fn build_tick_plan(
             StreamAssetMeta {
                 url: roads_url.to_string(),
                 sha256: roads_sha.to_string(),
-                colour: [0.30, 0.31, 0.33, 1.0],
+                colour: [1.0, 1.0, 1.0, 1.0],
                 triangles: roads_tris,
             },
         );
@@ -335,18 +335,10 @@ pub(super) async fn build_tick_plan(
 
     let mut scheduled_opt = 0usize;
     for opt in optional_exhibits {
-        let is_rig_or_camp = opt.id.starts_with("car-passat-b7--")
-            || opt.id.starts_with("camper-jayco--")
-            || opt.id.starts_with("jayco-")
-            || opt.id.starts_with("poiesis-community-")
-            || opt.id.starts_with("poiesis-timber-storage-")
-            || opt.id.starts_with("cotter-bbq-")
-            || opt.id.starts_with("cotter-commons-")
-            || opt.id.starts_with("field-studio-operator-desk")
-            || opt.id.starts_with("field-studio-operator-laptop")
-            || opt.id.starts_with("field-studio-operator-awning");
+        let manifest_priority = opt.pinned
+            || super::hmc_chunk_streamer::with_hmc_streamer(|s| s.is_pinned_slot(&opt.id));
         let bypass_fetch_cap = snap.has_catchment
-            && is_rig_or_camp
+            && manifest_priority
             && !rt.is_software_fallback;
         let already_res = rt.ledger.get(&opt.id).is_some();
         if !bypass_fetch_cap && !already_res && scheduled_opt >= opt_cap {

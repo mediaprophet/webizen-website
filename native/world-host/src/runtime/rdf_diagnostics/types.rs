@@ -173,11 +173,11 @@ pub fn is_flora_asset_id(id: &str, url: &str) -> bool {
 /// for key hero assets so out-of-proportion exports fail closed immediately.
 pub fn expected_metric_envelope(id: &str) -> Option<[f32; 6]> {
     let l = id.to_ascii_lowercase();
-    if l.contains("jayco") && l.contains("camper") {
-        // 1980s Jayco wind-up camper: ~1.8–2.2 m W, 1.3–2.35 m H, 3.2–5.2 m L
+    if l.contains("windup-camper") && l.contains("vintage") {
+        // 1980s vintage wind-up camper: ~1.8–2.2 m W, 1.3–2.35 m H, 3.2–5.2 m L
         Some([1.6, 2.30, 1.1, 2.35, 3.0, 5.20])
-    } else if l == "station-wagon-field-car" || l.starts_with("car-passat-b7--body") {
-        // VW Passat B7 Estate: ~1.82 m W, 1.52 m H, 4.77 m L
+    } else if l == "station-wagon-field-car" || l.starts_with("touring-wagon") {
+        // Touring estate wagon: ~1.82 m W, 1.52 m H, 4.77 m L
         Some([1.65, 2.15, 1.38, 1.85, 4.10, 5.10])
     } else {
         None

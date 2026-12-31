@@ -76,6 +76,35 @@ export function verify_and_inspect_hmc(raw, expected_sha256) {
 }
 
 /**
+ * Verify SHA-256 fail-closed and validate bounds & header invariants for an HTTP `206` ranged slice.
+ * @param {Uint8Array} slice
+ * @param {string} expected_sha256
+ * @param {bigint} range_start
+ * @param {bigint} range_end
+ * @param {bigint} total_length
+ * @returns {any}
+ */
+export function verify_and_inspect_ranged_slice(slice, expected_sha256, range_start, range_end, total_length) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passArray8ToWasm0(slice, wasm.__wbindgen_export2);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(expected_sha256, wasm.__wbindgen_export2, wasm.__wbindgen_export3);
+        const len1 = WASM_VECTOR_LEN;
+        wasm.verify_and_inspect_ranged_slice(retptr, ptr0, len0, ptr1, len1, range_start, range_end, total_length);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
  * Return static capability metadata for `webizen_worker_bg.wasm`.
  * @returns {any}
  */

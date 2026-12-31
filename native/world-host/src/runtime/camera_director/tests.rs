@@ -228,3 +228,35 @@ fn bounding_sphere_specimen_framing_fits_portrait_and_landscape() {
         frame_bounding_sphere_specimen([2.0, 1.0, -3.0], 1.2, 45.0, 16.0 / 9.0, 0.4, 0.2, 1.25);
     assert!(framing_land.distance_m > 3.0 && framing_land.distance_m < 6.0);
 }
+
+#[test]
+fn prepare_frame_commit_records_reverse_z_and_single_owner_telemetry() {
+    let mut dir = CameraDirector::new();
+    let (eye, quat) = orbit_camera_to_pose_6dof([1.0, 2.0, 3.0], 0.25, -1.45, 8.0);
+    let commit = CameraPoseCommit {
+        mode: CameraMode::ObserveOrbit,
+        eye,
+        quat,
+        orbit_target: Some([1.0, 2.0, 3.0]),
+        force_6dof: false,
+        yaw: 0.25,
+        pitch: -1.45,
+        zoom: 8.0,
+        fov_y_deg: 50.0,
+        viewport_w: 1280.0,
+        viewport_h: 720.0,
+        near_m: 0.05,
+        far_m: 250_000.0,
+        occluded: false,
+        hit_rays: 0,
+        pitch_whip_rad: 0.0,
+        cockpit_lag_m: 0.0,
+        eye_pivot_offset_m: 8.0,
+    };
+    let sampled = dir.prepare_frame_commit(100.0, &commit, true, true);
+    assert_eq!(sampled.eye, eye);
+    let snap = dir.telemetry_snapshot();
+    assert_eq!(snap.single_owner, "CameraDirector");
+    assert!(snap.reverse_z_infinite);
+    assert!((snap.pitch_rad - (-1.45)).abs() < 1e-5);
+}

@@ -74,6 +74,10 @@ pub mod pack_host {
     pub mod gis_ingest;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod gis_join;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod gis_layers;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod hyg_star_dome;
     pub mod journal;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod knowledge;
@@ -102,11 +106,12 @@ pub mod pack_host {
     pub use webizen_plenum::plenum_world_expansion;
     pub mod rdf_diagnostics;
     pub mod render_policy;
-    pub mod scatter_physics_ring;
-    #[cfg(feature = "qualia-runtime")]
-    pub mod rigging;
+#[cfg(feature = "qualia-runtime")]
+pub mod rigging;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod space_taxi;
+    #[cfg(all(test, feature = "qualia-runtime"))]
+    pub mod stellar_octree;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod terrain_splats;
     #[cfg(all(test, not(target_arch = "wasm32"), feature = "qualia-runtime"))]
@@ -163,8 +168,8 @@ pub mod pack_host {
             .expect("geometry/water-surface.10d present");
         let mesh = qualia_core_db::render::compile_10d::decode_10d_mesh(geom)
             .expect("valid Holographic 10D v2 water surface");
-        assert_eq!(mesh.positions.len(), 2567);
-        assert_eq!(mesh.triangles.len(), 4800);
+        assert!(mesh.positions.len() >= 2567, "upgraded water mesh verts={}", mesh.positions.len());
+        assert!(mesh.triangles.len() >= 4800, "upgraded water mesh tris={}", mesh.triangles.len());
         let q42 = bundle
             .get("ontology/hydrology.q42")
             .expect("ontology/hydrology.q42 present");

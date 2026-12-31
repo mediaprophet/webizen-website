@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+[package]
+name = "world-canvas-core"
+version = "0.1.0"
+edition = "2021"
+license-file = "../../../LICENSE"
+publish = false
+description = "Platform-free Construct runtime core: signed cartridges, .q42 volumes, TOC-ranged .hmc/.10d (HOLO 0x0306), .vibe/VBC1, 64 Hz etalon-sim, CivicsSim hook, and .q42j journal hook."
+
+[workspace]
+
+[lib]
+name = "world_canvas_core"
+crate-type = ["rlib"]
+
+[dependencies]
+webizen-cartridge = { path = "../webizen-cartridge" }
+webizen-plenum = { path = "../webizen-plenum" }
+qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac", default-features = false, features = ["portal"] }
+vibe = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac" }
+etalon-sim = { git = "https://github.com/mediaprophet/etalon.git", rev = "b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589", default-features = false, features = ["std"] }
+anvil-core = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c", default-features = false, features = ["alloc"] }
+locus-geospatial-codecs = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "bb1cad6c7abf680c2c93b2e3b540cf3192e884e3", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac", default-features = false, features = ["portal", "sanctuary-crypto"] }
+anvil-core = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c", default-features = false, features = ["vault-security"] }
+
+[patch."https://github.com/mediaprophet/vibe-script.git"]
+vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac" }

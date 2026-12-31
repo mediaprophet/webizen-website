@@ -24,7 +24,7 @@ pub(super) const PATH_CAMP_TO_STARMAN: &str = "camp-to-starman";
 pub(super) const USRI_EARTH_WGS84: &str = "urn:omni:v1:physical:observable:standard:earth:wgs84";
 pub(super) const USRI_SUN_ICRF: &str = "urn:omni:v1:physical:observable:standard:sun:icrf";
 pub(super) const USRI_MOON_ICRF: &str = "urn:omni:v1:physical:observable:standard:moon:icrf";
-pub(super) const USRI_STARMAN: &str = "urn:omni:v1:physical:observable:standard:sol:starman-roadster";
+pub(super) const USRI_STARMAN: &str = "urn:omni:v1:physical:observable:standard:sol:orbital-roadster-exhibit";
 pub(super) const USRI_GALACTIC: &str = "urn:omni:v1:physical:observable:standard:cosmos:galactic";
 pub(super) const USRI_MARS_ICRF: &str = "urn:omni:v1:physical:observable:standard:mars:icrf";
 
@@ -32,7 +32,7 @@ pub(super) const FRAME_CAMP: &str = "canberra-public-reference";
 pub(super) const FRAME_EARTH: &str = "did:q42:cosmos:earth";
 pub(super) const FRAME_SUN: &str = "did:q42:cosmos:sun";
 pub(super) const FRAME_MOON: &str = "did:q42:cosmos:moon";
-pub(super) const FRAME_STARMAN: &str = "did:q42:cosmos:starman-roadster";
+pub(super) const FRAME_STARMAN: &str = "did:q42:cosmos:orbital-roadster-exhibit";
 pub(super) const FRAME_MILKY_WAY: &str = "did:q42:cosmos:milky-way";
 pub(super) const FRAME_MARS: &str = "did:q42:cosmos:mars";
 
@@ -40,7 +40,7 @@ pub(super) const FRAME_MARS: &str = "did:q42:cosmos:mars";
 pub(super) const COPILOT_CAMP_TO_MOON: &str =
     "Charted. LocalEnu camp, PlanetaryWgs84 climb, then HeliocentricIcrf to the Moon.";
 pub(super) const COPILOT_CAMP_TO_STARMAN: &str =
-    "Starman is still out there. Climb through Earth, then rendezvous on the heliocentric ellipse.";
+    "Orbital Roadster is still out there. Climb through Earth, then rendezvous on the heliocentric ellipse.";
 pub(super) const COPILOT_CAMP_TO_SUN: &str =
     "Heat-tile belly toward Sol. HUD will overlay the photosphere, then the magnetics prosthetic when the field pack is on.";
 
@@ -49,7 +49,7 @@ pub(super) const GROK_LOCAL_ENU: &str =
 pub(super) const GROK_PLANETARY: &str =
     "PlanetaryWgs84. Earth globe should be in the window. Keep climbing for heliocentric.";
 pub(super) const GROK_HELIOCENTRIC: &str =
-    "HeliocentricIcrf. Sun is the nav frame of truth. Moon and Starman are exhibits, not the cabin.";
+    "HeliocentricIcrf. Sun is the nav frame of truth. Moon and Orbital Roadster are exhibits, not the cabin.";
 pub(super) const GROK_GALACTIC: &str = "GalacticCosmos. Milky Way catalog is the outer frame.";
 
 /// Live tick the integrator (ui.rs) feeds after SPACE-07 sets `boarded_craft`.
@@ -192,7 +192,7 @@ pub fn catalog_usri_for_frame(frame_id: &str) -> Option<&'static str> {
         "canberra-public-reference" | "earth" => Some(USRI_EARTH_WGS84),
         "sun" => Some(USRI_SUN_ICRF),
         "moon" => Some(USRI_MOON_ICRF),
-        "starman-roadster" => Some(USRI_STARMAN),
+        "orbital-roadster-exhibit" => Some(USRI_STARMAN),
         "milky-way" => Some(USRI_GALACTIC),
         "mars" => Some(USRI_MARS_ICRF),
         _ => None,
@@ -287,7 +287,7 @@ pub fn path_card_ascii(path_id: &str, regime: &str) -> String {
 pub fn path_destination_label(path_id: &str) -> &'static str {
     match normalize_path_id(path_id).as_str() {
         PATH_CAMP_TO_SUN => "Sun",
-        PATH_CAMP_TO_STARMAN => "Starman",
+        PATH_CAMP_TO_STARMAN => "Orbital Roadster",
         _ => "Moon",
     }
 }

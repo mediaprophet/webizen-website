@@ -58,6 +58,29 @@ export function decode_jpeg2000(raw, max_res_level) {
 }
 
 /**
+ * Parse and summarize a UTF-8 LandXML alignment/TIN surface payload.
+ * @param {Uint8Array} xml_bytes
+ * @returns {any}
+ */
+export function decode_landxml_summary(xml_bytes) {
+    try {
+        const retptr = wasm.__wbindgen_add_to_stack_pointer(-16);
+        const ptr0 = passArray8ToWasm0(xml_bytes, wasm.__wbindgen_export2);
+        const len0 = WASM_VECTOR_LEN;
+        wasm.decode_landxml_summary(retptr, ptr0, len0);
+        var r0 = getDataViewMemory0().getInt32(retptr + 4 * 0, true);
+        var r1 = getDataViewMemory0().getInt32(retptr + 4 * 1, true);
+        var r2 = getDataViewMemory0().getInt32(retptr + 4 * 2, true);
+        if (r2) {
+            throw takeObject(r1);
+        }
+        return takeObject(r0);
+    } finally {
+        wasm.__wbindgen_add_to_stack_pointer(16);
+    }
+}
+
+/**
  * Decode ASPRS LAS 1.1–1.4 or LASzip LAZ point cloud bytes with fail-closed bounds.
  * @param {Uint8Array} raw
  * @returns {any}

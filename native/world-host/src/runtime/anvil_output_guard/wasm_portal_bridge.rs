@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
 use std::cell::RefCell;
 
@@ -20,12 +20,10 @@ thread_local! {
         RefCell::new(WasmHardingCanvasBlitter::new());
 }
 
-#[allow(dead_code)]
 pub(crate) fn with_shared_runtime_mut<R>(f: impl FnOnce(&mut AnvilOutputRuntime) -> R) -> R {
     SHARED_ANVIL_RUNTIME.with(|rt| f(&mut rt.borrow_mut()))
 }
 
-#[allow(dead_code)]
 pub(crate) fn active_governor_dpr_scale() -> f64 {
     SHARED_ANVIL_RUNTIME.with(|rt| {
         rt.try_borrow()
@@ -72,7 +70,6 @@ fn build_wasm_probe(is_webgl2: bool, hdr_rgba16f: bool, limits: &AnvilAdapterLim
 }
 
 impl AnvilOutputRuntime {
-    #[allow(dead_code)]
     pub(crate) fn apply_live_water_quality(
         &self,
         portal: &mut qualia_core_db::QualiaPortal,
@@ -82,7 +79,6 @@ impl AnvilOutputRuntime {
         portal.set_water_surface(rgba[0], rgba[1], rgba[2], rgba[3], amp, freq, quality);
     }
 
-    #[allow(dead_code)]
     pub(crate) fn apply_live_dpr_resize(
         &self,
         portal: &mut qualia_core_db::QualiaPortal,
@@ -160,7 +156,6 @@ impl AnvilOutputRuntime {
     /// Synchronize `AnvilOutputRuntime` with `graphics`'s probed hardware adapter tier,
     /// `anvil_wasm::WasmProbe`, and `anvil_core::AnvilHwProfile` (plus any manual
     /// `#native-wesl-profile` override), then apply live `QualiaPortal` policies.
-    #[allow(dead_code)]
     pub(crate) fn sync_world(&mut self, w: &mut super::super::World) -> bool {
         self.settings_max_dpr = w.receipt["presentation_settings"]["max_dpr"].as_f64();
         self.multi_display_rig = w
@@ -330,8 +325,21 @@ impl AnvilOutputRuntime {
             .as_bool()
             .unwrap_or(false);
 
-        // Optional automated verification test strobe hook (`window.__webizenHardingStrobeHz`)
-        // otherwise sample real rendered framebuffer pixels via 16x16 hardware blit.
+        let is_webgpu = w.receipt["graphics_backend"]
+            .as_str()
+            .or_else(|| w.receipt["backend"].as_str())
+            .or_else(|| w.receipt["renderer"].as_str())
+            .is_some_and(|b| b.eq_ignore_ascii_case("webgpu"));
+        let primaries = if hdr_rgba16f {
+            ColorPrimaries::Bt2020
+        } else {
+            ColorPrimaries::Bt709
+        };
+
+        // Optional automated verification test strobe hook (`window.__webizenHardingStrobeHz`).
+        // Otherwise prefer async GPU compute `16x16` staging readback (`QualiaPortal`) to avoid
+        // main-thread 2D canvas `drawImage`/`getImageData` stalls on WebGPU; keep 2D blit fallback
+        // strictly for WebGL2 / Canvas2D paths.
         let injected_strobe_hz = web_sys::window()
             .and_then(|win| js_sys::Reflect::get(&win, &"__webizenHardingStrobeHz".into()).ok())
             .and_then(|v| v.as_f64())
@@ -347,18 +355,28 @@ impl AnvilOutputRuntime {
             self.harding_ring.submit_rgba8_16x16(
                 stamp_ms,
                 &rgba8,
-                if hdr_rgba16f { ColorPrimaries::Bt2020 } else { ColorPrimaries::Bt709 },
+                primaries,
                 HardingReadbackSource::SyntheticTestStrobe,
             )
         } else {
-            SHARED_HARDING_BLITTER.with(|blitter| {
-                blitter.borrow_mut().capture_canvas_into_ring(
-                    &w.canvas,
-                    stamp_ms,
-                    hdr_rgba16f,
-                    &mut self.harding_ring,
-                )
-            })
+            let portal_rgba8 = w.portal.readback_harding_16x16_rgba8();
+            if self
+                .harding_ring
+                .submit_portal_readback_16x16(stamp_ms, portal_rgba8.as_deref(), primaries)
+            {
+                true
+            } else if !is_webgpu {
+                SHARED_HARDING_BLITTER.with(|blitter| {
+                    blitter.borrow_mut().capture_canvas_into_ring(
+                        &w.canvas,
+                        stamp_ms,
+                        hdr_rgba16f,
+                        &mut self.harding_ring,
+                    )
+                })
+            } else {
+                false
+            }
         };
 
         if sampled {
@@ -392,6 +410,11 @@ impl AnvilOutputRuntime {
             .and_then(|wt| wt.hydrology.as_ref())
             .map(|hyd| (hyd.weather[2].max(0.0) * 14.0).max(1.8))
             .unwrap_or(2.4);
+        if w.frames == 1 || w.frames % 30 == 0 {
+            let t_s = (stamp_ms * 0.001).max(0.0) as f32;
+            let gust = (0.45_f32 + 0.18 * (t_s * 0.43).sin()).clamp(0.1, 1.0);
+            w.portal.configure_correlated_wind(0.84, 0.54, wind_m_s.max(0.0), gust, t_s);
+        }
         let _ = step_world_audio_worklet(w.camera.target, w.camera.yaw, wind_m_s, 0.60);
     }
 }

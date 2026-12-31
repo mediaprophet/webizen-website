@@ -95,7 +95,8 @@ fn slope_conforming_root_burial_keeps_root_top_below_ground_on_25_deg_slope() {
         );
     }
 
-    let expected_sink = slope_rad.sin() * (root_radius_m as f64) + DEFAULT_ROOT_SOIL_COVER_M;
+    let steep_margin = slope_rad.tan().min(1.8) * (root_radius_m as f64) * 0.35;
+    let expected_sink = slope_rad.sin() * (root_radius_m as f64) + steep_margin + DEFAULT_ROOT_SOIL_COVER_M;
     assert!((root.sink_depth_m - expected_sink).abs() < 1e-6);
 
     let [nx, ny, nz] = root.terrain_normal;

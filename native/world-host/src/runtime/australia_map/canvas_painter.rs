@@ -1,14 +1,13 @@
-//! Main canvas paint loop, telemetry bar updates, and marker hit-testing.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Unified viewport overlay painter (no green-polygon lock), curved-label HUD telemetry, and hit-testing.
 
 use super::features::feature_matches_filters;
-use super::features_data::{AUS_MAINLAND_COAST, STATE_BORDERS, TAS_COAST};
-use super::mercator::project_to_screen;
 use super::labels::draw_poly_fill_stroke;
+use super::mercator::project_to_screen;
 use super::overlays::{draw_gis_overlays, OverlayDrawParams};
 use super::tile_fetcher::draw_slippy_tiles;
 use super::types::{BaseMapStyle, AUS_MAP};
+use crate::runtime::world_grid::open_earth_viewport::open_earth_telemetry;
 use wasm_bindgen::JsCast;
 use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement};
 
@@ -50,14 +49,12 @@ pub(super) fn redraw_canvas() {
     };
     let _ = ctx.set_transform(dpr, 0.0, 0.0, dpr, 0.0, 0.0);
 
-    // 1. Ocean backdrop
-    ctx.set_fill_style_str("#0c2233");
+    // Deep ellipsoidal space-ocean backdrop (zero hardcoded green Australia polygon fill).
+    ctx.set_fill_style_str("#091926");
     ctx.fill_rect(0.0, 0.0, css_w, css_h);
 
+    let vp = open_earth_telemetry();
     let (
-        center_lat,
-        center_lon,
-        zoom,
         base_style,
         layer_zones,
         layer_hydro,
@@ -73,9 +70,6 @@ pub(super) fn redraw_canvas() {
         let mut st = m.borrow_mut();
         st.tick = st.tick.wrapping_add(1);
         (
-            st.center_lat,
-            st.center_lon,
-            st.zoom,
             st.base_style,
             st.layer_zones,
             st.layer_hydro,
@@ -90,56 +84,59 @@ pub(super) fn redraw_canvas() {
         )
     });
 
-    // 2. Vector land fallback silhouette before/under slippy tiles
-    draw_poly_fill_stroke(
-        &ctx,
-        AUS_MAINLAND_COAST,
-        center_lat,
-        center_lon,
-        zoom,
-        css_w,
-        css_h,
-        Some("#1c2e24"),
-        Some(("rgba(162, 214, 188, 0.36)", 1.2)),
-    );
-    draw_poly_fill_stroke(
-        &ctx,
-        TAS_COAST,
-        center_lat,
-        center_lon,
-        zoom,
-        css_w,
-        css_h,
-        Some("#1c2e24"),
-        Some(("rgba(162, 214, 188, 0.36)", 1.2)),
-    );
+    // Global Web Mercator slippy raster tiles (`z0..z20`) + adaptive WGS84/GDA2020 graticule.
+    draw_slippy_tiles(&ctx, base_style, vp.lat, vp.lon, vp.zoom, css_w, css_h);
 
-    // 3. Web Mercator Slippy Raster Tiles (OSM / GIS Topo Relief / Satellite)
-    draw_slippy_tiles(&ctx, base_style, center_lat, center_lon, zoom, css_w, css_h);
-
-    // Subtle vector state borders at continental zoom for geographic clarity
-    if zoom < 7.5 {
-        for border in STATE_BORDERS {
+    // Vector coastlines and state borders drawn across all zoom levels (subtle hairline strokes, zero green fill).
+    AUS_MAP.with(|m| {
+        let st = m.borrow();
+        if !st.vector_data.aus_mainland_coast.is_empty() {
             draw_poly_fill_stroke(
                 &ctx,
-                border,
-                center_lat,
-                center_lon,
-                zoom,
+                &st.vector_data.aus_mainland_coast,
+                vp.lat,
+                vp.lon,
+                vp.zoom,
                 css_w,
                 css_h,
                 None,
-                Some(("rgba(30, 58, 48, 0.42)", 1.0)),
+                Some(("rgba(128, 208, 212, 0.62)", 1.35)),
             );
         }
-    }
+        if !st.vector_data.tas_coast.is_empty() {
+            draw_poly_fill_stroke(
+                &ctx,
+                &st.vector_data.tas_coast,
+                vp.lat,
+                vp.lon,
+                vp.zoom,
+                css_w,
+                css_h,
+                None,
+                Some(("rgba(128, 208, 212, 0.62)", 1.35)),
+            );
+        }
+        for border in &st.vector_data.state_borders {
+            draw_poly_fill_stroke(
+                &ctx,
+                border,
+                vp.lat,
+                vp.lon,
+                vp.zoom,
+                css_w,
+                css_h,
+                None,
+                Some(("rgba(142, 198, 218, 0.34)", 0.95)),
+            );
+        }
+    });
 
     draw_gis_overlays(
         &ctx,
         &OverlayDrawParams {
-            center_lat,
-            center_lon,
-            zoom,
+            center_lat: vp.lat,
+            center_lon: vp.lon,
+            zoom: vp.zoom,
             css_w,
             css_h,
             layer_zones,
@@ -155,7 +152,8 @@ pub(super) fn redraw_canvas() {
         },
     );
 
-    update_bottom_telemetry(center_lat, center_lon, zoom, base_style);
+    let updated = open_earth_telemetry();
+    update_bottom_telemetry(updated.lat, updated.lon, updated.zoom, base_style);
 }
 
 pub(super) fn update_bottom_telemetry(
@@ -164,6 +162,7 @@ pub(super) fn update_bottom_telemetry(
     zoom: f64,
     style: BaseMapStyle,
 ) {
+    let vp = open_earth_telemetry();
     let (clat, clon) = AUS_MAP.with(|m| {
         let st = m.borrow();
         (
@@ -173,7 +172,17 @@ pub(super) fn update_bottom_telemetry(
     });
     super::super::ui::set_text_if_present(
         "native-aus-map-coords",
-        &format!("WGS84 {:.4}°, {:.4}° · Zoom z{:.1}", clat, clon, zoom),
+        &format!(
+            "{} {:.4}°, {:.4}° · z{:.1} · tilt {:.0}° · alt {:.0} m · {} · {} curved labels",
+            vp.ellipsoid,
+            clat,
+            clon,
+            zoom,
+            vp.tilt_deg,
+            vp.altitude_m,
+            vp.projection_mode,
+            vp.curved_label_count
+        ),
     );
     let meters_per_px = (156_543.03392 * center_lat.to_radians().cos().abs().max(0.15))
         / 2.0_f64.powf(zoom);
@@ -188,6 +197,7 @@ pub(super) fn update_bottom_telemetry(
 }
 
 pub(super) fn hit_test_feature(sx: f64, sy: f64, css_w: f64, css_h: f64) -> Option<String> {
+    let vp = open_earth_telemetry();
     AUS_MAP.with(|m| {
         let st = m.borrow();
         let q = st.search_query.trim().to_ascii_lowercase();
@@ -201,15 +211,7 @@ pub(super) fn hit_test_feature(sx: f64, sy: f64, css_w: f64, css_h: f64) -> Opti
             if !visible || !feature_matches_filters(f, &st.era_filter, &q) {
                 continue;
             }
-            let (fx, fy) = project_to_screen(
-                f.lat,
-                f.lon,
-                st.center_lat,
-                st.center_lon,
-                st.zoom,
-                css_w,
-                css_h,
-            );
+            let (fx, fy) = project_to_screen(f.lat, f.lon, vp.lat, vp.lon, vp.zoom, css_w, css_h);
             let d = (fx - sx).hypot(fy - sy);
             if d <= 14.0 && best.as_ref().map(|b| d < b.1).unwrap_or(true) {
                 best = Some((f.id.clone(), d));

@@ -1,0 +1,104 @@
+{
+  "schema": "synth.audit-receipt/v1",
+  "name": "verify_ux_controls_and_foliage",
+  "generated_at": "2026-12-30T13:04:16.0320112Z",
+  "human_review_status": "PENDING_HUMAN_REVIEW",
+  "passed": false,
+  "assertions_passed": 1,
+  "steps": [
+    {
+      "index": 0,
+      "capability": "audit.preflight.hygiene",
+      "passed": true,
+      "detail": {
+        "findings": [],
+        "path": "\\\\?\\C:\\github\\webizen-website\\data\\ewm\\cartridges",
+        "valid": true
+      }
+    },
+    {
+      "index": 1,
+      "capability": "audit.preflight.snapshot",
+      "passed": true,
+      "detail": {
+        "bytes": 15029851,
+        "mtime_ns": 1798634815900888500,
+        "path": "\\\\?\\C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm",
+        "sha256": "8ffcc81fc05d7e876d9c35f124bcedb41dc48b64b4c79da2a15147d95784dcfb"
+      }
+    },
+    {
+      "index": 2,
+      "capability": "audit.server.start_static",
+      "passed": true,
+      "detail": {
+        "base_url": "http://127.0.0.1:62459",
+        "port": 62459,
+        "server": "srv_1"
+      }
+    },
+    {
+      "index": 3,
+      "capability": "audit.browser.launch",
+      "passed": true,
+      "detail": {
+        "browser": "br_2",
+        "reused": false,
+        "version": "Chrome/159.0.8154.113"
+      }
+    },
+    {
+      "index": 4,
+      "capability": "audit.browser.new_page",
+      "passed": true,
+      "detail": {
+        "page": "pg_4"
+      }
+    },
+    {
+      "index": 5,
+      "capability": "audit.browser.set_fail_fast",
+      "passed": true,
+      "detail": {
+        "enabled": true
+      }
+    },
+    {
+      "index": 6,
+      "capability": "audit.browser.goto",
+      "passed": true,
+      "detail": {
+        "url": "http://127.0.0.1:62459/?ewm=1&backend=webgpu&webgpu-timeout=10000"
+      }
+    },
+    {
+      "index": 7,
+      "capability": "audit.browser.wait_selector",
+      "passed": true,
+      "detail": {
+        "selector": "canvas"
+      }
+    },
+    {
+      "index": 8,
+      "capability": "audit.browser.wait_selector",
+      "passed": false,
+      "detail": {
+        "category": "console_error",
+        "message": "Webizen native WebGPU initialisation failed [webgpu=none | final=Explicit WebGPU initialisation timed out (webgpu-probe-timeout)] {\"adapter_probe\":{\"architecture\":\"blackwell\",\"description\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"device\":\"\",\"device_memory_gib\":32.0,\"hardware_concurrency\":32,\"is_fallback_adapter\":false,\"max_buffer_size\":2147483648,\"max_storage_buffer_binding_size\":2147483644,\"max_texture_dimension_2d\":16384,\"probed\":true,\"supports_astc\":false,\"supports_bc\":true,\"supports_etc2\":false,\"supports_f16\":true,\"supports_subgroups\":true,\"vendor\":\"nvidia\"},\"canvas_height\":900,\"canvas_width\":1440,\"device_tier\":\"tier-b\",\"duration_ms\":45026.47,\"error\":\"Explicit WebGPU initialisation timed out (webgpu-probe-timeout)\",\"is_integrated_laptop\":false,\"is_mobile\":false,\"reading_fallback\":\"/publication/reading.html\",\"requested\":\"webgpu\",\"requested_backend\":\"webgpu\",\"schema\":\"webizen.native-graphics-init/v1\",\"selected_backend\":null,\"state\":\"refused\",\"tier_budget\":{\"enable_ssao\":false,\"is_integrated_gpu\":true,\"max_dpr\":1.0,\"max_first_paint_bytes\":17825792,\"max_gpu_memory_bytes\":201326592,\"max_render_dim\":1600,\"max_resident_triangles\":320000,\"max_texture_dim\":1024,\"preferred_lod\":\"lod1\",\"tier_id\":\"tier-b\",\"water_quality\":0},\"webgpu_error\":null,\"webgpu_fallback_reason\":\"webgpu-init-timeout-45000ms\",\"webgpu_probe_ms\":1186.11,\"webgpu_timeout_ms\":10000}",
+        "owning_hint": "native/world-host/src/runtime/hmc_zone_loader",
+        "phase": "water-admit",
+        "url": "blob:http://127.0.0.1:62459/a73cc4ac-0cbd-4a7f-83f2-d523dc1e3971"
+      }
+    }
+  ],
+  "soft_checks": [],
+  "result": null,
+  "structured_failure": {
+    "phase": "water-admit",
+    "category": "console_error",
+    "message": "Webizen native WebGPU initialisation failed [webgpu=none | final=Explicit WebGPU initialisation timed out (webgpu-probe-timeout)] {\"adapter_probe\":{\"architecture\":\"blackwell\",\"description\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Laptop GPU (0x00002D58) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"device\":\"\",\"device_memory_gib\":32.0,\"hardware_concurrency\":32,\"is_fallback_adapter\":false,\"max_buffer_size\":2147483648,\"max_storage_buffer_binding_size\":2147483644,\"max_texture_dimension_2d\":16384,\"probed\":true,\"supports_astc\":false,\"supports_bc\":true,\"supports_etc2\":false,\"supports_f16\":true,\"supports_subgroups\":true,\"vendor\":\"nvidia\"},\"canvas_height\":900,\"canvas_width\":1440,\"device_tier\":\"tier-b\",\"duration_ms\":45026.47,\"error\":\"Explicit WebGPU initialisation timed out (webgpu-probe-timeout)\",\"is_integrated_laptop\":false,\"is_mobile\":false,\"reading_fallback\":\"/publication/reading.html\",\"requested\":\"webgpu\",\"requested_backend\":\"webgpu\",\"schema\":\"webizen.native-graphics-init/v1\",\"selected_backend\":null,\"state\":\"refused\",\"tier_budget\":{\"enable_ssao\":false,\"is_integrated_gpu\":true,\"max_dpr\":1.0,\"max_first_paint_bytes\":17825792,\"max_gpu_memory_bytes\":201326592,\"max_render_dim\":1600,\"max_resident_triangles\":320000,\"max_texture_dim\":1024,\"preferred_lod\":\"lod1\",\"tier_id\":\"tier-b\",\"water_quality\":0},\"webgpu_error\":null,\"webgpu_fallback_reason\":\"webgpu-init-timeout-45000ms\",\"webgpu_probe_ms\":1186.11,\"webgpu_timeout_ms\":10000}",
+    "url": "blob:http://127.0.0.1:62459/a73cc4ac-0cbd-4a7f-83f2-d523dc1e3971",
+    "owning_hint": "native/world-host/src/runtime/hmc_zone_loader"
+  }
+}

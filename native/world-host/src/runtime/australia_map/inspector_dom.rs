@@ -1,9 +1,10 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//! Sidebar zone list and selected-feature inspector DOM synchronization.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Sidebar zone/bookmark list and selected-feature inspector wired directly into `open_earth_viewport`.
 
 use super::canvas_painter::schedule_redraw;
 use super::features::feature_matches_filters;
 use super::types::{MapFeature, MarkerAction, AUS_MAP};
+use crate::runtime::world_grid::open_earth_viewport::open_earth_fly_to;
 use wasm_bindgen::JsCast;
 
 pub(super) fn refresh_zone_list_dom() {
@@ -30,7 +31,7 @@ pub(super) fn refresh_zone_list_dom() {
 
     super::super::ui::set_text_if_present(
         "native-aus-map-count",
-        &format!("{total_count} matching GIS zones"),
+        &format!("{total_count} matching Earth places & zones"),
     );
 
     for f in items {
@@ -65,14 +66,10 @@ pub(super) fn refresh_zone_list_dom() {
         let flon = f.lon;
         let _ = super::super::event(btn.unchecked_ref(), "click", move |_| {
             AUS_MAP.with(|m| {
-                let mut st = m.borrow_mut();
-                st.selected_id = Some(fid.clone());
-                st.center_lat = flat;
-                st.center_lon = flon;
-                if st.zoom < 13.5 {
-                    st.zoom = 14.2;
-                }
+                m.borrow_mut().selected_id = Some(fid.clone());
             });
+            let cur_z = crate::runtime::world_grid::open_earth_viewport::open_earth_telemetry().zoom;
+            let _ = open_earth_fly_to(flat, flon, cur_z.max(14.2), 0.0);
             refresh_zone_list_dom();
             refresh_selected_card_dom();
             schedule_redraw();
@@ -107,7 +104,7 @@ pub(super) fn refresh_selected_card_dom() {
     if let Ok(meta) = d.create_element("div") {
         meta.set_class_name("aus-insp-meta");
         meta.set_text_content(Some(&format!(
-            "{} · WGS84 {:.4}°, {:.4}° · {:.0} m AHD{}",
+            "{} · WGS84/GDA2020 {:.4}°, {:.4}° · {:.0} m AHD{}",
             f.region,
             f.lat,
             f.lon,
@@ -127,57 +124,37 @@ pub(super) fn refresh_selected_card_dom() {
     if let Ok(row) = d.create_element("div") {
         row.set_class_name("aus-insp-actions");
 
-        // Primary 3D transition button
+        // Unified 3D eye-level fly-to button preserving exact WGS84 coordinates (no 4-pack collapse).
         if let Ok(go_btn) = d.create_element("button") {
             let _ = go_btn.set_attribute("type", "button");
             go_btn.set_class_name("aus-btn-primary");
-            match f.action {
-                MarkerAction::Cotter3d(target_slug) => {
-                    go_btn.set_text_content(Some("Enter 3D Terrain Here →"));
-                    let lbl = f.title.clone();
-                    let la = f.lat;
-                    let lo = f.lon;
-                    let _ = super::super::event(go_btn.unchecked_ref(), "click", move |_| {
-                        super::super::ui::navigate_world_zone(target_slug, &lbl, la, lo);
-                    });
-                }
+            let (btn_label, target_slug) = match f.action {
+                MarkerAction::Cotter3d(slug) => ("Enter 3D Terrain Here (90°) →", slug.to_string()),
                 MarkerAction::HistoryAlps1834 => {
-                    go_btn.set_text_content(Some("Enter 1834–1866 Alps & Omeo 3D Terrain →"));
-                    let lbl = f.title.clone();
-                    let la = f.lat;
-                    let lo = f.lon;
-                    let _ = super::super::event(go_btn.unchecked_ref(), "click", move |_| {
-                        super::super::ui::navigate_world_zone("omeo-1834", &lbl, la, lo);
-                    });
+                    ("Fly to 1834–1866 Alps Site (90°) →", f.id.clone())
                 }
-                MarkerAction::PlenumZone => {
-                    go_btn.set_text_content(Some("Enter Regional 3D Terrain →"));
-                    let zid = f.id.clone();
-                    let lbl = f.title.clone();
-                    let la = f.lat;
-                    let lo = f.lon;
-                    let _ = super::super::event(go_btn.unchecked_ref(), "click", move |_| {
-                        super::super::ui::navigate_world_zone(&zid, &lbl, la, lo);
-                    });
-                }
-            }
+                MarkerAction::PlenumZone => ("Fly Here in 3D (90° Eye-Level) →", f.id.clone()),
+            };
+            go_btn.set_text_content(Some(btn_label));
+            let lbl = f.title.clone();
+            let la = f.lat;
+            let lo = f.lon;
+            let _ = super::super::event(go_btn.unchecked_ref(), "click", move |_| {
+                let _ = open_earth_fly_to(la, lo, 17.0, 90.0);
+                super::super::ui::navigate_world_zone(&target_slug, &lbl, la, lo);
+            });
             let _ = row.append_child(&go_btn);
         }
 
-        // Street-level OSM zoom button
+        // Smooth oblique street-level transition (`z16`, `tilt = 35°`).
         if let Ok(zm_btn) = d.create_element("button") {
             let _ = zm_btn.set_attribute("type", "button");
             zm_btn.set_class_name("aus-btn-secondary");
-            zm_btn.set_text_content(Some("Street Zoom (z16)"));
+            zm_btn.set_text_content(Some("Street Oblique (z16 · 35°)"));
             let la = f.lat;
             let lo = f.lon;
             let _ = super::super::event(zm_btn.unchecked_ref(), "click", move |_| {
-                AUS_MAP.with(|m| {
-                    let mut st = m.borrow_mut();
-                    st.center_lat = la;
-                    st.center_lon = lo;
-                    st.zoom = 16.0;
-                });
+                let _ = open_earth_fly_to(la, lo, 16.0, 35.0);
                 schedule_redraw();
             });
             let _ = row.append_child(&zm_btn);

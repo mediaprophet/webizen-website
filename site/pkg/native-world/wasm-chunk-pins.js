@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
-// Auto-generated build-synced QECP runtime-identity trust anchors emitted by
-// `tooling/native-host/receipt.py`. Matches compile-time Rust pins baked into
-// `webizen_world_bg.wasm`.
+// Auto-generated QECP root-delegated trust anchor descriptor emitted by
+// `tooling/native-host/receipt.py`. Leaf keys rotate via QecpDelegationCert;
+// no leaf keys are baked into `webizen_world_bg.wasm` via option_env!.
 
 export const TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX =
-  '4f9f1d808526bc440f694e3272855b4511e8ebf405c717ed143c8c810bffe483';
+  '86b7d0cc91ecb7495221f484fcf96930401e922dcf1b3ad10499006e3d7bff45';
 export const TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256 =
-  '16ff4bac27d77bd1d12bb4653d41473dd0b0c091cfb005506556358259cdc334';
-export const KEY_CUSTODY_MODE = 'local-dev-deterministic';
+  'c0ee649278e070eada13d0d34311135cc8976c7ee29a01d9a5e8072141f1a0f0';
+export const KEY_CUSTODY_MODE = 'root-delegated-qecp-cert';

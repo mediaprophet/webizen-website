@@ -1,5 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Portal scene upload, instanced binding, far-ring texture eviction,
 //! and telemetry publication.
 
@@ -23,12 +22,16 @@ pub(super) async fn upload_catchment_batch(
     batch: PreparedCatchmentBatch,
 ) {
     let mut plan = plan;
+    let mut slot_payloads = batch.slot_payloads;
+    let batch_tris = batch.actual_triangles;
+    let batch_bytes = batch.actual_bytes;
+    let batch_species = batch.uploaded_species_slugs;
+    let batch_rhizo = batch.rhizo_mounted;
+    let batch_tex = batch.tick_asset_textures;
+    let batch_lens = batch.tick_admitted_lens;
+    let terrain_reg = batch.terrain_registered_this_tick;
     rt.stats.streaming_phase = "uploading".into();
-    rt.stats.last_stream_note = format!(
-        "uploading:{}:species={}",
-        batch.slot_payloads.len(),
-        batch.uploaded_species_slugs.len()
-    );
+    rt.stats.last_stream_note = format!("uploading:{}:species={}", slot_payloads.len(), batch_species.len());
     publish_stream_stats(&rt.stats);
     sleep_ms(4).await;
 
@@ -51,34 +54,58 @@ pub(super) async fn upload_catchment_batch(
                     break;
                 }
             }
-            if (batch.terrain_registered_this_tick || !rt.initial_uploaded)
-                && super::super::world_grid::is_cotter_region_active()
-            {
+            if (terrain_reg || !rt.initial_uploaded) && super::super::world_grid::is_cotter_region_active() {
                 super::super::world_grid::regional_render::reground_cotter_world_and_caches(
                     &mut w,
                     Some(&mut rt.species_placements),
                     Some(&mut plan.tick_ring_partitions),
                 );
-                super::super::world_grid::regional_render::remount_cotter_outer_splatted_on_world(
-                    &mut w,
-                );
+                super::super::world_grid::regional_render::remount_cotter_outer_splatted_on_world(&mut w);
+            }
+            let mut evicted_for_sync = plan.evicted_ids.clone();
+            if terrain_reg
+                || snap.has_catchment
+                || slot_payloads.iter().any(|i| {
+                    i.id == super::CATCHMENT_TERRAIN_LOD0_ID
+                        || i.id == super::CATCHMENT_TERRAIN_LOD1_ID
+                })
+            {
+                super::hmc_chunk_streamer::append_legacy_tracked_evictions(&mut evicted_for_sync);
+            }
+            slot_payloads.retain(|item| {
+                if !super::super::water_apply::is_catchment_water_slot_id(&item.id) {
+                    return true;
+                }
+                match super::super::water_apply::route_catchment_water_10d(
+                    &mut w, &item.bytes, &item.sha256, item.colour, item.lod_level,
+                ) {
+                    Ok(true) => {
+                        if !evicted_for_sync.iter().any(|id| id == &item.id) {
+                            evicted_for_sync.push(item.id.clone());
+                        }
+                        false
+                    }
+                    Ok(false) => true,
+                    Err(e) => { web_sys::console::warn_1(&e); true }
+                }
+            });
+            for item in &slot_payloads {
+                if super::super::world_grid::gpu_types::arm_plenum_holo_from_10d_if_present(
+                    &mut w.portal, &item.bytes,
+                ) {
+                    break;
+                }
             }
             let slot_upload_result = {
                 let w_ref = &mut *w;
                 super::slot_sync::sync_batch_slots(
-                    &mut w_ref.portal,
-                    &w_ref.scene.assets,
-                    &plan.evicted_ids,
-                    &batch.slot_payloads,
-                    rt.ledger.budget.max_bytes,
+                    &mut w_ref.portal, &w_ref.scene.assets, &evicted_for_sync, &slot_payloads, rt.ledger.budget.max_bytes,
                 )
             }
             .map_err(err);
             match slot_upload_result {
                 Ok(upload_receipt) => {
-                    {
-                        {
-                            w.upload = upload_receipt.clone();
+                    w.upload = upload_receipt.clone();
                             w.receipt["upload"] = upload_receipt.clone();
                             let mounted_part_ids: BTreeSet<String> = upload_receipt
                                 .get("parts")
@@ -142,29 +169,24 @@ pub(super) async fn upload_catchment_batch(
                                 } else {
                                     let mut near_changed = false;
                                     if let Some(near_a) = w.scene.assets.iter_mut().find(|a| a.id == sp.slug) {
-                                        if near_a.placements.len() != all_ps.len() {
-                                            near_a.placements = all_ps.clone();
-                                            near_changed = true;
-                                        }
+                                        if near_a.placements != *all_ps { near_a.placements = all_ps.clone(); near_changed = true; }
                                     }
                                     if near_changed {
-                                        let _ = super::slot_sync::with_slot_tracker_mut(|tracker| {
-                                            tracker.set_instances(&mut w.portal, &sp.slug, all_ps)
-                                        });
+                                        let _ = super::slot_sync::with_slot_tracker_mut(|tracker| tracker.set_instances(&mut w.portal, &sp.slug, all_ps));
                                     }
                                     let mut removed_far = false;
                                     if let Some(far_a) = w.scene.assets.iter_mut().find(|a| a.id == far_id) {
-                                        if !far_a.placements.is_empty() {
-                                            far_a.placements.clear();
-                                            removed_far = true;
-                                        }
+                                        if !far_a.placements.is_empty() { far_a.placements.clear(); removed_far = true; }
                                     }
                                     if removed_far || mounted_part_ids.contains(&far_id) {
-                                        let _ = super::slot_sync::with_slot_tracker_mut(|tracker| {
-                                            tracker.remove_slot(&mut w.portal, &far_id)
-                                        });
+                                        let _ = super::slot_sync::with_slot_tracker_mut(|tracker| tracker.remove_slot(&mut w.portal, &far_id));
                                     }
                                 }
+                            }
+                            if super::super::world_grid::is_cotter_region_active() && (terrain_reg || !rt.initial_uploaded || !slot_payloads.is_empty()) {
+                                super::super::world_grid::regional_render::reground_cotter_world_and_caches(
+                                    &mut w, Some(&mut rt.species_placements), Some(&mut plan.tick_ring_partitions),
+                                );
                             }
 
                             let scene = w.scene.clone();
@@ -181,18 +203,13 @@ pub(super) async fn upload_catchment_batch(
                                     let placed_now =
                                         inst_receipt["ecology_placements"].as_u64().unwrap_or(0);
                                     w.receipt["instances"] = inst_receipt;
-                                    let gpu_tris = upload_receipt["total_triangles"]
-                                        .as_u64()
-                                        .unwrap_or(batch.actual_triangles);
-                                    let terrain_mounted =
-                                        upload_has_catchment_terrain(&upload_receipt);
-                                    let confirmed_species: Vec<String> = batch
-                                        .uploaded_species_slugs
+                                    let gpu_tris = upload_receipt["total_triangles"].as_u64().unwrap_or(batch_tris);
+                                    let terrain_mounted = upload_has_catchment_terrain(&upload_receipt);
+                                    let confirmed_species: Vec<String> = batch_species
                                         .iter()
                                         .filter(|slug| {
                                             mounted_part_ids.contains(slug.as_str())
-                                                || mounted_part_ids
-                                                    .contains(&format!("{slug}#lod2"))
+                                                || mounted_part_ids.contains(&format!("{slug}#lod2"))
                                         })
                                         .cloned()
                                         .collect();
@@ -253,18 +270,12 @@ pub(super) async fn upload_catchment_batch(
                                         }
                                     });
                                     super::super::rdf_diagnostics::publish_dom_n3(now_ms);
-                                    if terrain_mounted {
-                                        if let Some(ewm) = w.ewm.as_mut() {
-                                            ewm.enhancement_pending = false;
-                                        }
-                                        let center_xz = [
-                                            w.camera.target[0] as f32,
-                                            w.camera.target[2] as f32,
-                                        ];
+                                    if terrain_mounted || terrain_reg {
+                                        if let Some(ewm) = w.ewm.as_mut() { ewm.enhancement_pending = false; }
+                                        let center_xz = [w.camera.target[0] as f32, w.camera.target[2] as f32];
+                                        let water_y = w.scene.water.as_ref().and_then(|wt| wt.positions.get(1).copied()).unwrap_or(0.94);
                                         super::super::terrain_grid::sync_portal_biome_grass_from_active_terrain(
-                                            &mut w.portal,
-                                            center_xz,
-                                            0.94,
+                                            &mut w.portal, center_xz, water_y,
                                         );
                                     }
 
@@ -281,7 +292,7 @@ pub(super) async fn upload_catchment_batch(
                                             &plan.admitted_ids,
                                             &mut rt.asset_texture_shas,
                                         );
-                                    for (asset_id, tex_hexes) in batch.tick_asset_textures {
+                                    for (asset_id, tex_hexes) in batch_tex {
                                         rt.asset_texture_shas.insert(asset_id, tex_hexes);
                                     }
                                     let next_tex_set: BTreeSet<String> = rt
@@ -324,11 +335,8 @@ pub(super) async fn upload_catchment_batch(
                                         }
                                     }
 
-                                    for (sha_norm, byte_len) in batch.tick_admitted_lens {
-                                        let receipt = selection::AdmittedAssetReceipt::uploaded(
-                                            sha_norm.clone(),
-                                            byte_len,
-                                        );
+                                    for (sha_norm, byte_len) in batch_lens {
+                                        let receipt = selection::AdmittedAssetReceipt::uploaded(sha_norm.clone(), byte_len);
                                         rt.admitted_receipts.insert(sha_norm.clone(), receipt);
                                         record_admitted_asset_receipt(&sha_norm, byte_len, true);
                                     }
@@ -387,10 +395,10 @@ pub(super) async fn upload_catchment_batch(
                                             "legacy".into()
                                         },
                                         resident_triangles: gpu_tris,
-                                        resident_bytes: batch.actual_bytes,
+                                        resident_bytes: batch_bytes,
                                         budget_max_triangles: rt.ledger.budget.max_triangles,
                                         budget_max_bytes: rt.ledger.budget.max_bytes,
-                                        rhizosphere_layers_mounted: batch.rhizo_mounted,
+                                        rhizosphere_layers_mounted: batch_rhizo,
                                         streaming_phase: phase_str.into(),
                                     };
                                     let phase_note = format!(
@@ -407,7 +415,7 @@ pub(super) async fn upload_catchment_batch(
                                         .total_evicted_out
                                         .saturating_add(plan.evicted_ids.len() as u64);
                                     rt.stats.resident_assets = rt.ledger.len();
-                                    rt.stats.resident_bytes = batch.actual_bytes;
+                                    rt.stats.resident_bytes = batch_bytes;
                                     rt.stats.resident_triangles = gpu_tris;
                                     rt.stats.budget_max_bytes = rt.ledger.budget.max_bytes;
                                     rt.stats.budget_max_triangles = rt.ledger.budget.max_triangles;
@@ -417,6 +425,13 @@ pub(super) async fn upload_catchment_batch(
                                     rt.stats.worker_transport = rt.worker_pool.transport_label();
                                     rt.stats.worker_inflight = rt.worker_pool.inflight();
                                     rt.stats.worker_completed = rt.worker_pool.completed();
+                                    rt.stats.sab_transfers = rt.worker_pool.sab_transfers();
+                                    rt.stats.worker_ranged_wasm_inspections = rt.worker_pool.ranged_wasm_inspections();
+                                    let hmc_tel = super::hmc_chunk_streamer::with_hmc_streamer(|s| s.telemetry());
+                                    rt.stats.cooked_10d_meshes = hmc_tel.cooked_10d_meshes;
+                                    rt.stats.m64_cells = hmc_tel.m64_cells;
+                                    rt.stats.hmc_packages_mounted = hmc_tel.hmc_packages_mounted;
+                                    rt.stats.skl1_morph_slots_preserved = hmc_tel.skl1_morph_slots_preserved;
                                     rt.stats.cache_entries = rt.admitted_receipts.len();
                                     rt.stats.streaming_phase = phase_str.into();
                                     rt.stats.last_stream_note = phase_note.clone();
@@ -425,61 +440,42 @@ pub(super) async fn upload_catchment_batch(
                                     }
                                     rt.stats.last_error = None;
                                     publish_stream_stats(&rt.stats);
+                                    w.receipt["cooked_10d_meshes"] = json!(hmc_tel.cooked_10d_meshes);
+                                    w.receipt["m64_cells"] = json!(hmc_tel.m64_cells);
 
                                     if !confirmed_species.is_empty() {
                                         rt.has_any_species_mounted = true;
                                     }
-                                    let _ = w.canvas.set_attribute(
-                                        "data-streamed-species",
-                                        &confirmed_species.len().to_string(),
-                                    );
+                                    let _ = w.canvas.set_attribute("data-streamed-species", &confirmed_species.len().to_string());
                                     let _ = w.canvas.set_attribute("data-stream-phase", phase_str);
-                                    let _ = w.canvas.set_attribute(
-                                        "data-resident-triangles",
-                                        &gpu_tris.to_string(),
-                                    );
+                                    let _ = w.canvas.set_attribute("data-resident-triangles", &gpu_tris.to_string());
                                     w.receipt["catchment_stream_note"] = json!(phase_note);
                                     if super::super::world_grid::is_cotter_region_active() {
                                         super::super::world_grid::regional_render::refresh_cotter_ground_gap(&mut w);
                                     }
-                                    super::super::play::update_ewm_stream_telemetry(
-                                        &mut w, telemetry,
-                                    );
+                                    super::super::play::update_ewm_stream_telemetry(&mut w, telemetry);
                                     let species_summary = if confirmed_species.is_empty() {
                                         format!("Loading flora · {placed_now} placements")
                                     } else {
-                                        format!(
-                                            "{} species loaded · {placed_now} placements submitted",
-                                            confirmed_species.len()
-                                        )
+                                        format!("{} species loaded · {placed_now} placements submitted", confirmed_species.len())
                                     };
                                     text(
                                         "native-world-status",
-                                        &format!(
-                                            "600 m catchment · {species_summary}. Press 2 Walk, 3 Fly, R Rhizosphere X-Ray, E Inspect."
-                                        ),
+                                        &format!("600 m catchment · {species_summary}. Press 2 Walk, 3 Fly, R Rhizosphere X-Ray, E Inspect."),
                                     );
                                 }
                                 Err(e) => {
-                                    let err_msg = format!(
-                                        "bind-err:{}",
-                                        e.as_string().unwrap_or_else(|| "unknown".into())
-                                    );
+                                    let err_msg = format!("bind-err:{}", e.as_string().unwrap_or_else(|| "unknown".into()));
                                     rt.stats.last_stream_note = err_msg.clone();
                                     rt.stats.last_error = Some(err_msg);
                                     publish_stream_stats(&rt.stats);
                                     web_sys::console::warn_1(&e);
                                 }
                             }
-                        }
-                    }
                     break;
                 }
                 Err(e) => {
-                    let err_msg = format!(
-                        "upload-err:{}",
-                        e.as_string().unwrap_or_else(|| "unknown".into())
-                    );
+                    let err_msg = format!("upload-err:{}", e.as_string().unwrap_or_else(|| "unknown".into()));
                     rt.stats.last_stream_note = err_msg.clone();
                     rt.stats.last_error = Some(err_msg);
                     publish_stream_stats(&rt.stats);

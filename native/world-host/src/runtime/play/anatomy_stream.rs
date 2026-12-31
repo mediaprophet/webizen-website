@@ -22,6 +22,7 @@ struct AnatomyPeelRuntime {
     hook_installed: bool,
     xray_slot_mounted: bool,
     xray_fetch_inflight: bool,
+    anatomy_active_vertices: usize,
     cached_hero_placements: Vec<super::super::instances::Placement>,
     cached_explorer_placements: Vec<(String, Vec<super::super::instances::Placement>)>,
 }
@@ -37,6 +38,7 @@ impl Default for AnatomyPeelRuntime {
             hook_installed: false,
             xray_slot_mounted: false,
             xray_fetch_inflight: false,
+            anatomy_active_vertices: 0,
             cached_hero_placements: Vec::new(),
             cached_explorer_placements: Vec::new(),
         }
@@ -110,6 +112,7 @@ fn spawn_verified_anatomy_xray_mount(state: &Shared, target_pos: [f64; 3], targe
         if actual != expected_sha || bytes.len() < 64 || &bytes[0..4] != b"10d\0" { return; }
         let still_peeled = ANATOMY_PEEL.with(|p| { let st = p.borrow(); !st.is_botanical && st.peel_depth_01 < 0.85 });
         if !still_peeled { return; }
+        let vert_count = qualia_core_db::render::compile_10d::decode_10d_mesh(&bytes).map(|m| m.positions.len()).unwrap_or(0);
         if let Ok(mut w) = s.try_borrow_mut() {
             let _ = w.portal.add_asset_slot(LOCAL_ANATOMY_XRAY_SLOT, &bytes, [0.92, 0.96, 1.0, 1.0], 0);
             let rot = quat_yaw_pitch_roll(target_yaw, 0.0, 0.0);
@@ -121,18 +124,15 @@ fn spawn_verified_anatomy_xray_mount(state: &Shared, target_pos: [f64; 3], targe
                     scale: [scale_h as f32, scale_h as f32, scale_h as f32],
                 }],
             );
-            ANATOMY_PEEL.with(|p| p.borrow_mut().xray_slot_mounted = true);
+            ANATOMY_PEEL.with(|p| { let mut st = p.borrow_mut(); st.xray_slot_mounted = vert_count > 0; st.anatomy_active_vertices = vert_count; });
             frame_anterior_anatomy_camera(&mut w, target_pos, target_yaw, scale_h);
-            let (scale_u8, peel, is_bot) = ANATOMY_PEEL.with(|p| { let st = p.borrow(); (st.scale_level, st.peel_depth_01, st.is_botanical) });
+            let (scale_u8, peel, is_bot, applied) = ANATOMY_PEEL.with(|p| { let st = p.borrow(); (st.scale_level, st.peel_depth_01, st.is_botanical, st.applied_to_portal) });
             let all_layers = canonical_peelable_layers(is_bot);
             let visible = filter_peeled_layers(&all_layers, AnatomyScaleLevel::from_u8(scale_u8), peel);
-            text(
-                "native-world-status",
-                &format!(
-                    "Anatomy Peel active: Scale L{scale_u8} ({:.0}%) — {}/{} layers verified (ShEx/N3/SHACL).",
-                    peel * 100.0, visible.len(), all_layers.len()
-                ),
-            );
+            let msg = if applied && vert_count > 0 {
+                format!("Anatomy Peel active: Scale L{scale_u8} ({:.0}%) — {}/{} layers verified (ShEx/N3/SHACL).", peel * 100.0, visible.len(), all_layers.len())
+            } else { "Awaiting subterranean/anatomical volume mount".to_string() };
+            text("native-world-status", &msg);
             let (rig, anim_s) = PLAY_BRIDGE.with(|b| { let br = b.borrow(); (br.vehicle.clone(), br.wildlife_clock_s) });
             let _ = apply_player_explorer_placement(&mut w, &rig, anim_s);
             flush_resident_instances(&mut w);
@@ -154,14 +154,12 @@ fn apply_peel_state_to_world(w: &mut World, scale_u8: u8, peel_depth_01: f32, is
 
     let all_layers = canonical_peelable_layers(is_botanical);
     let visible = filter_peeled_layers(&all_layers, AnatomyScaleLevel::from_u8(scale_u8), peel);
+    let active_verts = ANATOMY_PEEL.with(|p| p.borrow().anatomy_active_vertices);
     if active {
-        text(
-            "native-world-status",
-            &format!(
-                "Anatomy Peel active: Scale L{scale_u8} ({:.0}%) — {}/{} layers verified (ShEx/N3/SHACL).",
-                peel * 100.0, visible.len(), all_layers.len()
-            ),
-        );
+        let msg = if active_verts > 0 {
+            format!("Anatomy Peel active: Scale L{scale_u8} ({:.0}%) — {}/{} layers verified (ShEx/N3/SHACL).", peel * 100.0, visible.len(), all_layers.len())
+        } else { "Awaiting subterranean/anatomical volume mount".to_string() };
+        text("native-world-status", &msg);
     } else {
         text("native-world-status", "Anatomy Peel off: surface view restored.");
     }
@@ -199,7 +197,7 @@ fn apply_peel_state_to_world(w: &mut World, scale_u8: u8, peel_depth_01: f32, is
             }
         }
         w.portal.remove_asset_slot(LOCAL_ANATOMY_XRAY_SLOT);
-        ANATOMY_PEEL.with(|p| p.borrow_mut().xray_slot_mounted = false);
+        ANATOMY_PEEL.with(|p| { let mut st = p.borrow_mut(); st.xray_slot_mounted = false; st.anatomy_active_vertices = 0; });
     }
     if dirty {
         flush_resident_instances(w);
@@ -208,26 +206,22 @@ fn apply_peel_state_to_world(w: &mut World, scale_u8: u8, peel_depth_01: f32, is
 }
 
 pub(super) fn publish_anatomy_peel_telemetry(subject_id: &str, active: bool) -> serde_json::Value {
-    let (scale_u8, peel_depth, is_bot, applied_to_portal, portal_cutaway_opacity, xray_mesh_mounted) = ANATOMY_PEEL.with(|p| {
+    let (scale_u8, peel_depth, is_bot, applied_to_portal, portal_cutaway_opacity, xray_mesh_mounted, anatomy_active_vertices) = ANATOMY_PEEL.with(|p| {
         let st = p.borrow();
-        (st.scale_level, st.peel_depth_01, st.is_botanical, st.applied_to_portal, st.portal_cutaway_opacity, st.xray_slot_mounted)
+        (st.scale_level, st.peel_depth_01, st.is_botanical, st.applied_to_portal, st.portal_cutaway_opacity, st.xray_slot_mounted, st.anatomy_active_vertices)
     });
+    let volume_active = active && applied_to_portal && anatomy_active_vertices > 0;
     let scale = AnatomyScaleLevel::from_u8(scale_u8);
     let all_layers = canonical_peelable_layers(is_bot);
     let visible = filter_peeled_layers(&all_layers, scale, peel_depth);
     let report = validate_anatomy_pipeline(&all_layers, &default_four_pathology_regimes());
     let payload = json!({
-        "active": active,
-        "subject_id": subject_id,
-        "is_botanical": is_bot,
-        "scale_level": scale_u8,
-        "peel_depth_01": peel_depth,
-        "applied_to_portal": applied_to_portal,
-        "portal_cutaway_opacity": portal_cutaway_opacity,
-        "xray_mesh_mounted": xray_mesh_mounted,
-        "total_layers": all_layers.len(),
-        "visible_layer_count": visible.len(),
-        "visible_layers": visible,
+        "active": volume_active, "requested_active": active, "subject_id": subject_id,
+        "is_botanical": is_bot, "scale_level": scale_u8, "peel_depth_01": peel_depth,
+        "applied_to_portal": applied_to_portal, "portal_cutaway_opacity": portal_cutaway_opacity,
+        "xray_mesh_mounted": xray_mesh_mounted, "anatomy_active_vertices": anatomy_active_vertices,
+        "status_text": if !active { "Surface view restored." } else if volume_active { "Anatomy Peel active." } else { "Awaiting subterranean/anatomical volume mount" },
+        "total_layers": all_layers.len(), "visible_layer_count": visible.len(), "visible_layers": visible,
         "cavity_sdf_containment_ok": report.cavity_sdf_containment_ok,
         "pathology_regimes_verified": report.pathology_regimes_verified,
         "validation_pipeline": {

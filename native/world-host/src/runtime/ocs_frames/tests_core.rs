@@ -125,6 +125,10 @@ fn scale_regime_transitions_and_hysteresis() {
     );
     assert_eq!(
         select_regime_for_altitude_m(2.0e12),
+        ScaleRegime::HeliocentricIcrf
+    );
+    assert_eq!(
+        select_regime_for_altitude_m(2.0e16),
         ScaleRegime::GalacticCosmos
     );
 

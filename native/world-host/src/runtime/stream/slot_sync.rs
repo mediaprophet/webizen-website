@@ -35,29 +35,29 @@ pub(in crate::runtime) fn classify_slot_op(
 /// Convert a world-space [`Placement`] (`f64`) into a GPU [`SlotTransform`] (`f32`).
 pub(in crate::runtime) fn placement_to_slot_transform(p: &Placement) -> SlotTransform {
     SlotTransform {
-        translation: [
-            p.translation[0] as f32,
-            p.translation[1] as f32,
-            p.translation[2] as f32,
-        ],
-        rotation: [
-            p.rotation[0] as f32,
-            p.rotation[1] as f32,
-            p.rotation[2] as f32,
-            p.rotation[3] as f32,
-        ],
+        translation: [p.translation[0] as f32, p.translation[1] as f32, p.translation[2] as f32],
+        rotation: [p.rotation[0] as f32, p.rotation[1] as f32, p.rotation[2] as f32, p.rotation[3] as f32],
         scale: [p.scale[0] as f32, p.scale[1] as f32, p.scale[2] as f32],
     }
 }
 
-/// Build `SlotTransform` slice for a slot (keeping identity transform when uninstanced so
-/// `PortalGpu::record_resident_slots_*` renders the mesh once at authored origin).
-pub(in crate::runtime) fn placements_to_slot_transforms(placements: &[Placement]) -> Vec<SlotTransform> {
-    if placements.is_empty() {
-        vec![SlotTransform::identity()]
-    } else {
-        placements.iter().map(placement_to_slot_transform).collect()
-    }
+fn is_plumb_structure_slot(slot_id: &str) -> bool {
+    super::hmc_chunk_streamer::with_hmc_streamer(|s| s.is_plumb_slot(slot_id))
+}
+
+/// Build `SlotTransform` slice (identity when uninstanced; upright Y-yaw for plumb buildings/masts).
+pub(in crate::runtime) fn placements_to_slot_transforms_for_slot(slot_id: &str, placements: &[Placement]) -> Vec<SlotTransform> {
+    if placements.is_empty() { return vec![SlotTransform::identity()]; }
+    let plumb = is_plumb_structure_slot(slot_id);
+    placements.iter().map(|p| {
+        let mut t = placement_to_slot_transform(p);
+        if plumb {
+            let [x, y, z, w] = t.rotation;
+            let yaw = (2.0 * (w * y + x * z)).atan2(1.0 - 2.0 * (x * x + y * y));
+            t.rotation = [0.0, (yaw * 0.5).sin(), 0.0, (yaw * 0.5).cos()];
+        }
+        t
+    }).collect()
 }
 
 #[derive(Clone, Debug)]
@@ -67,6 +67,15 @@ pub(in crate::runtime) struct TrackedSlot {
     pub handle: AssetSlotHandle,
     pub instance_count: usize,
     pub placements: Vec<Placement>,
+    pub local_aabb: Option<([f32; 3], [f32; 3])>,
+}
+fn compute_local_aabb(positions: &[[f32; 3]]) -> Option<([f32; 3], [f32; 3])> {
+    let (mut mn, mut mx) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
+    for p in positions {
+        if !p[0].is_finite() || !p[1].is_finite() || !p[2].is_finite() { continue; }
+        for k in 0..3 { mn[k] = mn[k].min(p[k]); mx[k] = mx[k].max(p[k]); }
+    }
+    (mn[0].is_finite() && mx[0].is_finite()).then_some((mn, mx))
 }
 
 #[derive(Default)]
@@ -79,21 +88,9 @@ thread_local! {
         RefCell::new(SlotResidencyTracker::default());
 }
 
-/// Select the botanical PROSPECT-D preset matching a flora slot slug.
+/// Select the botanical PROSPECT-D preset registered via manifest/catalog metadata.
 fn foliage_preset_for_slot(slot_id: &str) -> super::super::terrain_splats::FoliagePresetKind {
-    use super::super::terrain_splats::FoliagePresetKind;
-    let l = slot_id.to_ascii_lowercase();
-    if l.contains("casuarina") || l.contains("river-oak") {
-        FoliagePresetKind::RiparianCasuarina
-    } else if l.contains("pauciflora") || l.contains("snow-gum") {
-        FoliagePresetKind::SubalpineSnowGum
-    } else if l.contains("fern") || l.contains("dicksonia") {
-        FoliagePresetKind::TreeFernFrond
-    } else if l.contains("lomandra") || l.contains("themeda") || l.contains("poa") || l.contains("grass") {
-        FoliagePresetKind::TussockGrass
-    } else {
-        FoliagePresetKind::EucalyptCanopy
-    }
+    super::hmc_chunk_streamer::with_hmc_streamer(|s| s.foliage_preset_for(slot_id))
 }
 
 fn slot_is_non_foliage_part(slot_id: &str) -> bool {
@@ -107,10 +104,10 @@ fn slot_is_non_foliage_part(slot_id: &str) -> bool {
 }
 
 pub(in crate::runtime) fn is_tussock_grass_slot(slot_id: &str) -> bool {
-    let l = slot_id.to_ascii_lowercase();
-    ["themeda", "poa", "lomandra", "grass", "tussock", "sedge"]
-        .iter()
-        .any(|tok| l.contains(tok))
+    super::hmc_chunk_streamer::with_hmc_streamer(|s| {
+        s.foliage_preset_for(slot_id)
+            == super::super::terrain_splats::FoliagePresetKind::TussockGrass
+    })
 }
 
 #[inline]
@@ -163,19 +160,20 @@ pub(in crate::runtime) fn apply_shd11_foliage_materials(
     let opt = build_foliage_optical_metadata(foliage_preset_for_slot(slot_id), 0.18);
     if !opt.is_foliage { return; }
     let multi_material = materials.len() > 1;
-    let has_bark = multi_material && materials.iter().any(|m| {
-        m.opacity_mode == OpacityMode::Opaque && !is_green_dominant_rgb(m.base_color)
-    });
     for mat in materials.iter_mut() {
         if !is_foliage_material(mat, slot_id, multi_material) { continue; }
         mat.wind_animated = opt.wind_sway_enabled;
         mat.double_sided = true;
-        if opt.coverage_mode == FOLIAGE_COVERAGE_MASK_MODE
-            && mat.opacity_mode == OpacityMode::Opaque
-            && (!has_bark || mat.base_color_texture != [0; 32] || is_green_dominant_rgb(mat.base_color))
-        {
-            mat.opacity_mode = OpacityMode::Mask;
-            if mat.alpha_cutoff <= 0.01 { mat.alpha_cutoff = opt.alpha_cutoff; }
+        if opt.coverage_mode == FOLIAGE_COVERAGE_MASK_MODE {
+            let tex_hydrated = mat.base_color_texture != [0; 32]
+                && crate::runtime::textures::is_texture_resident(&mat.base_color_texture);
+            if !tex_hydrated {
+                if mat.opacity_mode == OpacityMode::Mask { mat.opacity_mode = OpacityMode::Opaque; }
+            } else {
+                mat.opacity_mode = OpacityMode::Mask;
+                if mat.alpha_cutoff <= 0.01 { mat.alpha_cutoff = opt.alpha_cutoff; }
+                mat.multiply_vertex_color = false; mat.base_color = [1.0; 4];
+            }
         }
         mat.subsurface_weight = mat.subsurface_weight.max(opt.translucency_gain);
         // 6-band spectral layout: [1]=Blue, [2]=Green, [3]=Red.
@@ -244,6 +242,9 @@ impl SlotResidencyTracker {
         }
     }
 
+    pub(in crate::runtime) fn local_aabbs(&self) -> BTreeMap<String, ([f32; 3], [f32; 3])> {
+        self.slots.iter().filter_map(|(id, t)| t.local_aabb.map(|b| (id.clone(), b))).collect()
+    }
     pub(in crate::runtime) fn slot_ids_and_lods(&self) -> BTreeMap<String, u8> {
         self.slots.iter().map(|(id, t)| (id.clone(), t.lod_level)).collect()
     }
@@ -275,52 +276,44 @@ impl SlotResidencyTracker {
     ) -> Result<(SlotDeltaOp, AssetSlotHandle), String> {
         let existing_key = self.slots.get(slot_id).map(|t| (t.sha256.as_str(), t.lod_level));
         let op = classify_slot_op(existing_key, sha256, lod_level);
-        let handle = match op {
-            SlotDeltaOp::KeepUnchanged => self.slots[slot_id].handle.clone(),
+        let (handle, local_aabb) = match op {
+            SlotDeltaOp::KeepUnchanged => (self.slots[slot_id].handle.clone(), self.slots[slot_id].local_aabb),
             SlotDeltaOp::Add | SlotDeltaOp::SwapLod => {
                 let mut raw = encoded_10d.to_vec();
-                let mut mesh = qualia_core_db::render::portal::slot_residency::decode_10d_to_slot_mesh(
-                    &mut raw, rgba, lod_level,
-                )
-                .map_err(|e| e.to_string())?;
-                super::slot_sync_materials::condition_slot_mesh_materials(
-                    &mut mesh,
-                    slot_id,
-                    is_flora,
-                );
-                // Preserve valid SKL1 skeletal weights/bindings when `skl2_payload` is absent;
-                // fail closed to static neutral only when no valid skin weights exist (e.g.
-                // malformed/NaN/negative/unnormalized weights or out-of-bounds joint indices).
-                if mesh.skl2_payload.is_none()
-                    && !mesh.skin_morph.is_empty()
-                    && !has_valid_skin_weights(&mesh.skin_morph)
-                {
-                    let neutral = qualia_core_db::render::skeletal::GpuSkinMorphVertex::static_neutral();
-                    mesh.skin_morph.fill(neutral);
+                let mut mesh = qualia_core_db::render::portal::slot_residency::decode_10d_to_slot_mesh(&mut raw, rgba, lod_level)
+                    .map_err(|e| e.to_string())?;
+                super::slot_sync_materials::apply_txvr_alpha_cutoffs(&mut mesh.materials, encoded_10d);
+                super::slot_sync_materials::condition_slot_mesh_materials(&mut mesh, slot_id, is_flora);
+                if is_flora { mesh.skl2_payload = None; mesh.skin_morph.clear(); }
+                let has_valid_skl1 = mesh.skl2_payload.is_none() && !mesh.skin_morph.is_empty() && has_valid_skin_weights(&mesh.skin_morph);
+                if mesh.skl2_payload.is_none() && !mesh.skin_morph.is_empty() && !has_valid_skl1 {
+                    mesh.skin_morph.fill(qualia_core_db::render::skeletal::GpuSkinMorphVertex::static_neutral());
                 }
-                portal.add_mesh_slot(slot_id, mesh).map_err(|e| e.to_string())?
+                let aabb = compute_local_aabb(&mesh.positions);
+                let handle = portal.add_mesh_slot(slot_id, mesh).map_err(|e| e.to_string())?;
+                super::hmc_chunk_streamer::with_hmc_streamer_mut(|s| {
+                    s.record_10d_slot_admitted(slot_id, encoded_10d, op == SlotDeltaOp::Add, has_valid_skl1);
+                });
+                (handle, aabb)
             }
         };
-        let transforms = placements_to_slot_transforms(placements);
+        let transforms = slot_transforms_for_regime(slot_id, placements);
         let inst_len = transforms.len();
         if op != SlotDeltaOp::KeepUnchanged || self.slots.get(slot_id).map(|t| t.instance_count) != Some(inst_len) {
             portal.set_slot_instances(slot_id, transforms).map_err(|e| e.to_string())?;
         }
-        self.slots.insert(
-            slot_id.to_string(),
-            TrackedSlot {
-                sha256: sha256.trim().to_ascii_lowercase(),
-                lod_level,
-                handle: handle.clone(),
-                instance_count: inst_len,
-                placements: placements.to_vec(),
-            },
-        );
+        self.slots.insert(slot_id.to_string(), TrackedSlot {
+            sha256: sha256.trim().to_ascii_lowercase(), lod_level, handle: handle.clone(),
+            instance_count: inst_len, placements: placements.to_vec(), local_aabb,
+        });
         Ok((op, handle))
     }
 
     pub(in crate::runtime) fn remove_slot(&mut self, portal: &mut QualiaPortal, slot_id: &str) -> bool {
-        self.slots.remove(slot_id);
+        let removed_tracked = self.slots.remove(slot_id).is_some();
+        if removed_tracked {
+            super::hmc_chunk_streamer::with_hmc_streamer_mut(|s| s.record_slot_id_evicted(slot_id));
+        }
         portal.remove_asset_slot(slot_id)
     }
 
@@ -330,9 +323,13 @@ impl SlotResidencyTracker {
         target_bytes: u64,
     ) -> (u64, usize) {
         let (freed, evicted_ids) = portal.evict_lru_slots_with_ids(target_bytes);
-        for id in &evicted_ids {
-            self.slots.remove(id);
-        }
+        super::hmc_chunk_streamer::with_hmc_streamer_mut(|s| {
+            for id in &evicted_ids {
+                if self.slots.remove(id).is_some() {
+                    s.record_slot_id_evicted(id);
+                }
+            }
+        });
         (freed, evicted_ids.len())
     }
 
@@ -342,7 +339,7 @@ impl SlotResidencyTracker {
         slot_id: &str,
         placements: &[Placement],
     ) -> Result<(), String> {
-        let transforms = placements_to_slot_transforms(placements);
+        let transforms = slot_transforms_for_regime(slot_id, placements);
         let inst_len = transforms.len();
         portal
             .set_slot_instances(slot_id, transforms)
@@ -405,6 +402,13 @@ impl SlotResidencyTracker {
     pub(in crate::runtime) fn drain_all_slot_ids(&mut self) -> Vec<String> {
         let ids: Vec<String> = self.slots.keys().cloned().collect();
         self.slots.clear();
+        if !ids.is_empty() {
+            super::hmc_chunk_streamer::with_hmc_streamer_mut(|s| {
+                for id in &ids {
+                    s.record_slot_id_evicted(id);
+                }
+            });
+        }
         ids
     }
 }
@@ -483,3 +487,13 @@ pub(super) fn sync_batch_slots(
         Err(slot_errors.join("; "))
     }
 }
+
+#[cfg(target_arch = "wasm32")]
+fn slot_transforms_for_regime(id: &str, p: &[Placement]) -> Vec<SlotTransform> {
+    if super::super::locomotion::current_regime() != super::super::ocs_frames::ScaleRegime::LocalEnu && !super::super::instances::is_visible_in_non_local_regime(id) {
+        return Vec::new();
+    }
+    placements_to_slot_transforms_for_slot(id, p)
+}
+#[cfg(not(target_arch = "wasm32"))]
+fn slot_transforms_for_regime(id: &str, p: &[Placement]) -> Vec<SlotTransform> { placements_to_slot_transforms_for_slot(id, p) }

@@ -1,5 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Hysteresis-guarded, Tier-aware LRU spatial tile streaming scheduler.
 //!
 //! Computes deterministic `(to_load, to_evict)` tile residency plans from the
@@ -7,8 +6,6 @@
 //! thrashing via `(load_radius_m < evict_radius_m)` hysteresis while enforcing
 //! `max_resident_tiles`, Tier A/B/C byte budgets, and unconditional protection
 //! of the tile currently containing the player/vehicle.
-
-#![allow(dead_code)]
 
 mod scheduler;
 #[cfg(test)]

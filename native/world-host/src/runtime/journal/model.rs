@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! LocalFieldJournal data model, validation, and summary event serialization.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::civics_sim::{LifeChapterRoleState, LOCAL_PRIVATE_OPFS_SCOPE};
 use serde::{Deserialize, Serialize};

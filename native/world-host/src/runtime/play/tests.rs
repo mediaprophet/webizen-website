@@ -74,15 +74,15 @@ fn parse_weather_regime_maps_all_five_regimes() {
 #[test]
 fn era_vehicle_specs_resolve_and_validate() {
     for id in [
-        "peugeot-306-cabriolet-red",
+        "compact-cabriolet-1998-red",
         "peugeot-306-cabriolet",
-        "subaru-liberty-wagon-1996-white",
+        "awd-estate-wagon-1996-white",
         "subaru-liberty-1996",
-        "volvo-xc70-2006-grey",
+        "crosscountry-estate-wagon-2006-grey",
         "volvo-xc70-2006",
-        "audi-a4-avant-2009-silver",
+        "touring-estate-wagon-2009-silver",
         "audi-a4-avant-2009",
-        "vw-transporter-van",
+        "touring-camper-van",
         "van",
         "passat-b7-jayco",
     ] {

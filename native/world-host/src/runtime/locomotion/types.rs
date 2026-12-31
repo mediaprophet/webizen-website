@@ -82,7 +82,6 @@ impl MovementMode {
         }
     }
 
-    #[allow(dead_code)]
     pub const fn label(self) -> &'static str {
         match self {
             MovementMode::ObserveOrbit => "Observe",
@@ -92,7 +91,6 @@ impl MovementMode {
         }
     }
 
-    #[allow(dead_code)]
     pub fn from_str(s: &str) -> Option<Self> {
         match s.trim().to_ascii_lowercase().as_str() {
             "1" | "observe" | "observe-orbit" | "observeorbit" => Some(MovementMode::ObserveOrbit),
@@ -103,7 +101,6 @@ impl MovementMode {
         }
     }
 
-    #[allow(dead_code)]
     pub const fn next(self) -> Self {
         match self {
             MovementMode::ObserveOrbit => MovementMode::WalkExplore,

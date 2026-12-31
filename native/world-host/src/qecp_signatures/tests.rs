@@ -4,6 +4,7 @@
 use super::alg::{ML_DSA_65_PK_LEN, ML_DSA_87_PK_LEN, ML_DSA_87_SIG_LEN};
 use super::*;
 use serde_json::json;
+use sha2::{Digest, Sha256};
 
 #[test]
 fn qecp_ed25519_ml_dsa_87_roundtrip_and_tamper_rejection() {
@@ -124,57 +125,143 @@ fn rejects_classical_only_ed25519_and_duplicate_keygen_seeds() {
 }
 
 #[test]
-fn pinned_runtime_identity_accepts_trusted_key_and_rejects_attacker_self_signed() {
+fn two_tier_delegation_cert_verifies_chain_and_rejects_untrusted_or_invalid() {
     let payload = canonical_json_bytes(&json!({
         "schema": "webizen.native-runtime-identity/v1",
         "wasm": { "bytes": 1024, "sha256": "1".repeat(64) }
     }))
     .unwrap();
 
-    // Default deterministic build key MUST match the compiled-in trust pins
-    let trusted = QecpSigningKeypair::from_domain_label(
+    // Explicit unprovisioned sentinel MUST fail closed; active root anchor is provisioned.
+    let unprovisioned = QecpRootTrustAnchor {
+        issuer_did: "did:webizen:root:unprovisioned",
+        ed25519_pubkey_hex: "0000000000000000000000000000000000000000000000000000000000000000",
+        mldsa87_pubkey_sha256: "0000000000000000000000000000000000000000000000000000000000000000",
+    };
+    assert!(!unprovisioned.is_provisioned());
+    assert!(IMMUTABLE_ROOT_TRUST_ANCHOR.is_provisioned());
+
+    let root_kp = QecpSigningKeypair::from_master_seed(
         QecpSignatureAlg::Ed25519MlDsa87,
-        "did:webizen:build:runtime-identity-v1",
+        b"test-offline-root-anchor-seed-0001-do-not-reuse-in-production",
     )
-    .expect("trusted keypair");
-    let trusted_env = trusted
+    .expect("root keypair");
+    let (root_ed, root_ml) = root_kp.public_key_bytes().split_at(ED25519_PK_LEN);
+    let root_ed_hex: &'static str = Box::leak(encode_hex(root_ed).into_boxed_str());
+    let root_ml_sha: &'static str = Box::leak(encode_hex(Sha256::digest(root_ml).as_slice()).into_boxed_str());
+    let root_anchor = QecpRootTrustAnchor {
+        issuer_did: "did:webizen:root:test-anchor-v1",
+        ed25519_pubkey_hex: root_ed_hex,
+        mldsa87_pubkey_sha256: root_ml_sha,
+    };
+    assert!(root_anchor.is_provisioned());
+
+    let leaf_kp = QecpSigningKeypair::from_master_seed(
+        QecpSignatureAlg::Ed25519MlDsa87,
+        b"test-rotated-leaf-signer-seed-0002-do-not-reuse-in-production",
+    )
+    .expect("leaf keypair");
+
+    let cert = QecpDelegationCert::issue(
+        "cert-runtime-0001",
+        root_anchor.issuer_did,
+        "did:webizen:build:leaf-01",
+        QecpSignatureAlg::Ed25519MlDsa87,
+        &leaf_kp.public_key_hex(),
+        vec![QECP_SCOPE_RUNTIME_IDENTITY.to_string()],
+        1_700_000_000,
+        1_800_000_000,
+        1,
+        &root_kp,
+    )
+    .expect("issue delegation cert");
+
+    let leaf_env = leaf_kp
         .sign_manifest_envelope(
-            "did:webizen:build:runtime-identity-v1",
+            "did:webizen:build:leaf-01",
             QECP_CTX_RUNTIME_IDENTITY,
             &payload,
         )
-        .expect("trusted sign");
+        .expect("leaf sign");
+
+    // Valid 2-tier chain verifies cleanly.
     assert_eq!(
-        verify_pinned_runtime_identity_envelope(&trusted_env, &payload).unwrap(),
+        cert.verify_delegated_envelope(
+            &root_anchor,
+            &leaf_env,
+            QECP_SCOPE_RUNTIME_IDENTITY,
+            QECP_CTX_RUNTIME_IDENTITY,
+            &payload,
+            Some(1_750_000_000),
+        )
+        .unwrap(),
         QecpSignatureAlg::Ed25519MlDsa87
     );
 
-    // Attacker-self-signed keypair MUST be rejected fail-closed even though its own signature is valid
-    let attacker = QecpSigningKeypair::from_domain_label(
-        QecpSignatureAlg::Ed25519MlDsa87,
-        "did:attacker:forged-runtime-identity",
-    )
-    .expect("attacker keypair");
-    let forged_env = attacker
-        .sign_manifest_envelope(
-            "did:webizen:build:runtime-identity-v1",
+    // Wrong scope rejected.
+    assert!(cert
+        .verify_delegated_envelope(
+            &root_anchor,
+            &leaf_env,
+            QECP_SCOPE_MANIFEST_PINS,
             QECP_CTX_RUNTIME_IDENTITY,
             &payload,
+            Some(1_750_000_000),
         )
-        .expect("attacker sign");
-    assert!(verify_manifest_envelope(&forged_env, QECP_CTX_RUNTIME_IDENTITY, &payload).is_ok());
-    let err = verify_pinned_runtime_identity_envelope(&forged_env, &payload).unwrap_err();
-    assert!(err.contains("pin mismatch"), "unexpected error: {err}");
+        .is_err());
 
-    // Master-seed keygen roundtrip (used by WEBIZEN_QECP_SIGNING_SEED)
-    let seeded = QecpSigningKeypair::from_master_seed(
+    // Expired cert & not-yet-valid cert rejected.
+    assert!(cert
+        .verify_against_root(&root_anchor, QECP_SCOPE_RUNTIME_IDENTITY, Some(1_800_000_001))
+        .is_err());
+    assert!(cert
+        .verify_against_root(&root_anchor, QECP_SCOPE_RUNTIME_IDENTITY, Some(1_699_999_999))
+        .is_err());
+
+    // Tampered cert field rejected.
+    let mut tampered = cert.clone();
+    tampered.revocation_epoch = 2;
+    assert!(tampered
+        .verify_against_root(&root_anchor, QECP_SCOPE_RUNTIME_IDENTITY, Some(1_750_000_000))
+        .is_err());
+
+    // Attacker-signed cert rejected.
+    let attacker = QecpSigningKeypair::from_master_seed(
         QecpSignatureAlg::Ed25519MlDsa87,
-        b"0123456789abcdef0123456789abcdef-release-ci-custody-seed",
+        b"test-attacker-forged-root-seed-0003-do-not-reuse-in-production",
     )
-    .expect("master seed keygen");
-    let seeded_env = seeded
-        .sign_manifest_envelope("did:webizen:release:ci", QECP_CTX_RUNTIME_IDENTITY, &payload)
-        .expect("seeded sign");
-    assert!(verify_manifest_envelope(&seeded_env, QECP_CTX_RUNTIME_IDENTITY, &payload).is_ok());
-    assert!(QecpSigningKeypair::from_master_seed(QecpSignatureAlg::Ed25519MlDsa87, b"short").is_err());
+    .expect("attacker keypair");
+    let forged_cert = QecpDelegationCert::issue(
+        "cert-forged",
+        root_anchor.issuer_did,
+        "did:webizen:build:leaf-01",
+        QecpSignatureAlg::Ed25519MlDsa87,
+        &leaf_kp.public_key_hex(),
+        vec![QECP_SCOPE_RUNTIME_IDENTITY.to_string()],
+        1_700_000_000,
+        1_800_000_000,
+        1,
+        &attacker,
+    )
+    .expect("forged cert");
+    assert!(forged_cert
+        .verify_delegated_envelope(
+            &root_anchor,
+            &leaf_env,
+            QECP_SCOPE_RUNTIME_IDENTITY,
+            QECP_CTX_RUNTIME_IDENTITY,
+            &payload,
+            Some(1_750_000_000),
+        )
+        .is_err());
+
+    // Direct pinned verification fails closed against unprovisioned default root anchor.
+    assert!(verify_pinned_runtime_identity_envelope(&leaf_env, &payload).is_err());
+    assert!(verify_delegated_runtime_identity_envelope(
+        &leaf_env,
+        &cert,
+        &payload,
+        Some(1_750_000_000)
+    )
+    .is_err());
 }

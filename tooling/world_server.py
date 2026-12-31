@@ -45,6 +45,13 @@ POIESIS_ROOT = _first_existing(
         ROOT.parent.parent / "poiesis",
     ],
 )
+HUMANCENTRICHEALTH_ROOT = _first_existing(
+    "HUMANCENTRICHEALTH_ROOT",
+    [
+        ROOT.parent / "humancentrichealth",
+        ROOT.parent.parent / "humancentrichealth",
+    ],
+)
 SIBLING_CACHE_ROOT = Path(
     os.environ.get("WEBIZEN_SIBLING_CACHE_DIR", str(Path.home() / ".cache" / "webizen-sibling-repos"))
 ).resolve()
@@ -54,14 +61,14 @@ EXCLUDED_POIESIS_SLUGS = frozenset({"website"})
 
 
 def _fetch_sibling_remote_to_cache(gh_org, slug, sub):
-    if os.environ.get("WEBIZEN_OFFLINE_ONLY") == "1":
-        return None
     cache_base = (SIBLING_CACHE_ROOT / gh_org / slug).resolve()
     dest = (cache_base / sub).resolve()
     if not dest.is_relative_to(cache_base):
         return None
     if dest.is_file():
         return dest
+    if os.environ.get("WEBIZEN_OFFLINE_ONLY") == "1":
+        return None
     key = (gh_org, slug, sub)
     with _CACHE_LOCK:
         if key in _MISSING_REMOTE_CACHE:
@@ -106,6 +113,11 @@ def _resolve_sibling_repo(raw_path):
         rest = unq[9:]
         excluded = EXCLUDED_POIESIS_SLUGS
         gh_org = "qualia-poiesis"
+    elif unq.startswith("/humancentrichealth/"):
+        mount_root = HUMANCENTRICHEALTH_ROOT
+        rest = unq[20:]
+        excluded = frozenset()
+        gh_org = "humancentrichealth"
     else:
         return None
     slug, sep, sub = rest.partition("/")
@@ -135,7 +147,7 @@ def _strip_mirror_prefix(clean_path):
     if clean_path.startswith("/mirror/tampered/"):
         return ("tampered", "/" + clean_path[len("/mirror/tampered/") :])
     if clean_path.startswith("/assets.webizen.au/"):
-        return ("r2-local", "/" + clean_path[len("/assets.webizen.au/") :])
+        return ("federated-local", "/" + clean_path[len("/assets.webizen.au/") :])
     return (None, clean_path)
 
 
@@ -222,7 +234,7 @@ class Handler(SimpleHTTPRequestHandler):
         raw = urlsplit(path).path
         unq = unquote(raw)
         _, inner = _strip_mirror_prefix(unq)
-        if inner.startswith(("/intenteco/", "/poiesis/")):
+        if inner.startswith(("/intenteco/", "/poiesis/", "/humancentrichealth/")):
             dest = _resolve_sibling_repo(inner)
             return str(dest) if dest is not None else str(ROOT / "__refused__")
         rel = inner
@@ -232,7 +244,7 @@ class Handler(SimpleHTTPRequestHandler):
         elif rel.startswith("/publication/"):
             base = ROOT / "publication/generated"
             rel = rel[13:]
-            if rel == "world.q42" and not (base / rel).is_file() and (base / "current.json").is_file():
+            if rel == "world.q42" and (base / "current.json").is_file():
                 rel = json.loads((base / "current.json").read_text(encoding="utf-8")).get("q42", "world.q42")
         elif rel.startswith(
             ("/data/", "/plans/", "/evidence/", "/artifacts/", "/recipes/", "/publication/", "/migration/", "/schemas/", "/packages/")
@@ -481,8 +493,19 @@ if __name__ == "__main__":
         b = _get_bridge()
         print("Synth operations:", b.catalog.get("count"), flush=True)
         pointer = json.loads((ROOT / "publication/generated/current.json").read_text(encoding="utf-8"))
-        graph = ROOT / "publication/generated" / pointer["q42"]
-        if graph.exists():
+        name = pointer.get("q42")
+        if (
+            not isinstance(name, str)
+            or not name
+            or Path(name).name != name
+            or name in (".", "..")
+            or "/" in name
+            or "\\" in name
+        ):
+            raise ValueError(f"Invalid q42 pointer in current.json: {name!r}")
+        gen_root = (ROOT / "publication/generated").resolve()
+        graph = (gen_root / name).resolve()
+        if graph.is_relative_to(gen_root) and graph.exists():
             print("Graph:", b.call("ingest_ontology", {"path": str(graph), "context_hash": 75001}), flush=True)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     print(f"World preview http://127.0.0.1:{args.port}/", flush=True)

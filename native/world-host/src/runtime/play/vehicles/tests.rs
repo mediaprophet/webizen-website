@@ -7,6 +7,14 @@ use webizen_kinematics::vehicle::{RigClass, VehicleInput};
 
 #[test]
 fn all_five_vehicle_descriptor_v1_rigs_load_and_step_etalon_sim_6dof() {
+    let vibe_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("site")
+        .join("world")
+        .join("drive-simulation.vibe");
+    let source = std::fs::read_to_string(&vibe_path).expect("read drive-simulation.vibe");
+    super::thermal_vibe::set_live_drive_vibe_source(source);
     let classes = [
         RigClass::SoloCar,
         RigClass::Campervan,
@@ -163,6 +171,14 @@ fn deploy_and_pack_camp_rules_across_rigs_and_throttle_guard() {
 
 #[test]
 fn drive_simulation_vibe_evaluates_real_hill_climb_thermal_and_torque_curve() {
+    let vibe_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..")
+        .join("site")
+        .join("world")
+        .join("drive-simulation.vibe");
+    let source = std::fs::read_to_string(&vibe_path).expect("read drive-simulation.vibe");
+    super::thermal_vibe::set_live_drive_vibe_source(source);
     let tc = eval_torque_curve("4wd-caravan", 2000.0, 1.0, 2).expect("vibe torque_curve_nm");
     assert!(tc.torque_nm > 500.0 && tc.power_kw > 80.0);
 

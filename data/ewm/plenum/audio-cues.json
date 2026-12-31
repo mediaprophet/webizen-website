@@ -224,8 +224,8 @@
     },
     {
       "id": "era-car-idle",
-      "filename": "peugeot-306-cabriolet-red-idle.qac",
-      "url": "https://raw.githubusercontent.com/qualia-poiesis/peugeot-306-cabriolet-red/main/dist/peugeot-306-cabriolet-red-idle.qac",
+      "filename": "compact-cabriolet-1998-red-idle.qac",
+      "url": "https://raw.githubusercontent.com/qualia-poiesis/compact-cabriolet-1998-red/main/dist/compact-cabriolet-1998-red-idle.qac",
       "sha256": "adcd7a1c4cb24949f2518ae238408f388ad72f862a92309ac73679cf26af0add",
       "bytes": 103936,
       "duration_s": 2.0,
@@ -242,10 +242,10 @@
       "rolloff_model": "inverse_distance",
       "common_name": "Personal Era Vehicles (Idle Loop)",
       "species_or_vehicle_slugs": [
-        "peugeot-306-cabriolet-red",
-        "subaru-liberty-wagon-1996-white",
-        "volvo-xc70-2006-grey",
-        "audi-a4-avant-2009-silver"
+        "compact-cabriolet-1998-red",
+        "awd-estate-wagon-1996-white",
+        "crosscountry-estate-wagon-2006-grey",
+        "touring-estate-wagon-2009-silver"
       ],
       "skl1_clip_triggers": [
         "idle",
@@ -395,9 +395,9 @@
         "walk": "buddy-greet"
       }
     },
-    "peugeot-306-cabriolet-red": {
+    "compact-cabriolet-1998-red": {
       "cue_id": "era-car-idle",
-      "url": "https://raw.githubusercontent.com/qualia-poiesis/peugeot-306-cabriolet-red/main/dist/peugeot-306-cabriolet-red-idle.qac",
+      "url": "https://raw.githubusercontent.com/qualia-poiesis/compact-cabriolet-1998-red/main/dist/compact-cabriolet-1998-red-idle.qac",
       "sha256": "adcd7a1c4cb24949f2518ae238408f388ad72f862a92309ac73679cf26af0add",
       "duration_s": 2.0,
       "attenuation_radius_m": 28.0,
@@ -414,9 +414,9 @@
         "drive": "era-car-idle"
       }
     },
-    "subaru-liberty-wagon-1996-white": {
+    "awd-estate-wagon-1996-white": {
       "cue_id": "era-car-idle",
-      "url": "https://raw.githubusercontent.com/qualia-poiesis/peugeot-306-cabriolet-red/main/dist/peugeot-306-cabriolet-red-idle.qac",
+      "url": "https://raw.githubusercontent.com/qualia-poiesis/compact-cabriolet-1998-red/main/dist/compact-cabriolet-1998-red-idle.qac",
       "sha256": "adcd7a1c4cb24949f2518ae238408f388ad72f862a92309ac73679cf26af0add",
       "duration_s": 2.0,
       "attenuation_radius_m": 28.0,
@@ -433,9 +433,9 @@
         "drive": "era-car-idle"
       }
     },
-    "volvo-xc70-2006-grey": {
+    "crosscountry-estate-wagon-2006-grey": {
       "cue_id": "era-car-idle",
-      "url": "https://raw.githubusercontent.com/qualia-poiesis/peugeot-306-cabriolet-red/main/dist/peugeot-306-cabriolet-red-idle.qac",
+      "url": "https://raw.githubusercontent.com/qualia-poiesis/compact-cabriolet-1998-red/main/dist/compact-cabriolet-1998-red-idle.qac",
       "sha256": "adcd7a1c4cb24949f2518ae238408f388ad72f862a92309ac73679cf26af0add",
       "duration_s": 2.0,
       "attenuation_radius_m": 28.0,
@@ -452,9 +452,9 @@
         "drive": "era-car-idle"
       }
     },
-    "audi-a4-avant-2009-silver": {
+    "touring-estate-wagon-2009-silver": {
       "cue_id": "era-car-idle",
-      "url": "https://raw.githubusercontent.com/qualia-poiesis/peugeot-306-cabriolet-red/main/dist/peugeot-306-cabriolet-red-idle.qac",
+      "url": "https://raw.githubusercontent.com/qualia-poiesis/compact-cabriolet-1998-red/main/dist/compact-cabriolet-1998-red-idle.qac",
       "sha256": "adcd7a1c4cb24949f2518ae238408f388ad72f862a92309ac73679cf26af0add",
       "duration_s": 2.0,
       "attenuation_radius_m": 28.0,

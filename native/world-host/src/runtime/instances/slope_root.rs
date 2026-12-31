@@ -1,12 +1,11 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Slope-conforming subterranean root plate burial and trunk soil snapping.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::types::Placement;
 
 /// Default topsoil cover depth (metres) above the uppermost subterranean root plate
 /// so lateral roots remain buried on steep montane slopes.
-pub const DEFAULT_ROOT_SOIL_COVER_M: f64 = 0.08;
+pub const DEFAULT_ROOT_SOIL_COVER_M: f64 = 0.38;
 
 /// Subterranean 5-order root plate & mycorrhizal network transform aligned to the
 /// terrain surface normal and sunk below the downhill slope face.
@@ -21,7 +20,7 @@ pub struct SlopeRootPlacement {
     pub root_translation: [f64; 3],
     /// Unit quaternion `[x, y, z, w]` pitching local `+Y` onto `terrain_normal`.
     pub root_rotation: [f64; 4],
-    /// Vertical burial sink applied (`sin(slope_rad) * root_radius_m + soil_cover_m`).
+    /// Vertical burial sink applied (`sin(slope_rad) * radius + tan(slope_rad).min(1.8) * radius * 0.35 + soil_cover_m`).
     pub sink_depth_m: f64,
     /// Topsoil cover margin applied (metres).
     pub soil_cover_m: f64,
@@ -131,7 +130,8 @@ pub fn compute_slope_conforming_root_transform_with_cover(
         DEFAULT_ROOT_SOIL_COVER_M
     };
 
-    let sink_depth_m = eff_slope.sin() * radius + cover;
+    let steep_margin = eff_slope.tan().min(1.8) * radius * 0.35;
+    let sink_depth_m = eff_slope.sin() * radius + steep_margin + cover;
     let px = if pos[0].is_finite() { pos[0] as f64 } else { 0.0 };
     let py = if pos[1].is_finite() { pos[1] as f64 } else { 0.0 };
     let pz = if pos[2].is_finite() { pos[2] as f64 } else { 0.0 };

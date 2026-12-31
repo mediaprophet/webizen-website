@@ -1,5 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Webizen Plenum Wave 1 World-Expansion Runtime Manifest Loaders & Queries.
 //!
 //! Typed `serde` / `serde_json` loaders and spatial/epoch/audio/civics query
@@ -9,8 +8,6 @@
 //! - `data/ewm/plenum/buddy-companion-profile.json` (`BuddyCompanionProfile`)
 //! - `data/ewm/plenum/audio-cues.json` (`AudioCueRegistry`)
 //! - `data/ewm/plenum/civics-au-zone-manifest.json` (`CivicsCounterfactualZone`)
-
-#![allow(dead_code)]
 
 use serde::{Deserialize, Serialize};
 

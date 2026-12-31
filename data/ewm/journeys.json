@@ -53,7 +53,7 @@
         "cotter-field-studio"
       ],
       "routeLayer": "/data/ewm/maps/cotter-drive-lines.json",
-      "attribution": "ACTmapi roads \u00b7 OpenStreetMap access and water \u00b7 Copernicus GLO-30 terrain"
+      "attribution": "ACTmapi roads · OpenStreetMap access and water · Copernicus GLO-30 terrain"
     },
     {
       "id": "act",
@@ -73,7 +73,7 @@
         "deep-space"
       ],
       "roads": "/data/ewm/maps/western-act-roads.geojson",
-      "attribution": "Road centrelines \u00a9 ACT Government, ACTmapi"
+      "attribution": "Road centrelines © ACT Government, ACTmapi"
     }
   ],
   "drive": {
@@ -183,7 +183,7 @@
           "Use this stop as a field notebook. You can write what you noticed, which species you want to model, and where a walking trail could begin."
         ],
         "asset": {
-          "title": "Download Woodland Park\u2019s compact waymarker (.10d)",
+          "title": "Download Woodland Park’s compact waymarker (.10d)",
           "url": "/poiesis/camp-route-marker/dist/lods/lod2.10d",
           "owner": "https://github.com/qualia-poiesis/camp-route-marker",
           "iri": "https://webizen.au/scene/asset/camp-route-marker",
@@ -222,7 +222,7 @@
       "story": {
         "title": "Establishing the Community Grounds",
         "paragraphs": [
-          "Along Cotter Road between the Field Studio gateway and Cotter Campground, this clearing is the living Community Grounds precinct \u2014 updating Maslow's Challenge directly inside the regional open world.",
+          "Along Cotter Road between the Field Studio gateway and Cotter Campground, this clearing is the living Community Grounds precinct — updating Maslow's Challenge directly inside the regional open world.",
           "Step out of your rig to survey powered camp bays, commission the off-grid solar microgrid, power the Spotted Gum workshop, reconnect the mesh comms mast, plumb the rainwater tank and edible garden beds, and open the gathering pavilion."
         ]
       }
@@ -267,14 +267,14 @@
           "preview": "/poiesis/cotter-picnic-shelter/previews/three-quarter-view-assumed.png",
           "alt": "Gabled picnic shelter model",
           "url": "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d",
-          "sha256": "bccba0c427e7664451f7e2e507757975fd9c06607e98ff45591a2c7315aa728e",
+          "sha256": "1f688d70bce13133f4ea46fc92c12bd3b3b5541a27980fc359ba7453c5270efd",
           "owner": "https://github.com/qualia-poiesis/cotter-picnic-shelter",
           "iri": "https://webizen.au/scenes/cotter/cotter-picnic-shelter"
         }
       },
       "sources": [
         {
-          "title": "Parks ACT \u00b7 Cotter Bend",
+          "title": "Parks ACT · Cotter Bend",
           "url": "https://www.parks.act.gov.au/find-a-nature-park/murrumbidgee-river-corridor/cotter-bend"
         }
       ],
@@ -317,7 +317,7 @@
       "story": {
         "title": "Messages across deep space",
         "paragraphs": [
-          "This public visitor centre is a reference for the world\u2019s observatory activity. A future model can show how an antenna tracks spacecraft and why a reply takes time to arrive.",
+          "This public visitor centre is a reference for the world’s observatory activity. A future model can show how an antenna tracks spacecraft and why a reply takes time to arrive.",
           "Site layout and Earth-based observations belong in the ground map. Orbit propagation and signal-travel calculations can be loaded separately when visitors open the astronomy activity."
         ]
       },
@@ -351,7 +351,7 @@
       },
       "sources": [
         {
-          "title": "Parks ACT \u00b7 Cotter Campground",
+          "title": "Parks ACT · Cotter Campground",
           "url": "https://www.parks.act.gov.au/find-a-nature-park/murrumbidgee-river-corridor/cotter-campground"
         }
       ]

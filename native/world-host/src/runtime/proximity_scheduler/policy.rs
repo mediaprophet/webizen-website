@@ -5,6 +5,30 @@ use crate::runtime::verified_digest::VerifiedSha256;
 
 pub const AMBIENT_VIBE_URL: &str = "/world/ambient-encounters.vibe";
 
+/// Explicit SHA-256 binding state for ambient encounter `.10d` assets (`ENF-07`).
+/// Prevents silent empty or `None` digests while allowing `.vibe` policy records
+/// without inline pins to defer strictly to fail-closed catalog resolution.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DigestBinding {
+    /// Verified non-zero SHA-256 digest declared by the `.vibe` policy.
+    Pinned(VerifiedSha256),
+    /// No inline digest in policy; caller MUST resolve from a signed cartridge or manifest.
+    RequiresCatalogResolution,
+}
+
+impl DigestBinding {
+    /// Return the pinned digest, or evaluate `fallback` for fail-closed catalog lookup.
+    pub fn or_else<F: FnOnce() -> Option<VerifiedSha256>>(
+        self,
+        fallback: F,
+    ) -> Option<VerifiedSha256> {
+        match self {
+            Self::Pinned(d) => Some(d),
+            Self::RequiresCatalogResolution => fallback(),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ActivityPhase {
     Moving,
@@ -57,15 +81,15 @@ pub struct ProximityPolicy {
 
     pub magpie_slug: String,
     pub magpie_url: String,
-    pub magpie_sha256: Option<VerifiedSha256>,
+    pub magpie_sha256: DigestBinding,
 
     pub kangaroo_graze_slug: String,
     pub kangaroo_graze_url: String,
-    pub kangaroo_graze_sha256: Option<VerifiedSha256>,
+    pub kangaroo_graze_sha256: DigestBinding,
 
     pub kangaroo_play_slug: String,
     pub kangaroo_play_url: String,
-    pub kangaroo_play_sha256: Option<VerifiedSha256>,
+    pub kangaroo_play_sha256: DigestBinding,
 }
 
 impl Default for ProximityPolicy {
@@ -104,16 +128,23 @@ impl Default for ProximityPolicy {
 
             magpie_slug: String::new(),
             magpie_url: String::new(),
-            magpie_sha256: None,
+            magpie_sha256: DigestBinding::RequiresCatalogResolution,
 
             kangaroo_graze_slug: String::new(),
             kangaroo_graze_url: String::new(),
-            kangaroo_graze_sha256: None,
+            kangaroo_graze_sha256: DigestBinding::RequiresCatalogResolution,
 
             kangaroo_play_slug: String::new(),
             kangaroo_play_url: String::new(),
-            kangaroo_play_sha256: None,
+            kangaroo_play_sha256: DigestBinding::RequiresCatalogResolution,
         }
+    }
+}
+
+fn parse_digest_binding(raw: &str) -> DigestBinding {
+    match VerifiedSha256::from_hex(raw) {
+        Ok(d) => DigestBinding::Pinned(d),
+        Err(_) => DigestBinding::RequiresCatalogResolution,
     }
 }
 
@@ -121,13 +152,13 @@ fn apply_policy_str_field(p: &mut ProximityPolicy, key: &str, str_val: &str) {
     match key {
         "magpie_slug" => p.magpie_slug = str_val.to_string(),
         "magpie_url" => p.magpie_url = str_val.to_string(),
-        "magpie_sha256" => p.magpie_sha256 = VerifiedSha256::from_hex(str_val).ok(),
+        "magpie_sha256" => p.magpie_sha256 = parse_digest_binding(str_val),
         "kangaroo_graze_slug" => p.kangaroo_graze_slug = str_val.to_string(),
         "kangaroo_graze_url" => p.kangaroo_graze_url = str_val.to_string(),
-        "kangaroo_graze_sha256" => p.kangaroo_graze_sha256 = VerifiedSha256::from_hex(str_val).ok(),
+        "kangaroo_graze_sha256" => p.kangaroo_graze_sha256 = parse_digest_binding(str_val),
         "kangaroo_play_slug" => p.kangaroo_play_slug = str_val.to_string(),
         "kangaroo_play_url" => p.kangaroo_play_url = str_val.to_string(),
-        "kangaroo_play_sha256" => p.kangaroo_play_sha256 = VerifiedSha256::from_hex(str_val).ok(),
+        "kangaroo_play_sha256" => p.kangaroo_play_sha256 = parse_digest_binding(str_val),
         _ => {}
     }
 }

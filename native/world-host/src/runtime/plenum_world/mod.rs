@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Webizen Plenum (`webizen-plenum`) Single Unified Continuous World & Spatial `.hmc` Streamer.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
 //! Replaces isolated `scene.json` "worlds" with one continuous multi-scale world:
 //! - Canonical `WorldPos64` (`f64`) simulation state with `500.0 m` (`128.0 m`-snapped)
@@ -9,8 +8,6 @@
 //! - Decentralized, socially-defined `SpatialZoneRegistry` resolving Zone `.hmc` overlays by
 //!   position, altitude `ScaleRegime`, bitemporal `epoch`, `ExclusionVolumes`, and relativistic
 //!   `SocialTrustPrincipal` (preserving paraconsistent community alternatives without erasure).
-
-#![allow(dead_code)]
 
 mod clock;
 mod earth_strata;

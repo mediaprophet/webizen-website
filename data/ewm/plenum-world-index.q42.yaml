@@ -1565,8 +1565,8 @@ zones:
       maxlon: 149.1342
     osm_element_count: 3961
     osm_license: "ODbL-1.0"
-  - zone_id: "telstra-tower-black-mountain"
-    zone_uri: "qualia://plenum/zone/telstra-tower-black-mountain"
+  - zone_id: "black-mountain-comms-tower"
+    zone_uri: "qualia://plenum/zone/black-mountain-comms-tower"
     title: "Telstra Tower Black Mountain (OSM Surveyed)"
     zone_category: "canberra_cityscape_precinct"
     region_group: "Canberra Civic & Hackathon Spine"
@@ -1574,20 +1574,20 @@ zones:
     wave: 2
     domain: "poiesis"
     role: "landmark"
-    relative_dir: "/poiesis/telstra-tower-black-mountain"
-    repo_path: "../poiesis/telstra-tower-black-mountain"
+    relative_dir: "/poiesis/black-mountain-comms-tower"
+    repo_path: "../poiesis/black-mountain-comms-tower"
     wgs84_anchor:
       lat_deg: -35.2756
       lon_deg: 149.0986
       alt_m: 812.0
-    wgs84_source: "osm-cache/telstra-tower-black-mountain.osm.json"
+    wgs84_source: "osm-cache/black-mountain-comms-tower.osm.json"
     priority_layer: 30
     stream_radius_m: 600.0
     edge_skirt_m: 1.5
     hmc_bundles:
-      - "poiesis/telstra-tower-black-mountain/dist/telstra-tower-black-mountain.hmc"
+      - "poiesis/black-mountain-comms-tower/dist/black-mountain-comms-tower.hmc"
     q42_volumes:
-      - "poiesis/telstra-tower-black-mountain/dist/telstra-tower-black-mountain-gtop.q42"
+      - "poiesis/black-mountain-comms-tower/dist/black-mountain-comms-tower-gtop.q42"
     legacy_scene_json_present: false
     osm_surveyed: true
     epoch_tags:
@@ -7920,10 +7920,10 @@ assets:
     publishable_as_is: true
     human_review_status: "unreviewed_publish_as_is"
     advisory_gaps: []
-  - asset_id: "passat-mib-aero-kit"
+  - asset_id: "touring-wagon-aero-pod-kit"
     catalog: "poiesis"
     asset_class: "vehicle"
-    manifest_path: "../poiesis/passat-mib-aero-kit/plenum-manifest.json"
+    manifest_path: "../poiesis/touring-wagon-aero-pod-kit/plenum-manifest.json"
     manifest_sha256: "9690ee31b4a460deaa093f8165d04c0119e85318d8e7b192b718d10dbfcbe411"
     hmc_count: 1
     ten_d_count: 9
@@ -8326,10 +8326,10 @@ assets:
     publishable_as_is: true
     human_review_status: "unreviewed_publish_as_is"
     advisory_gaps: []
-  - asset_id: "starman-roadster-exhibit"
+  - asset_id: "orbital-roadster-exhibit"
     catalog: "poiesis"
     asset_class: "vehicle"
-    manifest_path: "../poiesis/starman-roadster-exhibit/plenum-manifest.json"
+    manifest_path: "../poiesis/orbital-roadster-exhibit/plenum-manifest.json"
     manifest_sha256: "b4fd766267ad647fb4888d24c1365051af0885d3e965dd47f97a3de1c2f5b6f7"
     hmc_count: 1
     ten_d_count: 5
@@ -8499,17 +8499,17 @@ assets:
       sha256: "42711ce81ed547654c5aa7c264180ccf61f79724f9410ddbda5c0e0b507498d7"
       neural_10d_v2_path: "/intenteco/canis-lupus-familiaris-border-collie/dist/canis-lupus-familiaris-border-collie-pbr.10d"
       source_manifest: "../synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
-  - asset_id: "peugeot-306-cabriolet-red"
+  - asset_id: "compact-cabriolet-1998-red"
     title: "Peugeot 306 Cabriolet metallic crimson open top"
     catalog: "poiesis"
     asset_class: "vehicle"
     role: "vehicle"
     expansion_packet: "TW-02"
     wave: 1
-    repo_path: "../poiesis/peugeot-306-cabriolet-red"
-    manifest_path: "../poiesis/peugeot-306-cabriolet-red/plenum-manifest.json"
-    yaml_manifest_path: "../poiesis/peugeot-306-cabriolet-red/manifest.q42.yaml"
-    hmc_path: "../poiesis/peugeot-306-cabriolet-red/dist/peugeot-306-cabriolet-red.hmc"
+    repo_path: "../poiesis/compact-cabriolet-1998-red"
+    manifest_path: "../poiesis/compact-cabriolet-1998-red/plenum-manifest.json"
+    yaml_manifest_path: "../poiesis/compact-cabriolet-1998-red/manifest.q42.yaml"
+    hmc_path: "../poiesis/compact-cabriolet-1998-red/dist/compact-cabriolet-1998-red.hmc"
     hmc_bytes: 16179423
     hmc_sha256: "6b0a8081cc3d0f09e423d9dd6d831534ba8fe28a6beb8134c122e554d7ad24dd"
     triangle_count: 18784
@@ -8543,19 +8543,19 @@ assets:
         - "rest"
       bytes: 1416256
       sha256: "805ba18581cfeb69802342f2176d7568e3c293176e6d76e2a23034ee0103a414"
-      neural_10d_v2_path: "/poiesis/peugeot-306-cabriolet-red/dist/peugeot-306-cabriolet-red-pbr.10d"
+      neural_10d_v2_path: "/poiesis/compact-cabriolet-1998-red/dist/compact-cabriolet-1998-red-pbr.10d"
       source_manifest: "../synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
-  - asset_id: "subaru-liberty-wagon-1996-white"
+  - asset_id: "awd-estate-wagon-1996-white"
     title: "Subaru Liberty 1996 BG glacier white touring wagon"
     catalog: "poiesis"
     asset_class: "vehicle"
     role: "vehicle"
     expansion_packet: "TW-02"
     wave: 1
-    repo_path: "../poiesis/subaru-liberty-wagon-1996-white"
-    manifest_path: "../poiesis/subaru-liberty-wagon-1996-white/plenum-manifest.json"
-    yaml_manifest_path: "../poiesis/subaru-liberty-wagon-1996-white/manifest.q42.yaml"
-    hmc_path: "../poiesis/subaru-liberty-wagon-1996-white/dist/subaru-liberty-wagon-1996-white.hmc"
+    repo_path: "../poiesis/awd-estate-wagon-1996-white"
+    manifest_path: "../poiesis/awd-estate-wagon-1996-white/plenum-manifest.json"
+    yaml_manifest_path: "../poiesis/awd-estate-wagon-1996-white/manifest.q42.yaml"
+    hmc_path: "../poiesis/awd-estate-wagon-1996-white/dist/awd-estate-wagon-1996-white.hmc"
     hmc_bytes: 16044358
     hmc_sha256: "e4c28f793344bf292a127ed5e33243f038c59a0eeda9408312b14064c977be7e"
     triangle_count: 18476
@@ -8589,19 +8589,19 @@ assets:
         - "rest"
       bytes: 1464256
       sha256: "a43d3524db46e1aea63cb2cc646bbd72e09071752212bd37d641238c0fcdcc4e"
-      neural_10d_v2_path: "/poiesis/subaru-liberty-wagon-1996-white/dist/subaru-liberty-wagon-1996-white-pbr.10d"
+      neural_10d_v2_path: "/poiesis/awd-estate-wagon-1996-white/dist/awd-estate-wagon-1996-white-pbr.10d"
       source_manifest: "../synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
-  - asset_id: "volvo-xc70-2006-grey"
+  - asset_id: "crosscountry-estate-wagon-2006-grey"
     title: "2006 Volvo XC70 Cross Country charcoal grey"
     catalog: "poiesis"
     asset_class: "vehicle"
     role: "vehicle"
     expansion_packet: "TW-03"
     wave: 1
-    repo_path: "../poiesis/volvo-xc70-2006-grey"
-    manifest_path: "../poiesis/volvo-xc70-2006-grey/plenum-manifest.json"
-    yaml_manifest_path: "../poiesis/volvo-xc70-2006-grey/manifest.q42.yaml"
-    hmc_path: "../poiesis/volvo-xc70-2006-grey/dist/volvo-xc70-2006-grey.hmc"
+    repo_path: "../poiesis/crosscountry-estate-wagon-2006-grey"
+    manifest_path: "../poiesis/crosscountry-estate-wagon-2006-grey/plenum-manifest.json"
+    yaml_manifest_path: "../poiesis/crosscountry-estate-wagon-2006-grey/manifest.q42.yaml"
+    hmc_path: "../poiesis/crosscountry-estate-wagon-2006-grey/dist/crosscountry-estate-wagon-2006-grey.hmc"
     hmc_bytes: 15384156
     hmc_sha256: "8fc8c8658be252ee32641caeb273f5de0ccfad2ac68a00b74e26c02bf1878044"
     triangle_count: 24180
@@ -8635,19 +8635,19 @@ assets:
         - "rest"
       bytes: 1378944
       sha256: "7d41824a8717c3e78335b1400fc22dba6cf5bf7b463a9e90cbdf4f21e697cafa"
-      neural_10d_v2_path: "/poiesis/volvo-xc70-2006-grey/dist/volvo-xc70-2006-grey-pbr.10d"
+      neural_10d_v2_path: "/poiesis/crosscountry-estate-wagon-2006-grey/dist/crosscountry-estate-wagon-2006-grey-pbr.10d"
       source_manifest: "../synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
-  - asset_id: "audi-a4-avant-2009-silver"
+  - asset_id: "touring-estate-wagon-2009-silver"
     title: "2009 Audi A4 Avant ice silver"
     catalog: "poiesis"
     asset_class: "vehicle"
     role: "vehicle"
     expansion_packet: "TW-03"
     wave: 1
-    repo_path: "../poiesis/audi-a4-avant-2009-silver"
-    manifest_path: "../poiesis/audi-a4-avant-2009-silver/plenum-manifest.json"
-    yaml_manifest_path: "../poiesis/audi-a4-avant-2009-silver/manifest.q42.yaml"
-    hmc_path: "../poiesis/audi-a4-avant-2009-silver/dist/audi-a4-avant-2009-silver.hmc"
+    repo_path: "../poiesis/touring-estate-wagon-2009-silver"
+    manifest_path: "../poiesis/touring-estate-wagon-2009-silver/plenum-manifest.json"
+    yaml_manifest_path: "../poiesis/touring-estate-wagon-2009-silver/manifest.q42.yaml"
+    hmc_path: "../poiesis/touring-estate-wagon-2009-silver/dist/touring-estate-wagon-2009-silver.hmc"
     hmc_bytes: 15580812
     hmc_sha256: "d6775b1afbd2a449c5e464556f68dda312847bb7be986f60ccaca015f559b8fe"
     triangle_count: 31028
@@ -8681,7 +8681,7 @@ assets:
         - "rest"
       bytes: 1438784
       sha256: "43594c3f9c5db146433d416c13ed75b598d858091d2c405d9fea81b79406d702"
-      neural_10d_v2_path: "/poiesis/audi-a4-avant-2009-silver/dist/audi-a4-avant-2009-silver-pbr.10d"
+      neural_10d_v2_path: "/poiesis/touring-estate-wagon-2009-silver/dist/touring-estate-wagon-2009-silver-pbr.10d"
       source_manifest: "../synth/data/ewm/plenum/colab-neural/skl1-rig-manifest.json"
   - asset_id: "canberra-parliament-house"
     title: "Australian Parliament House Canberra (OSM Surveyed Precinct)"
@@ -9134,17 +9134,17 @@ assets:
     wgs84_source: "osm-cache/national-convention-centre-canberra.osm.json"
     osm_surveyed: true
     osm_license: "ODbL-1.0"
-  - asset_id: "telstra-tower-black-mountain"
+  - asset_id: "black-mountain-comms-tower"
     title: "Telstra Tower Black Mountain (OSM Surveyed)"
     catalog: "poiesis"
     asset_class: "prop_structure"
     role: "landmark"
     expansion_packet: "TW-06"
     wave: 2
-    repo_path: "../poiesis/telstra-tower-black-mountain"
-    manifest_path: "../poiesis/telstra-tower-black-mountain/plenum-manifest.json"
-    yaml_manifest_path: "../poiesis/telstra-tower-black-mountain/manifest.q42.yaml"
-    hmc_path: "../poiesis/telstra-tower-black-mountain/dist/telstra-tower-black-mountain.hmc"
+    repo_path: "../poiesis/black-mountain-comms-tower"
+    manifest_path: "../poiesis/black-mountain-comms-tower/plenum-manifest.json"
+    yaml_manifest_path: "../poiesis/black-mountain-comms-tower/manifest.q42.yaml"
+    hmc_path: "../poiesis/black-mountain-comms-tower/dist/black-mountain-comms-tower.hmc"
     hmc_bytes: 8998511
     hmc_sha256: "0ae5441b14ff189274dd983fc3ef17b8e8b35783e206a45c83866732368a3b7c"
     triangle_count: 4768
@@ -9172,7 +9172,7 @@ assets:
       lat_deg: -35.2756
       lon_deg: 149.0986
       alt_m: 812.0
-    wgs84_source: "osm-cache/telstra-tower-black-mountain.osm.json"
+    wgs84_source: "osm-cache/black-mountain-comms-tower.osm.json"
     osm_surveyed: true
     osm_license: "ODbL-1.0"
   - asset_id: "canberra-metro-lrv-tram"

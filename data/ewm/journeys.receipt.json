@@ -1,10 +1,10 @@
 {
   "schema": "webizen.journey-build/v1",
   "source": "data/ewm/journeys.json",
-  "source_sha256": "54772f12910573c490e608d525f9366c482b9ebe356bf831b003e7062070bd15",
+  "source_sha256": "2812baf40b0cb392073e594070d4bc7ab3aee3cdb6b6f666559f662ae9e1f7a0",
   "projection": "data/ewm/journeys.q42",
-  "projection_sha256": "b11f18ebd5ddd63607daa0885f8be738f938eea4d0aec9c376f37f53380af3f2",
-  "quins": 1249,
+  "projection_sha256": "3127ecd3671e52a8cccf59623dc57738f7229c54722289ce8bd7a969959f1554",
+  "quins": 1251,
   "maps": 4,
   "places": 10
 }

@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Core state types, runtime governor structs, thread-locals, and play-mode constants.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 #![allow(unused_imports)]
 
@@ -306,9 +305,9 @@ pub(super) const PLAY_PITCH_FLOOR: f32 = 0.35;
 pub(super) const PLAY_STATUS: &str = "Interactive field mode active. WASD moves the explorer; click an item to inspect authored actions, or press Escape to return to overview.";
 pub(super) const OBSERVE_STATUS: &str = "Explore the spatial model. Your chosen path changes the presentation, never your rights.";
 pub(super) const EMPTY_COPY: &str = "Nothing to do with this yet.";
-pub(super) const PICK_SLOP_FRAC: f32 = 0.12;
-pub(super) const PICK_SLOP_MIN: f32 = 48.0;
-pub(super) const PICK_SLOP_MAX: f32 = 160.0;
+pub(super) const PICK_SLOP_FRAC: f32 = 0.045;
+pub(super) const PICK_SLOP_MIN: f32 = 20.0;
+pub(super) const PICK_SLOP_MAX: f32 = 48.0;
 
 pub(crate) struct CabinHudLive {
     pub boarded_craft: Option<String>,

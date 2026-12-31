@@ -111,6 +111,19 @@ def local_ref(route, ref):
     else:item['state']='unresolved-source-candidate'
     return item
 
+def compact_dependency(ref):
+    val = ref.get('value', '')
+    if val.startswith('data:'):
+        return {
+            'tag': ref.get('tag'),
+            'attribute': ref.get('attribute'),
+            'state': ref.get('state', 'external-or-inline'),
+            'inline_scheme': 'data',
+            'value_bytes': len(val),
+            'value_sha256': hashlib.sha256(val.encode('utf-8')).hexdigest(),
+        }
+    return ref
+
 def build():
     previous=load(WEBSITE/'data/demos.json')['items']
     prior={r['source_route']:r for r in previous}
@@ -124,10 +137,11 @@ def build():
         refs=[local_ref(route,r) for r in parsed.refs]
         for r in refs:
             if r['state']=='unresolved-source-candidate':unresolved.append({'route':route,**r})
+        compact_refs=[compact_dependency(r) for r in refs]
         destination='/lab/experiment/'+old.get('id',route.removesuffix('.html').replace('/','.')) if kind=='benchmark-entry' else '/read/'+route.removesuffix('.html')
         if kind in ('historical-document','generated-preview','release-document'):destination='/archive/'+route
         if kind=='build-template':destination=None
-        pages.append({'id':old.get('id',route.removesuffix('.html').replace('/','.')),'source_route':route,'title':parsed.title.strip() or old.get('title') or route,'section':section,'kind':kind,'source_repository':'qualiaDB','source_sha256':digest(path),'bytes':path.stat().st_size,'source_owner':'qualiaDB/docs','module_candidates':owner_hints(route),'owner_qualification':'source owner confirmed; semantic module attribution requires maintainer review','preserved_route':'/source/'+route,'proposed_destination':destination,'migration_state':'preserved-source; replacement-not-qualified','disposition':'replace shared template with site shell' if kind=='build-template' else ('preserve with archival context' if kind in ('historical-document','generated-preview','release-document') else 'recreate UI over qualified original workload and retain direct route until equivalent'),'evidence_state':'source-inspected; runtime-not-run','existing_controls':parsed.inputs,'fragments':sorted(set(parsed.ids)),'dependencies':refs,'prior_inventory_hash':old.get('source_sha256'),'changed_since_prior_inventory':old.get('source_sha256')!=digest(path),'new_since_prior_inventory':route not in prior})
+        pages.append({'id':old.get('id',route.removesuffix('.html').replace('/','.')),'source_route':route,'title':parsed.title.strip() or old.get('title') or route,'section':section,'kind':kind,'source_repository':'qualiaDB','source_sha256':digest(path),'bytes':path.stat().st_size,'source_owner':'qualiaDB/docs','module_candidates':owner_hints(route),'owner_qualification':'source owner confirmed; semantic module attribution requires maintainer review','preserved_route':'/source/'+route,'proposed_destination':destination,'migration_state':'preserved-source; replacement-not-qualified','disposition':'replace shared template with site shell' if kind=='build-template' else ('preserve with archival context' if kind in ('historical-document','generated-preview','release-document') else 'recreate UI over qualified original workload and retain direct route until equivalent'),'evidence_state':'source-inspected; runtime-not-run','existing_controls':parsed.inputs,'fragments':sorted(set(parsed.ids)),'dependency_count':len(refs),'dependencies':compact_refs,'prior_inventory_hash':old.get('source_sha256'),'changed_since_prior_inventory':old.get('source_sha256')!=digest(path),'new_since_prior_inventory':route not in prior})
     routes={r['source_route'] for r in pages}
     missing_prior=sorted(set(prior)-routes)
     registry=DOCS/'tests/suite-registry.js'; reg=registry.read_text(encoding='utf-8')

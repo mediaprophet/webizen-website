@@ -303,7 +303,6 @@ pub fn set_rhizosphere_xray(w: &mut super::super::World, active: bool) -> bool {
     active
 }
 
-#[allow(dead_code)]
 pub fn hitch_radius_m(w: &super::super::World) -> f32 {
     w.macros
         .as_ref()

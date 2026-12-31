@@ -1,12 +1,9 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Multi-Role Budget, Deontic Authority & Deterministic Decision Engine (`life-chapter-role/v1`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
 //! Pure-Rust, deterministic, non-violent decision evaluator and event-sourced replay engine.
 //! Keeps Person, Community, and Project ledgers strictly separated and forbids any
 //! morality or human-worth score.
-
-#![allow(dead_code)]
 
 mod effects;
 mod engine;

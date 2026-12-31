@@ -1,7 +1,6 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Bounded parallel loader for non-streaming static scenes (`data-ewm-streaming="0"`,
 //! e.g. `/history-beyond-the-limits`), avoiding serial HTTPS waterfalls and long main-thread stalls.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::*;
 use super::vibe_resolve::scene_asset_object;

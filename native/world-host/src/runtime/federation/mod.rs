@@ -3,8 +3,8 @@
 //! `anvil-core` tier/residency/maturity governance, QECP-signed mirror directories +
 //! `qualia-qdnf` DID/URI routing, consent-gated `:4242` peer quarantine, and live HUD telemetry.
 
+pub mod admission;
 pub mod anvil_governor;
-pub mod manifest_pins;
 pub mod merkle_range;
 pub mod mirror_directory;
 pub mod sanctuary_peer;
@@ -14,8 +14,12 @@ pub mod wasm_hooks;
 #[cfg(test)]
 mod tests;
 
+pub use admission::{
+    admit_signed_directory, admit_signed_directory_bytes, admit_signed_manifest_pins,
+    admit_signed_manifest_pins_bytes, ManifestPinEntry, ManifestPinsPayload,
+    SignedManifestPinsDocument, MANIFEST_PINS_SCHEMA, QECP_CTX_MANIFEST_PINS,
+};
 pub use anvil_governor::{attested_m2_claim, MerkleRangePlan, ProgressiveRangeBudgetGuard};
-pub use manifest_pins::{lookup_static_manifest_digest, IN_REPO_MANIFEST_DIGESTS};
 pub use merkle_range::{
     initial_header_probe_range, locate_merkle_footer_range, verify_hmc1_header_and_footer,
     verify_ranged_chunk, ByteRangeWindow, MerkleRangeError, VerifiedChunkReceipt,
@@ -33,7 +37,6 @@ pub use sanctuary_peer::{
 #[cfg(target_arch = "wasm32")]
 pub use wasm_hooks::{fetch_range_with_mirror_failover, install_federation_window_hooks};
 
-use crate::qecp_signatures::{QecpSignatureAlg, QecpSigningKeypair};
 use crate::runtime::verified_digest::VerifiedSha256;
 use anvil_core::hmc_streaming::AnvilHardwareTier;
 use anvil_core::p64_residency::P64ResidencyPhase;
@@ -85,62 +88,10 @@ thread_local! {
         const { RefCell::new(None) };
 }
 
-fn build_default_signed_directory() -> SignedMirrorDirectory {
-    let kp = QecpSigningKeypair::from_domain_label(
-        QecpSignatureAlg::Ed25519MlDsa65,
-        "webizen-federation-directory-default-v1",
-    )
-    .expect("deterministic QECP federation directory keypair");
-    let ns = vec![
-        "/intenteco/".into(),
-        "/poiesis/".into(),
-        "/humancentrichealth/".into(),
-        "/data/ewm/".into(),
-        "/realms/".into(),
-    ];
-    let payload = MirrorDirectoryPayload {
-        schema: "webizen.federation-mirrors/v1".into(),
-        directory_id: "webizen-default-au-se".into(),
-        issued_at_unix: 1_798_360_000,
-        catalog_q42_sha256: VerifiedSha256::compute(b"webizen-federation-mirrors-v1"),
-        mirrors: vec![
-            MirrorDirectoryEntry {
-                mirror_id: "same-origin-edge".into(),
-                base_url: "/".into(),
-                namespaces: ns.clone(),
-                priority: 10,
-                bioregion_code: SE_AUSTRALIA_BIOREGION_CODE,
-                healpix_order: 4,
-                healpix_pixel: 100,
-                supports_http_206_range: true,
-                corp_cross_origin: true,
-                coep_compatible: true,
-            },
-            MirrorDirectoryEntry {
-                mirror_id: "r2-assets-webizen-au".into(),
-                base_url: "https://assets.webizen.au".into(),
-                namespaces: ns,
-                priority: 20,
-                bioregion_code: SE_AUSTRALIA_BIOREGION_CODE,
-                healpix_order: 4,
-                healpix_pixel: 101,
-                supports_http_206_range: true,
-                corp_cross_origin: true,
-                coep_compatible: true,
-            },
-        ],
-    };
-    SignedMirrorDirectory::sign(payload, "did:q42:steward:webizen-au", &kp)
-        .expect("default signed mirror directory")
-}
-
-/// Ensure the process-local QECP-signed mirror directory is verified and return a clone.
-pub fn active_signed_mirror_directory() -> SignedMirrorDirectory {
-    SIGNED_DIRECTORY.with(|cell| {
-        let mut opt = cell.borrow_mut();
-        let dir = opt.get_or_insert_with(build_default_signed_directory);
-        dir.clone()
-    })
+/// Return the currently admitted QECP-signed mirror directory, if one has been verified
+/// and installed via [`admit_signed_directory_bytes`] or [`install_signed_mirror_directory`].
+pub fn active_signed_mirror_directory() -> Option<SignedMirrorDirectory> {
+    SIGNED_DIRECTORY.with(|cell| cell.borrow().clone())
 }
 
 /// Install a verified external QECP-signed mirror directory at runtime (fail-closed on bad sig).
@@ -199,16 +150,18 @@ pub fn resolve_federated_candidates(
             }
         }
     }
-    let dir = active_signed_mirror_directory();
-    if dir.verify().is_ok() {
-        if let Ok(visitor) = CbUsriCellTag::try_derive_bioregion(SE_AUSTRALIA_BIOREGION_CODE, 4, 100) {
-            let resolved = MIRROR_HEALTH.with(|h| {
-                dir.resolve_failover_urls(&logical, visitor, &h.borrow())
-            });
-            if let Ok(cands) = resolved {
-                for c in cands {
-                    if !out.iter().any(|(_, u)| u == &c.url) {
-                        out.push((c.mirror_id, c.url));
+    if let Some(dir) = active_signed_mirror_directory() {
+        if dir.verify().is_ok() {
+            if let Ok(visitor) =
+                CbUsriCellTag::try_derive_bioregion(SE_AUSTRALIA_BIOREGION_CODE, 4, 100)
+            {
+                let resolved = MIRROR_HEALTH
+                    .with(|h| dir.resolve_failover_urls(&logical, visitor, &h.borrow()));
+                if let Ok(cands) = resolved {
+                    for c in cands {
+                        if !out.iter().any(|(_, u)| u == &c.url) {
+                            out.push((c.mirror_id, c.url));
+                        }
                     }
                 }
             }
@@ -302,16 +255,12 @@ pub fn register_runtime_manifest_digest(key: &str, digest: VerifiedSha256) {
 }
 
 /// Resolve a non-zero [`VerifiedSha256`] for `(asset_id, url)` from runtime-mounted manifests
-/// or sealed in-repo manifest digests. Returns `None` fail-closed when no digest is sealed.
+/// or admitted `manifest-pins.q42.yaml` digests. Returns `None` fail-closed when unadmitted.
 pub fn resolve_in_repo_manifest_digest(asset_id: &str, url: &str) -> Option<VerifiedSha256> {
-    let runtime_hit = RUNTIME_MANIFEST_PINS.with(|m| {
+    RUNTIME_MANIFEST_PINS.with(|m| {
         let guard = m.borrow();
         guard.get(asset_id).or_else(|| guard.get(url)).copied()
-    });
-    if runtime_hit.is_some() {
-        return runtime_hit;
-    }
-    lookup_static_manifest_digest(asset_id, url)
+    })
 }
 
 /// Record live HTTP 206 Range transfer counters for `slug` (consumed by `civics_kit_hud`).

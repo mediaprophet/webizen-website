@@ -425,7 +425,7 @@ def main() -> int:
         for size, rel in sorted(oversized, reverse=True):
             print(
                 f"ERROR: static asset reaches/exceeds Cloudflare Pages 25 MiB limit ({size / (1024 * 1024):.2f} MiB): {rel}. "
-                f"Route >= 25 MiB payloads to Cloudflare R2 bucket 'webizen-assets' via worker/ (https://assets.webizen.au/) "
+                f"Route >= 25 MiB payloads to decentralised federated mirrors (`env.MIRROR_ORIGINS`) via worker/src/index.mjs (https://assets.webizen.au/) "
                 f"with HTTP 206 Partial Content + CORP: cross-origin instead of bundling in _site/.",
                 file=sys.stderr,
             )

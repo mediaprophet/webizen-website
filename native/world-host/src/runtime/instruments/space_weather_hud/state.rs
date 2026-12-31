@@ -20,6 +20,11 @@ thread_local! {
     static SWX_HYDRATED: RefCell<SpaceWeatherSnapshot> = RefCell::new(SpaceWeatherSnapshot::cycle25_benchmark_default());
     static STAR_LABELS_VISIBLE: Cell<bool> = const { Cell::new(true) };
     static LAST_EMF_HEADER: Cell<Option<EmfHeaderSummary>> = const { Cell::new(None) };
+    static AURORA_VEIL_USER_ENABLED: Cell<bool> = const { Cell::new(false) };
+}
+
+pub fn aurora_veil_user_enabled() -> bool {
+    AURORA_VEIL_USER_ENABLED.with(Cell::get)
 }
 
 pub fn current_mode() -> SpaceWeatherMode {
@@ -28,6 +33,7 @@ pub fn current_mode() -> SpaceWeatherMode {
 
 pub fn set_mode(mode: SpaceWeatherMode) {
     SWX_MODE.with(|cell| cell.set(mode));
+    AURORA_VEIL_USER_ENABLED.with(|cell| cell.set(true));
 }
 
 pub fn toggle_mode() -> SpaceWeatherMode {

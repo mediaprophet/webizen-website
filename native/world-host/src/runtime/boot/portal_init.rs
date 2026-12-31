@@ -1,13 +1,17 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! `QualiaPortal` creation, lighting, environment probes, and tier policy setup during boot.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::*;
+use super::realism_rig_status::{validate_realism_rig_fail_closed, AppliedRealismRigStatus};
+
+#[path = "sota_gpu_wiring.rs"]
+mod sota_gpu_wiring;
 
 pub(super) struct PortalBootSetup {
     pub(super) portal: QualiaPortal,
     pub(super) tier_water_quality: u32,
     pub(super) enable_temporal_cie_xyz: bool,
+    pub(super) realism_rig_status: AppliedRealismRigStatus,
 }
 
 pub(super) fn activate_authored_sky_and_lighting(
@@ -120,15 +124,7 @@ pub(super) fn init_portal_for_settings(
         crate::boot_policy::DAYLIGHT_CLEAR_RGB[2],
         1.0,
     );
-    let effective_ev = settings["exposure_ev"]
-        .as_f64()
-        .or_else(|| realism_rig.and_then(|r| r["exposure_ev"].as_f64()));
-    if let Some(ev) = effective_ev {
-        if !ev.is_finite() || !(-8.0..=8.0).contains(&ev) {
-            return Err(err("Invalid Vibe exposure"));
-        }
-        portal.set_exposure_compensation(ev as f32);
-    }
+    let (validated_rig_opt, harding_max_hz) = validate_realism_rig_fail_closed(realism_rig)?;
     let _ = portal.set_camera_target(
         initial_camera.yaw,
         initial_camera.pitch,
@@ -143,14 +139,11 @@ pub(super) fn init_portal_for_settings(
     );
     if !settings["environment_fallback"].is_null() || !settings["environment_probes"].is_null() {
         let rgb: [f32; 3] = if settings["environment_fallback"].is_null() {
-            [0.24, 0.30, 0.38]
+            [0.26, 0.32, 0.40]
         } else {
             serde_json::from_value(settings["environment_fallback"].clone()).map_err(err)?
         };
-        if !rgb
-            .iter()
-            .all(|v| v.is_finite() && (0.0..=16.0).contains(v))
-        {
+        if !rgb.iter().all(|v| v.is_finite() && (0.0..=16.0).contains(v)) {
             return Err(err("Invalid Vibe environment fallback radiance"));
         }
         let probes: Vec<Vec<f32>> = if settings["environment_probes"].is_null() {
@@ -168,7 +161,7 @@ pub(super) fn init_portal_for_settings(
         let packed: Vec<f32> = probes.into_iter().flatten().collect();
         portal.set_environment_probe_data(&packed, &rgb)?;
     } else {
-        // Seed calibrated daylight IBL radiance so `IblCubemapGenerator` never renders dark/uninitialized.
+        // Seed calibrated daylight IBL radiance so `IblCubemapGenerator` never renders uninitialized.
         let _ = portal.set_environment_probe_data(&[], &[0.24, 0.30, 0.38]);
     }
     let is_discrete_tier_a = graphics_init.device_tier
@@ -179,9 +172,6 @@ pub(super) fn init_portal_for_settings(
         == super::super::graphics::DeviceTier::TierB_DesktopWebGL2_MobileWebGPU
         && !graphics_init.is_mobile
         && backend == "webgpu";
-    let rig_shadows = realism_rig
-        .and_then(|r| r["soft_directional_shadows"].as_bool())
-        .unwrap_or(true);
     let tier_water_quality: u32 = if is_discrete_tier_a {
         2
     } else if backend == "webgpu" && !graphics_init.is_mobile {
@@ -189,17 +179,25 @@ pub(super) fn init_portal_for_settings(
     } else {
         0
     };
-    let shadows_override = query
-        .trim_start_matches('?')
-        .split('&')
-        .find_map(|p| match p {
-            "shadows=1" | "shadows=true" => Some(true),
-            "shadows=0" | "shadows=false" => Some(false),
-            _ => None,
-        });
-    // Enable directional shadows (>= 1024^2 x 2 Vogel PCF) across H0 (WebGL2), H1WebGpuCompat,
-    // H2MobileTile, H3DesktopIntegrated, H4DesktopDiscrete, and H5WorkstationUltra.
-    portal.set_shadows_enabled(shadows_override.unwrap_or(rig_shadows));
+    let shadows_override = query.trim_start_matches('?').split('&').find_map(|p| match p {
+        "shadows=1" | "shadows=true" => Some(true),
+        "shadows=0" | "shadows=false" => Some(false),
+        _ => None,
+    });
+    let applied_portal_fields = sota_gpu_wiring::apply_realism_rig_to_portal(
+        &mut portal,
+        validated_rig_opt.as_ref(),
+        settings,
+        shadows_override,
+        is_discrete_tier_a,
+    )?;
+    let sota_passes = sota_gpu_wiring::configure_upstream_sota_passes(
+        &mut portal,
+        validated_rig_opt.as_ref(),
+        graphics_init,
+        is_discrete_tier_a,
+    );
+    let _ = canvas.set_attribute("data-sota-passes", &sota_passes.to_receipt_json().to_string());
     portal.set_screen_space_ao_enabled(
         is_discrete_tier_a || (is_tier_b_webgpu && graphics_init.tier_budget.enable_ssao),
     );
@@ -218,118 +216,17 @@ pub(super) fn init_portal_for_settings(
     let enable_temporal_cie_xyz =
         temporal_override.unwrap_or((is_discrete_tier_a || is_tier_b_webgpu) && !reduced_motion_pre);
     portal.set_auto_temporal_enabled(enable_temporal_cie_xyz);
+    let realism_rig_status = AppliedRealismRigStatus::from_applied(
+        validated_rig_opt,
+        harding_max_hz,
+        applied_portal_fields,
+    );
     Ok(PortalBootSetup {
         portal,
         tier_water_quality,
         enable_temporal_cie_xyz,
+        realism_rig_status,
     })
-}
-
-/// Pure truthful shader-pass derivation from `QualiaPortal::shader_pipeline_receipt()`.
-/// Never claims WebGPU `.wgsl` passes when running on WebGL2 or Canvas2D fallback (`RUNTIME-02`, `ENF-08`).
-pub(super) fn build_honest_shader_timeline(
-    receipt: &Value,
-    probed_backend: Option<&str>,
-    shadows_requested: bool,
-) -> (String, Vec<(&'static str, &'static str, &'static str)>) {
-    let gpu_active = receipt["gpu_active"].as_bool().unwrap_or(false);
-    let receipt_backend = receipt["backend"].as_str().unwrap_or("uninitialized");
-    let effective_backend = if receipt_backend != "uninitialized" {
-        receipt_backend
-    } else {
-        probed_backend.unwrap_or("uninitialized")
-    };
-    let is_webgl2 = effective_backend.eq_ignore_ascii_case("webgl2")
-        || receipt["webgl2_es300_active"].as_bool().unwrap_or(false);
-
-    if is_webgl2 {
-        let mut passes = vec![
-            ("webgl2-mesh", "qualia://etalon/shaders/webgl2-es300", "glsl_es300_pbr_instanced"),
-            ("webgl2-sky", "qualia://etalon/shaders/webgl2-es300", "glsl_es300_sky_atmosphere"),
-        ];
-        let mut summary_parts = vec!["webgl2", "SDR GLSL ES 3.00", "glsl_es300_pbr_instanced", "glsl_es300_sky_atmosphere"];
-        if receipt["shadows_active"].as_bool().unwrap_or(false)
-            || receipt["sun_shadow_wgsl"].as_bool().unwrap_or(false)
-            || shadows_requested
-        {
-            passes.push(("webgl2-shadow", "qualia://etalon/shaders/webgl2-es300", "glsl_es300_sun_shadow_pcf"));
-            summary_parts.push("glsl_es300_sun_shadow_pcf");
-        }
-        return (summary_parts.join(" · "), passes);
-    }
-
-    if !gpu_active {
-        return (
-            "canvas2d · SDR · software_preview".to_string(),
-            vec![("canvas2d-fallback", "qualia://etalon/shaders/canvas2d", "canvas2d_software_preview")],
-        );
-    }
-
-    let hdr_lbl = if receipt["hdr_scene_rgba16f"].as_bool().unwrap_or(false) {
-        "Rgba16Float CIE-XYZ"
-    } else {
-        "SDR Dithered"
-    };
-    let mut passes: Vec<(&'static str, &'static str, &'static str)> = Vec::new();
-    let mut summary_parts: Vec<&'static str> = Vec::new();
-
-    if receipt["sky_wgsl"].as_bool().unwrap_or(false) {
-        passes.push(("etalon-sky", "qualia://etalon/shaders/wesl-emf-v2", "sky.wgsl+emf_rayleigh_mie_4lane"));
-        summary_parts.push("sky.wgsl");
-    }
-    if receipt["mesh_wgsl"].as_bool().unwrap_or(false) {
-        let detail = if receipt["foliage_wind_sggx"].as_bool().unwrap_or(false)
-            && receipt["prospect_d_foliar_emf"].as_bool().unwrap_or(false)
-        {
-            "mesh.wgsl+prospect_d_foliar_emf_sggx_wind"
-        } else {
-            "mesh.wgsl"
-        };
-        passes.push(("etalon-mesh", "qualia://etalon/shaders/wesl-emf-v2", detail));
-        summary_parts.push(detail);
-    }
-    if receipt["water_wgsl"].as_bool().unwrap_or(false) {
-        let detail = if receipt["water_emf_v4_admitted"].as_bool().unwrap_or(false) {
-            "water.wgsl+quan_fry_brewster_stokes_q42emf64"
-        } else {
-            "water.wgsl"
-        };
-        passes.push(("etalon-water", "qualia://etalon/shaders/wesl-emf-v2", detail));
-        summary_parts.push(detail);
-    }
-    if receipt["sun_shadow_wgsl"].as_bool().unwrap_or(false) {
-        passes.push(("etalon-sun-shadow", "qualia://etalon/shaders/wesl-emf-v2", "sun_shadow.wgsl+csm_vogel_pcf"));
-        summary_parts.push("sun_shadow.wgsl");
-    }
-    if receipt["ao_prepass_wgsl"].as_bool().unwrap_or(false) {
-        passes.push(("etalon-ao-prepass", "qualia://etalon/shaders/wesl-emf-v2", "ao_prepass.wgsl"));
-        summary_parts.push("ao_prepass.wgsl");
-    }
-    if receipt["emf_volumetric_wgsl"].as_bool().unwrap_or(false)
-        && receipt["emf_volumetric_field_mounted"].as_bool().unwrap_or(false)
-    {
-        passes.push(("etalon-emf-volumetric", "qualia://etalon/shaders/wesl-emf-v2", "emf_volumetric.wgsl"));
-        summary_parts.push("emf_volumetric.wgsl");
-    }
-    if receipt["temporal_cie_xyz_resolve"].as_bool().unwrap_or(false) {
-        passes.push((
-            "etalon-temporal-resolve",
-            "qualia://etalon/shaders/wesl-emf-v2",
-            "temporal_resolve.wgsl+cie1931_xyz_rgba16f_r2",
-        ));
-        summary_parts.push("temporal_resolve.wgsl");
-    }
-    if receipt["wide_gamut_rec2020_agx"].as_bool().unwrap_or(false) {
-        passes.push(("etalon-output-transform", "qualia://etalon/shaders/wesl-emf-v2", "output_transform.wgsl+rec2020_agx"));
-        summary_parts.push("output_transform.wgsl");
-    }
-
-    let summary_line = if summary_parts.is_empty() {
-        format!("{effective_backend} · {hdr_lbl}")
-    } else {
-        format!("{effective_backend} · {hdr_lbl} · {}", summary_parts.join(" · "))
-    };
-    (summary_line, passes)
 }
 
 pub(super) fn publish_initial_shader_timeline(
@@ -349,7 +246,7 @@ pub(super) fn publish_initial_shader_timeline(
         serde_json::from_str(&initial_shader_str).unwrap_or(Value::Null);
     let probed_backend = super::super::graphics::last_probed_graphics_session()
         .and_then(|s| s.selected_backend);
-    let (shader_summary_line, bound_passes) = build_honest_shader_timeline(
+    let (shader_summary_line, bound_passes) = sota_gpu_wiring::build_honest_shader_timeline(
         &initial_shader_receipt,
         probed_backend.as_deref(),
         portal.shadows_available(),

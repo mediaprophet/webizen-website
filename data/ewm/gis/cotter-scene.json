@@ -37,7 +37,7 @@
     {
       "id": "cotter-commons-rig-workshop",
       "url": "/poiesis/commons-rig-workshop/dist/commons-rig-workshop-pbr.10d",
-      "sha256": "065ffcf867f682b368693914ac728e91eb05bd7c59a8fa6dbc94f72ed1793750",
+      "sha256": "3af9f7d6ba4ff7cad3a1bc382e6e4596dab9eff73ffd74267a12e2d76895969e",
       "colour": [
         1,
         1,
@@ -88,7 +88,7 @@
     {
       "id": "cotter-offgrid-solar-battery-station",
       "url": "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d",
-      "sha256": "9fdc34d39533f8f989e94f541f594226291969a1a333e6f242250bf49735b098",
+      "sha256": "d08119e5e9b39a1db1824061c04811f679133c0fd0f3222d5881b10ee75b4aef",
       "colour": [
         1,
         1,
@@ -158,7 +158,7 @@
     {
       "id": "cotter-community-mesh-comms-mast",
       "url": "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d",
-      "sha256": "2dc034aa64c35ab0858759fcae0dc76cfaa0fb5de495768f1abf6cf1fb80aeb2",
+      "sha256": "c0bcc513995af2e66aba32bfd81fc5e065ec8bc8cb126d69fa6f5902a3ea7b31",
       "colour": [
         1,
         1,
@@ -209,7 +209,7 @@
     {
       "id": "cotter-touring-campervan",
       "url": "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d",
-      "sha256": "a6b3daf876f7328d21befb3985f6e7bd17da674cfab01297e2f4754c29511687",
+      "sha256": "2b56487f33c9738dddd04b2d5e854d789192eddb187aa1dc5afad828cda5eef5",
       "colour": [
         1,
         1,
@@ -279,7 +279,7 @@
     {
       "id": "cotter-rover-field-utility-4wd",
       "url": "/poiesis/rover-field-utility-4wd/dist/rover-field-utility-4wd-pbr.10d",
-      "sha256": "0634da090cb3c9f378009d3a275a0f3a501fac3fd1d6fdb2ad1cb94dd8de1c5c",
+      "sha256": "fa4a1458a7ab048a7578a3c66d4ef5a319a182d28bbcaedad837c7b420a32cf0",
       "colour": [
         1,
         1,
@@ -311,7 +311,7 @@
     {
       "id": "cotter-camp-route-marker",
       "url": "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d",
-      "sha256": "5d8a8a16ab135c2410503f3fe909da72e5726694e368fa368b6346f02d7336f5",
+      "sha256": "f39ff01092e039762354c793101615c8b675eafe314abf3aabd2053bf929aa9c",
       "colour": [
         1,
         1,
@@ -381,7 +381,7 @@
     {
       "id": "cotter-eucalyptus-melliodora",
       "url": "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d",
-      "sha256": "b493e71b38ef8038fc9437746ce05490d948df429d7d47b2daf83516ffff51d5",
+      "sha256": "e616c740f1493f88059eae21956383dcbafc3a51c102182fa8daba32f25083ca",
       "colour": [
         1,
         1,
@@ -5334,7 +5334,7 @@
     {
       "id": "cotter-eucalyptus-dalrympleana",
       "url": "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d",
-      "sha256": "81ef379de10bec0fe10561cc59114d32da5878e974308162dde283facee9df2b",
+      "sha256": "e2aa28565625ae5a8ac54f1012f5053caecba19a4b03dd274ac834ae46f54e9f",
       "colour": [
         1,
         1,
@@ -6088,7 +6088,7 @@
     {
       "id": "cotter-acacia-pycnantha",
       "url": "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d",
-      "sha256": "da1bab55ef4fb5c8c5cf1a0644cbb3368531fbd74b85d23552e18745ab66b87b",
+      "sha256": "609ad2fe28d9e1c7c58b244793924c854106651eb06e6ee965e270b632b63586",
       "colour": [
         1,
         1,
@@ -9141,7 +9141,7 @@
     {
       "id": "cotter-themeda-triandra",
       "url": "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d",
-      "sha256": "dc339bdf6b74b2953977a0359acd47caec1b8667948be0f11552352f1c937327",
+      "sha256": "aa6fe3e9b79299b7eee1c43918b9b1cd213fd5eb812994ef53624fd2ae7a4656",
       "colour": [
         1,
         1,
@@ -12346,7 +12346,7 @@
     {
       "id": "cotter-lomandra-longifolia",
       "url": "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d",
-      "sha256": "873afe4e7c1073fc5858be298fcadb17c57bea20d011ba4e4fc51ebc32fa9f38",
+      "sha256": "439612c8f8b009063ccee0f5f0c101e784ccff5454490bda5e28a33c3f6e7876",
       "colour": [
         1,
         1,
@@ -15285,7 +15285,7 @@
     {
       "id": "cotter-macropus-giganteus",
       "url": "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
-      "sha256": "ef64ee699bb5d11bbd99568233bd0c618379a34b954521adb6a5fcc76fa4e17a",
+      "sha256": "854dc4bb3f77bdc2fb9c34cb10c4fda861a7b2b9902ea60674b8418acf118707",
       "colour": [
         1,
         1,
@@ -15564,7 +15564,7 @@
     {
       "id": "cotter-macropus-giganteus-bounder",
       "url": "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d",
-      "sha256": "ef64ee699bb5d11bbd99568233bd0c618379a34b954521adb6a5fcc76fa4e17a",
+      "sha256": "854dc4bb3f77bdc2fb9c34cb10c4fda861a7b2b9902ea60674b8418acf118707",
       "colour": [
         1,
         1,
@@ -15818,7 +15818,7 @@
     {
       "id": "cotter-vombatus-ursinus",
       "url": "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-pbr.10d",
-      "sha256": "7181911ce325ad6e378ea18bc6f2957bb255527fb95a3125485d7fc66f75ab8a",
+      "sha256": "8080a2ca6e8b2a64cac6929232bb821d4a78025fd12320719fc7258e96c93c30",
       "colour": [
         1,
         1,
@@ -16218,7 +16218,7 @@
     {
       "id": "cotter-gymnorhina-tibicen",
       "url": "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d",
-      "sha256": "bada9d658046bd792d185549191d33a97aab2ad51016addc226468b1644120d9",
+      "sha256": "897709fe5deecb8593ad483d764d4c1fb627b200dfd8dc43d4ed044a28f6346f",
       "colour": [
         1,
         1,
@@ -16916,7 +16916,7 @@
     {
       "id": "cotter-ornithorhynchus-anatinus",
       "url": "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-pbr.10d",
-      "sha256": "286697d0b2588e9a64f85c68975539ead6bb1e082e116506c1e1c4d57b1e0e58",
+      "sha256": "fd3bfa49bd8f300eaab292208d7141a28b1947d1eebce554e41eeb39fa0b1ec4",
       "colour": [
         1,
         1,
@@ -17043,7 +17043,7 @@
     {
       "id": "cotter-cotter-picnic-shelter",
       "url": "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d",
-      "sha256": "bccba0c427e7664451f7e2e507757975fd9c06607e98ff45591a2c7315aa728e",
+      "sha256": "1f688d70bce13133f4ea46fc92c12bd3b3b5541a27980fc359ba7453c5270efd",
       "colour": [
         1,
         1,
@@ -17131,8 +17131,8 @@
     },
     {
       "id": "car-passat-b7--gold",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-gold-820594d422b1.10d",
-      "sha256": "225b4ea8f7a01de9f03b5eb5eb145b44b7e9ef6a61b2345ff03cd20b432105f0",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-gold-820594d422b1.10d",
+      "sha256": "83d2b2b14a7abb7883e0dc4092dab0bc686b75feaf2c7e134b8bcb042ea14fcf",
       "colour": [
         1.0,
         1.0,
@@ -17160,12 +17160,12 @@
           ]
         }
       ],
-      "bytes": 356096
+      "bytes": 161088
     },
     {
       "id": "car-passat-b7--glass",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-glass-d9d51e36719c.10d",
-      "sha256": "fff3ca2c47eb6c1795b47db4dee9224e1d0686eb287f7bfab086539c4fe3f7d0",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-glass-d9d51e36719c.10d",
+      "sha256": "efdf11b173d1223b0f7773912fe1e9965f4413fbb0964cd3e04dd34b317f9c78",
       "colour": [
         1.0,
         1.0,
@@ -17193,12 +17193,12 @@
           ]
         }
       ],
-      "bytes": 140096
+      "bytes": 82496
     },
     {
       "id": "car-passat-b7--chrome",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-chrome-388927dc9466.10d",
-      "sha256": "b047f1f284ba9f02418ee46ec694ccebe50986bed9d9536ef70a3800c6504349",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-chrome-388927dc9466.10d",
+      "sha256": "41d6d3631fe2f4d9c35a83cf157930d9257ff18c05ee51c2c2d384008ef12111",
       "colour": [
         1.0,
         1.0,
@@ -17226,12 +17226,12 @@
           ]
         }
       ],
-      "bytes": 504000
+      "bytes": 215040
     },
     {
       "id": "car-passat-b7--trim",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-trim-b297bf678926.10d",
-      "sha256": "a12e113b7c3fc1ceee016c40a047f06f6c11cc64a4152a7588d1077d108d06f6",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-trim-b297bf678926.10d",
+      "sha256": "5bd5e758c02a23b1bd9c0e117801614b61775efce85d6bcd7d4e2f9d6be0c80d",
       "colour": [
         1.0,
         1.0,
@@ -17259,12 +17259,12 @@
           ]
         }
       ],
-      "bytes": 456960
+      "bytes": 195904
     },
     {
       "id": "car-passat-b7--rubber",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-rubber-8bca686fbc3d.10d",
-      "sha256": "62677285826feae9be331c52e3b3f2dd4f96475195dc5f87b7e250ab1305307d",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-rubber-8bca686fbc3d.10d",
+      "sha256": "22889fa110b541aaac56a4b730f33684a08d6de8c45f00fee2ee133a76505890",
       "colour": [
         1.0,
         1.0,
@@ -17292,12 +17292,12 @@
           ]
         }
       ],
-      "bytes": 221568
+      "bytes": 108992
     },
     {
       "id": "car-passat-b7--brake",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-brake-961a32e282f3.10d",
-      "sha256": "177b844cf61f13be28f830d8676afebb2932581235a6d342beb65e10187d09d2",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-brake-961a32e282f3.10d",
+      "sha256": "eba8f1e47f0388c80c4bd4d51a97862a2fa53c726dd3d60dfeb735e198901f6e",
       "colour": [
         1.0,
         1.0,
@@ -17325,12 +17325,12 @@
           ]
         }
       ],
-      "bytes": 83584
+      "bytes": 54016
     },
     {
       "id": "car-passat-b7--alloy",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-alloy-bfe63285dc87.10d",
-      "sha256": "bd1f954ef7e64b746f73cf52cf299dec615640a636eb6f027ddd83b551cedc20",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-alloy-bfe63285dc87.10d",
+      "sha256": "0ced1d4d452a4e8371d8d653ec679d1eb9d97c8983af5aec9ae446306aa607de",
       "colour": [
         1.0,
         1.0,
@@ -17358,12 +17358,12 @@
           ]
         }
       ],
-      "bytes": 388096
+      "bytes": 168896
     },
     {
       "id": "car-passat-b7--red",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-red-8eaeea273ba8.10d",
-      "sha256": "c43784dd0ba71980e03e012019380e8118feba29ddd1413f7ed4f91959fe4cbc",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-red-8eaeea273ba8.10d",
+      "sha256": "2732df81c143998215ba01098fa265921c5b2a8eb950c971dcd89a486c903b99",
       "colour": [
         1.0,
         1.0,
@@ -17391,12 +17391,12 @@
           ]
         }
       ],
-      "bytes": 128192
+      "bytes": 76352
     },
     {
       "id": "car-passat-b7--lamp",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-lamp-b2c1acc6f780.10d",
-      "sha256": "46e945c1488e1f64224e68ef3cb8379227678b6b4e1c1f0278d12bf1c5facb1e",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-lamp-b2c1acc6f780.10d",
+      "sha256": "5e1dd34adebabaf0c385ed000898cbcd75c834d3030b6030b60b455ea2e45bb4",
       "colour": [
         1.0,
         1.0,
@@ -17424,12 +17424,12 @@
           ]
         }
       ],
-      "bytes": 129728
+      "bytes": 71296
     },
     {
       "id": "car-passat-b7--plate",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-plate-c6b1f8f33fe7.10d",
-      "sha256": "310351c7f99df501ab9ee53e295a77292b956d4ee3508dc103f502caf0b0862c",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-plate-c6b1f8f33fe7.10d",
+      "sha256": "3d08493781ec05baa493f2daa2a3a0fb273cf2fbc4ae45018a9e4573efd6826e",
       "colour": [
         1.0,
         1.0,
@@ -17457,12 +17457,12 @@
           ]
         }
       ],
-      "bytes": 86336
+      "bytes": 54912
     },
     {
       "id": "car-passat-b7--lamp-interior",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-lamp-interior-9ee4261f2dd0.10d",
-      "sha256": "76365a15ea35f7fcfbccacd19ddb350e33c81823e9b6bb5f9214378ee67f9d88",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-lamp-interior-9ee4261f2dd0.10d",
+      "sha256": "f802c4aea7ad1f788d94c368e3b6d3a27a37fe87903e5267013f1a99ce73a1db",
       "colour": [
         1.0,
         1.0,
@@ -17490,12 +17490,12 @@
           ]
         }
       ],
-      "bytes": 192576
+      "bytes": 98240
     },
     {
       "id": "car-passat-b7--projector",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-projector-c808478e4382.10d",
-      "sha256": "cfbea2bc94bb8f2f6f03f196f054c3fb571bc77ae8fc1430f768b43efc3b4c87",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-projector-c808478e4382.10d",
+      "sha256": "2677c787493e1a61d7d1a458a695af5a56773f6e5d68f029feb8a344e497fbf3",
       "colour": [
         1.0,
         1.0,
@@ -17523,12 +17523,12 @@
           ]
         }
       ],
-      "bytes": 119680
+      "bytes": 68224
     },
     {
       "id": "car-passat-b7--roofbox-base",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-roofbox-base-0ad5a988c913.10d",
-      "sha256": "d2488fdfa23112d9591599988ac0b5e87ee7f6f8a09140b6ffaabd23f5a6f3f8",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-roofbox-base-0ad5a988c913.10d",
+      "sha256": "8077c80b71607edc2d39887ae01e60a5b5fb627aab791b4d715eba11c0ab4411",
       "colour": [
         1.0,
         1.0,
@@ -17556,12 +17556,12 @@
           ]
         }
       ],
-      "bytes": 90752
+      "bytes": 59008
     },
     {
       "id": "car-passat-b7--roofbox",
-      "url": "/poiesis/station-wagon-field-car/dist/variants/passat-b7-upgraded-roofbox-edf0f83154d5.10d",
-      "sha256": "beeba30868179791dee088f52bf4e48c6fa756fed25523bdb48e6f237307ece1",
+      "url": "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-roofbox-edf0f83154d5.10d",
+      "sha256": "6a53f91491e3ae83b1d2a80276f616c0de4c599ade15d00f968c007c09967e6f",
       "colour": [
         1.0,
         1.0,
@@ -17589,12 +17589,12 @@
           ]
         }
       ],
-      "bytes": 67776
+      "bytes": 51712
     },
     {
       "id": "cotter-community-grounds-hall",
       "url": "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d",
-      "sha256": "6f0af5412b59066ac7ffc0f7eea55e8d8d4f6433ce0a9b97ebf8c390ce447fb7",
+      "sha256": "c92ce60438784904d92182e81a882a48bf2a43b29a8570cbb01270174035111c",
       "colour": [
         1.0,
         1.0,
@@ -17626,7 +17626,7 @@
     {
       "id": "cotter-community-grounds-garden",
       "url": "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d",
-      "sha256": "65328583df99a5c760dc284215cce9f0b37901e465b29227c8d29fb9be2a31af",
+      "sha256": "75cf553bd8885a3dea8c3dd9112342df77fe078f9451e70177f0ad6323c10a76",
       "colour": [
         1.0,
         1.0,
@@ -17658,7 +17658,7 @@
     {
       "id": "player-explorer-male",
       "url": "/poiesis/field-studio-explorer-kit/dist/variants/explorer-male-v3-skl1-8645eee1a005.10d",
-      "sha256": "f7d0e451836cbb42e2a13eda5c35c9e077933122ae4c5c5a6f41d671b98aafff",
+      "sha256": "6030035fa4596f5780517ab153c5027c85a2091703c1dbb276db2a7c83153392",
       "colour": [
         1.0,
         1.0,
@@ -17690,7 +17690,7 @@
     {
       "id": "player-explorer-female",
       "url": "/poiesis/field-studio-explorer-kit/dist/variants/explorer-female-v3-skl1-dcdeb30eca08.10d",
-      "sha256": "f2345639bccbe928d66fb323a3cf4b607e72ac49621a5eb07f8934f90eca555c",
+      "sha256": "5f0d74f328b82c82b4f6528616959c6a27330720d627dcc0035ab44c27fd708a",
       "colour": [
         1.0,
         1.0,
@@ -17722,7 +17722,7 @@
     {
       "id": "cotter-river-granite-boulder-cluster",
       "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d",
-      "sha256": "b63035922ac4170619ebecf0331123a380eae426f9c410d9d5f4860e533651e6",
+      "sha256": "0e241b0254951475804e02ae195b47deed2651b8b2ca6af41622e43e2fd03279",
       "colour": [
         1.0,
         1.0,
@@ -19023,12 +19023,12 @@
           ]
         }
       ],
-      "bytes": 42496
+      "bytes": 42688
     },
     {
       "id": "cotter-river-cobble-shingle-bar",
       "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-river-cobbles-55f04457b8bc.10d",
-      "sha256": "040376c3186d2c56e6565c3048fb918e4b936497a1336fbf5b3504693a54a0a7",
+      "sha256": "5ce3c762fbe81a5883ae7d7f4bfce0d3204e0c0453c14bd341c9dd55f8c06738",
       "colour": [
         1.0,
         1.0,
@@ -20063,12 +20063,12 @@
           ]
         }
       ],
-      "bytes": 28416
+      "bytes": 28736
     },
     {
       "id": "cotter-river-riffle-foam-rocks",
       "url": "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-ironstone-rock-da6b489d4315.10d",
-      "sha256": "5420f55409047c7b643ab88471efd14ef7cc6e2cbbedd160d4b21560a2637391",
+      "sha256": "57744762d2fa8661a9cfc14e3c89adb93f25e62ebd4cd12a937a854a21b58157",
       "colour": [
         1.0,
         1.0,
@@ -20723,7 +20723,7 @@
           ]
         }
       ],
-      "bytes": 35328
+      "bytes": 35456
     },
     {
       "id": "cotter-buddy-border-collie",
@@ -21579,9 +21579,9 @@
       ]
     },
     {
-      "id": "cotter-peugeot-306-cabriolet-red",
-      "url": "/poiesis/peugeot-306-cabriolet-red/dist/peugeot-306-cabriolet-red-pbr.10d",
-      "sha256": "c9683c1cf48a6aab61d2953ba6e7283a20b424fb883562d9a480497889365a5c",
+      "id": "cotter-compact-cabriolet-1998-red",
+      "url": "/poiesis/compact-cabriolet-1998-red/dist/compact-cabriolet-1998-red-pbr.10d",
+      "sha256": "495eb78c4126e8b58b60ca27fbc4749b12b3edaffedd8beb9e578aa4c4e36267",
       "placements": [
         {
           "id": "era-car-peugeot-306",
@@ -21605,9 +21605,9 @@
       ]
     },
     {
-      "id": "cotter-subaru-liberty-wagon-1996-white",
-      "url": "/poiesis/subaru-liberty-wagon-1996-white/dist/subaru-liberty-wagon-1996-white-pbr.10d",
-      "sha256": "6193bf6ea9bad2f9f1a5ed148f526968be26532d796d03fe3d242db7f8a3f0fb",
+      "id": "cotter-awd-estate-wagon-1996-white",
+      "url": "/poiesis/awd-estate-wagon-1996-white/dist/awd-estate-wagon-1996-white-pbr.10d",
+      "sha256": "41eee75da96f3d439d36dc8317989b23593bc36258be8f8cb2819f55c8467fbc",
       "placements": [
         {
           "id": "era-car-subaru-liberty-96",
@@ -21631,9 +21631,9 @@
       ]
     },
     {
-      "id": "cotter-volvo-xc70-2006-grey",
-      "url": "/poiesis/volvo-xc70-2006-grey/dist/volvo-xc70-2006-grey-pbr.10d",
-      "sha256": "9b2f76ac5270d95b3a23820fa88852c02ebf987ce6235c99398b65f82506e766",
+      "id": "cotter-crosscountry-estate-wagon-2006-grey",
+      "url": "/poiesis/crosscountry-estate-wagon-2006-grey/dist/crosscountry-estate-wagon-2006-grey-pbr.10d",
+      "sha256": "b13f072dfddb1104462598a3bed2170b2b33cdad0cf875527f1f5a26e973e559",
       "placements": [
         {
           "id": "era-car-volvo-xc70-06",
@@ -21657,9 +21657,9 @@
       ]
     },
     {
-      "id": "cotter-audi-a4-avant-2009-silver",
-      "url": "/poiesis/audi-a4-avant-2009-silver/dist/audi-a4-avant-2009-silver-pbr.10d",
-      "sha256": "438c885a95eb86bdf4ed242b8bc2d8ee368cfaddf1488da9962d9a24c3c957b0",
+      "id": "cotter-touring-estate-wagon-2009-silver",
+      "url": "/poiesis/touring-estate-wagon-2009-silver/dist/touring-estate-wagon-2009-silver-pbr.10d",
+      "sha256": "25e29488d2b8abd5e32e5b119c190d92317f2736114daed26ebbe9405752c047",
       "placements": [
         {
           "id": "era-car-audi-a4-avant-09",
@@ -21685,8 +21685,8 @@
     {
       "id": "cotter-dome-tent",
       "url": "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d",
-      "sha256": "a73cd3921770acc8527190a90ece6d935985e4e990f04a587c211a6d9af6895a",
-      "bytes": 43520,
+      "sha256": "e8de5c542934678e92408281f7ae80a1886ec173fd32ea527617c5020c1021ea",
+      "bytes": 43264,
       "colour": [
         1.0,
         1.0,
@@ -21718,8 +21718,8 @@
     {
       "id": "cotter-bbq-shelter",
       "url": "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d",
-      "sha256": "6e267277ac87cb1c83e7e2de56f8c0f02137372469915c0d7a0d8d26d0c20ef6",
-      "bytes": 53568,
+      "sha256": "f7e51cf621e76bc90de9cc90eee75995fdc036ea962e9b9179840df67ad4a6fb",
+      "bytes": 53312,
       "colour": [
         1.0,
         1.0,
@@ -21770,8 +21770,8 @@
     {
       "id": "cotter-river-access-steps",
       "url": "/poiesis/cotter-road-corridor/dist/variants/cotter-river-access-steps-43936e0e3983.10d",
-      "sha256": "c8cb33ec888f9e102d7595f2d756ec35464ba4bddd548cbce9b229cf96f91201",
-      "bytes": 59712,
+      "sha256": "16b06cece78270106faccc60cb94061d5f7c835055ea1bd5ab04a9280534900b",
+      "bytes": 60800,
       "colour": [
         1.0,
         1.0,
@@ -21803,8 +21803,8 @@
     {
       "id": "cotter-casuarina-cunninghamiana",
       "url": "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d",
-      "sha256": "fa137597ae5875651641e57711032e17992963b0f7d80e30438c6af89a52c5aa",
-      "bytes": 263680,
+      "sha256": "c84db70fd6e7c9aeaddc654dfe57c0a7163e30cdcf15289c4f7aa279124a16f8",
+      "bytes": 485776,
       "colour": [
         1.0,
         1.0,
@@ -21874,8 +21874,8 @@
     {
       "id": "cotter-anas-superciliosa",
       "url": "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d",
-      "sha256": "9aeee76b44f5c333419adffd2cbd2f9eba417b89734a7e9a7eed32b5343ee484",
-      "bytes": 922816,
+      "sha256": "ac3d4d4ce035d90e95fa8c15014c61c31fecad4dd8dac991209ecf813bd0417b",
+      "bytes": 1123328,
       "colour": [
         1.0,
         1.0,
@@ -21943,12 +21943,12 @@
       ]
     },
     {
-      "id": "jayco-1980s-vintage-camper",
+      "id": "vintage-windup-camper-1980s",
       "title": "1980s Vintage Jayco Wind-Up Camper",
       "role": "camp-shelter",
-      "url": "/poiesis/jayco-vintage-windup-camper/dist/variants/jayco-1980s-vintage-camper-36903009079c.10d",
-      "sha256": "3c75c6ec5aae0a1adc61a843551492cbedff21c6855b8a6b4a3000900fb670a7",
-      "bytes": 268480,
+      "url": "/poiesis/vintage-windup-camper-1980s/dist/variants/vintage-windup-camper-1980s-36903009079c.10d",
+      "sha256": "f34979e0e816c362f973a9ddfcac7f6245039c875b21dea037deafdc3027c7df",
+      "bytes": 268736,
       "vertices": 5812,
       "triangles": 2980,
       "colour": [
@@ -21959,7 +21959,7 @@
       ],
       "placements": [
         {
-          "id": "cotter-jayco-1980s-vintage-camper",
+          "id": "cotter-vintage-windup-camper-1980s",
           "translation": [
             -21.0,
             4.490922,
@@ -21988,14 +21988,14 @@
       "role": 0
     },
     {
-      "url": "/intenteco/cotter-bend-terrain/dist/variants/albedo-road-d4c0f9e2a1a3.png",
-      "sha256": "d4c0f9e2a1a30ec3bff4cfa6ab301f2f8b88bcff87a82c0a55aa75a11c68dc39",
+      "url": "/intenteco/cotter-bend-terrain/dist/textures/terrain-albedo.png",
+      "sha256": "b05919eb98d2564428b00181bf0fe0945fd1be48b18b3e2c63e8d73c5773d99c",
       "mime_type": "image/png",
       "role": 0
     },
     {
-      "url": "/intenteco/cotter-bend-terrain/dist/variants/albedo-river-08cb3b3769e4.png",
-      "sha256": "08cb3b3769e4315d756bd5bcc386c139b09f38c81b45519978e5e62d9d5e8ae5",
+      "url": "/intenteco/cotter-bend-river/dist/textures/water-albedo.png",
+      "sha256": "90924fa98b8ef442706a0fc9e45f1485d6c9ce1c0735c2def82ec1f9ab02d4dd",
       "mime_type": "image/png",
       "role": 0
     }

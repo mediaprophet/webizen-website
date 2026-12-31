@@ -1,10 +1,10 @@
 {
   "schema": "webizen.native-reader-build/v1",
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
-  "adapter_source_sha256": "abd963e77cd3e0e893eb249268a47674579c20d707235144fd4d59af7112934f",
-  "adapter_binary_sha256": "548fde84a89bc17435c9ce91fe591a5bf60b759f353e843daa494a9ff1c37dca",
-  "qualia_library_sha256": "722a0f0aa20a151d76f86a02a28ae609566096c2e6f5736d7d6f4d9f80aed57d",
-  "serde_json_library_sha256": "baa66847bfd6fbd62c2402ed6ac342373e17fa11f1ec5342d7b2d467a35a646c",
+  "adapter_source_sha256": "18f6fbbe3e2bc18325373c40ffa34ca62672a2d99568febd273da4989488ac06",
+  "adapter_binary_sha256": "abbbb57e79d65f0835fcfa1105263d9777f752cf47824352f6023b68d154a1ec",
+  "qualia_library_sha256": "f15e7faeeb723590adc221ed07f5280d3ae0129ff4c5c43e509ca3eadb5bd643",
+  "serde_json_library_sha256": "ee69a87de0078b9f89b9ad9ef9277d76b812e292c881c71b7754bb5038c8d832",
   "reuses_existing_library": true,
   "kernel_rebuilt": false,
   "public_api": [

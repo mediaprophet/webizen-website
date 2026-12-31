@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
-//! Shared `>= 2,048`-joint `SKL2` GPU bone-palette allocator, WebGPU SSBO / WebGL2 `RGBA32F`
+//! Shared `4,096`-joint `SKL2` GPU bone-palette allocator, WebGPU SSBO / WebGL2 `RGBA32F`
 //! texel packer, and live PGA dual-quaternion multi-actor stepper (`REQ-RIG-01`).
 
 use qualia_core_db::container_10d::skeletal_section::{
@@ -7,12 +7,19 @@ use qualia_core_db::container_10d::skeletal_section::{
     SKL2_NONE_INDEX,
 };
 use qualia_core_db::q_hash;
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+use qualia_core_db::render::portal::slot_residency::skl2_runtime::compute_rest_world_joint_positions;
+#[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
+#[path = "skl2_rest_native.rs"]
+mod skl2_rest_native;
+#[cfg(not(all(target_arch = "wasm32", feature = "qualia-runtime")))]
+use skl2_rest_native::compute_rest_world_joint_positions;
 use qualia_core_db::render::skeletal::{GpuSkinMotor32, Motor};
 use serde::{Deserialize, Serialize};
 
-/// Minimum required simultaneous GPU skinning palette joint capacity (`REQ-RIG-01`).
-pub const MIN_SKIN_PALETTE_JOINTS: usize = 2_048;
-/// Maximum GPU skinning palette joint capacity (matches `PortalGpu` SSBO & 256×32 RGBA32F).
+/// Minimum required simultaneous GPU skinning palette joint capacity (`REQ-RIG-01`, unified WebGPU/WebGL2).
+pub const MIN_SKIN_PALETTE_JOINTS: usize = 4_096;
+/// Maximum GPU skinning palette joint capacity (matches `PortalGpu` SSBO & 256×32 dual-quat / 256×64 mat4).
 pub const MAX_SKIN_PALETTE_JOINTS: usize = 4_096;
 /// WebGL2 `RGBA32F` bone palette texture width (2 texels per `GpuSkinMotor32` -> 4,096 joints).
 pub const BONE_PALETTE_TEX_WIDTH: u32 = 256;
@@ -133,6 +140,12 @@ pub fn pack_bone_palette_rgba32f(
     Ok(texels)
 }
 
+fn is_humanoid_joint_id(joint_id: u64) -> bool {
+    webizen_kinematics::character::SKL2_REST_JOINTS
+        .iter()
+        .any(|spec| q_hash(spec.name) == joint_id)
+}
+
 /// Match `joint_id` against canonical 28-joint `SKL2_REST_JOINTS` (`webizen-kinematics`) so
 /// humanoids keep true anatomical rest offsets (`legs -Y`, `arms ±X`, `spine +Y`) instead of
 /// stacking every bone straight along `+Y`. Non-humanoid chains fall back to `(0, bone_length_m, 0)`.
@@ -181,6 +194,7 @@ pub struct Skl2RiggingTelemetry {
     pub explorer_head_euler_rad: [f32; 3],
     pub explorer_overridden_joints_active: u8,
     pub explorer_vehicle_exit_resets: u64,
+    pub max_bone_stretch: f32,
 }
 
 impl Default for Skl2RiggingTelemetry {
@@ -202,6 +216,7 @@ impl Default for Skl2RiggingTelemetry {
             explorer_head_euler_rad: [0.0; 3],
             explorer_overridden_joints_active: 0,
             explorer_vehicle_exit_resets: 0,
+            max_bone_stretch: 1.0,
         }
     }
 }
@@ -213,6 +228,7 @@ pub struct Skl2GpuPaletteRegistry {
     actors: Vec<Skl2ActorSlotRecord>,
     next_joint_cursor: u16,
     palette_uploads: u64,
+    last_max_bone_stretch: f32,
 }
 
 impl Default for Skl2GpuPaletteRegistry {
@@ -232,6 +248,7 @@ impl Skl2GpuPaletteRegistry {
             actors: Vec::new(),
             next_joint_cursor: 0,
             palette_uploads: 0,
+            last_max_bone_stretch: 1.0,
         }
     }
 
@@ -254,12 +271,26 @@ impl Skl2GpuPaletteRegistry {
             .map(|a| a.rest_world.as_slice())
     }
 
-    /// Registers a validated `SKL2` actor into a contiguous slice of the shared GPU palette.
+    /// Registers a validated `SKL2` actor without mesh positions (delegates to [`Self::register_actor_with_mesh`]).
     pub fn register_actor(
         &mut self,
         actor_id: impl Into<String>,
         species_slug: impl Into<String>,
         payload: SkeletalSectionPayload,
+    ) -> Result<u16, String> {
+        self.register_actor_with_mesh(actor_id, species_slug, payload, &[], &[])
+    }
+
+    /// Registers a validated `SKL2` actor using upstream landmark-resolved rest positions
+    /// (`compute_rest_world_joint_positions`) for non-humanoid fauna & landmark-pinned rigs,
+    /// while preserving canonical humanoid `SKL2_REST_JOINTS` offsets where unpinned.
+    pub fn register_actor_with_mesh(
+        &mut self,
+        actor_id: impl Into<String>,
+        species_slug: impl Into<String>,
+        payload: SkeletalSectionPayload,
+        positions: &[[f32; 3]],
+        triangles: &[[u32; 3]],
     ) -> Result<u16, String> {
         let jc = payload.joints.len();
         if jc == 0 {
@@ -273,18 +304,40 @@ impl Skl2GpuPaletteRegistry {
                 self.plan.joint_capacity
             ));
         }
+        let computed_world = compute_rest_world_joint_positions(&payload, positions, triangles);
+        let is_humanoid = payload.joints.iter().any(|j| is_humanoid_joint_id(j.joint_id));
         let mut rest_local = Vec::with_capacity(jc);
         let mut rest_world = vec![Motor::identity(); jc];
         let mut inv_bind = vec![Motor::identity(); jc];
+        let mut resolved_pos = vec![[0.0f64; 3]; jc];
         for (i, j) in payload.joints.iter().enumerate() {
-            let loc_xyz = anatomical_rest_local(j.joint_id, j.bone_length_m);
+            let has_landmark_pin = payload
+                .landmarks
+                .iter()
+                .any(|lm| usize::from(lm.attached_joint) == i);
+            let parent_idx = (j.parent_index != SKL2_NONE_INDEX && usize::from(j.parent_index) < i)
+                .then_some(usize::from(j.parent_index));
+            let loc_xyz = if is_humanoid && !has_landmark_pin {
+                anatomical_rest_local(j.joint_id, j.bone_length_m)
+            } else if let Some(pi) = parent_idx {
+                let target = computed_world[i];
+                let parent_w = resolved_pos[pi];
+                [
+                    target[0] - parent_w[0],
+                    target[1] - parent_w[1],
+                    target[2] - parent_w[2],
+                ]
+            } else {
+                computed_world[i]
+            };
             rest_local.push(loc_xyz);
             let local = Motor::from_translation(loc_xyz[0], loc_xyz[1], loc_xyz[2]);
-            rest_world[i] = if j.parent_index != SKL2_NONE_INDEX && usize::from(j.parent_index) < i {
-                rest_world[usize::from(j.parent_index)].mul(&local).normalize()
+            rest_world[i] = if let Some(pi) = parent_idx {
+                rest_world[pi].mul(&local).normalize()
             } else {
                 local
             };
+            resolved_pos[i] = rest_world[i].transform_point([0.0, 0.0, 0.0]);
             inv_bind[i] = rest_world[i].conjugate().normalize();
         }
         let id = actor_id.into();
@@ -305,37 +358,64 @@ impl Skl2GpuPaletteRegistry {
         Ok(offset)
     }
 
-    /// Steps every registered `SKL2` actor and writes PGA dual-quaternion skin motors into the palette.
+    /// Steps every registered `SKL2` actor with coherent posture/gait phases, rotating strictly
+    /// around each joint's true 3D rest pivot so bone-length stretch stays `<= 1.02x` (`1.000x` rigid).
     pub fn step_all(&mut self, dt_s: f64) -> usize {
         let step_dt = if dt_s.is_finite() { dt_s.clamp(0.0, 0.05) } else { 0.0 };
         let mut updated_joints = 0usize;
+        let mut max_stretch = 1.0_f64;
         for actor in &mut self.actors {
             actor.elapsed_s += step_dt;
             let jc = actor.payload.joints.len();
             let mut world = vec![Motor::identity(); jc];
+            let mut depths = vec![0u16; jc];
             let at_rest = actor.elapsed_s <= 0.0;
             for (i, j) in actor.payload.joints.iter().enumerate() {
+                let parent_idx = (j.parent_index != SKL2_NONE_INDEX && usize::from(j.parent_index) < i)
+                    .then_some(usize::from(j.parent_index));
+                let depth = parent_idx.map_or(0, |pi| depths[pi].saturating_add(1));
+                depths[i] = depth;
                 let loc_xyz = actor.rest_local[i];
                 let local = if at_rest {
                     Motor::from_translation(loc_xyz[0], loc_xyz[1], loc_xyz[2])
                 } else {
-                    let lim = f64::from(j.swing_twist.swing_z_rad.clamp(0.08, 0.95));
-                    let freq = match KinematicSolverRegime::from_u8(j.solver_regime)
-                        .unwrap_or(KinematicSolverRegime::ArticulatedRigidBodyDca)
-                    {
-                        KinematicSolverRegime::CosseratRodContinuum => 2.6,
-                        _ => 1.85,
+                    let max_swing = f64::from(j.swing_twist.swing_z_rad.clamp(0.08, 0.95)).min(0.32);
+                    let theta = if parent_idx.is_none() {
+                        (actor.elapsed_s * 1.6 + actor.phase_seed).sin() * (max_swing * 0.18)
+                    } else if matches!(
+                        KinematicSolverRegime::from_u8(j.solver_regime),
+                        Ok(KinematicSolverRegime::CosseratRodContinuum)
+                    ) {
+                        (actor.elapsed_s * 2.4 + actor.phase_seed - f64::from(depth) * 0.18).sin()
+                            * (max_swing * 0.35)
+                    } else {
+                        let stride_sign = if (depth & 1) == 0 { 1.0 } else { -1.0 };
+                        (actor.elapsed_s * 1.85 + actor.phase_seed + f64::from(depth) * 0.10).sin()
+                            * (stride_sign * max_swing * 0.30)
                     };
-                    let theta = (actor.elapsed_s * freq + actor.phase_seed + (i as f64) * 0.24).sin()
-                        * (lim * 0.35);
                     let (s, c) = (0.5 * theta).sin_cos();
-                    Motor::from_rotation_translation([c, 0.0, 0.0, s], loc_xyz)
+                    let q = [c, 0.0, 0.0, s];
+                    Motor::from_translation(loc_xyz[0], loc_xyz[1], loc_xyz[2])
+                        .mul(&Motor::from_rotation_translation(q, [0.0, 0.0, 0.0]))
+                        .normalize()
                 };
-                world[i] = if j.parent_index != SKL2_NONE_INDEX && usize::from(j.parent_index) < i {
-                    world[usize::from(j.parent_index)].mul(&local).normalize()
+                world[i] = if let Some(pi) = parent_idx {
+                    world[pi].mul(&local).normalize()
                 } else {
                     local
                 };
+                if let Some(pi) = parent_idx {
+                    let rest_len = (loc_xyz[0] * loc_xyz[0] + loc_xyz[1] * loc_xyz[1] + loc_xyz[2] * loc_xyz[2]).sqrt();
+                    if rest_len > 1e-4 {
+                        let pw = world[pi].transform_point([0.0, 0.0, 0.0]);
+                        let cw = world[i].transform_point([0.0, 0.0, 0.0]);
+                        let dx = cw[0] - pw[0];
+                        let dy = cw[1] - pw[1];
+                        let dz = cw[2] - pw[2];
+                        let live_len = (dx * dx + dy * dy + dz * dz).sqrt();
+                        max_stretch = max_stretch.max(live_len / rest_len);
+                    }
+                }
                 let skin = world[i].mul(&actor.inv_bind[i]).normalize();
                 let slot_idx = usize::from(actor.joint_offset) + i;
                 if slot_idx < self.motors.len() {
@@ -346,6 +426,7 @@ impl Skl2GpuPaletteRegistry {
         }
         if updated_joints > 0 {
             self.palette_uploads = self.palette_uploads.saturating_add(1);
+            self.last_max_bone_stretch = max_stretch as f32;
         }
         updated_joints
     }
@@ -371,6 +452,7 @@ impl Skl2GpuPaletteRegistry {
             active_skl2_joints: self.next_joint_cursor as u32,
             palette_uploads: self.palette_uploads,
             cpu_uploaded_vertices: 0,
+            max_bone_stretch: self.last_max_bone_stretch,
             ..Skl2RiggingTelemetry::default()
         }
     }
@@ -403,42 +485,4 @@ pub fn build_canonical_skl2_payload(seed_tag: &str, joint_count: usize) -> Skele
         ));
     }
     SkeletalSectionPayload::new(joints)
-}
-
-/// Build a compact articulated multi-segment mesh matching an `SKL2` joint chain for live crowd rendering.
-pub fn build_crowd_mesh_geometry(
-    joint_count: usize,
-) -> (Vec<[f32; 3]>, Vec<[f32; 4]>, Vec<[f32; 3]>, Vec<[f32; 4]>, Vec<[f32; 2]>, Vec<[u32; 3]>) {
-    let segs = joint_count.clamp(4, 32).min(12);
-    let (mut pos, mut col, mut nrm, mut tan, mut uvs, mut tris) = (
-        Vec::with_capacity((segs + 1) * 4),
-        Vec::with_capacity((segs + 1) * 4),
-        Vec::with_capacity((segs + 1) * 4),
-        Vec::with_capacity((segs + 1) * 4),
-        Vec::with_capacity((segs + 1) * 4),
-        Vec::with_capacity(segs * 8),
-    );
-    for ring in 0..=segs {
-        let t = ring as f32 / segs as f32;
-        let y = t * 1.45;
-        let r = 0.22 * (1.0 - 0.55 * t) + 0.05;
-        let c = [0.46 + 0.18 * t, 0.39 + 0.14 * t, 0.29 + 0.10 * t, 1.0];
-        for (p, n, tg, uv) in [
-            ([r, y, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 1.0], [0.0, t]),
-            ([0.0, y, r], [0.0, 0.0, 1.0], [-1.0, 0.0, 0.0, 1.0], [0.25, t]),
-            ([-r, y, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, -1.0, 1.0], [0.5, t]),
-            ([0.0, y, -r], [0.0, 0.0, -1.0], [1.0, 0.0, 0.0, 1.0], [0.75, t]),
-        ] {
-            pos.push(p); col.push(c); nrm.push(n); tan.push(tg); uvs.push(uv);
-        }
-        if ring > 0 {
-            let (b0, b1) = (((ring - 1) * 4) as u32, (ring * 4) as u32);
-            for k in 0..4u32 {
-                let kn = (k + 1) % 4;
-                tris.push([b0 + k, b0 + kn, b1 + kn]);
-                tris.push([b0 + k, b1 + kn, b1 + k]);
-            }
-        }
-    }
-    (pos, col, nrm, tan, uvs, tris)
 }

@@ -5,8 +5,6 @@
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-#![allow(dead_code)]
-
 #[cfg(not(target_arch = "wasm32"))]
 #[path = "../instances/mod.rs"]
 mod instances;
@@ -20,6 +18,9 @@ mod tile_ring;
 #[cfg(test)]
 mod tests;
 
+pub use corridor::{
+    build_tile_road_corridor_segment, conform_corridor_strata_column, sample_corridor_world_point,
+};
 pub use query::{
     camera_pose, entry_overlaps, overlapping_entries, tile_xz, DEFAULT_RADIUS_M, MAX_WINDOW,
 };

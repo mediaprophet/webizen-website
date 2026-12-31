@@ -7,7 +7,21 @@ use super::probe::{detect_texture_mime, extract_slug_from_asset_url};
 use super::Texture;
 use std::collections::{BTreeMap, BTreeSet};
 
-const TEXTURE_FETCH_BATCH_SIZE: usize = 8;
+thread_local! {
+    static RESIDENT_TEXTURES: RefCell<BTreeSet<[u8; 32]>> = RefCell::new(BTreeSet::new());
+}
+
+pub(crate) fn is_texture_resident(digest: &[u8; 32]) -> bool {
+    RESIDENT_TEXTURES.with(|s| s.borrow().contains(digest))
+}
+
+pub(crate) fn mark_texture_resident(digest: [u8; 32]) {
+    RESIDENT_TEXTURES.with(|s| {
+        s.borrow_mut().insert(digest);
+    });
+}
+
+const TEXTURE_FETCH_BATCH_SIZE: usize = 4;
 
 async fn fetch_texture_batch(batch: &[String]) -> Vec<Result<Vec<u8>, JsValue>> {
     let promises = js_sys::Array::new();
@@ -42,8 +56,8 @@ pub(in crate::runtime) async fn hydrate(
     canvas: &HtmlCanvasElement,
     textures: &[Texture],
 ) -> Result<Value, JsValue> {
-    if textures.len() > 128 {
-        return Err(err("Native world exceeds 128 texture dependencies"));
+    if textures.len() > 512 {
+        return Err(err("Native world exceeds 512 texture dependencies"));
     }
     let mut seen = BTreeSet::new();
     let mut validated: Vec<&Texture> = Vec::with_capacity(textures.len());
@@ -97,6 +111,7 @@ pub(in crate::runtime) async fn hydrate(
                 .map_err(|e| e.as_string().unwrap_or_else(|| format!("{e:?}")));
             crate::boot_policy::check_fail_closed_texture_admission(&texture.url, upload_res)
                 .map_err(err)?;
+            mark_texture_resident(digest);
             resident_count += 1;
             // Yield back to the browser event loop via timer macrotask so slow GPU frames
             // never stall startup or catchment texture hydration.

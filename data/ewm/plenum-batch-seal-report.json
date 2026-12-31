@@ -756,7 +756,7 @@
       "catalog": "poiesis",
       "hmcs_resealed": 1,
       "holo_upgraded": 0,
-      "slug": "passat-mib-aero-kit",
+      "slug": "touring-wagon-aero-pod-kit",
       "vbc_bytes": 473,
       "vbc_mode": "compiled_soa_adapter"
     },
@@ -988,7 +988,7 @@
       "catalog": "poiesis",
       "hmcs_resealed": 1,
       "holo_upgraded": 0,
-      "slug": "starman-roadster-exhibit",
+      "slug": "orbital-roadster-exhibit",
       "vbc_bytes": 473,
       "vbc_mode": "compiled_soa_adapter"
     },

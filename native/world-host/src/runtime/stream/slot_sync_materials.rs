@@ -148,38 +148,48 @@ fn recolor_multi_mat_bark_vertices(mesh: &mut SlotMeshData, min_y: f32, height: 
     }
 }
 
-/// Split a single-material tall woody tree into 2 submeshes (`Opaque` River Red Gum bark +
-/// PROSPECT-D `double_sided` Eucalyptus canopy) so trunk & roots never shade solid leaf green.
+fn tri_max_edge(a: [f32; 3], b: [f32; 3], c: [f32; 3]) -> f32 {
+    let d2 = |p: [f32; 3], q: [f32; 3]| (p[0]-q[0]).powi(2) + (p[1]-q[1]).powi(2) + (p[2]-q[2]).powi(2);
+    d2(a, b).max(d2(b, c)).max(d2(c, a)).sqrt()
+}
+
+/// Split a single-material tall woody tree into 2 submeshes (`Opaque` bark + PROSPECT-D canopy)
+/// while dropping degenerate QEM root-to-canopy webbing spikes on non-rhizosphere meshes.
 fn split_single_mat_woody_tree(mesh: &mut SlotMeshData, min_y: f32, height: f32, max_r: f32, slot_id: &str) {
     if mesh.indices.len() < 3 || mesh.colors.len() != mesh.positions.len() { return; }
     let inv_h = 1.0 / height.max(0.01);
     let inner_r = (max_r * 0.16).max(0.35);
+    let max_web_edge = (height * 0.22).max(2.6);
+    let max_bark_edge = (height * 0.16).max(1.85);
+    let clip_roots = !slot_id.to_ascii_lowercase().contains("rhizosphere");
     let tri_count = mesh.indices.len() / 3;
     let mut bark_idx = Vec::with_capacity(mesh.indices.len() / 2);
     let mut canopy_idx = Vec::with_capacity(mesh.indices.len() / 2);
     let mut vert_bark = vec![false; mesh.positions.len()];
     let mut vert_canopy = vec![false; mesh.positions.len()];
-
-    for t in 0..tri_count {
-        let i0 = mesh.indices[t * 3] as usize;
-        let i1 = mesh.indices[t * 3 + 1] as usize;
-        let i2 = mesh.indices[t * 3 + 2] as usize;
-        if i0 >= mesh.positions.len() || i1 >= mesh.positions.len() || i2 >= mesh.positions.len() {
-            continue;
+    for pass in 0..2 {
+        bark_idx.clear(); canopy_idx.clear(); vert_bark.fill(false); vert_canopy.fill(false);
+        for t in 0..tri_count {
+            let (i0, i1, i2) = (mesh.indices[t*3] as usize, mesh.indices[t*3+1] as usize, mesh.indices[t*3+2] as usize);
+            if i0 >= mesh.positions.len() || i1 >= mesh.positions.len() || i2 >= mesh.positions.len() { continue; }
+            let (p0, p1, p2) = (mesh.positions[i0], mesh.positions[i1], mesh.positions[i2]);
+            let edge = tri_max_edge(p0, p1, p2);
+            if pass == 0 && (edge > max_web_edge || (clip_roots && p0[1].min(p1[1]).min(p2[1]) < -0.65)) { continue; }
+            let cy = (p0[1] + p1[1] + p2[1]) / 3.0;
+            let cx = (p0[0] + p1[0] + p2[0]) / 3.0;
+            let cz = (p0[2] + p1[2] + p2[2]) / 3.0;
+            let rel_y = (cy - min_y) * inv_h;
+            let radial = (cx * cx + cz * cz).sqrt();
+            let is_bark = edge <= max_bark_edge && ((rel_y < 0.30 && radial < inner_r * 1.5) || (rel_y < 0.68 && radial < inner_r));
+            if is_bark {
+                bark_idx.extend_from_slice(&[i0 as u32, i1 as u32, i2 as u32]);
+                vert_bark[i0] = true; vert_bark[i1] = true; vert_bark[i2] = true;
+            } else {
+                canopy_idx.extend_from_slice(&[i0 as u32, i1 as u32, i2 as u32]);
+                vert_canopy[i0] = true; vert_canopy[i1] = true; vert_canopy[i2] = true;
+            }
         }
-        let cy = (mesh.positions[i0][1] + mesh.positions[i1][1] + mesh.positions[i2][1]) / 3.0;
-        let cx = (mesh.positions[i0][0] + mesh.positions[i1][0] + mesh.positions[i2][0]) / 3.0;
-        let cz = (mesh.positions[i0][2] + mesh.positions[i1][2] + mesh.positions[i2][2]) / 3.0;
-        let rel_y = (cy - min_y) * inv_h;
-        let radial = (cx * cx + cz * cz).sqrt();
-        let is_bark = rel_y < 0.44 || (rel_y < 0.70 && radial < inner_r);
-        if is_bark {
-            bark_idx.extend_from_slice(&[i0 as u32, i1 as u32, i2 as u32]);
-            vert_bark[i0] = true; vert_bark[i1] = true; vert_bark[i2] = true;
-        } else {
-            canopy_idx.extend_from_slice(&[i0 as u32, i1 as u32, i2 as u32]);
-            vert_canopy[i0] = true; vert_canopy[i1] = true; vert_canopy[i2] = true;
-        }
+        if !bark_idx.is_empty() && !canopy_idx.is_empty() { break; }
     }
     if bark_idx.is_empty() || canopy_idx.is_empty() { return; }
 
@@ -232,20 +242,118 @@ fn split_single_mat_woody_tree(mesh: &mut SlotMeshData, min_y: f32, height: f32,
     apply_shd11_foliage_materials(&mut mesh.materials[1..], slot_id);
 }
 
-/// Apply rock mineral darkening, multi-material bark vertex recoloring, single-material woody tree
-/// bark/canopy splitting, and `SHD-11` PROSPECT-D foliage conditioning strictly where valid.
-pub(in crate::runtime) fn condition_slot_mesh_materials(
-    mesh: &mut SlotMeshData,
-    slot_id: &str,
-    is_flora: bool,
+const ROAD_TERRAIN_CLEARANCE_M: f32 = 0.035;
+
+#[inline]
+fn is_road_slot(slot_id: &str) -> bool {
+    let l = slot_id.to_ascii_lowercase();
+    if l == super::species_lod::CATCHMENT_ROADS_ID {
+        return true;
+    }
+    if l.contains("roadster") || l.contains("broadleaf") {
+        return false;
+    }
+    l.split(|c: char| !c.is_ascii_alphanumeric())
+        .any(|tok| matches!(tok, "road" | "roads" | "highway" | "driveway" | "carriageway"))
+}
+
+/// Preserve authored KTX2 PBR road textures, keep matte asphalt/gravel roughness (`0.78..=0.92`,
+/// `metallic: 0.0`), lift crushed near-black vertex colors / base color, and conform ribbon
+/// vertices `+0.035 m` above the active terrain heightfield to prevent z-fighting cracks.
+fn condition_road_mesh(mesh: &mut SlotMeshData) {
+    let mut any_textured = false;
+    for mat in &mut mesh.materials {
+        let textured = mat.base_color_texture != [0; 32];
+        any_textured |= textured;
+        mat.metallic = 0.0;
+        mat.roughness = mat.roughness.clamp(0.78, 0.92);
+        let peak = mat.base_color[0].max(mat.base_color[1]).max(mat.base_color[2]);
+        if textured {
+            if peak < 0.25 {
+                mat.base_color = [1.0, 1.0, 1.0, mat.base_color[3].clamp(0.0, 1.0)];
+            }
+        } else if peak < 0.18 {
+            mat.base_color = [0.36, 0.34, 0.31, mat.base_color[3].clamp(0.0, 1.0)];
+        }
+    }
+    let lift_floor: [f32; 3] = if any_textured {
+        [0.64, 0.62, 0.59]
+    } else {
+        [0.40, 0.38, 0.35]
+    };
+    for col in &mut mesh.colors {
+        let peak = col[0].max(col[1]).max(col[2]);
+        if peak < 0.18 {
+            *col = [lift_floor[0], lift_floor[1], lift_floor[2], col[3].clamp(0.0, 1.0)];
+        }
+    }
+    for pos in &mut mesh.positions {
+        if let Some(ground_y) = crate::terrain_grid::sample_active_terrain_height(pos[0] as f64, pos[2] as f64) {
+            let min_y = ground_y as f32 + ROAD_TERRAIN_CLEARANCE_M;
+            if pos[1] < min_y {
+                pos[1] = min_y;
+            }
+        }
+    }
+}
+
+/// Apply any authored `TXVR` `alpha_cutoff_unorm8` hints directly onto `MaterialRecord.alpha_cutoff`.
+pub(in crate::runtime) fn apply_txvr_alpha_cutoffs(
+    materials: &mut [MaterialRecord],
+    encoded_10d: &[u8],
 ) {
-    if is_substrate_rock_slot(slot_id) {
-        condition_substrate_rock(mesh, slot_id);
-        return;
+    let hints = crate::runtime::textures::read_txvr_texture_hints(encoded_10d);
+    for hint in hints {
+        if hint.alpha_cutoff_unorm8 == 0 {
+            continue;
+        }
+        if let Some(mat) = materials.get_mut(hint.material_index as usize) {
+            mat.alpha_cutoff = (hint.alpha_cutoff_unorm8 as f32 / 255.0).clamp(0.0, 1.0);
+        }
     }
-    if !is_flora || is_non_foliage_wood_or_root_slot(slot_id) {
-        return;
+}
+
+#[inline]
+fn is_terrain_slot(slot_id: &str) -> bool {
+    let l = slot_id.to_ascii_lowercase();
+    l.contains("terrain") && !l.contains("rhizosphere") && !l.contains("orbital")
+}
+
+/// Shade unhydrated terrain vertices by elevation and normal slope instead of default snow white.
+fn condition_terrain_surface(mesh: &mut SlotMeshData) {
+    let mut needs_fallback = false;
+    for mat in &mut mesh.materials {
+        let resident = mat.base_color_texture != [0; 32]
+            && crate::runtime::textures::is_texture_resident(&mat.base_color_texture);
+        if !resident {
+            mat.metallic = 0.0;
+            mat.roughness = mat.roughness.max(0.92);
+            mat.base_color = [1.0, 1.0, 1.0, 1.0];
+            mat.multiply_vertex_color = true;
+            needs_fallback = true;
+        }
     }
+    if !needs_fallback || mesh.colors.len() != mesh.positions.len() { return; }
+    for (vi, pos) in mesh.positions.iter().enumerate() {
+        let ny = mesh.normals.get(vi).map(|n| n[1]).unwrap_or(1.0);
+        let m = 0.90 + 0.18 * hash_u32(vi as u32);
+        let base = if pos[1] < 1.8 && ny > 0.88 { [0.38, 0.34, 0.24] }
+            else if ny < 0.72 { [0.30, 0.31, 0.25] }
+            else { [0.25, 0.33, 0.20] };
+        mesh.colors[vi] = [
+            (base[0] * m).clamp(0.10, 0.55), (base[1] * m).clamp(0.10, 0.55),
+            (base[2] * m).clamp(0.08, 0.45), 1.0,
+        ];
+    }
+}
+
+/// Apply celestial/spacecraft, terrain, rock, road, bark recolor/split, and foliage conditioning.
+pub(in crate::runtime) fn condition_slot_mesh_materials(mesh: &mut SlotMeshData, slot_id: &str, is_flora: bool) {
+    if super::slot_sync_celestial::condition_celestial_or_spacecraft_mesh(mesh, slot_id) { return; }
+    if is_terrain_slot(slot_id) { condition_terrain_surface(mesh); return; }
+    if is_road_slot(slot_id) { condition_road_mesh(mesh); return; }
+    if is_substrate_rock_slot(slot_id) { condition_substrate_rock(mesh, slot_id); return; }
+    if !is_flora || is_non_foliage_wood_or_root_slot(slot_id) { return; }
     if !is_tussock_grass_slot(slot_id) {
         if let Some((min_y, max_y, max_r)) = mesh_y_and_radius_bounds(&mesh.positions) {
             let height = max_y - min_y;
@@ -299,23 +407,88 @@ mod tests {
 
     #[test]
     fn darkens_untextured_white_cotter_boulder() {
-        let mat = MaterialRecord::legacy_default();
+    let mat = MaterialRecord::legacy_default();
+    let mut mesh = SlotMeshData {
+        positions: vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
+        colors: vec![[1.0, 1.0, 1.0, 1.0]; 3], normals: vec![[0.0, 0.0, 1.0]; 3],
+        tangents: vec![[1.0, 0.0, 0.0, 1.0]; 3], uvs: vec![[0.0, 0.0]; 3],
+        indices: vec![0, 1, 2], material_ids: vec![mat.id; 3], materials: vec![mat],
+        submesh_ranges: vec![SubmeshRange { first_index: 0, index_count: 3, material_id: mat.id, semantic_id: 1 }],
+        skin_morph: Vec::new(), skl2_payload: None, lod_level: 0,
+    };
+        condition_slot_mesh_materials(&mut mesh, "cotter-river-granite-boulder-cluster", false);
+        assert!(mesh.materials[0].base_color[0] < 0.35);
+        assert!(mesh.colors.iter().all(|c| c[0] < 0.40));
+    }
+
+    #[test]
+    fn preserves_road_textures_lifts_black_cracks_and_conforms_above_terrain() {
+        let mut mat = MaterialRecord::legacy_default();
+        mat.base_color_texture = [7u8; 32];
+        mat.base_color = [0.02, 0.02, 0.02, 1.0];
+        mat.metallic = 0.8;
+        mat.roughness = 0.15;
         let mut mesh = SlotMeshData {
-            positions: vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
-            colors: vec![[1.0, 1.0, 1.0, 1.0]; 3],
-            normals: vec![[0.0, 0.0, 1.0]; 3],
+            positions: vec![[0.0, 4.0, 0.0], [2.0, 4.0, 0.0], [0.0, 4.0, 2.0]],
+            colors: vec![[0.01, 0.01, 0.01, 1.0]; 3],
+            normals: vec![[0.0, 1.0, 0.0]; 3],
             tangents: vec![[1.0, 0.0, 0.0, 1.0]; 3],
             uvs: vec![[0.0, 0.0]; 3],
             indices: vec![0, 1, 2],
             material_ids: vec![mat.id; 3],
             materials: vec![mat],
-            submesh_ranges: vec![SubmeshRange { first_index: 0, index_count: 3, material_id: mat.id, semantic_id: 1 }],
+            submesh_ranges: vec![SubmeshRange { first_index: 0, index_count: 3, material_id: mat.id, semantic_id: 2 }],
             skin_morph: Vec::new(),
             skl2_payload: None,
             lod_level: 0,
         };
-        condition_slot_mesh_materials(&mut mesh, "cotter-river-granite-boulder-cluster", false);
-        assert!(mesh.materials[0].base_color[0] < 0.35);
-        assert!(mesh.colors.iter().all(|c| c[0] < 0.40));
+        crate::terrain_grid::register_test_terrain_mesh(
+            vec![[-5.0, 4.5, -5.0], [5.0, 4.5, -5.0], [-5.0, 4.5, 5.0], [5.0, 4.5, 5.0]],
+            vec![[0, 1, 2], [1, 3, 2]],
+        );
+        condition_slot_mesh_materials(&mut mesh, "catchment-roads", false);
+        crate::terrain_grid::clear_active_terrain_for_test();
+        assert_eq!(mesh.materials[0].base_color_texture, [7u8; 32]);
+        assert_eq!(mesh.materials[0].metallic, 0.0);
+        assert!((0.78..=0.92).contains(&mesh.materials[0].roughness));
+        assert!(mesh.materials[0].base_color[0] >= 0.99);
+        assert!(mesh.colors.iter().all(|c| c[0] >= 0.50));
+        assert!(mesh.positions.iter().all(|p| p[1] >= 4.5 + ROAD_TERRAIN_CLEARANCE_M - 1e-4));
+    }
+
+    #[test]
+    fn shades_unhydrated_terrain_by_elevation_and_slope() {
+        let mat = MaterialRecord::legacy_default();
+        let mut mesh = SlotMeshData {
+            positions: vec![[0.0, 0.8, 0.0], [1.0, 6.0, 0.0], [2.0, 8.0, 0.0]],
+            colors: vec![[1.0, 1.0, 1.0, 1.0]; 3], normals: vec![[0.0, 1.0, 0.0], [0.0, 0.95, 0.0], [0.8, 0.5, 0.0]],
+            tangents: vec![[1.0, 0.0, 0.0, 1.0]; 3], uvs: vec![[0.0, 0.0]; 3],
+            indices: vec![0, 1, 2], material_ids: vec![mat.id; 3], materials: vec![mat],
+            submesh_ranges: vec![SubmeshRange { first_index: 0, index_count: 3, material_id: mat.id, semantic_id: 1 }],
+            skin_morph: Vec::new(), skl2_payload: None, lod_level: 0,
+        };
+        condition_slot_mesh_materials(&mut mesh, "cotter-terrain-lod0", false);
+        assert!(mesh.colors[0][0] > mesh.colors[0][2]);
+        assert!(mesh.colors[1][1] > mesh.colors[1][0]);
+        assert!(mesh.colors[2][0] < 0.45 && mesh.materials[0].roughness >= 0.92);
+    }
+
+    #[test]
+    fn drops_giant_root_webbing_spike_on_single_mat_tree() {
+        let mat = MaterialRecord::legacy_default();
+        let mut mesh = SlotMeshData {
+            positions: vec![
+                [0.0, 0.0, 0.0], [0.2, 0.0, 0.0], [0.1, 1.2, 0.0],
+                [-1.0, 7.0, 0.0], [1.0, 7.0, 0.0], [0.0, 8.5, 0.0], [0.0, -3.5, 0.0],
+            ],
+            colors: vec![[0.3, 0.4, 0.2, 1.0]; 7], normals: vec![[0.0, 0.0, 1.0]; 7],
+            tangents: vec![[1.0, 0.0, 0.0, 1.0]; 7], uvs: vec![[0.0, 0.0]; 7],
+            indices: vec![0, 1, 2, 3, 4, 5, 6, 3, 4], material_ids: vec![mat.id; 7],
+            materials: vec![mat],
+            submesh_ranges: vec![SubmeshRange { first_index: 0, index_count: 9, material_id: mat.id, semantic_id: 7 }],
+            skin_morph: Vec::new(), skl2_payload: None, lod_level: 0,
+        };
+        condition_slot_mesh_materials(&mut mesh, "banksia-integrifolia", true);
+        assert_eq!(mesh.indices.len(), 6);
     }
 }

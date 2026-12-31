@@ -81,8 +81,8 @@ LOCKED_OUT = {
     "heliosphere-coupling.emf",
     "ocs-star-taxi.10d",
     "ocs-star-taxi-pbr.10d",
-    "starman-roadster-exhibit.10d",
-    "starman-roadster-exhibit-pbr.10d",
+    "orbital-roadster-exhibit.10d",
+    "orbital-roadster-exhibit-pbr.10d",
     "eva-pilot-seated.10d",
 }
 

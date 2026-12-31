@@ -61,10 +61,10 @@ fn loads_era_fleet_registry_4_vehicles() {
     assert_eq!(fleet.vehicles.len(), 4, "expected 4 era vehicles");
     assert_eq!(fleet.fleet_count, 4);
     for slug in [
-        "peugeot-306-cabriolet-red",
-        "subaru-liberty-wagon-1996-white",
-        "volvo-xc70-2006-grey",
-        "audi-a4-avant-2009-silver",
+        "compact-cabriolet-1998-red",
+        "awd-estate-wagon-1996-white",
+        "crosscountry-estate-wagon-2006-grey",
+        "touring-estate-wagon-2009-silver",
     ] {
         let vehicle = fleet
             .find_vehicle(slug)
@@ -94,13 +94,13 @@ fn loads_buddy_companion_profile_and_sockets() {
     assert_eq!(buddy.riding_sockets.vehicle_mount_sockets.len(), 2);
     assert_eq!(
         buddy
-            .mount_socket_for_vehicle("peugeot-306-cabriolet-red")
+            .mount_socket_for_vehicle("compact-cabriolet-1998-red")
             .map(|s| s.socket_id.as_str()),
         Some("socket_passenger_buddy")
     );
     assert_eq!(
         buddy
-            .mount_socket_for_vehicle("volvo-xc70-2006-grey")
+            .mount_socket_for_vehicle("crosscountry-estate-wagon-2006-grey")
             .map(|s| s.socket_id.as_str()),
         Some("socket_wagon_dog_bay")
     );
@@ -152,10 +152,10 @@ fn loads_audio_cue_registry_8_cues_within_spl_cap() {
     assert!(kookaburra.url.ends_with("/dacelo-novaeguineae-call.qac"));
 
     let vehicle_idle = registry
-        .resolve_cue("peugeot-306-cabriolet-red", "idle")
+        .resolve_cue("compact-cabriolet-1998-red", "idle")
         .expect("resolve era vehicle idle cue");
     assert_eq!(vehicle_idle.cue_id, "era-car-idle");
-    assert!(vehicle_idle.url.ends_with("/peugeot-306-cabriolet-red-idle.qac"));
+    assert!(vehicle_idle.url.ends_with("/compact-cabriolet-1998-red-idle.qac"));
     assert!(vehicle_idle.loop_playback);
 }
 

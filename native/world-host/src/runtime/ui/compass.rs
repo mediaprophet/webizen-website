@@ -72,7 +72,7 @@ pub(super) fn normalize_ocs_regime_attr(regime: Option<&str>, alt_m: f64) -> &'s
             return "LocalEnu";
         }
     }
-    if alt_m >= 1.0e12 {
+    if alt_m >= crate::runtime::ocs_frames::HELIOCENTRIC_TO_GALACTIC_M {
         "GalacticCosmos"
     } else if alt_m >= 1.0e7 {
         "HeliocentricIcrf"

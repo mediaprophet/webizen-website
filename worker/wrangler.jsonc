@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
-// Cloudflare Worker + R2 edge configuration for webizen.au & assets.webizen.au (SOTA-14A).
-// Zero account tokens or secrets are stored here; deploy with Cloudflare Workers CI secrets.
+// Decentralised federated edge worker configuration for webizen.au & assets.webizen.au.
+// Zero Cloudflare R2 buckets and zero account tokens or secrets are stored here.
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "webizen-edge-federation",
@@ -12,13 +12,6 @@
     { "pattern": "webizen.au", "custom_domain": true },
     { "pattern": "www.webizen.au", "custom_domain": true },
     { "pattern": "assets.webizen.au/*", "zone_name": "webizen.au" }
-  ],
-  "r2_buckets": [
-    {
-      "binding": "WEBIZEN_ASSETS_R2",
-      "bucket_name": "webizen-assets",
-      "preview_bucket_name": "webizen-assets-preview"
-    }
   ],
   "vars": {
     "MIRROR_ORIGINS": ""
@@ -37,7 +30,8 @@
       "/poiesis/*",
       "/humancentrichealth/*",
       "/assets.webizen.au/*",
-      "/*.pmtiles"
+      "/*.pmtiles",
+      "/*.hmc"
     ]
   }
 }

@@ -1,0 +1,142 @@
+# Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+%YAML 1.2
+---
+"@context":
+  "@vocab": "https://ns.civics.au/qualiadb/core#"
+  qdb: "https://ns.civics.au/qualiadb/core#"
+  qfmt: "https://ns.civics.au/qualiadb/formats#"
+  poiesis: "https://ns.civics.au/qualia-poiesis/biosphere-techne#"
+  geo: "http://www.opengis.net/ont/geosparql#"
+  dct: "http://purl.org/dc/terms/"
+  dcat: "http://www.w3.org/ns/dcat#"
+"@id": "urn:qualia:cartridge:cotter-vehicles-and-grounds:1.0.0"
+"@type":
+  - "HypermediaAssetManifest"
+  - "dcat:Dataset"
+  - "poiesis:RigAndGroundsDeclaration"
+schema: "yaml-ld-q42/v2"
+license_policy: "PC-PAYDOWN-1.0"
+id: "cotter-vehicles-and-grounds"
+title: "Cotter Community Grounds & Era Vehicle Declarations"
+version: "1.0.0"
+dct:creator: "Timothy Charles Holborn"
+dct:license: "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+datum_ref: "/data/ewm/cartridges/cotter-datum.q42.yaml"
+default_spawn:
+  id: "cotter-field-studio"
+  position_enu_m: [-22.0, 0.0, 28.0]
+  yaw_rad: -1.5707963267948966
+  note: "Mounted terrain overrides y from DEM/10d heightfield."
+vehicle_origin_offsets:
+  passat-b7:
+    origin_offset_m: [0.0, 0.0, 0.0]
+    origin_yaw_rad: 0.0
+  vintage-windup-camper:
+    origin_offset_m: [-21.0, 4.490922, 28.0]
+    origin_yaw_rad: 0.0
+era_vehicles:
+  - id: "compact-cabriolet-1998-red"
+    asset_id: "era-vehicle-compact-cabriolet-1998-red"
+    url: "/poiesis/compact-cabriolet-1998-red/dist/compact-cabriolet-1998-red-pbr.10d"
+    title: "1998 Compact Cabriolet (FWD)"
+    kerb_mass_kg: 1215.0
+    top_speed_kmh: 138.0
+    accel_mps2: 3.9
+    brake_mps2: 9.2
+    max_steer_deg: 36.0
+    length_m: 4.18
+    wheelbase_m: 2.58
+    drivetrain: "fwd"
+  - id: "awd-estate-wagon-1996-white"
+    asset_id: "era-vehicle-awd-estate-wagon-1996-white"
+    url: "/poiesis/awd-estate-wagon-1996-white/dist/awd-estate-wagon-1996-white-pbr.10d"
+    title: "1996 AWD Estate Wagon (AWD)"
+    kerb_mass_kg: 1365.0
+    top_speed_kmh: 132.0
+    accel_mps2: 3.6
+    brake_mps2: 8.8
+    max_steer_deg: 34.0
+    length_m: 4.67
+    wheelbase_m: 2.63
+    drivetrain: "awd"
+  - id: "crosscountry-estate-wagon-2006-grey"
+    asset_id: "era-vehicle-crosscountry-estate-wagon-2006-grey"
+    url: "/poiesis/crosscountry-estate-wagon-2006-grey/dist/crosscountry-estate-wagon-2006-grey-pbr.10d"
+    title: "2006 Cross-Country Estate Wagon (AWD)"
+    kerb_mass_kg: 1715.0
+    top_speed_kmh: 130.0
+    accel_mps2: 3.2
+    brake_mps2: 8.4
+    max_steer_deg: 31.5
+    length_m: 4.73
+    wheelbase_m: 2.76
+    drivetrain: "awd"
+  - id: "touring-estate-wagon-2009-silver"
+    asset_id: "era-vehicle-touring-estate-wagon-2009-silver"
+    url: "/poiesis/touring-estate-wagon-2009-silver/dist/touring-estate-wagon-2009-silver-pbr.10d"
+    title: "2009 Touring Estate Wagon (AWD)"
+    kerb_mass_kg: 1580.0
+    top_speed_kmh: 140.0
+    accel_mps2: 4.2
+    brake_mps2: 9.5
+    max_steer_deg: 33.0
+    length_m: 4.70
+    wheelbase_m: 2.81
+    drivetrain: "awd"
+  - id: "touring-camper-van"
+    asset_id: "era-vehicle-touring-camper-van"
+    url: "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d"
+    title: "Touring Camper Van (RWD)"
+    kerb_mass_kg: 2180.0
+    top_speed_kmh: 118.0
+    accel_mps2: 2.5
+    brake_mps2: 7.6
+    max_steer_deg: 30.0
+    length_m: 4.90
+    wheelbase_m: 3.00
+    drivetrain: "rwd"
+  - id: "passat-b7-jayco"
+    asset_id: null
+    url: null
+    title: "Station Wagon Field Car (FWD)"
+    kerb_mass_kg: 1620.0
+    top_speed_kmh: 135.0
+    accel_mps2: 3.4
+    brake_mps2: 8.5
+    max_steer_deg: 32.0
+    length_m: 4.77
+    wheelbase_m: 2.71
+    drivetrain: "fwd"
+community_grounds_assets:
+  - id: "cotter-cg-bbq-shelter"
+    url: "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d"
+    sha256: "f7e51cf621e76bc90de9cc90eee75995fdc036ea962e9b9179840df67ad4a6fb"
+    role: "shelter"
+  - id: "cotter-cg-dome-tent"
+    url: "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d"
+    sha256: "e8de5c542934678e92408281f7ae80a1886ec173fd32ea527617c5020c1021ea"
+    role: "camp-tent"
+  - id: "cotter-cg-river-steps"
+    url: "/poiesis/cotter-road-corridor/dist/variants/cotter-river-access-steps-43936e0e3983.10d"
+    sha256: "16b06cece78270106faccc60cb94061d5f7c835055ea1bd5ab04a9280534900b"
+    role: "access-steps"
+  - id: "cotter-cg-granite-boulder"
+    url: "/intenteco/cotter-river-riparian-substrate/dist/variants/cotter-dark-granite-boulder-84e4eaca87ae.10d"
+    sha256: "0e241b0254951475804e02ae195b47deed2651b8b2ca6af41622e43e2fd03279"
+    role: "riparian-substrate"
+  - id: "cotter-cg-she-oak"
+    url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d"
+    sha256: "c84db70fd6e7c9aeaddc654dfe57c0a7163e30cdcf15289c4f7aa279124a16f8"
+    role: "riparian-flora"
+  - id: "cotter-cg-pacific-black-duck"
+    url: "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d"
+    sha256: "ac3d4d4ce035d90e95fa8c15014c61c31fecad4dd8dac991209ecf813bd0417b"
+    role: "riparian-fauna"
+multi_scale_layers:
+  - "L0Continuum"
+  - "L1RigidArticulatedPgaXpbd"
+  - "L2SoftBodyFluid"
+  - "L3MolecularChemical"
+  - "L4CellularBiological"
+  - "L5EcologicalGeomorphic"
+  - "L6QuantumPhysics"

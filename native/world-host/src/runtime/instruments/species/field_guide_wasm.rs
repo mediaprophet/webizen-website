@@ -9,8 +9,7 @@ use super::guilds::is_non_fauna_kingdom;
 use super::rhizosphere_lens::{mount_or_fail_rhizosphere_async, RhizosphereLensState};
 use super::soundscape_wasm::modulate_bush_soundscape_wasm;
 use super::tour_atmosphere::{
-    resolve_atmosphere_for_altitude, FieldGuideDiscovery, TimeOfDayPreset, DEFAULT_FAUNA_SPECIES,
-    DEFAULT_FLORA_SPECIES,
+    resolve_atmosphere_for_altitude, FieldGuideDiscovery, TimeOfDayPreset,
 };
 use super::vocalization::{
     compute_species_framing_standoff_m, is_audio_opt_in_granted, vocalize_species_call_at,
@@ -90,7 +89,14 @@ pub(crate) fn discovery_badge_text() -> String {
 }
 
 pub fn hydrate_entries(entries: Vec<SpeciesCatalogEntry>) {
-    if entries.is_empty() { return; }
+    hydrate_entries_with_placements(entries, Vec::new());
+}
+
+pub fn hydrate_entries_with_placements(
+    entries: Vec<SpeciesCatalogEntry>,
+    placements: Vec<(String, String, InstanceState64, [f32; 3])>,
+) {
+    if entries.is_empty() && placements.is_empty() { return; }
     FIELD_GUIDE.with(|fg| {
         let mut ctrl = fg.borrow_mut();
         for incoming in entries {
@@ -104,6 +110,9 @@ pub fn hydrate_entries(entries: Vec<SpeciesCatalogEntry>) {
         ctrl.entries.sort_by(|a, b| a.slug.cmp(&b.slug));
         let total = ctrl.entries.len();
         ctrl.discovery.set_total_species(total);
+        if !placements.is_empty() {
+            ctrl.placements = placements;
+        }
     });
     sync_field_guide_ui();
 }
@@ -144,9 +153,7 @@ pub(crate) fn sync_field_guide_ui() {
     let (badge, dock_badge, html, filter_val, total_count, flora_count, fauna_count) =
         FIELD_GUIDE.with(|fg| {
             let st = fg.borrow();
-            let (total_c, flora_c, fauna_c) = if st.entries.is_empty() {
-                (st.discovery.total_species, DEFAULT_FLORA_SPECIES, DEFAULT_FAUNA_SPECIES)
-            } else {
+            let (total_c, flora_c, fauna_c) = {
                 let flora_c = st.entries.iter().filter(|e| is_non_fauna_kingdom(&e.kingdom)).count();
                 let fauna_c = st.entries.iter().filter(|e| e.kingdom.eq_ignore_ascii_case("fauna")).count();
                 (st.entries.len(), flora_c, fauna_c)

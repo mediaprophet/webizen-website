@@ -9,7 +9,7 @@ use super::constants::{
 use super::corridor::{forward_xz, right_xz, wrap_angle};
 use super::VehicleRig;
 
-/// 1980s Jayco Wind-Up Camper Trailer kinematic & terrain-conforming state.
+/// 1980s Vintage Fold-Out Wind-Up Camper Trailer kinematic & terrain-conforming state.
 #[derive(Clone, Copy, Debug)]
 pub struct JaycoTrailer {
     pub x: f64,
@@ -101,7 +101,7 @@ impl VehicleRig {
             if self.camp_deployed {
                 self.camp_deployed = false;
                 self.last_drive_block_reason =
-                    Some("Packing Jayco camper (retracting beds, winding roof down) before hitching.");
+                    Some("Packing Vintage Fold-Out camper (retracting beds, winding roof down) before hitching.");
                 self.trailer.hitch_attached = false;
                 return false;
             }

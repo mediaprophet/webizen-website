@@ -273,27 +273,35 @@ fn paraconsistent_lens_and_permissive_commons_invariants_hold() {
 }
 
 #[test]
-fn dynamic_asset_candidates_prioritize_r2_cdn_override_and_signed_mirrors_without_github_rewrites() {
+fn dynamic_asset_candidates_prioritize_cdn_override_and_signed_mirrors_without_github_rewrites() {
+    let mirror_yaml = std::fs::read(
+        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../data/ewm/federation/mirror-directory.q42.yaml"),
+    )
+    .expect("read mirror-directory.q42.yaml");
+    crate::runtime::federation::admit_signed_directory(&mirror_yaml, None)
+        .expect("signed mirror-directory.q42.yaml must admit against root anchor");
+
     let poiesis_path = "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc";
-    let with_r2 = expand_dynamic_asset_candidates(
+    let with_cdn = expand_dynamic_asset_candidates(
         poiesis_path,
         Some("https://assets.webizen.au/"),
         false,
     );
     assert_eq!(
-        with_r2,
+        with_cdn,
         vec![
             "https://assets.webizen.au/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc",
             "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc",
         ]
     );
-    assert!(with_r2.iter().all(|u| !u.contains("raw.githubusercontent.com")));
+    assert!(with_cdn.iter().all(|u| !u.contains("raw.githubusercontent.com")));
 
     let intenteco_path = "/intenteco/acacia-pycnantha/dist/acacia-pycnantha.hmc";
-    let without_r2 = expand_dynamic_asset_candidates(intenteco_path, None, false);
-    assert_eq!(without_r2[0], intenteco_path);
-    assert!(without_r2.iter().any(|u| u == "https://assets.webizen.au/intenteco/acacia-pycnantha/dist/acacia-pycnantha.hmc"));
-    assert!(without_r2.iter().all(|u| !u.contains("raw.githubusercontent.com")));
+    let without_cdn = expand_dynamic_asset_candidates(intenteco_path, None, false);
+    assert_eq!(without_cdn[0], intenteco_path);
+    assert!(without_cdn.iter().any(|u| u == "https://assets.webizen.au/intenteco/acacia-pycnantha/dist/acacia-pycnantha.hmc"));
+    assert!(without_cdn.iter().all(|u| !u.contains("raw.githubusercontent.com")));
 
     let local_only = expand_dynamic_asset_candidates(intenteco_path, None, true);
     assert_eq!(local_only, vec![intenteco_path.to_string()]);

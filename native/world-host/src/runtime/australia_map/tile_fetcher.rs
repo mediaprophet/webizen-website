@@ -1,20 +1,20 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
-
-//! Web Mercator slippy tile LRU fetcher, leak-free closure ownership, parent-quadrant
-//! fallback, and embedded low-res offline Australian coastline/graticule vector fallback.
+//! Global Web Mercator slippy tile LRU fetcher (`z0..z20`, overzoom past `z19`),
+//! leak-free closure ownership, parent-quadrant fallback, and WGS84/GDA2020 ellipsoidal
+//! graticule (retiring the dark-green Australia polygon offline lock).
 
 use super::canvas_painter::schedule_redraw;
-use super::features_data::{AUS_MAINLAND_COAST, STATE_BORDERS, TAS_COAST};
-use super::labels::draw_poly_fill_stroke;
 use super::mercator::{lat_to_world_y, lon_to_world_x, project_to_screen};
 use super::types::{BaseMapStyle, TileEntry, AUS_MAP, MAX_CACHED_TILES};
 use wasm_bindgen::{prelude::*, JsCast};
 use web_sys::{CanvasRenderingContext2d, HtmlImageElement};
 
-const OFFLINE_FAILURE_THRESHOLD: u32 = 3;
+const TRANSIENT_BACKOFF_THRESHOLD: u32 = 3;
+const RETRY_COOLDOWN_TICKS: u64 = 60;
+const MAX_FETCH_TILE_ZOOM: i32 = 19;
 
 pub(super) fn should_trip_offline_fallback(consecutive_failures: u32) -> bool {
-    consecutive_failures >= OFFLINE_FAILURE_THRESHOLD
+    consecutive_failures >= TRANSIENT_BACKOFF_THRESHOLD
 }
 
 pub(super) fn select_lru_eviction_key<'a>(
@@ -23,74 +23,115 @@ pub(super) fn select_lru_eviction_key<'a>(
     entries.min_by_key(|(_, tick)| *tick).map(|(k, _)| k.clone())
 }
 
-fn draw_offline_australia_fallback(
+fn raster_tile_proxy_available() -> bool {
+    if !super::super::is_local_dev_host() {
+        return true;
+    }
+    web_sys::window()
+        .and_then(|win| js_sys::Reflect::get(&win, &"__webizenEnableLocalTileProxy".into()).ok())
+        .is_some_and(|v| v == JsValue::TRUE)
+}
+
+/// Adaptive global WGS84/GDA2020 ellipsoidal graticule (replaces the retired green polygon lock).
+fn draw_global_wgs84_graticule(
     ctx: &CanvasRenderingContext2d,
     center_lat: f64,
     center_lon: f64,
     zoom: f64,
     css_w: f64,
     css_h: f64,
+    show_status: bool,
+    proxy_available: bool,
 ) {
-    // Draw subtle 10-degree WGS84 graticule lines for geographic orientation offline.
+    let step_deg: f64 = if zoom < 2.2 {
+        30.0
+    } else if zoom < 4.0 {
+        15.0
+    } else if zoom < 5.8 {
+        10.0
+    } else if zoom < 7.2 {
+        5.0
+    } else if zoom < 8.8 {
+        2.0
+    } else if zoom < 10.5 {
+        1.0
+    } else if zoom < 12.2 {
+        0.5
+    } else if zoom < 13.8 {
+        0.1
+    } else if zoom < 15.2 {
+        0.05
+    } else if zoom < 16.8 {
+        0.01
+    } else {
+        0.005
+    };
+    let lat_span = (180.0 / 2.0_f64.powf(zoom)) * (css_h / 256.0).max(1.0) * 1.1;
+    let lon_span = (360.0 / 2.0_f64.powf(zoom)) * (css_w / 256.0).max(1.0) * 0.7;
+    let min_lat = ((center_lat - lat_span) / step_deg).floor() * step_deg;
+    let max_lat = ((center_lat + lat_span) / step_deg).ceil() * step_deg;
+    let min_lon = ((center_lon - lon_span) / step_deg).floor() * step_deg;
+    let max_lon = ((center_lon + lon_span) / step_deg).ceil() * step_deg;
+    let min_lat = min_lat.clamp(-80.0, 80.0);
+    let max_lat = max_lat.clamp(-80.0, 80.0);
+    let min_lon = min_lon.clamp(-180.0, 180.0);
+    let max_lon = max_lon.clamp(-180.0, 180.0);
+    let decimals = if step_deg >= 1.0 {
+        0
+    } else if step_deg >= 0.1 {
+        1
+    } else if step_deg >= 0.01 {
+        2
+    } else {
+        3
+    };
+
     ctx.save();
-    ctx.set_stroke_style_str("rgba(158, 216, 199, 0.18)");
-    ctx.set_line_width(0.8);
-    for lon in (100..=165).step_by(10) {
-        let (x0, y0) = project_to_screen(-5.0, lon as f64, center_lat, center_lon, zoom, css_w, css_h);
-        let (x1, y1) = project_to_screen(-48.0, lon as f64, center_lat, center_lon, zoom, css_w, css_h);
-        ctx.begin_path();
-        ctx.move_to(x0, y0);
-        ctx.line_to(x1, y1);
-        ctx.stroke();
+    ctx.set_stroke_style_str("rgba(130, 198, 224, 0.22)");
+    ctx.set_line_width(0.85);
+    ctx.set_font("600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace");
+    ctx.set_fill_style_str("rgba(168, 214, 232, 0.65)");
+    let mut lon = min_lon;
+    while lon <= max_lon + step_deg * 0.25 {
+        let (x0, y0) = project_to_screen(80.0, lon, center_lat, center_lon, zoom, css_w, css_h);
+        let (x1, y1) = project_to_screen(-80.0, lon, center_lat, center_lon, zoom, css_w, css_h);
+        if x0 >= -4.0 && x0 <= css_w + 4.0 {
+            ctx.begin_path();
+            ctx.move_to(x0, y0.max(-4.0));
+            ctx.line_to(x1, y1.min(css_h + 4.0));
+            ctx.stroke();
+            if x0 >= 32.0 && x0 <= css_w - 36.0 {
+                let _ = ctx.fill_text(&format!("{lon:.prec$}°", prec = decimals), x0 + 3.0, css_h - 10.0);
+            }
+        }
+        lon += step_deg;
     }
-    for lat in (-45..=-10).step_by(5) {
-        let (x0, y0) = project_to_screen(lat as f64, 100.0, center_lat, center_lon, zoom, css_w, css_h);
-        let (x1, y1) = project_to_screen(lat as f64, 165.0, center_lat, center_lon, zoom, css_w, css_h);
-        ctx.begin_path();
-        ctx.move_to(x0, y0);
-        ctx.line_to(x1, y1);
-        ctx.stroke();
+    let mut lat = min_lat;
+    while lat <= max_lat + step_deg * 0.25 {
+        let (x0, y0) = project_to_screen(lat, -180.0, center_lat, center_lon, zoom, css_w, css_h);
+        let (x1, y1) = project_to_screen(lat, 180.0, center_lat, center_lon, zoom, css_w, css_h);
+        if y0 >= -4.0 && y0 <= css_h + 4.0 {
+            ctx.begin_path();
+            ctx.move_to(x0.max(-4.0), y0);
+            ctx.line_to(x1.min(css_w + 4.0), y1);
+            ctx.stroke();
+            if y0 >= 34.0 && y0 <= css_h - 24.0 {
+                let _ = ctx.fill_text(&format!("{lat:.prec$}°", prec = decimals), 8.0, y0 - 3.0);
+            }
+        }
+        lat += step_deg;
     }
     ctx.restore();
-
-    draw_poly_fill_stroke(
-        ctx,
-        AUS_MAINLAND_COAST,
-        center_lat,
-        center_lon,
-        zoom,
-        css_w,
-        css_h,
-        Some("#1f3a2e"),
-        Some(("rgba(176, 228, 200, 0.52)", 1.3)),
-    );
-    draw_poly_fill_stroke(
-        ctx,
-        TAS_COAST,
-        center_lat,
-        center_lon,
-        zoom,
-        css_w,
-        css_h,
-        Some("#1f3a2e"),
-        Some(("rgba(176, 228, 200, 0.52)", 1.3)),
-    );
-    for border in STATE_BORDERS {
-        draw_poly_fill_stroke(
-            ctx,
-            border,
-            center_lat,
-            center_lon,
-            zoom,
-            css_w,
-            css_h,
-            None,
-            Some(("rgba(176, 228, 200, 0.30)", 0.9)),
-        );
+    if show_status {
+        ctx.set_font("600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace");
+        ctx.set_fill_style_str("rgba(210, 232, 244, 0.78)");
+        let caption = if proxy_available {
+            format!("WGS84/GDA2020 Ellipsoidal Viewport · z{zoom:.1} (awaiting raster tiles)")
+        } else {
+            format!("WGS84/GDA2020 Ellipsoidal Vector Viewport · z{zoom:.1} (zero-egress vector & graticule layer)")
+        };
+        let _ = ctx.fill_text(&caption, 12.0, 20.0);
     }
-    ctx.set_font("600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace");
-    ctx.set_fill_style_str("rgba(220, 240, 228, 0.80)");
-    let _ = ctx.fill_text("Offline vector base map (Australia · WGS84 graticule)", 12.0, 20.0);
 }
 
 pub(super) fn draw_slippy_tiles(
@@ -102,20 +143,18 @@ pub(super) fn draw_slippy_tiles(
     css_w: f64,
     css_h: f64,
 ) {
-    let offline = AUS_MAP.with(|m| m.borrow().offline_tiles);
-    if offline {
-        draw_offline_australia_fallback(ctx, center_lat, center_lon, zoom, css_w, css_h);
-        return;
-    }
+    let in_backoff = AUS_MAP.with(|m| {
+        let st = m.borrow();
+        st.tick < st.offline_retry_after_tick
+    });
 
-    let z_int = zoom.floor().clamp(3.0, 18.0) as i32;
-    let frac_scale = 2.0_f64.powf(zoom - z_int as f64);
+    let z_fetch = zoom.floor().clamp(0.0, MAX_FETCH_TILE_ZOOM as f64) as i32;
+    let frac_scale = 2.0_f64.powf(zoom - z_fetch as f64);
     let tile_draw_px = 256.0 * frac_scale;
-    let n_tiles = 1_i32 << z_int;
+    let n_tiles = 1_i32 << z_fetch;
 
-    let cx = lon_to_world_x(center_lon, z_int as f64) * frac_scale;
-    let cy = lat_to_world_y(center_lat, z_int as f64) * frac_scale;
-
+    let cx = lon_to_world_x(center_lon, z_fetch as f64) * frac_scale;
+    let cy = lat_to_world_y(center_lat, z_fetch as f64) * frac_scale;
     let left_world = cx - css_w * 0.5;
     let top_world = cy - css_h * 0.5;
 
@@ -125,6 +164,8 @@ pub(super) fn draw_slippy_tiles(
     let max_ty = (((top_world + css_h) / tile_draw_px).floor() as i32).min(n_tiles - 1);
 
     let style_slug = style.slug();
+    let proxy_available = raster_tile_proxy_available();
+    let allow_fetch = !in_backoff && proxy_available;
     let mut any_tile_drawn = false;
 
     for ty in min_ty..=max_ty {
@@ -137,11 +178,12 @@ pub(super) fn draw_slippy_tiles(
             let dy = (ty as f64 * tile_draw_px - top_world).floor();
             let dw = tile_draw_px.ceil() + 0.5;
 
-            let mut drawn = try_draw_or_request_tile(ctx, style_slug, z_int, tx, ty, dx, dy, dw);
+            let mut drawn =
+                try_draw_or_request_tile(ctx, style_slug, z_fetch, tx, ty, dx, dy, dw, allow_fetch);
             if !drawn {
-                for parent_step in [1_i32, 2_i32] {
-                    let pz = z_int - parent_step;
-                    if pz < 2 {
+                for parent_step in [1_i32, 2_i32, 3_i32] {
+                    let pz = z_fetch - parent_step;
+                    if pz < 0 {
                         break;
                     }
                     let div = 1 << parent_step;
@@ -164,11 +206,10 @@ pub(super) fn draw_slippy_tiles(
         }
     }
 
-    if !any_tile_drawn {
-        draw_offline_australia_fallback(ctx, center_lat, center_lon, zoom, css_w, css_h);
-    }
+    draw_global_wgs84_graticule(ctx, center_lat, center_lon, zoom, css_w, css_h, !any_tile_drawn, proxy_available);
 }
 
+#[allow(clippy::too_many_arguments)]
 fn try_draw_or_request_tile(
     ctx: &CanvasRenderingContext2d,
     style_slug: &str,
@@ -178,6 +219,7 @@ fn try_draw_or_request_tile(
     dx: f64,
     dy: f64,
     dw: f64,
+    allow_fetch: bool,
 ) -> bool {
     let key = format!("{style_slug}/{z}/{tx}/{ty}");
     let existing = AUS_MAP.with(|m| {
@@ -198,7 +240,7 @@ fn try_draw_or_request_tile(
         return false;
     }
 
-    if AUS_MAP.with(|m| m.borrow().offline_tiles) {
+    if !allow_fetch {
         return false;
     }
 
@@ -213,10 +255,10 @@ fn try_draw_or_request_tile(
         AUS_MAP.with(|m| {
             let mut st = m.borrow_mut();
             st.tile_failures = 0;
+            st.offline_retry_after_tick = 0;
             if let Some(ent) = st.tiles.get_mut(&key_load) {
                 ent.ready = true;
                 ent.failed = false;
-                // Release load/error callbacks once settled so image retains no closure.
                 ent.img.set_onload(None);
                 ent.img.set_onerror(None);
                 let _ = ent.onload.take();
@@ -229,12 +271,13 @@ fn try_draw_or_request_tile(
 
     let key_err = key.clone();
     let onerror = Closure::<dyn FnMut()>::new(move || {
-        let tripped = AUS_MAP.with(|m| {
+        let backed_off = AUS_MAP.with(|m| {
             let mut st = m.borrow_mut();
             st.tile_failures = st.tile_failures.saturating_add(1);
-            let now_offline = should_trip_offline_fallback(st.tile_failures);
-            if now_offline {
-                st.offline_tiles = true;
+            let tripped = should_trip_offline_fallback(st.tile_failures);
+            if tripped {
+                st.offline_retry_after_tick = st.tick.saturating_add(RETRY_COOLDOWN_TICKS);
+                st.tile_failures = 0;
             }
             if let Some(ent) = st.tiles.get_mut(&key_err) {
                 ent.failed = true;
@@ -243,24 +286,22 @@ fn try_draw_or_request_tile(
                 let _ = ent.onload.take();
                 let _ = ent.onerror.take();
             }
-            now_offline
+            tripped
         });
-        if tripped {
+        if backed_off {
             schedule_redraw();
         }
     });
     img.set_onerror(Some(onerror.as_ref().unchecked_ref()));
-
     img.set_src(&tile_url);
 
     AUS_MAP.with(|m| {
         let mut st = m.borrow_mut();
         let now = st.tick;
         if st.tiles.len() >= MAX_CACHED_TILES {
-            if let Some(oldest_k) = select_lru_eviction_key(
-                st.tiles.iter().map(|(k, v)| (k, v.last_used)),
-            ) {
-                // Dropping TileEntry clears img handlers and drops both Closures cleanly.
+            if let Some(oldest_k) =
+                select_lru_eviction_key(st.tiles.iter().map(|(k, v)| (k, v.last_used)))
+            {
                 st.tiles.remove(&oldest_k);
             }
         }
@@ -318,16 +359,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn offline_circuit_breaker_and_lru_selection_are_deterministic() {
+    fn backoff_and_lru_selection_are_deterministic() {
         assert!(!should_trip_offline_fallback(0));
         assert!(!should_trip_offline_fallback(2));
         assert!(should_trip_offline_fallback(3));
-        assert!(should_trip_offline_fallback(99));
 
         let k1 = "osm/4/1/1".to_string();
         let k2 = "osm/4/1/2".to_string();
         let k3 = "osm/4/2/1".to_string();
         let items = vec![(&k1, 40), (&k2, 12), (&k3, 25)];
-        assert_eq!(select_lru_eviction_key(items.into_iter()).as_deref(), Some("osm/4/1/2"));
+        assert_eq!(
+            select_lru_eviction_key(items.into_iter()).as_deref(),
+            Some("osm/4/1/2")
+        );
     }
 }

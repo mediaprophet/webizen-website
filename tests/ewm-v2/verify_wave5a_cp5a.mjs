@@ -2,8 +2,9 @@
 // Wave 5A CP-5A live verifier (SOTA-14A):
 // - Real HTTP 206 Partial Content Range streaming (< 15% initial pull) + COEP/CORP headers
 // - Real primary->secondary mirror failover & 1-byte tamper fail-closed rejection (zero page.route)
-// - Direct Cloudflare Worker + R2 Range Proxy execution (worker/src/index.mjs): 206, 416, strict
-//   /^\d+$/ Range validation, 204 OPTIONS, self-origin loop guard (502), hop cap (502), live failover
+// - Direct decentralised Edge Worker Range Proxy execution (worker/src/index.mjs): zero R2/r2_buckets,
+//   root wrangler.jsonc main="worker/src/index.mjs", 206, 416 strict /^\d+$/ Range validation, 204 OPTIONS,
+//   self-origin loop guard (502), hop cap (502), live primary->secondary env.MIRROR_ORIGINS failover
 // - Live Chromium COEP isolation (window.crossOriginIsolated === true), v0.0.41.7 stamp, 0 external boot reqs,
 //   AND real WASM-side federation hooks (window.__webizenFederationTelemetry, __webizenFederationVerifyRange,
 //   __webizenFederationFetchRange, Merkle 1-byte tamper rejection, civics_kit_hud live counters, peer quarantine)
@@ -33,8 +34,39 @@ const {
 const { chromium } = resolvePlaywright();
 const CHROME_PATH = resolveChromeExecutable();
 const PRE_WASM_REBUILD = process.argv.includes("--pre-wasm-rebuild");
+const GATE_WAVE0 = process.argv.includes("--gate-wave0");
+const STRICT_MODE = !GATE_WAVE0;
+const MIN_HARDWARE_FPS = 60;
+const SOFTWARE_ADAPTER_RE = /swiftshader|llvmpipe|softpipe|subzero/i;
 const OUT_DIR = path.join(ROOT, "artifacts", "overnight-review", "wave-5a");
 const RECEIPT_PATH = path.join(OUT_DIR, "wave-5a-cp5a-receipt.json");
+
+function computeWasmSha256() {
+  const wasmPath = path.join(ROOT, "site", "pkg", "native-world", "webizen_world_bg.wasm");
+  assert.ok(fs.existsSync(wasmPath), `Missing WASM artifact: ${wasmPath}`);
+  return crypto.createHash("sha256").update(fs.readFileSync(wasmPath)).digest("hex");
+}
+
+function scanCartridgesForRawGithub() {
+  const dir = path.join(ROOT, "data", "ewm", "cartridges");
+  if (!fs.existsSync(dir)) return [];
+  const hits = [];
+  for (const name of fs.readdirSync(dir)) {
+    if (!name.endsWith(".yaml")) continue;
+    const txt = fs.readFileSync(path.join(dir, name), "utf8");
+    const count = (txt.match(/raw\.githubusercontent\.com/g) || []).length;
+    if (count > 0) hits.push({ file: `data/ewm/cartridges/${name}`, count });
+  }
+  return hits;
+}
+
+function recordCheck(waveResults, name, passed, detail) {
+  waveResults.push({ check: name, passed: Boolean(passed), detail });
+  if (!passed) {
+    if (STRICT_MODE) assert.fail(`[STRICT] ${name}: ${detail}`);
+    else console.error(`[WAVE0-OPEN-FAILURE] ${name}: ${detail}`);
+  }
+}
 
 const REAL_HMC_REL = "/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc";
 const REAL_HMC_DISK = [
@@ -160,19 +192,49 @@ async function verifyServerRangeFailoverAndTamper(baseUrl, bump) {
   };
 }
 
-async function verifyCloudflareWorkerR2Proxy(baseUrl, bump) {
+async function verifyDecentralisedEdgeWorkerProxy(baseUrl, bump, waveResults) {
   const workerPath = path.join(ROOT, "worker", "src", "index.mjs");
-  const wranglerPath = path.join(ROOT, "worker", "wrangler.jsonc");
+  const rootWranglerPath = path.join(ROOT, "wrangler.jsonc");
+  const workerWranglerPath = path.join(ROOT, "worker", "wrangler.jsonc");
   assert.ok(fs.existsSync(workerPath), "Missing worker/src/index.mjs");
-  assert.ok(fs.existsSync(wranglerPath), "Missing worker/wrangler.jsonc");
-  const wranglerRaw = fs.readFileSync(wranglerPath, "utf8");
-  assert.ok(wranglerRaw.includes("WEBIZEN_ASSETS_R2"), "wrangler.jsonc missing R2 binding");
-  assert.ok(wranglerRaw.includes("assets.webizen.au/*"), "wrangler.jsonc missing assets.webizen.au route");
-  assert.ok(wranglerRaw.includes("/*.pmtiles"), "wrangler.jsonc missing PMTiles route");
-  assert.ok(
-    !wranglerRaw.includes('"MIRROR_ORIGINS": "https://assets.webizen.au"'),
-    "wrangler.jsonc must not self-loop MIRROR_ORIGINS onto assets.webizen.au"
+  assert.ok(fs.existsSync(rootWranglerPath), "Missing root wrangler.jsonc");
+  assert.ok(fs.existsSync(workerWranglerPath), "Missing worker/wrangler.jsonc");
+
+  const workerRaw = fs.readFileSync(workerPath, "utf8");
+  const rootWranglerRaw = fs.readFileSync(rootWranglerPath, "utf8");
+  const workerWranglerRaw = fs.readFileSync(workerWranglerPath, "utf8");
+
+  recordCheck(
+    waveResults,
+    "worker:root_wrangler_main",
+    /"main"\s*:\s*"worker\/src\/index\.mjs"/.test(rootWranglerRaw),
+    "Root wrangler.jsonc must set \"main\": \"worker/src/index.mjs\""
   );
+  recordCheck(
+    waveResults,
+    "worker:zero_r2_root_wrangler",
+    !rootWranglerRaw.includes("WEBIZEN_ASSETS_R2") && !rootWranglerRaw.includes("r2_buckets"),
+    "Root wrangler.jsonc must contain zero WEBIZEN_ASSETS_R2 / r2_buckets"
+  );
+  recordCheck(
+    waveResults,
+    "worker:zero_r2_worker_wrangler",
+    !workerWranglerRaw.includes("WEBIZEN_ASSETS_R2") && !workerWranglerRaw.includes("r2_buckets"),
+    "worker/wrangler.jsonc must contain zero WEBIZEN_ASSETS_R2 / r2_buckets"
+  );
+  recordCheck(
+    waveResults,
+    "worker:zero_r2_source",
+    !workerRaw.includes("WEBIZEN_ASSETS_R2") && !workerRaw.includes("r2_buckets"),
+    "worker/src/index.mjs must contain zero WEBIZEN_ASSETS_R2 / r2_buckets"
+  );
+  assert.ok(workerWranglerRaw.includes("assets.webizen.au/*"), "worker/wrangler.jsonc missing assets.webizen.au route");
+  assert.ok(workerWranglerRaw.includes("/*.pmtiles"), "worker/wrangler.jsonc missing PMTiles route");
+  assert.ok(
+    !workerWranglerRaw.includes('"MIRROR_ORIGINS": "https://assets.webizen.au"'),
+    "worker/wrangler.jsonc must not self-loop MIRROR_ORIGINS onto assets.webizen.au"
+  );
+  assert.ok(workerRaw.includes("MAX_FEDERATION_HOPS"), "worker/src/index.mjs missing MAX_FEDERATION_HOPS guard");
   bump();
 
   const workerMod = await import(pathToFileURL(workerPath).href);
@@ -183,68 +245,56 @@ async function verifyCloudflareWorkerR2Proxy(baseUrl, bump) {
   bump();
 
   const hmcBytes = fs.readFileSync(REAL_HMC_DISK);
-  const pmtilesBytes = Buffer.concat([Buffer.from("PMTiles\x03", "latin1"), Buffer.alloc(512, 0x5a)]);
-  const r2Store = new Map([
-    ["intenteco/cotter-bend-river/dist/cotter-bend-river.hmc", hmcBytes],
-    ["data/cotter.pmtiles", pmtilesBytes],
-  ]);
-  const r2Bucket = {
-    async head(key) {
-      const buf = r2Store.get(key);
-      return buf ? { size: buf.length, httpEtag: `"${sha256Hex(buf).slice(0, 16)}"` } : null;
-    },
-    async get(key, opts) {
-      const buf = r2Store.get(key);
-      if (!buf) return null;
-      const body = opts && opts.range ? buf.subarray(opts.range.offset, opts.range.offset + opts.range.length) : buf;
-      return { body, size: buf.length, httpEtag: `"${sha256Hex(buf).slice(0, 16)}"` };
-    },
-  };
-  const emptyR2 = { async head() { return null; }, async get() { return null; } };
 
-  const r2Resp = await worker.fetch(
+  // HTTP 206 Range slicing via decentralised env.MIRROR_ORIGINS (zero R2 mock bucket)
+  const sliceResp = await worker.fetch(
     new Request("https://assets.webizen.au/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc", {
       headers: { Range: "bytes=0-4095" },
     }),
-    { WEBIZEN_ASSETS_R2: r2Bucket }
+    { MIRROR_ORIGINS: `${baseUrl}/mirror/secondary` }
   );
-  assert.equal(r2Resp.status, 206);
-  assert.equal(r2Resp.headers.get("content-range"), `bytes 0-4095/${hmcBytes.length}`);
-  assert.equal(r2Resp.headers.get("cross-origin-resource-policy"), "cross-origin");
-  assert.equal(r2Resp.headers.get("cross-origin-embedder-policy"), "require-corp");
-  assert.equal(r2Resp.headers.get("x-webizen-mirror"), "cloudflare-r2");
-  assert.equal(sha256Hex(Buffer.from(await r2Resp.arrayBuffer())), sha256Hex(hmcBytes.subarray(0, 4096)));
+  assert.equal(sliceResp.status, 206);
+  assert.equal(sliceResp.headers.get("content-range"), `bytes 0-4095/${hmcBytes.length}`);
+  assert.equal(sliceResp.headers.get("cross-origin-resource-policy"), "cross-origin");
+  assert.equal(sliceResp.headers.get("cross-origin-embedder-policy"), "require-corp");
+  assert.equal(sliceResp.headers.get("x-webizen-mirror"), "mirror-failover-0");
+  assert.equal(sha256Hex(Buffer.from(await sliceResp.arrayBuffer())), sha256Hex(hmcBytes.subarray(0, 4096)));
   bump();
 
-  const pmResp = await worker.fetch(
-    new Request("https://webizen.au/data/cotter.pmtiles", { headers: { Range: "bytes=0-126" } }),
-    { WEBIZEN_ASSETS_R2: r2Bucket }
-  );
-  assert.equal(pmResp.status, 206);
-  assert.equal(pmResp.headers.get("cross-origin-resource-policy"), "cross-origin");
-  assert.equal(Buffer.from(await pmResp.arrayBuffer()).length, 127);
-  bump();
-
-  // Strict 416 on malformed trailing Range token + OPTIONS preflight
-  const r2Malformed = await worker.fetch(
-    new Request("https://webizen.au/data/cotter.pmtiles", { headers: { Range: "bytes=0-10foo" } }),
-    { WEBIZEN_ASSETS_R2: r2Bucket }
-  );
-  assert.equal(r2Malformed.status, 416);
+  // Strict 416 on malformed/unsatisfiable Range headers + OPTIONS preflight CORS/COEP/CORP
+  const malformedRanges = ["bytes=0-10foo", "bytes=0x10-32", "bytes=-16foo", `bytes=${hmcBytes.length + 100}-${hmcBytes.length + 200}`];
+  const malformedStatuses = {};
+  for (const rng of malformedRanges) {
+    const resp = await worker.fetch(
+      new Request("https://assets.webizen.au/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc", {
+        headers: { Range: rng },
+      }),
+      { MIRROR_ORIGINS: `${baseUrl}/mirror/secondary` }
+    );
+    malformedStatuses[rng] = resp.status;
+    recordCheck(
+      waveResults,
+      `worker:range_416:${rng}`,
+      resp.status === 416,
+      `Expected HTTP 416 for Range "${rng}", got ${resp.status}`
+    );
+  }
   const optResp = await worker.fetch(
     new Request("https://assets.webizen.au/poiesis/kit.hmc", { method: "OPTIONS" }),
-    { WEBIZEN_ASSETS_R2: r2Bucket }
+    { MIRROR_ORIGINS: `${baseUrl}/mirror/secondary` }
   );
   assert.equal(optResp.status, 204);
   assert.equal(optResp.headers.get("access-control-allow-origin"), "*");
+  assert.equal(optResp.headers.get("cross-origin-embedder-policy"), "require-corp");
+  assert.equal(optResp.headers.get("cross-origin-resource-policy"), "cross-origin");
   bump();
 
-  // Self-origin loop guard & hop ceiling (MAJOR #4)
+  // Self-origin loop guard & federation hop ceiling (MAX_FEDERATION_HOPS)
   const selfLoopResp = await worker.fetch(
     new Request("https://assets.webizen.au/intenteco/missing/asset.hmc", {
       headers: { Range: "bytes=0-63" },
     }),
-    { WEBIZEN_ASSETS_R2: emptyR2, MIRROR_ORIGINS: "https://assets.webizen.au" }
+    { MIRROR_ORIGINS: "https://assets.webizen.au" }
   );
   assert.equal(selfLoopResp.status, 502);
   assert.equal(selfLoopResp.headers.get("x-webizen-mirror"), "self-origin-loop-blocked");
@@ -253,20 +303,18 @@ async function verifyCloudflareWorkerR2Proxy(baseUrl, bump) {
     new Request("https://webizen.au/intenteco/missing/asset.hmc", {
       headers: { Range: "bytes=0-63", "X-Webizen-Federation-Hop": "2" },
     }),
-    { WEBIZEN_ASSETS_R2: emptyR2, MIRROR_ORIGINS: `${baseUrl}/mirror/secondary` }
+    { MIRROR_ORIGINS: `${baseUrl}/mirror/secondary` }
   );
   assert.equal(hopCapResp.status, 502);
   assert.equal(hopCapResp.headers.get("x-webizen-mirror"), "loop-guard-blocked");
   bump();
 
+  // Primary-to-secondary mirror failover strictly via env.MIRROR_ORIGINS
   const failoverResp = await worker.fetch(
     new Request("https://webizen.au/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc", {
       headers: { Range: "bytes=0-4095" },
     }),
-    {
-      WEBIZEN_ASSETS_R2: emptyR2,
-      MIRROR_ORIGINS: `${baseUrl}/mirror/primary-offline,${baseUrl}/mirror/secondary`,
-    }
+    { MIRROR_ORIGINS: `${baseUrl}/mirror/primary-offline,${baseUrl}/mirror/secondary` }
   );
   assert.equal(failoverResp.status, 206);
   assert.equal(failoverResp.headers.get("x-webizen-mirror"), "mirror-failover-1");
@@ -275,13 +323,19 @@ async function verifyCloudflareWorkerR2Proxy(baseUrl, bump) {
   bump();
 
   return {
-    r2_hmc_206_status: r2Resp.status,
-    r2_pmtiles_206_status: pmResp.status,
-    r2_malformed_range_416_status: r2Malformed.status,
+    mirror_hmc_206_status: sliceResp.status,
+    malformed_range_statuses: malformedStatuses,
     options_status: optResp.status,
     self_origin_loop_status: selfLoopResp.status,
     hop_limit_status: hopCapResp.status,
     worker_mirror_failover_header: failoverResp.headers.get("x-webizen-mirror"),
+    r2_absent:
+      !rootWranglerRaw.includes("WEBIZEN_ASSETS_R2") &&
+      !rootWranglerRaw.includes("r2_buckets") &&
+      !workerWranglerRaw.includes("WEBIZEN_ASSETS_R2") &&
+      !workerWranglerRaw.includes("r2_buckets") &&
+      !workerRaw.includes("WEBIZEN_ASSETS_R2") &&
+      !workerRaw.includes("r2_buckets"),
   };
 }
 
@@ -336,7 +390,7 @@ function verifyRealmsCleanupAndPagesCap(bump) {
 
   const bpText = fs.readFileSync(path.join(ROOT, "tooling", "build_pages.py"), "utf8");
   assert.ok(!bpText.includes("path.unlink()"), "build_pages.py must never silently unlink >= 25 MiB files");
-  assert.ok(bpText.includes("webizen-assets"), "build_pages.py must instruct R2 routing on >= 25 MiB failure");
+  assert.ok(bpText.includes("env.MIRROR_ORIGINS"), "build_pages.py must instruct decentralised MIRROR_ORIGINS routing on >= 25 MiB failure");
 
   const pyCmd = resolvePythonCommand();
   const sentinelPath = path.join(ROOT, "site", ".cp5a-oversize-probe.bin");
@@ -344,12 +398,13 @@ function verifyRealmsCleanupAndPagesCap(bump) {
     fs.writeFileSync(sentinelPath, Buffer.alloc(25 * 1024 * 1024));
     const res = spawnSync(pyCmd, [path.join(ROOT, "tooling", "build_pages.py")], {
       cwd: ROOT,
+      env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
       encoding: "utf8",
     });
     assert.notEqual(res.status, 0, "build_pages.py must exit non-zero on >= 25 MiB static asset");
     assert.ok(
-      (res.stderr || "").includes("25 MiB") && (res.stderr || "").includes("webizen-assets"),
-      `Expected loud 25 MiB R2 error on stderr, got: ${res.stderr}`
+      (res.stderr || "").includes("25 MiB") && (res.stderr || "").includes("MIRROR_ORIGINS"),
+      `Expected loud 25 MiB decentralised MIRROR_ORIGINS error on stderr, got: ${res.stderr}`
     );
     assert.ok(fs.existsSync(sentinelPath), "build_pages.py must not delete source files");
   } finally {
@@ -357,6 +412,7 @@ function verifyRealmsCleanupAndPagesCap(bump) {
   }
   const cleanBuild = spawnSync(pyCmd, [path.join(ROOT, "tooling", "build_pages.py")], {
     cwd: ROOT,
+    env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
     encoding: "utf8",
   });
   assert.equal(cleanBuild.status, 0, `Clean build_pages.py failed: ${cleanBuild.stderr}`);
@@ -423,7 +479,7 @@ function verifyRealmsCleanupAndPagesCap(bump) {
   return { realm_sizes_bytes: realmSizes, distinct_realms: realmHashes.size, build_pages_loud_25mib_refusal: true };
 }
 
-async function verifyBrowserCoepAndWasmFederation(baseUrl, expectedSliceSha, bump) {
+async function verifyBrowserCoepAndWasmFederation(baseUrl, expectedSliceSha, bump, waveResults) {
   const browser = await chromium.launch({
     executablePath: CHROME_PATH,
     headless: true,
@@ -431,6 +487,8 @@ async function verifyBrowserCoepAndWasmFederation(baseUrl, expectedSliceSha, bum
   });
   const externalRequests = [];
   const pageErrors = [];
+  const consoleErrors = [];
+  const httpErrors = [];
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
     const page = await ctx.newPage();
@@ -438,6 +496,18 @@ async function verifyBrowserCoepAndWasmFederation(baseUrl, expectedSliceSha, bum
       if (isExternalUrl(req.url(), baseUrl)) externalRequests.push(req.url());
     });
     page.on("pageerror", (e) => pageErrors.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error") consoleErrors.push({ text: m.text(), url: m.location()?.url || "" });
+    });
+    page.on("response", (res) => {
+      if (res.status() >= 400) {
+        httpErrors.push({
+          url: res.url(),
+          status: res.status(),
+          mirrorHeader: res.headers()["x-webizen-mirror"] || "",
+        });
+      }
+    });
 
     await page.goto(`${baseUrl}/`, { waitUntil: "domcontentloaded", timeout: 45000 });
     await page
@@ -508,6 +578,110 @@ async function verifyBrowserCoepAndWasmFederation(baseUrl, expectedSliceSha, bum
     assert.equal(probe.mirrorHeader, "secondary-local");
     bump();
 
+    await page
+      .waitForFunction(
+        () => {
+          const w = window.__webizenNativeWorld;
+          if (!w) return false;
+          const frames = Number(w.frames ?? w.frame_timing?.sample_count ?? 0);
+          const loaded = Number(w.upload?.assets_loaded ?? 0);
+          return frames >= 4 && loaded > 0;
+        },
+        null,
+        { timeout: 20000 }
+      )
+      .catch(() => {});
+
+    const gpuProbe = await page.evaluate(async () => {
+      let webglRenderer = "";
+      try {
+        const tmp = document.createElement("canvas");
+        const gl = tmp.getContext("webgl2");
+        if (gl) {
+          const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+          webglRenderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : String(gl.getParameter(gl.RENDERER) || "");
+        }
+      } catch { webglRenderer = ""; }
+      const w = window.__webizenNativeWorld || {};
+      const times = [];
+      let last = null;
+      await new Promise((resolve) => {
+        function step(now) {
+          if (last !== null) times.push(now - last);
+          last = now;
+          if (times.length >= 20) resolve();
+          else requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+      const avgMs = times.reduce((a, b) => a + b, 0) / Math.max(1, times.length);
+      const rig = typeof window.__webizenGetRiggingTelemetry === "function" ? window.__webizenGetRiggingTelemetry() : null;
+      return {
+        adapterString: [String(w.gpu_adapter || w.adapter || ""), webglRenderer].filter(Boolean).join(" | "),
+        fps_avg: Number((1000 / Math.max(0.1, avgMs)).toFixed(1)),
+        cooked_10d_meshes: Number(w.upload?.cooked_10d_meshes ?? w.cooked_10d_meshes ?? w.scene?.cooked_10d_meshes ?? 0),
+        palette_uploads: Number(rig?.palette_uploads ?? w.palette_uploads ?? w.scene?.palette_uploads ?? 0),
+        m64_cells: Number(w.m64_cells ?? w.upload?.m64_cells ?? w.scene?.m64_cells ?? w.ewm_catchment?.m64_cells ?? 0),
+        bone_stretch: Number(rig?.max_bone_stretch ?? rig?.bone_length_stretch ?? w.max_bone_stretch ?? 0),
+        field_guide_count: Number(window.__webizenFieldGuide?.entries?.length ?? w.field_guide?.count ?? w.species_catalog_count ?? 0),
+      };
+    });
+    recordCheck(waveResults, "browser:hardware_adapter", !SOFTWARE_ADAPTER_RE.test(gpuProbe.adapterString), `adapter=${gpuProbe.adapterString || "unknown"}`);
+    recordCheck(waveResults, "browser:fps_60", gpuProbe.fps_avg >= MIN_HARDWARE_FPS, `fps_avg=${gpuProbe.fps_avg} < ${MIN_HARDWARE_FPS}`);
+    recordCheck(waveResults, "browser:cooked_10d_meshes", gpuProbe.cooked_10d_meshes > 0, `cooked_10d_meshes=${gpuProbe.cooked_10d_meshes}`);
+    recordCheck(waveResults, "browser:palette_uploads", gpuProbe.palette_uploads > 0, `palette_uploads=${gpuProbe.palette_uploads}`);
+    recordCheck(waveResults, "browser:m64_cells", gpuProbe.m64_cells > 0, `m64_cells=${gpuProbe.m64_cells}`);
+    recordCheck(waveResults, "browser:bone_stretch", gpuProbe.bone_stretch > 0 && gpuProbe.bone_stretch <= 1.15, `bone_stretch=${gpuProbe.bone_stretch}`);
+    recordCheck(waveResults, "browser:field_guide_populated", gpuProbe.field_guide_count > 0, `field_guide_count=${gpuProbe.field_guide_count}`);
+
+    // Final end-of-run zero-egress & zero unexpected console/HTTP error assertions
+    assert.equal(externalRequests.length, 0, `External requests detected at end of run: ${JSON.stringify(externalRequests.slice(0, 10))}`);
+    const baseOrigin = new URL(baseUrl).origin;
+    const expectedFailover503s = httpErrors.filter((e) => {
+      try {
+        const u = new URL(e.url);
+        return (
+          e.status === 503 &&
+          e.mirrorHeader === "primary-offline" &&
+          u.origin === baseOrigin &&
+          u.pathname.startsWith("/mirror/primary-offline/")
+        );
+      } catch {
+        return false;
+      }
+    });
+    const expectedFailover503Urls = new Set(
+      expectedFailover503s.map((e) => new URL(e.url).href)
+    );
+    const unexpectedHttpErrors = httpErrors.filter((e) => !expectedFailover503s.includes(e));
+    const unexpectedConsoleErrors = consoleErrors.filter((err) => {
+      if (!err.text.includes("status of 503") || !err.url) return true;
+      try {
+        const u = new URL(err.url);
+        if (
+          u.origin === baseOrigin &&
+          u.pathname.startsWith("/mirror/primary-offline/") &&
+          expectedFailover503Urls.has(u.href)
+        ) {
+          return false;
+        }
+      } catch {
+        return true;
+      }
+      return true;
+    });
+    assert.equal(
+      unexpectedHttpErrors.length,
+      0,
+      `Unexpected HTTP errors in CP-5A browser run: ${JSON.stringify(unexpectedHttpErrors.slice(0, 10))}`
+    );
+    assert.equal(
+      unexpectedConsoleErrors.length,
+      0,
+      `Unexpected console errors in CP-5A browser run: ${JSON.stringify(unexpectedConsoleErrors.slice(0, 10))}`
+    );
+    bump();
+
     if (!PRE_WASM_REBUILD) {
       assert.equal(pageErrors.length, 0, `Unexpected page errors: ${pageErrors}`);
       assert.equal(externalRequests.length, 0, `Unexpected pre-consent external requests: ${externalRequests}`);
@@ -551,6 +725,9 @@ async function verifyBrowserCoepAndWasmFederation(baseUrl, expectedSliceSha, bum
       wasm_hooks_verified: probe.hasWasmHooks,
       wasm_federation_telemetry: probe.wasmResults ? probe.wasmResults.telemetry : null,
       wasm_civics_hud_summary: probe.wasmResults ? probe.wasmResults.civicsHud?.summary : null,
+      console_errors_count: unexpectedConsoleErrors.length,
+      http_errors_count: unexpectedHttpErrors.length,
+      expected_failover_503_count: expectedFailover503s.length,
     };
   } finally {
     await browser.close();
@@ -570,37 +747,63 @@ async function main() {
     [path.join(ROOT, "tooling", "world_server.py"), "--static-only", "--port", String(port)],
     {
       cwd: ROOT,
-      env: { ...process.env, WEBIZEN_OFFLINE_ONLY: "1" },
+      env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1", WEBIZEN_OFFLINE_ONLY: "1" },
       stdio: "ignore",
     }
   );
 
   try {
     await waitForHttpReady(`${baseUrl}/`, 20000);
+    const waveResults = [];
     const rangeFailover = await verifyServerRangeFailoverAndTamper(baseUrl, bump);
-    const workerProxy = await verifyCloudflareWorkerR2Proxy(baseUrl, bump);
+    const workerProxy = await verifyDecentralisedEdgeWorkerProxy(baseUrl, bump, waveResults);
     const hygiene = verifyRealmsCleanupAndPagesCap(bump);
     const browserCoep = await verifyBrowserCoepAndWasmFederation(
       baseUrl,
       rangeFailover.expected_slice_sha256,
-      bump
+      bump,
+      waveResults
     );
+    const wasm_sha256 = computeWasmSha256();
+    const rawGithubCartridgeHits = scanCartridgesForRawGithub();
+    recordCheck(
+      waveResults,
+      "cartridges:zero_raw_githubusercontent",
+      rawGithubCartridgeHits.length === 0,
+      `hits=${JSON.stringify(rawGithubCartridgeHits)}`
+    );
+    const wave_failures = waveResults.filter((r) => !r.passed);
 
     const receipt = {
       schema: "webizen.wave5a.cp5a-receipt/v1",
       generated_at: new Date().toISOString(),
       art_approval: "PENDING_HUMAN_REVIEW",
+      wasm_sha256,
+      gate_wave0_mode: GATE_WAVE0,
+      strict_mode: STRICT_MODE,
+      min_hardware_fps: MIN_HARDWARE_FPS,
+      raw_github_cartridge_hits: rawGithubCartridgeHits,
+      wave_checks: waveResults,
+      wave_failures,
       assertions_passed: assertions,
-      status: "PASS",
+      status: wave_failures.length === 0 ? "PASS" : "PASS_WITH_WAVE0_OPEN_FAILURES",
       pre_wasm_rebuild_mode: PRE_WASM_REBUILD,
       range_failover_and_tamper: rangeFailover,
-      cloudflare_worker_r2_proxy: workerProxy,
+      decentralised_edge_worker_proxy: workerProxy,
       realms_hygiene_and_pages_cap: hygiene,
       browser_coep_and_wasm_federation: browserCoep,
       host: os.platform(),
     };
     fs.writeFileSync(RECEIPT_PATH, `${JSON.stringify(receipt, null, 2)}\n`, "utf8");
-    console.log(`CP-5A PASS (${assertions} assertion groups) -> ${path.relative(ROOT, RECEIPT_PATH)}`);
+    if (wave_failures.length > 0 && GATE_WAVE0) {
+      console.log(
+        `CP-5A PASS_WITH_WAVE0_OPEN_FAILURES (${wave_failures.length} open, ${assertions} assertion groups) -> ${path.relative(ROOT, RECEIPT_PATH)}`
+      );
+    } else if (wave_failures.length > 0) {
+      throw new Error(`CP-5A failed with ${wave_failures.length} strict failure(s)`);
+    } else {
+      console.log(`CP-5A PASS (${assertions} assertion groups) -> ${path.relative(ROOT, RECEIPT_PATH)}`);
+    }
   } finally {
     server.kill("SIGTERM");
   }

@@ -1,5 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Camera-move SelectionIntent recompile (after PR6a) plus per-place windows.
 //!
 //! Debounce on TILE change (`floor(x/100)`, `floor(z/100)`), not every frame
@@ -14,8 +13,6 @@
 //! Range controller, [`compose_window`] for the live place, then
 //! [`prepare_window`] / [`admit_prepared`] so `load_scene_assets` rebuilds.
 //! Caller owns the AbortController. Do not hold a `World` borrow across the await.
-
-#![allow(dead_code)]
 
 pub use super::unload;
 #[cfg(target_arch = "wasm32")]

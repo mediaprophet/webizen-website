@@ -1,5 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Container format admission, catalog-attested `.10d` `ProvenanceSidecar`
 //! sealing, and verified multi-source asset fetching.
 
@@ -192,7 +191,6 @@ fn admit_streamed_bytes(
 /// and mandatory SHA-256 + binary magic admission checks.
 /// Once a local Tier-1 candidate succeeds with a matching SHA-256 digest, it is admitted
 /// directly and never fails over to external Tier-2 DNS mirrors.
-#[allow(dead_code)]
 pub async fn fetch_verified_asset(
     id: &str,
     logical_url: &str,

@@ -3,7 +3,8 @@
 //! zero-TOCTOU lazy chunk delegation, and `window.__webizenWasmChunks` telemetry.
 
 use crate::qecp_signatures::{
-    canonical_json_bytes, verify_pinned_runtime_identity_envelope, QecpManifestEnvelope,
+    canonical_json_bytes, verify_delegated_runtime_identity_envelope,
+    verify_pinned_runtime_identity_envelope, QecpDelegationCert, QecpManifestEnvelope,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -101,12 +102,20 @@ pub fn verify_runtime_identity_qecp(runtime_identity: &Value) -> Result<(), Stri
         .map_err(|e| format!("Invalid qecp_signature: {e}"))?;
     let mut unsigned = runtime_identity.clone();
     if let Some(obj) = unsigned.as_object_mut() {
-        for key in ["qecp_signature", "@context", "@id", "@type"] {
+        for key in ["qecp_signature", "qecp_delegation_cert", "@context", "@id", "@type"] {
             obj.remove(key);
         }
     }
     let preimage = canonical_json_bytes(&unsigned)?;
-    verify_pinned_runtime_identity_envelope(&envelope, &preimage).map(|_| ())
+    if let Some(cert_val) = runtime_identity.get("qecp_delegation_cert").filter(|v| !v.is_null()) {
+        let cert: QecpDelegationCert = serde_json::from_value(cert_val.clone())
+            .map_err(|e| format!("Invalid qecp_delegation_cert: {e}"))?;
+        let now_unix = crate::qecp_signatures::current_unix_timestamp_secs()?;
+        verify_delegated_runtime_identity_envelope(&envelope, &cert, &preimage, Some(now_unix))
+            .map(|_| ())
+    } else {
+        verify_pinned_runtime_identity_envelope(&envelope, &preimage).map(|_| ())
+    }
 }
 
 /// Parse and validate `wasm_chunks:` (`core`, `gis`, `worker`, including mandatory `js_sha256`)

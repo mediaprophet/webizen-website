@@ -253,3 +253,39 @@ fn inspects_ktx2_header_supercompression_and_levels() {
     assert_eq!(info.levels.len(), 2);
     assert!(inspect_ktx2_impl(b"not-a-ktx2-file").is_err());
 }
+
+#[test]
+fn verifies_and_inspects_http206_ranged_slices_and_rejects_bad_bounds_or_headers() {
+    use super::ranged::verify_and_inspect_ranged_slice_impl;
+
+    let full_10d = build_synthetic_10d_with_holo_mesh_materials();
+    let total = full_10d.len() as u64;
+
+    // 1. Valid 64-byte head slice of a .10d container
+    let head = &full_10d[..64];
+    let head_sha = sha256_hex(head);
+    let head_res = verify_and_inspect_ranged_slice_impl(head, &head_sha, 0, 63, total)
+        .expect("valid head slice");
+    assert!(head_res.bounds_valid && head_res.is_head_slice && head_res.header_validated);
+    assert_eq!(head_res.detected_format, "10d");
+    assert_eq!(head_res.crc32c, crc32c(head));
+
+    // 2. Valid interior body slice
+    let body = &full_10d[64..128];
+    let body_sha = sha256_hex(body);
+    let body_res = verify_and_inspect_ranged_slice_impl(body, &body_sha, 64, 127, total)
+        .expect("valid body slice");
+    assert!(body_res.bounds_valid && !body_res.is_head_slice && !body_res.header_validated);
+    assert_eq!(body_res.detected_format, "ranged-body-slice");
+
+    // 3. Rejects inverted range, length mismatch, OOB total_length, and corrupt header
+    assert!(verify_and_inspect_ranged_slice_impl(head, &head_sha, 64, 10, total).is_err());
+    assert!(verify_and_inspect_ranged_slice_impl(head, &head_sha, 0, 62, total).is_err());
+    assert!(verify_and_inspect_ranged_slice_impl(head, &head_sha, 0, 63, 32).is_err());
+    assert!(verify_and_inspect_ranged_slice_impl(head, &"0".repeat(64), 0, 63, total).is_err());
+
+    let mut bad_head = head.to_vec();
+    bad_head[18] = 1; // non-zero pad0
+    let bad_sha = sha256_hex(&bad_head);
+    assert!(verify_and_inspect_ranged_slice_impl(&bad_head, &bad_sha, 0, 63, total).is_err());
+}

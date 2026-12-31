@@ -1,7 +1,6 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Platform-neutral live resident `.10d` terrain sampler backed by exact triangle-barycentric
 //! `TerrainTriMesh` with a compact 128x128 bilinear fallback for triangle-free point clouds.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 #[path = "runtime/terrain_bvh.rs"]
 mod terrain_bvh;
@@ -29,7 +28,6 @@ thread_local! {
 }
 
 #[cfg(any(target_arch = "wasm32", test))]
-#[allow(dead_code)]
 pub(crate) fn register_terrain_height_grid_from_10d(raw: &[u8]) {
     let key = compute_mesh_key(raw);
     let already_loaded = ACTIVE_TERRAIN.with(|slot| match slot.borrow().as_ref() {
@@ -130,7 +128,6 @@ pub(crate) fn register_terrain_height_grid_from_10d(raw: &[u8]) {
 }
 
 #[cfg(any(target_arch = "wasm32", test))]
-#[allow(dead_code)]
 pub(crate) fn clear_active_terrain() {
     ACTIVE_TERRAIN.with(|slot| {
         *slot.borrow_mut() = None;
@@ -202,7 +199,6 @@ pub(crate) fn live_terrain_normal_at(x: f64, z: f64) -> Option<[f32; 3]> {
     sample_active_terrain_surface(x, z).map(|(_, n)| n)
 }
 
-#[allow(dead_code)]
 pub(crate) fn raycast_live_terrain(a: [f64; 3], b: [f64; 3]) -> Option<(f64, [f32; 3])> {
     ACTIVE_TERRAIN.with(|slot| match slot.borrow().as_ref()? {
         ActiveTerrainSource::Exact(mesh) => mesh.raycast_segment(a, b),

@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Pointer, touch pinch/pan, mousemove free-look, click/pick, and wheel handlers.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::locomotion::MovementMode;
 use super::super::*;
@@ -10,6 +9,10 @@ use super::modality::{
     RIGHT_DRAGGED,
 };
 use std::cell::Cell;
+
+thread_local! {
+    static ORB_DISMISS_POINTER_ID: Cell<Option<i32>> = const { Cell::new(None) };
+}
 
 /// Right-Drag rotates camera (smooth mouse look); Middle-Drag or Shift+Drag pans.
 pub(super) fn is_pan_modifier(buttons: u16, shift_key: bool) -> bool {
@@ -34,6 +37,13 @@ pub(super) fn install_pointer_handlers(
             set_active_input_modality(modality_for_pointer_type(&ptype));
             if is_pointer_locked() {
                 return;
+            }
+            if super::super::ui::is_radial_orb_open() {
+                super::super::ui::mark_orb_dismissed();
+                super::super::ui::close_radial_orb();
+                ORB_DISMISS_POINTER_ID.with(|c| c.set(Some(p.pointer_id())));
+            } else {
+                ORB_DISMISS_POINTER_ID.with(|c| c.set(None));
             }
             if p.button() == 2 {
                 RIGHT_DRAGGED.with(|c| c.set(false));
@@ -136,8 +146,13 @@ pub(super) fn install_pointer_handlers(
                 if id != pid {
                     return;
                 }
-                if (nx - sx).abs() + (ny - sy).abs() > 6.0 && (p.buttons() & 2) != 0 {
-                    RIGHT_DRAGGED.with(|c| c.set(true));
+                if (nx - sx).abs() + (ny - sy).abs() > 6.0 {
+                    if super::super::ui::is_radial_orb_open() {
+                        super::super::ui::close_radial_orb();
+                    }
+                    if (p.buttons() & 2) != 0 {
+                        RIGHT_DRAGGED.with(|c| c.set(true));
+                    }
                 }
                 w.drag = Some((id, nx, ny, sx, sy));
                 w.last_input = now();
@@ -212,6 +227,19 @@ pub(super) fn install_pointer_handlers(
                 if id != pid {
                     return;
                 }
+                let dismissed_orb = ORB_DISMISS_POINTER_ID.with(|c| {
+                    let prev = c.get();
+                    if prev == Some(pid) {
+                        c.set(None);
+                        true
+                    } else {
+                        false
+                    }
+                });
+                if dismissed_orb || super::super::ui::was_orb_just_dismissed() {
+                    RIGHT_DRAGGED.with(|c| c.set(false));
+                    return;
+                }
                 let is_tap =
                     (p.client_x() as f32 - sx).abs() + (p.client_y() as f32 - sy).abs() < 10.;
                 if !is_tap
@@ -240,52 +268,36 @@ pub(super) fn install_pointer_handlers(
                     }
                     RIGHT_DRAGGED.with(|c| c.set(false));
                 } else if p.button() == 0 {
+                    // Primary left-click NEVER opens the radial orb menu.
+                    // In WalkExplore, a terrain tap moves smoothly toward that point;
+                    // in ObserveOrbit, left-click/drag is pure camera control.
                     let mode = super::super::locomotion::current_mode();
-                    let driving_or_flying = mode == MovementMode::DriveVehicle
-                        || mode == MovementMode::FlyGlide
-                        || super::super::play::is_vehicle_active()
-                        || super::super::play::is_convertible_craft_flying();
-                    if !driving_or_flying {
-                        if let Err(e) = super::super::play::navigate_or_inspect_at(
+                    let in_walk = mode == MovementMode::WalkExplore
+                        && !super::super::play::is_vehicle_active()
+                        && !super::super::play::is_convertible_craft_flying();
+                    if in_walk
+                        && super::super::locomotion::tap_terrain_at(
                             &mut w,
                             x as f32,
                             y as f32,
                             width,
                             height,
-                        ) {
-                            show_error(e);
-                        }
+                        )
+                    {
+                        w.receipt["play_pick"] = json!("tap-walk");
+                        text(
+                            "native-world-status",
+                            "Walking to clicked location. Right-click any object for actions & info.",
+                        );
                     }
                 }
             }
         }
     })?;
 
-    // Accessibility keyboard-only click handler (`detail == 0` so mouse/touch taps never fire twice!)
-    let s = state.clone();
-    event(canvas_target, "click", move |e| {
-        if let Ok(m) = e.dyn_into::<MouseEvent>() {
-            if m.detail() != 0 {
-                return;
-            }
-            let mut w = s.borrow_mut();
-            if w.receipt["presentation_settings"]["scene_mode"] == "reference-model" {
-                return;
-            }
-            let width = w.canvas.width();
-            let height = w.canvas.height();
-            let cx = width as f32 * 0.5;
-            let cy = height as f32 * 0.5;
-            let interactive_mode = w.play_mode
-                || super::super::locomotion::current_mode() != MovementMode::ObserveOrbit;
-            if interactive_mode {
-                let _ = play::pick_at(&mut w, cx, cy, width, height);
-            } else if w.portal.select_node_at(cx, cy, width, height).is_ok() {
-                w.pending_pick = true;
-                w.pending_pick_age = 0;
-            }
-        }
-    })?;
+    // Note: Do NOT attach a `detail == 0` canvas `click` listener that pops `#native-radial-orb`:
+    // pressing Space/Enter while `#native-world` has focus fires a synthetic `click` with `detail == 0`.
+    // Keyboard inspection uses dedicated `E` (`play::interact_nearest`).
 
     let s = state.clone();
     event(canvas_target, "pointercancel", move |e| {

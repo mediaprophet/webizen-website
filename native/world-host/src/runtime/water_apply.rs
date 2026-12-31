@@ -1,12 +1,95 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Water geometry admission and hydrology/optics configuration for `QualiaPortal`.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use super::*;
+use super::stream::CATCHMENT_WATER_ID;
 use super::water::{
     DemHydrologyConfig, DemHydrologyGrid, WaterOpticsProfile, apply_dem_water_optics_to_portal,
     evaluate_water_optical_envelope,
 };
+use super::*;
+use qualia_core_db::render::portal::slot_residency::SlotPayload;
+
+thread_local! {
+    static CATCHMENT_WATER_ROUTED_SHA: RefCell<Option<String>> = const { RefCell::new(None) };
+}
+
+/// Returns true for the catchment river `.10d` asset slot routed into `WATER_SURFACE_WGSL`.
+#[inline]
+pub(super) fn is_catchment_water_slot_id(slot_id: &str) -> bool {
+    slot_id == CATCHMENT_WATER_ID
+        || slot_id == "catchment-600m-water.10d"
+        || slot_id.ends_with("/catchment-600m-water.10d")
+}
+
+fn suppress_catchment_water_mesh_slot(w: &mut World) {
+    super::stream::slot_sync::with_slot_tracker_mut(|tracker| {
+        let _ = tracker.remove_slot(&mut w.portal, CATCHMENT_WATER_ID);
+    });
+    let _ = w.portal.remove_asset_slot(CATCHMENT_WATER_ID);
+    for asset in &mut w.scene.assets {
+        if is_catchment_water_slot_id(&asset.id) {
+            asset.placements.clear();
+        }
+    }
+}
+
+/// Decode `catchment-600m-water.10d` via `SlotPayload::decode`, install into `w.scene.water`
+/// (preserving existing hydrology metadata), and route through `WATER_SURFACE_WGSL`.
+/// Returns `Ok(true)` when `WATER_SURFACE_WGSL` accepted the mesh and opaque slot upload must be suppressed.
+pub(super) fn route_catchment_water_10d(
+    w: &mut World,
+    bytes: &[u8],
+    sha256: &str,
+    rgba: [f32; 4],
+    lod_level: u8,
+) -> Result<bool, JsValue> {
+    let sha_norm = sha256.trim().to_ascii_lowercase();
+    let already_routed = !w.water_hidden_for_space
+        && w.scene.water.is_some()
+        && CATCHMENT_WATER_ROUTED_SHA.with(|c| c.borrow().as_deref() == Some(sha_norm.as_str()));
+    if already_routed {
+        suppress_catchment_water_mesh_slot(w);
+        return Ok(true);
+    }
+
+    let mesh = SlotPayload::Encoded10d {
+        bytes: bytes.to_vec(),
+        rgba,
+        lod_level,
+    }
+    .decode()
+    .map_err(|e| err(format!("catchment water 10d decode failed: {e}")))?;
+
+    let mut positions = Vec::with_capacity(mesh.positions.len().saturating_mul(3));
+    for p in mesh.positions {
+        positions.push(p[0]);
+        positions.push(p[1]);
+        positions.push(p[2]);
+    }
+    let hydrology = w.scene.water.as_ref().and_then(|old| old.hydrology.clone());
+    let water = Water {
+        positions,
+        indices: mesh.indices,
+        hydrology,
+    };
+    w.scene.water = Some(water.clone());
+
+    if w.water_hidden_for_space {
+        CATCHMENT_WATER_ROUTED_SHA.with(|c| *c.borrow_mut() = None);
+        suppress_catchment_water_mesh_slot(w);
+        return Ok(true);
+    }
+
+    let settings = w.receipt["presentation_settings"].clone();
+    let admitted = apply_scene_water(&mut w.portal, &water, &settings)?;
+    if admitted {
+        CATCHMENT_WATER_ROUTED_SHA.with(|c| *c.borrow_mut() = Some(sha_norm));
+        suppress_catchment_water_mesh_slot(w);
+    } else {
+        CATCHMENT_WATER_ROUTED_SHA.with(|c| *c.borrow_mut() = None);
+    }
+    Ok(admitted)
+}
 
 /// Compute the XZ bounding box of a water mesh position buffer (`[x, y, z, ...]`).
 fn water_mesh_bounds_xz(positions: &[f32]) -> Option<([f64; 2], [f64; 2], f32)> {
@@ -68,6 +151,12 @@ pub(super) fn apply_scene_water(
     water: &Water,
     settings: &Value,
 ) -> Result<bool, JsValue> {
+    #[cfg(target_arch = "wasm32")]
+    if super::locomotion::current_regime() != super::ocs_frames::ScaleRegime::LocalEnu {
+        let _ = portal.set_water_wakes_packed(&[]);
+        let _ = portal.set_water_geometry(&[], &[]);
+        return Ok(false);
+    }
     if let Some(ref hyd) = water.hydrology {
         let safe_alpha = hyd.colour_rgba[3].clamp(0.32, 0.84);
         portal.set_water_regime_named(&hyd.regime, hyd.flow_angle_rad)?;
@@ -100,7 +189,29 @@ pub(super) fn apply_scene_water(
             portal.set_water_obstacles_packed(&hyd.obstacles_packed)?;
         }
     }
-    let admitted = portal.set_water_geometry(&water.positions, &water.indices)?;
+    let mut water_positions = water.positions.clone();
+    // Guard against legacy full-catchment terrain slabs packed inside water bundles (Y=22..45 m).
+    if water_positions.len() >= 3 {
+        let mut ys: Vec<f32> = water_positions.chunks_exact(3).map(|c| c[1]).filter(|y| y.is_finite()).collect();
+        if !ys.is_empty() {
+            ys.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+            let med_y = ys[ys.len() / 2];
+            if med_y > 8.0 {
+                // Clamp elevated slab out of the hills to the Cotter river datum (`0.24 m`).
+                let target_datum = 0.24_f32;
+                let max_span = (ys[ys.len() - 1] - ys[0]).max(0.0);
+                if max_span > 6.0 {
+                    // Reject the mis-authored mountain slab completely instead of flooding hills.
+                    return Ok(false);
+                }
+                let shift = target_datum - med_y;
+                for c in water_positions.chunks_exact_mut(3) {
+                    c[1] += shift;
+                }
+            }
+        }
+    }
+    let admitted = portal.set_water_geometry(&water_positions, &water.indices)?;
     if admitted {
         let dem_solved = solve_scene_dem_hydrology(water);
         if water.hydrology.is_none() {
@@ -131,18 +242,47 @@ pub(super) fn apply_scene_water(
 }
 
 pub(super) fn set_space_water_hidden(w: &mut World, hide: bool) -> Result<(), JsValue> {
+    let mut changed = false;
     if hide {
         if !w.water_hidden_for_space {
+            w.portal.clear_biome_grass();
+            w.portal.clear_splatted_terrain();
+            super::world_grid::regional_render::clear_regional_direct_slots(&mut w.portal);
             w.portal.set_water_wakes_packed(&[])?;
             w.portal.set_water_geometry(&[], &[])?;
+            CATCHMENT_WATER_ROUTED_SHA.with(|c| *c.borrow_mut() = None);
+            suppress_catchment_water_mesh_slot(w);
             w.water_hidden_for_space = true;
+            changed = true;
         }
     } else if w.water_hidden_for_space {
         if let Some(water) = w.scene.water.clone() {
             let settings = w.receipt["presentation_settings"].clone();
-            apply_scene_water(&mut w.portal, &water, &settings)?;
+            if apply_scene_water(&mut w.portal, &water, &settings)? {
+                suppress_catchment_water_mesh_slot(w);
+            }
         }
         w.water_hidden_for_space = false;
+        if super::world_grid::is_cotter_region_active() {
+            let _ = super::world_grid::regional_render::remount_cotter_outer_splatted_on_world(w);
+        } else {
+            let active_id = super::world_grid::active_region_id();
+            let (lat, lon) = super::world_grid::active_region_lat_lon();
+            super::ui::emit_custom_event(
+                "webizen:navigate-zone",
+                &json!({ "zone_id": active_id, "lat": lat, "lon": lon, "source": "space-return" }),
+            );
+        }
+        super::terrain_grid::sync_portal_biome_grass_from_active_terrain(
+            &mut w.portal,
+            [w.camera.target[0] as f32, w.camera.target[2] as f32],
+            0.94,
+        );
+        changed = true;
+    }
+    if changed {
+        let cam_xz = [w.camera.target[0] as f64, w.camera.target[2] as f64];
+        let _ = super::instances::bind_resident_culled_fast(&mut w.portal, &w.scene, &w.upload, w.macros.as_ref(), cam_xz);
     }
     Ok(())
 }

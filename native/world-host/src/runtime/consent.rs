@@ -1,7 +1,7 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! EWM-07: auditable `ewm_static` prefixes. Same-origin `/packages/`,
 //! `/intenteco/`, `/poiesis/`, `/manifolds/`, `/realms/`, and `/data/ewm/`
 //! already bypass inside FetchRangeService. Live GIS stays default-deny until opt-in.
-#![allow(dead_code)]
 
 use qualia_core_db::net::disclosure::NetworkDisclosureRegistry;
 use qualia_core_db::net::fetch_range_wasm::{authorize_url, EWM_RANGE_ADAPTER, STATIC_PREFIXES};

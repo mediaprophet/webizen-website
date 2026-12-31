@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Optional Browser Local-Only Persistence Helpers (`wasm32` only).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::model::{LocalFieldJournal, JOURNAL_LOCAL_STORAGE_KEY, JOURNAL_OPFS_FILENAME};
 use js_sys::{Array, Function, Object, Promise, Reflect};

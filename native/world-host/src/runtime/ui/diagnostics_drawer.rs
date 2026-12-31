@@ -166,7 +166,7 @@ pub(super) fn log_diagnostics_to_console() -> JsValue {
         "biosphere",
         make_row(
             &format!(
-                "{} / 17 species",
+                "{} species loaded",
                 super::super::instruments::species::species_count_loaded()
             ),
             super::super::locomotion::current_mode().as_str(),

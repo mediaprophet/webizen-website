@@ -25,7 +25,7 @@
     ocs:zoneVibeKey "logic/zone.vibe" ;
     ocs:zoneEmfKey "fields/water-and-grade.emf" ;
     ocs:kitBundleKey "ontology/community-grounds-kit.q42" ;
-    ocs:kitSealedSha256 "9b5f1b08a461e3abae510f95dbc179b0f088372c6279c4e5b5048b5c6397b464" ;
+    ocs:kitSealedSha256 "1c4d89f108ffabe19cbcd9a81663ba2a6c2f86bb9ef3d5b81cac05445f9ab9c4" ;
     made:notAPlaceUpgradeClaim "true"^^xsd:boolean ;
     ocs:hasPlacement zone:tree-melliodora-1 ;
     ocs:hasPlacement zone:tree-melliodora-2 ;

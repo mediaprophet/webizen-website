@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Single-copy WASM `.10d` staging, parallel asset fetching, JS payload assembly,
 //! and time-sliced multi-kingdom PBR texture upload (`WP-09`).
 
@@ -9,8 +9,7 @@ use super::catchment_plan::PlannedTick;
 use super::catchment_setup::CatchmentRuntimeState;
 use super::catchment_snapshot::TickSnapshot;
 use super::hooks::publish_stream_stats;
-use super::species_lod::CATCHMENT_ROADS_ID;
-use super::{sleep_ms, CATCHMENT_TERRAIN_LOD0_ID, CATCHMENT_TERRAIN_LOD1_ID, CATCHMENT_WATER_ID};
+use super::{sleep_ms, CATCHMENT_TERRAIN_LOD0_ID, CATCHMENT_TERRAIN_LOD1_ID};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 pub(super) struct SlotBatchItem {
@@ -161,6 +160,8 @@ pub(super) async fn fetch_and_prepare_batch(
         rt.stats.worker_transport = rt.worker_pool.transport_label();
         rt.stats.worker_inflight = rt.worker_pool.inflight();
         rt.stats.worker_completed = rt.worker_pool.completed();
+        rt.stats.sab_transfers = rt.worker_pool.sab_transfers();
+        rt.stats.worker_ranged_wasm_inspections = rt.worker_pool.ranged_wasm_inspections();
         rt.stats.cache_entries = rt.admitted_receipts.len();
         publish_stream_stats(&rt.stats);
         sleep_ms(4).await;
@@ -224,11 +225,6 @@ pub(super) async fn fetch_and_prepare_batch(
             tick_has_terrain = true;
             terrain_registered_this_tick = true;
         }
-        if id == CATCHMENT_TERRAIN_LOD0_ID
-            || id == CATCHMENT_TERRAIN_LOD1_ID
-            || id == CATCHMENT_ROADS_ID
-            || id == CATCHMENT_WATER_ID
-            || species_slug_set.contains(base_id)
         {
             let hint_url = meta.url.split('#').next().unwrap_or(&meta.url).to_string();
             for (digest, role, cutoff) in
@@ -264,6 +260,7 @@ pub(super) async fn fetch_and_prepare_batch(
             && species_kingdoms
                 .get(&base_id.to_ascii_lowercase())
                 .is_some_and(|k| k.eq_ignore_ascii_case("flora"));
+        super::super::rigging::cache_resident_crowd_10d_bytes(id, &normalized);
         slot_payloads.push(SlotBatchItem {
             id: id.clone(),
             sha256: sha_norm.clone(),
@@ -347,6 +344,7 @@ pub(super) async fn fetch_and_prepare_batch(
                     tex_admission_error = Some(reason);
                     break;
                 }
+                super::super::textures::mark_texture_resident(digest);
                 rt.hydrated_textures.insert((digest, role));
                 uploaded_tex = true;
                 break;

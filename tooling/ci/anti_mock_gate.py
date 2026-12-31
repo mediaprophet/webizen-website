@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import re
 import struct
 import sys
@@ -12,8 +13,14 @@ from pathlib import Path
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 QUARANTINE_DIRNAME = "quarantine-retired-greps"
-WAVE0_MAX_WORLD_HOST_EMPTY_SHA256 = 29
-WAVE0_MAX_NATIVE_EMPTY_SHA256 = 33
+# Exact measured baseline after expanding _EMPTY_SHA256_RUST_RE to catch Option<...> = None:
+#   - 2 String::new() (boot/mod.rs:206, boot/q42_admit.rs:86)
+#   - 9 production Option<...> = None (webizen-kinematics descriptor.rs:358,381;
+#     port_4242_handshake.rs:284,295,299; statistics_hud/catalog.rs:37;
+#     proximity_scheduler/policy.rs:107,111,115)
+#   - 2 #[cfg(test)] None (port_4242_handshake.rs:375; port_4242_offload_r4.rs:414)
+WAVE0_MAX_WORLD_HOST_EMPTY_SHA256 = 7
+WAVE0_MAX_NATIVE_EMPTY_SHA256 = 9
 
 _RUST_SRC_IMPORT_RE = re.compile(r"^\s*(?:from\s+_rust_src\s+import|import\s+_rust_src\b)", re.M)
 _RS_GREP_RE = re.compile(r"read_rust_module\s*\(|\.rglob\(\s*['\"]\*\.rs['\"]\s*\)|\.glob\(\s*['\"]\*\.rs['\"]\s*\)")
@@ -24,10 +31,31 @@ _IMPORT_ERR_PASS_RE = re.compile(r"import\s+jsonschema[\s\S]{0,240}?except\s+Imp
 _WIN_HARDCODED_PATH_RE = re.compile(
     r"(?<![A-Za-z])(?:[A-Za-z]:[/\\]Users[/\\]|[A-Za-z]:[/\\]Program Files|[A-Za-z]:[/\\]github[/\\]|[A-Za-z]:[/\\]synth-output)"
 )
-_EMPTY_SHA256_RUST_RE = re.compile(r"\b[a-z0-9_]*sha256\s*:\s*(?:String::new\(\)|\"\")")
+_EMPTY_SHA256_RUST_RE = re.compile(
+    r"\b[a-z0-9_]*sha256(?:\s*:\s*(?:String|&str|&'static\s+str|\[u8;\s*32\]|Option<(?:[^<>]|<[^<>]*>)+>|Vec<u8>))?"
+    r"\s*(?<![=!<>])[:=](?!=)\s*"
+    r"(?:String::new\(\)|String::default\(\)|Default::default\(\)|String::from\(\s*\"\"\s*\)"
+    r"|\"\"\s*\.\s*(?:to_string|into)\(\)|&\"\"|\"\"|Vec::new\(\)"
+    r"|(?:\b(?:core|std)::option::)?Option(?:::<(?:[^<>]|<[^<>]*>)+>)?::None\b"
+    r"|None\b|\[0(?:_?u8)?\s*;\s*32\])"
+)
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 _PROHIBITED_VOCAB_RE = re.compile(r"\b(?:self-)?" + "sov" + r"ereign\w*\b", re.I)
 _PRIVACY_LEAK_RE = re.compile("Time" + r"line\.json|" + "INFERRED_" + "WORK", re.I)
 _MD_RECEIPT_LINK_RE = re.compile(r"\(([^)\s]+\.json)\)")
+_TODO_ROW_RE = re.compile(
+    r"^\|\s*\[[ xX]\]\s*(?:[^|]*)\|\s*`([^`]+)`\s*\(`([^`]+)`\)\s*\|\s*\[([^\]]+)\]\(([^)]+)\)\s*\|"
+)
+_UNCHECKED_SUBGATE_RE = re.compile(r"\[\s\]\s*`?[GABSCH]\b")
+_ZERO_R2_TOKENS = ("r2_buckets", "WEBIZEN_ASSETS_R2", "cloudflare-r2")
+_ZERO_R2_FILES = (
+    "wrangler.jsonc",
+    "worker/wrangler.jsonc",
+    "worker/src/index.mjs",
+    "wrangler.toml",
+    "tooling/build_pages.py",
+)
+_PYCACHE_CHECK_DIRS = ("tests", "tooling", "adapters", "data")
 
 # Negative-test files that intentionally assert rejection of Windows drive path strings:
 _WIN_PATH_ALLOWLIST = frozenset(
@@ -115,9 +143,10 @@ def count_empty_sha256_in_native(root: Path) -> tuple[int, int]:
             continue
         if rs.name == "tests.rs" or rs.name.startswith("tests_"):
             continue
+        raw_text = re.split(r"(?m)^#\[cfg\(test\)\]", rs.read_text(encoding="utf-8"))[0]
         code_lines = [
             ln.split("//", 1)[0]
-            for ln in rs.read_text(encoding="utf-8").splitlines()
+            for ln in raw_text.splitlines()
             if not ln.lstrip().startswith("//")
         ]
         hits = len(_EMPTY_SHA256_RUST_RE.findall("\n".join(code_lines)))
@@ -127,26 +156,265 @@ def count_empty_sha256_in_native(root: Path) -> tuple[int, int]:
     return world_host_count, total_count
 
 
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        while True:
+            chunk = fh.read(1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _strip_line_comment(line: str, comment_prefix: str) -> str:
+    """Remove trailing comment outside string literals so explanatory comments do not false-positive."""
+    in_quote: str | None = None
+    escaped = False
+    plen = len(comment_prefix)
+    for idx, ch in enumerate(line):
+        if escaped:
+            escaped = False
+            continue
+        if in_quote is not None:
+            if ch == "\\":
+                escaped = True
+            elif ch == in_quote:
+                in_quote = None
+            continue
+        if ch in ('"', "'"):
+            in_quote = ch
+        elif line[idx : idx + plen] == comment_prefix:
+            return line[:idx]
+    return line
+
+
+def _canonical_receipt_sha256(receipt: dict[str, object]) -> str:
+    payload = {k: v for k, v in receipt.items() if k != "receipt_sha256"}
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
+
+
+def _validate_receipt_for_todo_line(
+    receipt_path: Path,
+    *,
+    is_corpus_row: bool,
+    row_org: str | None,
+    row_slug: str | None,
+    actual_wasm_sha256: str | None,
+) -> list[str]:
+    try:
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return [f"invalid JSON receipt {receipt_path.name}: {exc}"]
+    if not isinstance(receipt, dict):
+        return [f"receipt {receipt_path.name} is not a JSON object"]
+
+    errs: list[str] = []
+    schema = str(receipt.get("schema") or "")
+    is_corpus_schema = schema.startswith("webizen.corpus-hmc-verification-receipt/")
+
+    # Receipt integrity digest check: required on corpus receipts, and verified whenever present.
+    if (is_corpus_schema or is_corpus_row) and "receipt_sha256" not in receipt:
+        errs.append("missing receipt_sha256 in corpus receipt")
+    elif "receipt_sha256" in receipt:
+        stored_sha = receipt.get("receipt_sha256")
+        if not isinstance(stored_sha, str) or not _SHA256_HEX_RE.fullmatch(stored_sha.strip().lower()):
+            errs.append(f"invalid receipt_sha256 format ({stored_sha!r})")
+        else:
+            recomputed = _canonical_receipt_sha256(receipt)
+            if stored_sha.strip().lower() != recomputed:
+                errs.append(
+                    f"receipt_sha256 mismatch (stored={stored_sha!r}, recomputed={recomputed})"
+                )
+
+    if receipt.get("gate_passed") is not True:
+        errs.append(f"gate_passed is not True ({receipt.get('gate_passed')!r})")
+
+    if (is_corpus_schema or is_corpus_row) and receipt.get("track_b_corpus_complete") is not True:
+        errs.append(f"track_b_corpus_complete is not True ({receipt.get('track_b_corpus_complete')!r})")
+
+    # Strict violations validation.
+    summary = receipt.get("summary")
+    if is_corpus_schema or is_corpus_row:
+        if not isinstance(summary, dict):
+            errs.append("missing or invalid summary object in corpus receipt")
+        elif "violations_count" not in summary:
+            errs.append("missing summary.violations_count in corpus receipt")
+        else:
+            viol_count = summary["violations_count"]
+            if type(viol_count) is not int or viol_count < 0:
+                errs.append(f"invalid summary.violations_count ({viol_count!r})")
+            elif viol_count > 0:
+                errs.append(f"summary.violations_count={viol_count} > 0")
+        if "violations" not in receipt:
+            errs.append("missing violations list in corpus receipt")
+        else:
+            viol_list = receipt["violations"]
+            if not isinstance(viol_list, list):
+                errs.append(f"violations is not a list ({type(viol_list).__name__})")
+            elif len(viol_list) > 0:
+                errs.append(f"violations list non-empty ({len(viol_list)})")
+    else:
+        if isinstance(summary, dict) and "violations_count" in summary:
+            viol_count = summary["violations_count"]
+            if type(viol_count) is not int or viol_count < 0:
+                errs.append(f"invalid summary.violations_count ({viol_count!r})")
+            elif viol_count > 0:
+                errs.append(f"summary.violations_count={viol_count} > 0")
+        if "violations" in receipt:
+            viol_list = receipt["violations"]
+            if not isinstance(viol_list, list):
+                errs.append(f"violations is not a list ({type(viol_list).__name__})")
+            elif len(viol_list) > 0:
+                errs.append(f"violations list non-empty ({len(viol_list)})")
+
+    # Repository entry check with duplicate shadowing rejection.
+    if is_corpus_row and row_org and row_slug:
+        repos = receipt.get("repositories")
+        if not isinstance(repos, list):
+            errs.append("missing or non-list repositories in corpus receipt")
+        else:
+            matches = [
+                entry
+                for entry in repos
+                if isinstance(entry, dict)
+                and str(entry.get("org") or "").strip() == row_org
+                and str(entry.get("slug") or "").strip() == row_slug
+            ]
+            if len(matches) == 0:
+                errs.append(f"missing repository entry ({row_org}, {row_slug}) in receipt")
+            else:
+                if len(matches) != 1:
+                    errs.append(
+                        f"duplicate repository entries ({len(matches)}) for ({row_org}, {row_slug}) in receipt"
+                    )
+                if any(entry.get("all_gates_passed") is not True for entry in matches):
+                    errs.append(f"repository ({row_org}, {row_slug}) all_gates_passed is not True")
+
+    # Mandatory WASM SHA-256 verification on EVERY [x] receipt.
+    if actual_wasm_sha256 is None:
+        errs.append("missing site/pkg/native-world/webizen_world_bg.wasm on disk for [x] receipt verification")
+    has_w1 = "wasm_sha256" in receipt and receipt.get("wasm_sha256") is not None
+    has_w2 = (
+        "webizen_world_bg_wasm_sha256" in receipt
+        and receipt.get("webizen_world_bg_wasm_sha256") is not None
+    )
+    w1_raw = receipt.get("wasm_sha256") if has_w1 else None
+    w2_raw = receipt.get("webizen_world_bg_wasm_sha256") if has_w2 else None
+    w1 = w1_raw.strip().lower() if isinstance(w1_raw, str) else ""
+    w2 = w2_raw.strip().lower() if isinstance(w2_raw, str) else ""
+    if not has_w1 and not has_w2:
+        errs.append("missing wasm_sha256 / webizen_world_bg_wasm_sha256 in receipt")
+    else:
+        if has_w1 and not _SHA256_HEX_RE.fullmatch(w1):
+            errs.append(f"invalid wasm_sha256 format ({w1_raw!r})")
+        if has_w2 and not _SHA256_HEX_RE.fullmatch(w2):
+            errs.append(f"invalid webizen_world_bg_wasm_sha256 format ({w2_raw!r})")
+        if has_w1 and has_w2 and w1 != w2:
+            errs.append(
+                f"conflicting wasm_sha256 ({w1_raw!r}) and webizen_world_bg_wasm_sha256 ({w2_raw!r})"
+            )
+        chosen = w1 if has_w1 else w2
+        if actual_wasm_sha256 is not None and _SHA256_HEX_RE.fullmatch(chosen) and chosen != actual_wasm_sha256:
+            errs.append(
+                f"wasm_sha256 mismatch (receipt={chosen!r}, actual={actual_wasm_sha256})"
+            )
+
+    return errs
+
+
 def audit_migration_todo_checkboxes(root: Path) -> list[str]:
     """Audit docs/MASTER-HMC-AND-WORLD-MIGRATION-TODO.md for unverified [x] claims (GATE-09, ENF-10)."""
-    todo_path = root / "docs/MASTER-HMC-AND-WORLD-MIGRATION-TODO.md"
+    root_resolved = root.resolve()
+    todo_path = root_resolved / "docs/MASTER-HMC-AND-WORLD-MIGRATION-TODO.md"
     if not todo_path.is_file():
         return []
+    wasm_path = root_resolved / "site/pkg/native-world/webizen_world_bg.wasm"
+    actual_wasm_sha = _sha256_file(wasm_path) if wasm_path.is_file() else None
     errors: list[str] = []
     for lineno, line in enumerate(todo_path.read_text(encoding="utf-8").splitlines(), start=1):
-        if "[x]" not in line.lower():
+        row_match = _TODO_ROW_RE.match(line)
+        is_corpus_row = row_match is not None
+        if is_corpus_row:
+            if not re.match(r"^\|\s*\[[xX]\]", line):
+                continue
+        elif "[x]" not in line.lower():
             continue
+        if is_corpus_row and _UNCHECKED_SUBGATE_RE.search(line):
+            errors.append(
+                f"ENF-10: contradictory [x] row with unchecked sub-gate badge at docs/MASTER-HMC-AND-WORLD-MIGRATION-TODO.md:{lineno}"
+            )
+        row_org = row_match.group(2).strip() if row_match else None
+        row_slug = row_match.group(3).strip() if row_match else None
         receipt_links = _MD_RECEIPT_LINK_RE.findall(line)
-        has_verified_receipt = False
-        for link in receipt_links:
-            cand = (todo_path.parent / link).resolve() if not link.startswith("/") else (root / link.lstrip("/")).resolve()
-            if cand.is_file():
-                has_verified_receipt = True
-                break
-        if not has_verified_receipt:
+        if not receipt_links:
             errors.append(
                 f"ENF-10: unverified [x] without linked machine-verifier JSON receipt at docs/MASTER-HMC-AND-WORLD-MIGRATION-TODO.md:{lineno}"
             )
+            continue
+        failure_reasons: list[str] = []
+        for link in receipt_links:
+            cand = (
+                (todo_path.parent / link).resolve()
+                if not link.startswith("/")
+                else (root_resolved / link.lstrip("/")).resolve()
+            )
+            if not cand.is_relative_to(root_resolved):
+                failure_reasons.append(f"receipt path escapes repository root: {link}")
+                continue
+            if not cand.is_file():
+                failure_reasons.append(f"missing receipt file {link}")
+                continue
+            r_errs = _validate_receipt_for_todo_line(
+                cand,
+                is_corpus_row=is_corpus_row,
+                row_org=row_org,
+                row_slug=row_slug,
+                actual_wasm_sha256=actual_wasm_sha,
+            )
+            failure_reasons.extend(f"{link}: {e}" for e in r_errs)
+        if failure_reasons:
+            errors.append(
+                f"ENF-10: unverified [x] at docs/MASTER-HMC-AND-WORLD-MIGRATION-TODO.md:{lineno} ({'; '.join(failure_reasons)})"
+            )
+    return errors
+
+
+def check_pycache_hygiene(root: Path) -> list[str]:
+    """Fail closed if any __pycache__ directory or *.pyc file exists under managed folders."""
+    errors: list[str] = []
+    for sub in _PYCACHE_CHECK_DIRS:
+        base = root / sub
+        if not base.is_dir():
+            continue
+        for pc in sorted(base.rglob("__pycache__")):
+            if pc.is_dir():
+                errors.append(f"ENF-14: forbidden __pycache__ directory ({pc.relative_to(root).as_posix()})")
+        for pyc in sorted(base.rglob("*.pyc")):
+            if pyc.is_file():
+                errors.append(f"ENF-14: forbidden .pyc bytecode file ({pyc.relative_to(root).as_posix()})")
+    return errors
+
+
+def check_zero_r2(root: Path) -> list[str]:
+    """Fail closed if Cloudflare R2 bindings, WEBIZEN_ASSETS_R2, or cloudflare-r2 appear in worker/wrangler/build config."""
+    errors: list[str] = []
+    for rel in _ZERO_R2_FILES:
+        fp = root / rel
+        if not fp.is_file():
+            continue
+        comment_prefix = "#" if fp.suffix.lower() in {".py", ".toml"} else "//"
+        active_lines: list[str] = []
+        for raw_line in fp.read_text(encoding="utf-8", errors="replace").splitlines():
+            stripped = raw_line.lstrip()
+            if stripped.startswith(comment_prefix):
+                continue
+            active_lines.append(_strip_line_comment(raw_line, comment_prefix))
+        text = "\n".join(active_lines)
+        for tok in _ZERO_R2_TOKENS:
+            if tok in text:
+                errors.append(f"REQ-DECENT-R2: forbidden Cloudflare R2 token {tok!r} in {rel}")
     return errors
 
 
@@ -353,6 +621,12 @@ def scan_workspace(root: Path, *, strict_mode: str = "wave0") -> list[str]:
     idx_html = root / "site/index.html"
     if idx_html.is_file() and 'id="webizen-v034r7-responsive"' in idx_html.read_text(encoding="utf-8", errors="replace"):
         errors.append("ENF-13: legacy inline responsive <style id=\"webizen-v034r7-responsive\"> must be removed from site/index.html")
+
+    # 10. Python bytecode cache hygiene (ENF-14)
+    errors.extend(check_pycache_hygiene(root))
+
+    # 11. Decentralised Zero-R2 enforcement (REQ-DECENT-R2)
+    errors.extend(check_zero_r2(root))
 
     return errors
 

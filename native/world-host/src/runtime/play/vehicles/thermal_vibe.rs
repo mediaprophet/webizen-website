@@ -8,20 +8,30 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::cell::RefCell;
 
-/// Embedded canonical VibeScript driving & thermal policy (hot-reloadable at runtime on WASM).
-pub const EMBEDDED_DRIVE_SIM_VIBE: &str =
-    include_str!("../../../../../../site/world/drive-simulation.vibe");
-
 thread_local! {
-    static ACTIVE_DRIVE_VIBE_SOURCE: RefCell<String> = RefCell::new(EMBEDDED_DRIVE_SIM_VIBE.to_string());
+    /// Live runtime-loaded `/world/drive-simulation.vibe` source (zero compile-time `include_str!` bake).
+    static ACTIVE_DRIVE_VIBE_SOURCE: RefCell<Option<String>> = const { RefCell::new(None) };
     static DRIVE_VIBE_HOST: RefCell<PoetSnapshot> = RefCell::new(PoetSnapshot::default());
 }
 
-/// Replace the live `drive-simulation.vibe` source when hot-reloaded from `/world/drive-simulation.vibe`.
+/// Replace the live `drive-simulation.vibe` source when loaded or hot-reloaded from `/world/drive-simulation.vibe`.
 pub fn set_live_drive_vibe_source(source: String) {
     if !source.trim().is_empty() {
-        ACTIVE_DRIVE_VIBE_SOURCE.with(|s| *s.borrow_mut() = source);
+        ACTIVE_DRIVE_VIBE_SOURCE.with(|s| *s.borrow_mut() = Some(source));
     }
+}
+
+fn eval_drive_vibe(fn_name: &str, args: &[serde_json::Value]) -> Result<serde_json::Value, String> {
+    ACTIVE_DRIVE_VIBE_SOURCE.with(|src| {
+        let borrowed = src.borrow();
+        let Some(source) = borrowed.as_deref() else {
+            return Err("drive-simulation.vibe not yet loaded at runtime".to_string());
+        };
+        DRIVE_VIBE_HOST.with(|h| {
+            let mut host = h.borrow_mut();
+            crate::policy::evaluate(&mut host, source, fn_name, args)
+        })
+    })
 }
 
 /// Output of `drive-simulation.vibe::torque_curve_nm`.
@@ -64,13 +74,7 @@ pub fn eval_torque_curve(
     gear: usize,
 ) -> Result<VibeTorqueCurveResult, String> {
     let args = [json!(rig_class), json!(rpm), json!(throttle), json!(gear as f64)];
-    let val = ACTIVE_DRIVE_VIBE_SOURCE.with(|src| {
-        let source = src.borrow();
-        DRIVE_VIBE_HOST.with(|h| {
-            let mut host = h.borrow_mut();
-            crate::policy::evaluate(&mut host, &source, "torque_curve_nm", &args)
-        })
-    })?;
+    let val = eval_drive_vibe("torque_curve_nm", &args)?;
     serde_json::from_value(val).map_err(|e| format!("torque_curve_nm decode error: {e}"))
 }
 
@@ -109,13 +113,7 @@ pub fn eval_hill_climb_thermal(p: ThermalStepParams) -> Result<VibeThermalStepRe
         json!(p.normal_oil_c),
         json!(p.warn_oil_c),
     ];
-    let val = ACTIVE_DRIVE_VIBE_SOURCE.with(|src| {
-        let source = src.borrow();
-        DRIVE_VIBE_HOST.with(|h| {
-            let mut host = h.borrow_mut();
-            crate::policy::evaluate(&mut host, &source, "hill_climb_thermal_step", &args)
-        })
-    })?;
+    let val = eval_drive_vibe("hill_climb_thermal_step", &args)?;
     serde_json::from_value(val).map_err(|e| format!("hill_climb_thermal_step decode error: {e}"))
 }
 
@@ -126,13 +124,7 @@ pub fn eval_wildlife_yield(
     speed_kmh: f64,
 ) -> Result<VibeWildlifeYieldResult, String> {
     let args = [json!(dist_m), json!(closing_mps), json!(speed_kmh)];
-    let val = ACTIVE_DRIVE_VIBE_SOURCE.with(|src| {
-        let source = src.borrow();
-        DRIVE_VIBE_HOST.with(|h| {
-            let mut host = h.borrow_mut();
-            crate::policy::evaluate(&mut host, &source, "wildlife_yield_advisory", &args)
-        })
-    })?;
+    let val = eval_drive_vibe("wildlife_yield_advisory", &args)?;
     serde_json::from_value(val).map_err(|e| format!("wildlife_yield_advisory decode error: {e}"))
 }
 

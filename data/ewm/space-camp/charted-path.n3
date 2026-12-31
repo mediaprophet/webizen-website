@@ -27,10 +27,10 @@
     rel:freeFlyRemainsAvailable true ;
     ocs:notLock true ;
     rel:notLock true ;
-    ocs:hasPath path:camp-to-moon , path:camp-to-sun , path:camp-to-starman , path:camp-to-mars , path:camp-to-jupiter , path:camp-to-saturn ;
+    ocs:hasPath path:camp-to-moon , path:camp-to-sun , path:camp-to-orbital-roadster , path:camp-to-mars , path:camp-to-jupiter , path:camp-to-saturn ;
     rel:hasPath path:camp-to-moon ;
     rel:hasPath path:camp-to-sun ;
-    rel:hasPath path:camp-to-starman ;
+    rel:hasPath path:camp-to-orbital-roadster ;
     rel:hasPath path:camp-to-mars ;
     rel:hasPath path:camp-to-jupiter ;
     rel:hasPath path:camp-to-saturn .
@@ -61,9 +61,9 @@ path:camp-to-sun a ocs:ChartedPath ;
     rel:hasWaypoint path:wp-leo ;
     rel:hasWaypoint path:wp-sun .
 
-path:camp-to-starman a ocs:ChartedPath ;
+path:camp-to-orbital-roadster a ocs:ChartedPath ;
     rel:kind ocs:ChartedPath ;
-    rel:id "camp-to-starman" ;
+    rel:id "camp-to-orbital-roadster" ;
     rel:index 2 ;
     rdfs:label "Camp to Starman exhibit" ;
     rel:label "Camp to Starman exhibit" ;
@@ -203,12 +203,12 @@ path:wp-starman a ocs:Waypoint ;
     rel:index 3 ;
     ocs:cardToken "Starman" ;
     rel:cardToken "Starman" ;
-    ocs:frame <did:q42:cosmos:starman-roadster> ;
-    rel:frame "did:q42:cosmos:starman-roadster" ;
-    ocs:frameId "did:q42:cosmos:starman-roadster" ;
-    rel:frameId "did:q42:cosmos:starman-roadster" ;
-    ocs:usri "urn:omni:v1:physical:observable:standard:sol:starman-roadster" ;
-    rel:usri "urn:omni:v1:physical:observable:standard:sol:starman-roadster" ;
+    ocs:frame <did:q42:cosmos:orbital-roadster-exhibit> ;
+    rel:frame "did:q42:cosmos:orbital-roadster-exhibit" ;
+    ocs:frameId "did:q42:cosmos:orbital-roadster-exhibit" ;
+    rel:frameId "did:q42:cosmos:orbital-roadster-exhibit" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:sol:orbital-roadster-exhibit" ;
+    rel:usri "urn:omni:v1:physical:observable:standard:sol:orbital-roadster-exhibit" ;
     ocs:scaleRegime "HeliocentricIcrf" ;
     rel:scaleRegime "HeliocentricIcrf" ;
     ocs:altitudeM "1000.0"^^xsd:double ;
@@ -275,4 +275,4 @@ path:wp-saturn a ocs:Waypoint ;
     a ocs:PlayableCraft ;
     rel:kind ocs:PlayableCraft ;
     rdfs:label "OCS Star Taxi" ;
-    ocs:notTheExhibit <did:q42:cosmos:starman-roadster> .
+    ocs:notTheExhibit <did:q42:cosmos:orbital-roadster-exhibit> .

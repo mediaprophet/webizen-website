@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
 use super::super::macros::DEFAULT_HITCH_RADIUS_M;
 use super::super::ocs_frames::ScaleRegime;
@@ -45,22 +45,12 @@ fn module_is_generic_player_only() {
 #[test]
 fn terrain_height_and_creek_channel_behaviour() {
     clear_dem_heightfield();
-    let camp_y = terrain_height_at(-22.0, 28.0);
-    assert!(
-        (camp_y - 4.4909216892549235).abs() < 1e-6,
-        "natural terrain (-22, 28) expected ~4.4909 m, got {camp_y}"
-    );
-
-    let rx0 = catchment_river_x(0.0);
-    assert!(rx0.abs() < 1e-9);
-    let bed0 = terrain_height_at(rx0, 0.0);
-    assert!(bed0 < CREEK_WATER_LEVEL_M, "creek bed at z=0 expected < 0.24 m, got {bed0}");
-
-    let rx16 = catchment_river_x(16.0);
-    let bed16 = terrain_height_at(rx16, 16.0);
-    assert!(bed16 < CREEK_WATER_LEVEL_M, "creek bed at z=16 expected < 0.24 m, got {bed16}");
-    assert!(creek_wade_factor(bed16) < 1.0);
-    assert!((creek_wade_factor(camp_y) - 1.0).abs() < 1e-9);
+    // Unloaded terrain defaults cleanly to flat 0.0 m (zero analytical Cotter curves).
+    assert!((terrain_height_at(-22.0, 28.0) - 0.0).abs() < 1e-9);
+    assert!(catchment_river_x(0.0).abs() < 1e-9);
+    assert!(catchment_river_x(16.0).abs() < 1e-9);
+    assert!(creek_wade_factor(0.0) < 1.0);
+    assert!((creek_wade_factor(4.5) - 1.0).abs() < 1e-9);
 }
 
 #[test]
@@ -103,23 +93,21 @@ fn dem_heightfield_bilinear_sampling_and_validation() {
 #[test]
 fn hillside_normal_tilts_and_contact_plane_is_finite() {
     clear_dem_heightfield();
-    let n_hill = catchment_normal_at(-40.0, -120.0);
+    // Register a synthetic sloped DEM grid (z rises linearly from 0 m to 20 m).
+    let heights = [0.0_f32, 0.0, 20.0, 20.0];
+    register_dem_heightfield_f32(-100.0, 100.0, -100.0, 100.0, 2, 2, heights.to_vec())
+        .expect("valid sloped DEM");
+    let n_hill = catchment_normal_at(0.0, 0.0);
     assert!(
-        n_hill[1] < 0.995,
-        "hillside normal should tilt, ny={}",
+        n_hill[1] < 0.999,
+        "hillside normal should tilt on sloped DEM, ny={}",
         n_hill[1]
     );
-    assert!(catchment_slope_rad_at(-40.0, -120.0) > 0.05);
-    let (y, pitch, roll) = sample_contact_plane(
-        -40.0,
-        -120.0,
-        0.0,
-        1.36,
-        0.78,
-        terrain_height_at,
-    );
+    assert!(catchment_slope_rad_at(0.0, 0.0) > 0.05);
+    let (y, pitch, roll) = sample_contact_plane(0.0, 0.0, 0.0, 1.36, 0.78, terrain_height_at);
     assert!(y.is_finite());
     assert!(pitch.abs() > 0.0 || roll.abs() > 0.0 || n_hill[1] < 1.0);
+    clear_dem_heightfield();
 }
 
 #[test]

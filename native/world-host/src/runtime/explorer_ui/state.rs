@@ -219,7 +219,7 @@ pub(super) fn default_manifolds() -> Vec<Value> {
             "label": "Earth & Solar System",
             "short_label": "Earth & Solar System",
             "href": "#earth-solar-orbit",
-            "desc": "Earth globe, Moon, Sun, Mars, Jupiter, Saturn, Starman exhibit, and space weather fields"
+            "desc": "Earth globe, Moon, Sun, Mars, Jupiter, Saturn, Orbital Roadster exhibit, and space weather fields"
         }),
     ]
 }
@@ -231,7 +231,7 @@ pub(super) fn default_chart_routes() -> Vec<Value> {
         json!({ "id": "camp-to-jupiter", "label": "Jupiter", "desc": "Outer solar system transfer to Jupiter" }),
         json!({ "id": "camp-to-saturn",  "label": "Saturn",  "desc": "Ringed system transfer to Saturn" }),
         json!({ "id": "camp-to-sun",     "label": "Sun",     "desc": "Solar photosphere and magnetic field approach" }),
-        json!({ "id": "camp-to-starman", "label": "Starman", "desc": "Heliocentric ellipse exhibit rendezvous" }),
+        json!({ "id": "camp-to-starman", "label": "Orbital Roadster", "desc": "Heliocentric ellipse exhibit rendezvous" }),
     ]
 }
 

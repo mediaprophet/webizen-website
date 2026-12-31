@@ -1,10 +1,21 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Scale regimes, OCS v2.2.0 geodesy (`qualia-geospatial` + `qualia-core-db`),
 //! single authoritative Cotter datum (`GDA2020 EPSG:7844` / `WGS84` / `AHD EPSG:5711`),
-//! and quantized `f64 -> f32` floating-origin rebasing.
+//! and quantized `f64 -> f32` floating-origin rebasing backed by [`OcsGalacticPose64`].
 
 #[cfg(feature = "qualia-runtime")]
 pub use qualia_core_db::domains::geospatial::geodetic as core_geodetic;
+pub use qualia_geospatial::ocs_geodesy::{
+    rebase_floating_origin_xyz, split_f64_to_cell_residual, OcsCosmicRegime, OcsXyzRebaseDelta,
+    OcsXyzRebaseTargets, AU_M, DEFAULT_POSE_CELL_SIZE_M, KILOPARSEC_M, LIGHT_YEAR_M,
+    OCS_CISLUNAR_TO_HELIOCENTRIC_ALT_M, OCS_HELIOCENTRIC_TO_GALACTIC_ALT_M,
+    OCS_HELIOCENTRIC_TO_INTERSTELLAR_ALT_M, OCS_INTERSTELLAR_TO_GALACTIC_ALT_M,
+    OCS_LOCAL_TO_PLANETARY_ALT_M, OCS_PLANETARY_TO_HELIOCENTRIC_ALT_M, PARSEC_M,
+};
+use qualia_geospatial::ocs_geodesy::{
+    ecef_to_enu as qg_ecef_to_enu, enu_to_ecef as qg_enu_to_ecef,
+    geodetic_to_ecef as qg_geodetic_to_ecef,
+};
 pub use qualia_geospatial::{
     ausgeoid2020_undulation_m, ecef_to_heliocentric_icrf_m, galactic_to_heliocentric_icrf_m,
     geodesic_direct, geodesic_intermediate, geodesic_inverse, heliocentric_icrf_to_ecef_m,
@@ -12,10 +23,6 @@ pub use qualia_geospatial::{
     OcsFloatingOrigin64, OcsGalacticPose64, OcsRebaseDelta64, OcsScaleRegime,
     Wgs84EllipsoidalCoord, DEFAULT_OCS_REBASE_THRESHOLD_M, DEFAULT_OCS_SNAP_GRID_M, SRID_GDA2020,
     SRID_WGS84, VERTICAL_DATUM_AHD,
-};
-use qualia_geospatial::ocs_geodesy::{
-    ecef_to_enu as qg_ecef_to_enu, enu_to_ecef as qg_enu_to_ecef,
-    geodetic_to_ecef as qg_geodetic_to_ecef,
 };
 use serde::{Deserialize, Serialize};
 
@@ -37,12 +44,17 @@ pub const WGS84_F: f64 = 1.0 / 298.257_223_563;
 pub const WGS84_E2: f64 = WGS84_F * (2.0 - WGS84_F);
 
 /// Canonical scale-regime boundary altitudes (metres) with +/-15% hysteresis bands.
-pub const LOCAL_TO_PLANETARY_M: f64 = 1.0e4;
-pub const PLANETARY_TO_HELIOCENTRIC_M: f64 = 1.0e7;
-pub const HELIOCENTRIC_TO_GALACTIC_M: f64 = 1.0e12;
+pub const LOCAL_TO_PLANETARY_M: f64 = OCS_LOCAL_TO_PLANETARY_ALT_M;
+pub const PLANETARY_TO_HELIOCENTRIC_M: f64 = OCS_PLANETARY_TO_HELIOCENTRIC_ALT_M;
+/// Earth-Moon Cis-Lunar outer Hill sphere boundary (`1.5 Gm`).
+pub const CISLUNAR_TO_HELIOCENTRIC_M: f64 = OCS_CISLUNAR_TO_HELIOCENTRIC_ALT_M;
+/// Boundary from Heliocentric ICRF to Interstellar / Galactic space (`1.0e16 m ~ 1.057 ly`).
+pub const HELIOCENTRIC_TO_GALACTIC_M: f64 = OCS_HELIOCENTRIC_TO_GALACTIC_ALT_M;
+/// Boundary from Interstellar neighbourhood to Milky Way disc (`1 kpc`).
+pub const INTERSTELLAR_TO_GALACTIC_M: f64 = OCS_INTERSTELLAR_TO_GALACTIC_ALT_M;
 pub const HYSTERESIS_BAND_FRACTION: f64 = 0.15;
 
-/// Default horizontal ENU rebasing threshold (metres), matching `qualia_geospatial::DEFAULT_OCS_REBASE_THRESHOLD_M`.
+/// Default ENU rebasing threshold (metres), matching `qualia_geospatial::DEFAULT_OCS_REBASE_THRESHOLD_M`.
 pub const DEFAULT_ENU_REBASE_THRESHOLD_M: f64 = DEFAULT_OCS_REBASE_THRESHOLD_M;
 /// Quantized anchor snap grid (metres, `128 m`), preventing shadow-cascade and terrain-texel shimmer.
 pub const ENU_ANCHOR_SNAP_M: f64 = DEFAULT_OCS_SNAP_GRID_M;
@@ -56,7 +68,8 @@ pub fn cotter_datum_anchor() -> OcsDatumAnchor {
     )
 }
 
-/// Unified native/WASM scale regimes spanning a 1 cm leaf to the galactic cosmos.
+/// Unified native/WASM 4-tier scale regimes spanning a 1 cm leaf to the galactic cosmos.
+/// Retained for backward compatibility; use [`OcsCosmicRegime`] for full 6-regime state.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum ScaleRegime {
     LocalEnu,
@@ -91,6 +104,14 @@ impl ScaleRegime {
             OcsScaleRegime::HeliocentricIcrf => ScaleRegime::HeliocentricIcrf,
             OcsScaleRegime::GalacticCosmos => ScaleRegime::GalacticCosmos,
         }
+    }
+
+    pub const fn to_cosmic_regime(self) -> OcsCosmicRegime {
+        OcsCosmicRegime::from_legacy_regime(self.to_ocs_regime())
+    }
+
+    pub const fn from_cosmic_regime(r: OcsCosmicRegime) -> Self {
+        Self::from_ocs_regime(r.to_legacy_regime())
     }
 
     pub const fn min_altitude_m(self) -> f64 {
@@ -199,32 +220,52 @@ const fn default_enu_rebase_threshold_m() -> f64 {
     DEFAULT_ENU_REBASE_THRESHOLD_M
 }
 
-/// Camera-relative floating origin eliminating `f32` GPU jitter across `10^11+ m` scales
-/// and multi-kilometre open-world ENU drives via `qualia_geospatial::OcsFloatingOrigin64`.
+const fn default_cosmic_regime() -> OcsCosmicRegime {
+    OcsCosmicRegime::LocalEnu
+}
+
+/// Authoritative floating origin backed by split-precision [`OcsGalacticPose64`]
+/// across all 6 regimes (`LocalEnu` .. `GalacticMilkyWay`) with full X/Y/Z rebasing.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct FloatingOrigin {
     pub camera_world: WorldPos64,
     pub regime: ScaleRegime,
     #[serde(default)]
     pub anchor_enu: [f64; 2],
+    #[serde(default)]
+    pub anchor_y_m: f64,
     #[serde(default = "default_enu_rebase_threshold_m")]
     pub rebase_threshold_m: f64,
     #[serde(default)]
     pub rebase_count: u64,
     #[serde(default)]
     pub anchor_ecef_m: [f64; 3],
+    /// Quantized full-XYZ anchor pose (`i64` coarse cell + sub-mm `f64` residual).
+    #[serde(default)]
+    pub anchor_pose: OcsGalacticPose64,
+    /// Single authoritative observer/craft pose eliminating `core.pos` vs `space_pos_m` desync.
+    #[serde(default)]
+    pub pose: OcsGalacticPose64,
+    /// Full 6-regime continuum state corresponding to `pose`.
+    #[serde(default = "default_cosmic_regime")]
+    pub cosmic_regime: OcsCosmicRegime,
 }
 
 impl FloatingOrigin {
     pub fn new(camera_world: WorldPos64, regime: ScaleRegime) -> Self {
         let anchor_ecef_m = cotter_datum_anchor().anchor_ecef_m();
+        let pose = OcsGalacticPose64::from_local_enu_m(camera_world.to_array(), 0.0);
         Self {
             camera_world,
             regime,
             anchor_enu: [0.0, 0.0],
+            anchor_y_m: 0.0,
             rebase_threshold_m: DEFAULT_ENU_REBASE_THRESHOLD_M,
             rebase_count: 0,
             anchor_ecef_m: [anchor_ecef_m.x, anchor_ecef_m.y, anchor_ecef_m.z],
+            anchor_pose: OcsGalacticPose64::zero(),
+            pose,
+            cosmic_regime: regime.to_cosmic_regime(),
         }
     }
 
@@ -233,18 +274,26 @@ impl FloatingOrigin {
             camera_world: WorldPos64::new(anchor_enu[0], 0.0, anchor_enu[1]),
             regime: ScaleRegime::LocalEnu,
             anchor_enu,
+            anchor_y_m: 0.0,
             rebase_threshold_m,
             rebase_count: 0,
             anchor_ecef_m: [0.0, 0.0, 0.0],
+            anchor_pose: OcsGalacticPose64::zero(),
+            pose: OcsGalacticPose64::zero(),
+            cosmic_regime: OcsCosmicRegime::LocalEnu,
         }
     }
 
     pub fn for_altitude(camera_world: WorldPos64, altitude_m: f64) -> Self {
-        Self::new(camera_world, select_regime_for_altitude_m(altitude_m))
+        let mut fo = Self::new(camera_world, select_regime_for_altitude_m(altitude_m));
+        fo.cosmic_regime = OcsCosmicRegime::from_distance_m(altitude_m);
+        fo
     }
 
     pub fn update_altitude(&mut self, camera_world: WorldPos64, altitude_m: f64) -> ScaleRegime {
         self.camera_world = camera_world;
+        self.pose = OcsGalacticPose64::from_local_enu_m(camera_world.to_array(), self.pose.unix_time_s);
+        self.cosmic_regime = self.cosmic_regime.update_with_hysteresis(altitude_m, HYSTERESIS_BAND_FRACTION);
         self.regime = select_regime_with_hysteresis(self.regime, altitude_m);
         self.regime
     }
@@ -256,7 +305,7 @@ impl FloatingOrigin {
             DEFAULT_ENU_REBASE_THRESHOLD_M
         };
         OcsFloatingOrigin64 {
-            anchor_m: [self.anchor_enu[0], 0.0, self.anchor_enu[1]],
+            anchor_m: [self.anchor_enu[0], self.anchor_y_m, self.anchor_enu[1]],
             snap_grid_m: ENU_ANCHOR_SNAP_M,
             rebase_threshold_m: threshold,
             rebase_count: self.rebase_count,
@@ -277,8 +326,12 @@ impl FloatingOrigin {
         if dx.hypot(dz) >= threshold {
             self.anchor_enu = pos_enu;
             self.rebase_count = self.rebase_count.saturating_add(1);
-            let ecef = cotter_datum_anchor().enu_to_ecef_m([pos_enu[0], pos_enu[1], 0.0]);
+            let ecef = cotter_datum_anchor().enu_to_ecef_m([pos_enu[0], pos_enu[1], self.anchor_y_m]);
             self.anchor_ecef_m = [ecef.x, ecef.y, ecef.z];
+            self.anchor_pose = OcsGalacticPose64::from_local_enu_m(
+                [pos_enu[0], self.anchor_y_m, pos_enu[1]],
+                self.anchor_pose.unix_time_s,
+            );
             Some([dx, dz])
         } else {
             None
@@ -292,29 +345,23 @@ impl FloatingOrigin {
         ]
     }
 
-    /// Quantized ENU rebase via `qualia_geospatial::OcsFloatingOrigin64`, shifting both
-    /// `anchor_enu` and `anchor_ecef_m` atomically and returning [`RebaseDelta`].
+    /// Quantized ENU rebase via `qualia_geospatial::OcsFloatingOrigin64`, shifting
+    /// `anchor_enu`, `anchor_y_m`, `anchor_pose`, and `anchor_ecef_m` atomically.
     pub fn recenter_quantized_if_needed(&mut self, pos_enu: [f64; 2]) -> Option<RebaseDelta> {
         if !pos_enu[0].is_finite() || !pos_enu[1].is_finite() {
             return None;
         }
         let mut ocs = self.to_ocs_origin();
-        let ocs_delta = ocs.recenter_quantized_if_needed([pos_enu[0], 0.0, pos_enu[1]])?;
+        let ocs_delta = ocs.recenter_quantized_if_needed([pos_enu[0], self.anchor_y_m, pos_enu[1]])?;
         self.anchor_enu = [ocs.anchor_m[0], ocs.anchor_m[2]];
+        self.anchor_y_m = ocs.anchor_m[1];
         self.rebase_count = ocs.rebase_count;
-        let ecef = cotter_datum_anchor().enu_to_ecef_m([self.anchor_enu[0], self.anchor_enu[1], 0.0]);
+        self.anchor_pose = OcsGalacticPose64::from_local_enu_m(ocs.anchor_m, self.anchor_pose.unix_time_s);
+        let ecef = cotter_datum_anchor().enu_to_ecef_m([self.anchor_enu[0], self.anchor_enu[1], self.anchor_y_m]);
         self.anchor_ecef_m = [ecef.x, ecef.y, ecef.z];
         Some(RebaseDelta {
-            old_anchor: WorldPos64::new(
-                ocs_delta.old_anchor_m[0],
-                ocs_delta.old_anchor_m[1],
-                ocs_delta.old_anchor_m[2],
-            ),
-            new_anchor: WorldPos64::new(
-                ocs_delta.new_anchor_m[0],
-                ocs_delta.new_anchor_m[1],
-                ocs_delta.new_anchor_m[2],
-            ),
+            old_anchor: WorldPos64::new(ocs_delta.old_anchor_m[0], ocs_delta.old_anchor_m[1], ocs_delta.old_anchor_m[2]),
+            new_anchor: WorldPos64::new(ocs_delta.new_anchor_m[0], ocs_delta.new_anchor_m[1], ocs_delta.new_anchor_m[2]),
             shift: ocs_delta.shift_m,
         })
     }
@@ -350,55 +397,37 @@ pub fn select_regime_for_altitude_m(altitude_m: f64) -> ScaleRegime {
 }
 
 pub fn select_regime_with_hysteresis(current: ScaleRegime, altitude_m: f64) -> ScaleRegime {
-    let alt = altitude_m.max(0.0);
+    let alt = if altitude_m.is_finite() { altitude_m.max(0.0) } else { 0.0 };
     let up = 1.0 + HYSTERESIS_BAND_FRACTION;
     let down = 1.0 - HYSTERESIS_BAND_FRACTION;
-    match current {
-        ScaleRegime::LocalEnu => {
-            if alt >= HELIOCENTRIC_TO_GALACTIC_M * up {
-                ScaleRegime::GalacticCosmos
-            } else if alt >= PLANETARY_TO_HELIOCENTRIC_M * up {
-                ScaleRegime::HeliocentricIcrf
-            } else if alt >= LOCAL_TO_PLANETARY_M * up {
-                ScaleRegime::PlanetaryWgs84
-            } else {
-                ScaleRegime::LocalEnu
-            }
+    let bounds = [LOCAL_TO_PLANETARY_M, PLANETARY_TO_HELIOCENTRIC_M, HELIOCENTRIC_TO_GALACTIC_M];
+    let variants = [
+        ScaleRegime::LocalEnu,
+        ScaleRegime::PlanetaryWgs84,
+        ScaleRegime::HeliocentricIcrf,
+        ScaleRegime::GalacticCosmos,
+    ];
+    let idx = match current {
+        ScaleRegime::LocalEnu => 0,
+        ScaleRegime::PlanetaryWgs84 => 1,
+        ScaleRegime::HeliocentricIcrf => 2,
+        ScaleRegime::GalacticCosmos => 3,
+    };
+    let mut next = idx;
+    for (b_idx, &thresh) in bounds.iter().enumerate() {
+        if b_idx >= idx && alt >= thresh * up {
+            next = b_idx + 1;
         }
-        ScaleRegime::PlanetaryWgs84 => {
-            if alt < LOCAL_TO_PLANETARY_M * down {
-                ScaleRegime::LocalEnu
-            } else if alt >= HELIOCENTRIC_TO_GALACTIC_M * up {
-                ScaleRegime::GalacticCosmos
-            } else if alt >= PLANETARY_TO_HELIOCENTRIC_M * up {
-                ScaleRegime::HeliocentricIcrf
-            } else {
-                ScaleRegime::PlanetaryWgs84
-            }
-        }
-        ScaleRegime::HeliocentricIcrf => {
-            if alt < LOCAL_TO_PLANETARY_M * down {
-                ScaleRegime::LocalEnu
-            } else if alt < PLANETARY_TO_HELIOCENTRIC_M * down {
-                ScaleRegime::PlanetaryWgs84
-            } else if alt >= HELIOCENTRIC_TO_GALACTIC_M * up {
-                ScaleRegime::GalacticCosmos
-            } else {
-                ScaleRegime::HeliocentricIcrf
-            }
-        }
-        ScaleRegime::GalacticCosmos => {
-            if alt < LOCAL_TO_PLANETARY_M * down {
-                ScaleRegime::LocalEnu
-            } else if alt < PLANETARY_TO_HELIOCENTRIC_M * down {
-                ScaleRegime::PlanetaryWgs84
-            } else if alt < HELIOCENTRIC_TO_GALACTIC_M * down {
-                ScaleRegime::HeliocentricIcrf
-            } else {
-                ScaleRegime::GalacticCosmos
+    }
+    if next == idx {
+        for (b_idx, &thresh) in bounds.iter().enumerate() {
+            if b_idx < idx && alt < thresh * down {
+                next = b_idx;
+                break;
             }
         }
     }
+    variants[next]
 }
 
 /// Convert WGS84 geodetic coordinates to ECEF metres via `qualia_geospatial::geodetic_to_ecef`.

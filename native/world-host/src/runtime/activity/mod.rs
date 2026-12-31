@@ -1,12 +1,9 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Composable Semantic World-Pack (`webizen.world-pack/v1`) Registry & Trigger Engine.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
 //! Pure-Rust, zero-hardcoded-story world-pack loader, registry, and spatial/state
 //! trigger evaluator. All scenario IDs, station coordinates, roles, and choices are
 //! driven strictly by declarative `world-pack/v1` JSON documents.
-
-#![allow(dead_code)]
 
 mod pack;
 mod registry;

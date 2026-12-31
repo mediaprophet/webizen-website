@@ -1,9 +1,10 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//! Cartridge-backed catchment terrain & road descriptors, legacy-replacement filters,
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Manifest/cartridge-backed terrain & road descriptors, legacy-replacement filters,
 //! species LOD selection, and multi-ring distance partitioning.
 
 use super::super::catalog::{SpeciesCatalogEntry, SpeciesLodAsset};
 use super::super::instances::Placement;
+use super::hmc_chunk_streamer::with_hmc_streamer;
 use super::{
     selection, CATCHMENT_TERRAIN_LOD0_ID, CATCHMENT_TERRAIN_LOD1_ID,
     CATCHMENT_WATER_ID, TIER_B_HERO_LOD0_MAX_BYTES,
@@ -11,33 +12,20 @@ use super::{
 use serde_json::Value;
 use std::collections::BTreeSet;
 
-pub(super) const DEFAULT_TERRAIN_LOD0_URL: &str =
-    "/intenteco/cotter-bend-terrain/dist/variants/36eb093902204d18ac5ac3265f84979267e53e4c3d6b3558cee8bffc1c7b1570.10d";
 pub(super) const DEFAULT_TERRAIN_LOD0_BYTES: u64 = 7_384_576;
 pub(super) const DEFAULT_TERRAIN_LOD0_TRIS: u64 = 115_200;
-
-pub(super) const DEFAULT_TERRAIN_LOD1_URL: &str =
-    "/intenteco/cotter-bend-terrain/dist/variants/c8763c4ac810687910592252a2a0a71b767c2a6c6e7b5f1bd4ca0eab6d1abd99.10d";
 pub(super) const DEFAULT_TERRAIN_LOD1_BYTES: u64 = 1_861_184;
 pub(super) const DEFAULT_TERRAIN_LOD1_TRIS: u64 = 28_800;
-
-pub(super) const DEFAULT_ROADS_URL: &str =
-    "/intenteco/cotter-bend-terrain/dist/variants/cotter-bend-roads.10d";
-pub(super) const DEFAULT_ROADS_SHA256: &str =
-    "627ad8f6a20b3e4661bbdda76530df081df02fc42a22880ab019323a15d03d1f";
 pub(super) const DEFAULT_ROADS_BYTES: u64 = 208_640;
 pub(super) const DEFAULT_ROADS_TRIS: u64 = 8_400;
-
-pub(super) const DEFAULT_WATER_URL: &str =
-    "/intenteco/cotter-bend-river/dist/variants/catchment-600m-water.10d";
 pub(super) const DEFAULT_WATER_BYTES: u64 = 352_728;
 pub(super) const DEFAULT_WATER_TRIS: u64 = 4_640;
 
-pub(super) const CARTRIDGE_TERRAIN_LOD0_ID: &str = "cotter-terrain-lod0";
-pub(super) const CARTRIDGE_TERRAIN_LOD1_ID: &str = "cotter-terrain-lod1";
-pub(super) const CARTRIDGE_ROADS_ID: &str = "cotter-roads";
-pub(super) const CARTRIDGE_WATER_ID: &str = "cotter-water";
-pub const CATCHMENT_ROADS_ID: &str = "cotter-bend-roads";
+pub(super) const CARTRIDGE_TERRAIN_LOD0_ID: &str = "regional-terrain-lod0";
+pub(super) const CARTRIDGE_TERRAIN_LOD1_ID: &str = "regional-terrain-lod1";
+pub(super) const CARTRIDGE_ROADS_ID: &str = "regional-roads";
+pub(super) const CARTRIDGE_WATER_ID: &str = "regional-water";
+pub const CATCHMENT_ROADS_ID: &str = "catchment-roads";
 
 pub(super) fn resolve_cartridge_terrain_asset(
     cartridge_id: &str,
@@ -80,24 +68,19 @@ impl Default for CatchmentTerrainSpec {
     fn default() -> Self {
         let (lod0_url, lod0_sha256, lod0_bytes, lod0_triangles) = resolve_cartridge_terrain_asset(
             CARTRIDGE_TERRAIN_LOD0_ID, CATCHMENT_TERRAIN_LOD0_ID,
-            DEFAULT_TERRAIN_LOD0_URL, DEFAULT_TERRAIN_LOD0_BYTES, DEFAULT_TERRAIN_LOD0_TRIS,
+            "", DEFAULT_TERRAIN_LOD0_BYTES, DEFAULT_TERRAIN_LOD0_TRIS,
         );
         let (lod1_url, lod1_sha256, lod1_bytes, lod1_triangles) = resolve_cartridge_terrain_asset(
             CARTRIDGE_TERRAIN_LOD1_ID, CATCHMENT_TERRAIN_LOD1_ID,
-            DEFAULT_TERRAIN_LOD1_URL, DEFAULT_TERRAIN_LOD1_BYTES, DEFAULT_TERRAIN_LOD1_TRIS,
+            "", DEFAULT_TERRAIN_LOD1_BYTES, DEFAULT_TERRAIN_LOD1_TRIS,
         );
-        let (roads_url, roads_sha_raw, roads_bytes, roads_triangles) = resolve_cartridge_terrain_asset(
+        let (roads_url, roads_sha256, roads_bytes, roads_triangles) = resolve_cartridge_terrain_asset(
             CARTRIDGE_ROADS_ID, CATCHMENT_ROADS_ID,
-            DEFAULT_ROADS_URL, DEFAULT_ROADS_BYTES, DEFAULT_ROADS_TRIS,
+            "", DEFAULT_ROADS_BYTES, DEFAULT_ROADS_TRIS,
         );
-        let roads_sha256 = if roads_sha_raw.trim().is_empty() {
-            DEFAULT_ROADS_SHA256.to_string()
-        } else {
-            roads_sha_raw
-        };
         let (water_url, water_sha256, _, _) = resolve_cartridge_terrain_asset(
             CARTRIDGE_WATER_ID, CATCHMENT_WATER_ID,
-            DEFAULT_WATER_URL, DEFAULT_WATER_BYTES, DEFAULT_WATER_TRIS,
+            "", DEFAULT_WATER_BYTES, DEFAULT_WATER_TRIS,
         );
         Self {
             lod0_url, lod0_sha256, lod0_bytes, lod0_triangles,
@@ -108,8 +91,8 @@ impl Default for CatchmentTerrainSpec {
     }
 }
 
-/// Return `(slot_id, url, sha256, bytes, triangles)` when `cotter-bend-roads.10d` is configured
-/// with a non-empty URL and verified SHA-256 digest so `catchment_plan` schedules & mounts it.
+/// Return `(slot_id, url, sha256, bytes, triangles)` when regional roads are declared
+/// by the active manifest/cartridge with a non-empty URL and verified SHA-256 digest.
 pub fn select_catchment_roads_for_spec(
     spec: &CatchmentTerrainSpec,
 ) -> Option<(&'static str, &str, &str, u64, u64)> {
@@ -158,24 +141,10 @@ pub fn select_catchment_terrain_for_tier<'a>(
     }
 }
 
-/// Returns `true` for legacy 200 m terrain (`habitat-terrain`) and generic
-/// white-trunk prototype trees (`lush-lush-near-*`, `lush-lush-mid-*`,
-/// `prototype-eucalyptus-lush-*`, `eucalyptus--*`, `eucalyptus-far--*`) that
-/// are superseded once the upgraded 600 m catchment terrain (`terrain-v2`) and
-/// live `intenteco` species cohort are admitted.
+/// Returns `true` when `id` is marked superseded by the active manifest's `LegacyReplacementPolicy`
+/// (zero hardcoded Cotter or botanical genus filters).
 pub fn is_legacy_replaced_by_catchment(id: &str) -> bool {
-    id == "habitat-terrain"
-        || id == "canberra-reference-terrain"
-        || id == "lush-casuarina-cunninghamiana"
-        || id == "prototype-eucalyptus-lush-near"
-        || id == "prototype-eucalyptus-lush-mid"
-        || id.starts_with("prototype-")
-        || id.starts_with("riparian-gum-")
-        || id.starts_with("understorey-shrub-")
-        || id.starts_with("lush-lush-near")
-        || id.starts_with("lush-lush-mid")
-        || id.starts_with("eucalyptus--")
-        || id.starts_with("eucalyptus-far--")
+    with_hmc_streamer(|s| s.is_legacy_replaced(id))
 }
 
 /// Preserve all campsite clearing exhibits (Passat, Jayco camper, solar arrays,
@@ -252,7 +221,8 @@ pub fn select_species_lod_asset(
     select_species_lod_asset_excluding(species, target_lod, rhizosphere_active, &empty_excluded)
 }
 
-/// Returns `true` for tall woody canopy trees and tree-ferns (`height >= 4 m`).
+/// Returns `true` for tall woody canopy flora (`height >= 4 m`) driven strictly by manifest
+/// `kingdom`, `aabb`, `aboveground_lod1`, and `ecological_zone` metadata (no genus hardcoding).
 pub fn is_tall_canopy_tree(species: &SpeciesCatalogEntry) -> bool {
     if !species.kingdom.eq_ignore_ascii_case("flora") {
         return false;
@@ -274,12 +244,8 @@ pub fn is_tall_canopy_tree(species: &SpeciesCatalogEntry) -> bool {
             return true;
         }
     }
-    let s = species.slug.as_str();
-    s.starts_with("eucalyptus-")
-        || s.starts_with("acacia-")
-        || s.starts_with("banksia-")
-        || s.starts_with("casuarina-")
-        || s.starts_with("dicksonia-")
+    let zone = species.ecological_zone.to_ascii_lowercase();
+    zone.contains("canopy") || zone.contains("overstorey") || zone.contains("woodland")
 }
 
 /// Screen-space prominence priority bonus (metres) so `15–37 m` tall canopy trees and
@@ -298,37 +264,22 @@ pub(super) fn species_visual_rank_bonus_m(species: &SpeciesCatalogEntry) -> f32 
 pub fn select_species_lod_asset_excluding(
     species: &SpeciesCatalogEntry,
     target_lod: selection::LodLevel,
-    _rhizosphere_active: bool,
+    rhizosphere_active: bool,
     excluded_shas: &BTreeSet<String>,
 ) -> Option<SpeciesLodAsset> {
     let canonical = canonical_species_lod_asset(species);
-    let candidates: [Option<SpeciesLodAsset>; 5] = match target_lod {
-        selection::LodLevel::Lod0 => [
-            canonical,
-            species.lod0.clone(),
-            species.aboveground_lod1.clone(),
-            species.lod1.clone(),
-            species.lod2.clone(),
-        ],
-        selection::LodLevel::Lod1 => [
-            species.aboveground_lod1.clone(),
-            species.lod1.clone(),
-            canonical,
-            species.lod0.clone(),
-            species.lod2.clone(),
-        ],
-        selection::LodLevel::Lod2 => [
-            species.lod2.clone(),
-            species.lod1.clone(),
-            species.aboveground_lod1.clone(),
-            canonical,
-            species.lod0.clone(),
-        ],
+    let ordered: [Option<SpeciesLodAsset>; 5] = match target_lod {
+        selection::LodLevel::Lod0 => [canonical, species.lod0.clone(), species.aboveground_lod1.clone(), species.lod1.clone(), species.lod2.clone()],
+        selection::LodLevel::Lod1 => [species.aboveground_lod1.clone(), species.lod1.clone(), canonical, species.lod0.clone(), species.lod2.clone()],
+        selection::LodLevel::Lod2 => [species.lod2.clone(), species.lod1.clone(), species.aboveground_lod1.clone(), canonical, species.lod0.clone()],
     };
-    candidates
-        .into_iter()
-        .flatten()
-        .find(|cand| !cand.url.is_empty() && !excluded_shas.contains(&cand.sha256))
+    let is_deep_root = |c: &SpeciesLodAsset| c.aabb.as_ref().is_some_and(|b| b.min[1] < -1.0);
+    if species.kingdom.eq_ignore_ascii_case("flora") && !rhizosphere_active {
+        if let Some(clean) = ordered.iter().flatten().find(|c| !c.url.is_empty() && !excluded_shas.contains(&c.sha256) && !is_deep_root(c)) {
+            return Some(clean.clone());
+        }
+    }
+    ordered.into_iter().flatten().find(|cand| !cand.url.is_empty() && !excluded_shas.contains(&cand.sha256))
 }
 
 /// Far-ring `Lod2` cutoff distance (metres) for concurrent multi-LOD flora partitioning (`WP-45`).
@@ -481,5 +432,34 @@ pub fn max_instances_for_tier(tier_id: &str) -> usize {
         "tier-a" | "tiera" | "tier_a" | "a" => MAX_SCENE_GPU_INSTANCES,
         "tier-b" | "tierb" | "tier_b" | "b" => 6_000,
         _ => 3_000,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::runtime::catalog::SpeciesAabb;
+
+    fn mk_lod(tier: &str, min_y: f32) -> SpeciesLodAsset {
+        SpeciesLodAsset {
+            tier: tier.into(), distance_band: tier.into(), url: format!("/intenteco/x/{tier}.10d"),
+            remote_url: None, sha256: "a".repeat(64), bytes: 1000, triangles: 100, vertices: 100,
+            aabb: Some(SpeciesAabb { min: [-1.0, min_y, -1.0], max: [1.0, 10.0, 1.0] }),
+        }
+    }
+
+    #[test]
+    fn flora_prefers_aboveground_lod_over_deep_root_canonical() {
+        let mut sp = SpeciesCatalogEntry::default();
+        sp.slug = "banksia-integrifolia".into();
+        sp.kingdom = "flora".into();
+        sp.url = "/intenteco/x/root.10d".into();
+        sp.sha256 = "b".repeat(64);
+        sp.aabb = Some(SpeciesAabb { min: [-1.0, -3.8, -1.0], max: [1.0, 15.0, 1.0] });
+        sp.aboveground_lod1 = Some(mk_lod("ag-lod1", -0.4));
+        let picked = select_species_lod_asset(&sp, selection::LodLevel::Lod0, false).unwrap();
+        assert_eq!(picked.tier, "ag-lod1");
+        let rhizo = select_species_lod_asset(&sp, selection::LodLevel::Lod0, true).unwrap();
+        assert_eq!(rhizo.tier, "lod0");
     }
 }

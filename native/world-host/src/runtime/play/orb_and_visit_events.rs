@@ -19,6 +19,7 @@ pub(super) fn install_vehicle_controls(state: &Shared) -> Result<(), JsValue> {
     install_dynamic_pack_listeners(state, &win)?;
     install_world_config_listeners(state, &win)?;
     install_orb_and_visit_listeners(state, &win)?;
+    continuum_open_earth_hooks::install_continuum_and_open_earth_hooks(state, &win)?;
     Ok(())
 }
 

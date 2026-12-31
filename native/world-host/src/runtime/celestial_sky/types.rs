@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Sky policy types, constants, mesh availability, and painted sky frame snapshots.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::weather::WeatherSnapshot;
 use crate::runtime::ocs_frames::{ScaleRegime, LOCAL_TO_PLANETARY_M};
@@ -24,7 +23,7 @@ pub const MIDDAY_CLEAR_COLOR: [f64; 4] = [0.36, 0.58, 0.86, 1.0];
 
 pub const SPACE_SUN: [f32; 5] = [0.55, 0.42, 0.72, 1.95, 0.14];
 pub const DUSK_SUN: [f32; 5] = [-0.30, 0.72, -0.58, 0.62, 0.18];
-pub const MIDDAY_SUN: [f32; 5] = [-0.45, 0.82, 0.34, 1.75, 0.30];
+pub const MIDDAY_SUN: [f32; 5] = [-0.64, 0.58, 0.50, 1.32, 0.36];
 
 pub const SPACE_EXPOSURE_EV: f32 = 0.0;
 pub const DUSK_EXPOSURE_EV: f32 = -0.15;
@@ -37,7 +36,7 @@ pub const MESH_EARTH: &str = "celestial-earth";
 pub const MESH_EARTH_ATMOSPHERE: &str = "celestial-earth-atmosphere";
 pub const MESH_MOON: &str = "celestial-moon";
 pub const MESH_SUN: &str = "celestial-sun";
-pub const MESH_STARMAN: &str = "starman-roadster-exhibit";
+pub const MESH_STARMAN: &str = "orbital-roadster-exhibit";
 pub const MESH_SUN_BILLBOARD: &str = "sun-disk-billboard";
 
 pub const DID_EARTH: &str = "did:q42:design:celestial_earth";

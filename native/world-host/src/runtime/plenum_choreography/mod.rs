@@ -1,7 +1,6 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Webizen Plenum (`webizen-plenum`) — Relational Choreography, Host Fiduciary Safety Supervisor,
 //! Pre-GPU Manifold Gate, Pedagogical Affordances & `civics.au` / `WellFair` Counterfactual Engine.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
 //! Architecture invariants:
 //! - **Publish-First Policy (`EnforcementMode::Advisory` default; `Strict` opt-in):**
@@ -13,8 +12,6 @@
 //!   (`<= 3 Hz`), and `AcousticSPLCap` cannot be suppressed or delayed by any `.hmc` script.
 //! - **Zero Hardcoded Australian Rules:** Jurisdiction, statutory, linguistic, and biosphere packs
 //!   are swappable `.q42` packs anchored to universal UN Human Rights instruments.
-
-#![allow(dead_code)]
 
 mod pedagogy_civics;
 mod safety_gate;

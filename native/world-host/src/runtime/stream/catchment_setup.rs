@@ -196,7 +196,15 @@ pub(super) async fn initialize_catchment_state(
                     extract_catchment_placements(&index, place_iri);
 
                 let placement_total: usize = placements_by_slug.values().map(Vec::len).sum();
-                super::super::instruments::species::hydrate_entries(instrument_entries.clone());
+                let fg_placements: Vec<(String, String, super::super::instances::InstanceState64, [f32; 3])> =
+                    placement_refs
+                        .iter()
+                        .map(|r| (r.slug.clone(), r.id.clone(), r.state64, r.pos))
+                        .collect();
+                super::super::instruments::species::hydrate_entries_with_placements(
+                    instrument_entries.clone(),
+                    fg_placements,
+                );
                 super::super::play::register_catchment_biosphere(
                     instrument_entries,
                     placement_refs,

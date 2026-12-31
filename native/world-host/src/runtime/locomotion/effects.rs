@@ -100,13 +100,18 @@ pub(super) fn sync_locomotion_receipt(w: &mut super::super::World) {
         };
         let ground = core.ground_y();
         let alt = core.altitude_m();
-        w.receipt["movement_mode"] = json!(core.mode.as_str());
+        let mode_str = if super::super::play::is_vehicle_active() {
+            "drive"
+        } else {
+            core.mode.as_str()
+        };
+        w.receipt["movement_mode"] = json!(mode_str);
         w.receipt["rhizosphere_xray"] = json!(core.rhizosphere_xray);
         w.receipt["anatomy_xray"] = json!(core.anatomy_xray);
         w.receipt["camera_perspective"] = json!(core.perspective_str());
         w.receipt["ocs_regime"] = json!(core.regime.as_str());
         w.receipt["locomotion"] = json!({
-            "mode": core.mode.as_str(),
+            "mode": mode_str,
             "altitude_m": alt,
             "ground_y_m": ground,
             "wading": core.is_wading(),

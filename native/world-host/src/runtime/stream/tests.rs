@@ -1,5 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Unit tests for `runtime::stream`.
 
 use super::super::catalog::{SpeciesCatalogEntry, SpeciesLodAsset};
@@ -135,6 +134,13 @@ fn filter_base_ids_omits_legacy_habitat_terrain_while_preserving_exhibits() {
 
 #[test]
 fn filter_base_ids_omits_legacy_white_trunk_trees_and_keeps_clearing_exhibits() {
+    super::hmc_chunk_streamer::with_hmc_streamer_mut(|s| {
+        s.legacy_policy.register_prefix("prototype-");
+        s.legacy_policy.register_prefix("lush-lush-near");
+        s.legacy_policy.register_prefix("lush-lush-mid");
+        s.legacy_policy.register_prefix("eucalyptus--");
+        s.legacy_policy.register_prefix("eucalyptus-far--");
+    });
     let base = vec![
         "habitat-terrain".into(),
         "prototype-eucalyptus-lush-mid".into(),
@@ -167,6 +173,30 @@ fn filter_base_ids_omits_legacy_white_trunk_trees_and_keeps_clearing_exhibits() 
             "starlink-mini--dish-front",
         ]
     );
+}
+
+#[test]
+fn hmc_chunk_streamer_counts_real_m64_cells_and_cooked_10d_meshes() {
+    let mut m64 = vec![0u8; 128 + 3 * 64];
+    m64[0..4].copy_from_slice(b"m64\0");
+    assert_eq!(super::count_m64_cells_in_container(&m64), 3);
+    assert_eq!(super::count_m64_cells_in_container(b"bad"), 0);
+
+    let mut streamer = super::HmcChunkStreamer::new();
+    streamer.record_10d_slot_admitted("slot-a", &m64, true, true);
+    let tel = streamer.telemetry();
+    assert_eq!(tel.cooked_10d_meshes, 1);
+    assert_eq!(tel.m64_cells, 3);
+    assert_eq!(tel.skl1_morph_slots_preserved, 1);
+    // LOD swap with 1 cell replaces previous 3 cells instead of leaking upward.
+    let mut m64_lod1 = vec![0u8; 128 + 64];
+    m64_lod1[0..4].copy_from_slice(b"m64\0");
+    streamer.record_10d_slot_admitted("slot-a", &m64_lod1, false, false);
+    assert_eq!(streamer.telemetry().cooked_10d_meshes, 1);
+    assert_eq!(streamer.telemetry().m64_cells, 1);
+    streamer.record_slot_id_evicted("slot-a");
+    assert_eq!(streamer.telemetry().cooked_10d_meshes, 0);
+    assert_eq!(streamer.telemetry().m64_cells, 0);
 }
 
 #[test]

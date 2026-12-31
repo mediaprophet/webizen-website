@@ -12,6 +12,7 @@
 // - Live GPU-wired 5-scale peelable PO:/UBERON:/FMA: anatomy (applied_to_portal === true)
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -34,10 +35,41 @@ const { chromium } = resolvePlaywright();
 const { PNG } = resolvePngJs();
 const CHROME_PATH = resolveChromeExecutable();
 const OUT_DIR = path.join(ROOT, "artifacts", "overnight-review", "wave-4");
+const MIN_HARDWARE_FPS = 60;
+const GATE_WAVE0 = process.argv.includes("--gate-wave0");
+const STRICT_MODE = !GATE_WAVE0;
+const SOFTWARE_ADAPTER_RE = /swiftshader|llvmpipe|softpipe|subzero/i;
+
+function computeWasmSha256() {
+  const wasmPath = path.join(ROOT, "site", "pkg", "native-world", "webizen_world_bg.wasm");
+  assert.ok(fs.existsSync(wasmPath), `Missing WASM artifact: ${wasmPath}`);
+  return crypto.createHash("sha256").update(fs.readFileSync(wasmPath)).digest("hex");
+}
+
+function scanCartridgesForRawGithub() {
+  const dir = path.join(ROOT, "data", "ewm", "cartridges");
+  if (!fs.existsSync(dir)) return [];
+  const hits = [];
+  for (const name of fs.readdirSync(dir)) {
+    if (!name.endsWith(".yaml")) continue;
+    const txt = fs.readFileSync(path.join(dir, name), "utf8");
+    const count = (txt.match(/raw\.githubusercontent\.com/g) || []).length;
+    if (count > 0) hits.push({ file: `data/ewm/cartridges/${name}`, count });
+  }
+  return hits;
+}
+
+function recordCheck(waveResults, name, passed, detail) {
+  waveResults.push({ check: name, passed: Boolean(passed), detail });
+  if (!passed) {
+    if (STRICT_MODE) assert.fail(`[STRICT] ${name}: ${detail}`);
+    else console.error(`[WAVE0-OPEN-FAILURE] ${name}: ${detail}`);
+  }
+}
 
 // Real local in-repo eucalyptus-camaldulensis subterranean rhizosphere.10d (5,945 root tris) + .emf (0 external HTTP).
 const LOCAL_RHIZO_10D_URL = "/intenteco/eucalyptus-camaldulensis/dist/lods/eucalyptus-camaldulensis-rhizosphere.10d";
-const LOCAL_RHIZO_10D_SHA256 = "22556dd591282bd0a9c6f4f2d54b4281f418e72dd65e4e8945b45d5cca55e0c4";
+const LOCAL_RHIZO_10D_SHA256 = "8eab281cbc594118419e18795923db7c8217ea6042e0f1da09fc87e91a57926e";
 const LOCAL_RHIZO_EMF_URL = "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis-field.emf";
 
 function isExternalUrl(rawUrl, baseUrl) {
@@ -174,6 +206,7 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
   const pageErrors = [];
   const httpErrors = [];
   const externalRequests = [];
+  const waveResults = [];
 
   try {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
@@ -197,7 +230,11 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     bump();
     await waitForFrames(page, 4, 15000);
 
-    // 1. Live 6-DOF vehicle driving, steering, wheel articulation, camera lag, HUD overlap & dismount
+    // 1. Live camera deltas without ?diag=1 + 6-DOF vehicle driving, steering, wheel articulation, camera lag, HUD overlap & dismount
+    const camBeforeDrive = await page.evaluate(() => {
+      const c = window.__webizenNativeWorld?.camera;
+      return c ? { yaw: Number(c.yaw), pitch: Number(c.pitch), zoom: Number(c.zoom), target: Array.isArray(c.target) ? [...c.target] : null } : null;
+    });
     const driveBeforePath = path.join(OUT_DIR, `${backend}-drive-before.png`);
     const driveBeforeBuf = await page.screenshot({ path: driveBeforePath, fullPage: false });
     await page.evaluate(() => {
@@ -209,6 +246,36 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     });
     await waitForFrames(page, 10, 15000);
     await page.waitForTimeout(650);
+    const driveModeState = await page.evaluate(() => {
+      const w = window.__webizenNativeWorld || {};
+      const c = w.camera;
+      return {
+        mode: w.movement_mode || w.mode || (document.getElementById("native-mode-drive")?.getAttribute("aria-pressed") === "true" ? "drive" : "unknown"),
+        camera: c ? { yaw: Number(c.yaw), pitch: Number(c.pitch), zoom: Number(c.zoom), target: Array.isArray(c.target) ? [...c.target] : null } : null,
+      };
+    });
+    assert.equal(driveModeState.mode, "drive", `[${backend}] expected driveState.mode === "drive", got ${driveModeState.mode}`);
+    bump();
+    const driveCamDelta =
+      camBeforeDrive &&
+      driveModeState.camera &&
+      Array.isArray(camBeforeDrive.target) &&
+      Array.isArray(driveModeState.camera.target)
+        ? Math.hypot(
+            driveModeState.camera.target[0] - camBeforeDrive.target[0],
+            driveModeState.camera.target[1] - camBeforeDrive.target[1],
+            driveModeState.camera.target[2] - camBeforeDrive.target[2]
+          ) +
+          Math.abs(driveModeState.camera.yaw - camBeforeDrive.yaw) +
+          Math.abs(driveModeState.camera.pitch - camBeforeDrive.pitch) +
+          Math.abs(driveModeState.camera.zoom - camBeforeDrive.zoom)
+        : 0;
+    recordCheck(
+      waveResults,
+      `${backend}:drive_camera_delta`,
+      driveCamDelta > 1e-4,
+      `driveCamDelta=${driveCamDelta}`
+    );
     const driveAfterPath = path.join(OUT_DIR, `${backend}-drive-after.png`);
     const driveAfterBuf = await page.screenshot({ path: driveAfterPath, fullPage: false });
     const driveDiff = pixelDiffRatio(driveBeforeBuf, driveAfterBuf);
@@ -290,13 +357,14 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     assert.ok(crowdTel && typeof crowdTel === "object", `[${backend}] spawn SKL2 crowd failed: ${JSON.stringify(crowdTel)}`);
     assert.ok(crowdTel.active_skl2_actors >= 50, `[${backend}] expected >= 50 SKL2 actors, got ${crowdTel.active_skl2_actors}`);
     assert.ok(crowdTel.active_skl2_joints >= 1000, `[${backend}] expected >= 1000 SKL2 joints, got ${crowdTel.active_skl2_joints}`);
-    assert.ok(crowdTel.palette_joint_capacity >= 2048, `[${backend}] expected >= 2048 palette capacity, got ${crowdTel.palette_joint_capacity}`);
+    assert.equal(crowdTel.palette_joint_capacity, 4096, `[${backend}] expected unified 4096 palette capacity, got ${crowdTel.palette_joint_capacity}`);
     assert.equal(crowdTel.gpu_skinning_active, true, `[${backend}] real GPU skinning must be active`);
     assert.equal(crowdTel.cpu_skinning_fallback, false, `[${backend}] forbidden CPU skinning fallback detected`);
     assert.equal(crowdTel.cpu_uploaded_vertices, 0, `[${backend}] expected 0 CPU re-skinned vertices, got ${crowdTel.cpu_uploaded_vertices}`);
     if (backend === "webgl2") {
       assert.equal(crowdTel.palette_backend, "webgl2_rgba32f_texture", `[${backend}] expected webgl2_rgba32f_texture, got ${crowdTel.palette_backend}`);
-      assert.deepEqual(crowdTel.palette_tex_dims, [256, 32], `[${backend}] expected [256, 32] RGBA32F bone texture`);
+      const dimsKey = Array.isArray(crowdTel.palette_tex_dims) ? crowdTel.palette_tex_dims.join("x") : "";
+      assert.ok(dimsKey === "256x64" || dimsKey === "256x32", `[${backend}] expected 256x64 or 256x32 RGBA32F bone texture, got ${dimsKey}`);
     } else {
       assert.ok(
         crowdTel.palette_backend === "webgpu_storage_buffer" || crowdTel.palette_backend === "webgpu_ssbo",
@@ -308,16 +376,41 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     await waitForFrames(page, 3, 15000);
     const crowdT0Path = path.join(OUT_DIR, `${backend}-skl2-crowd-t0.png`);
     const crowdT0Buf = await page.screenshot({ path: crowdT0Path, fullPage: false });
-    const isSoftwareRasterizer = launchArgs.some((arg) => /swiftshader/i.test(String(arg)));
-    const minCrowdFps = isSoftwareRasterizer ? 0.5 : 5.0;
+    const adapterString = await page.evaluate(async () => {
+      let webglRenderer = "";
+      try {
+        const tmp = document.createElement("canvas");
+        const gl = tmp.getContext("webgl2");
+        if (gl) {
+          const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+          webglRenderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "") : String(gl.getParameter(gl.RENDERER) || "");
+        }
+      } catch { webglRenderer = ""; }
+      let webgpuAdapter = "";
+      try {
+        if (navigator.gpu) {
+          const ad = await navigator.gpu.requestAdapter();
+          const info = ad?.info || null;
+          if (info) webgpuAdapter = [info.vendor, info.architecture, info.device, info.description].filter(Boolean).join(" ");
+        }
+      } catch { webgpuAdapter = ""; }
+      const w = window.__webizenNativeWorld || {};
+      const reported = String(w.gpu_adapter || w.adapter || w.graphics_initialisation?.adapter || "");
+      return [reported, webgpuAdapter, webglRenderer].filter(Boolean).join(" | ");
+    });
+    const isSoftwareRasterizer = SOFTWARE_ADAPTER_RE.test(adapterString);
     const crowdFps = {
-      ...(await measureRafFps(page, 20)),
+      ...(await measureRafFps(page, 24)),
+      adapter_string: adapterString,
       software_rasterizer: isSoftwareRasterizer,
-      min_fps_threshold: minCrowdFps,
+      min_fps_threshold: MIN_HARDWARE_FPS,
     };
-    assert.ok(
-      crowdFps.frames === 20 && crowdFps.fps_avg >= minCrowdFps && crowdFps.avg_ms < 5000,
-      `[${backend}] rAF stalled during SKL2 crowd: ${JSON.stringify(crowdFps)}`
+    recordCheck(waveResults, `${backend}:hardware_adapter`, !isSoftwareRasterizer, `adapter=${adapterString || "unknown"}`);
+    recordCheck(
+      waveResults,
+      `${backend}:crowd_fps_60`,
+      crowdFps.frames === 24 && crowdFps.fps_avg >= MIN_HARDWARE_FPS,
+      `fps_avg=${crowdFps.fps_avg} < ${MIN_HARDWARE_FPS}`
     );
     bump();
     await page.waitForTimeout(600);
@@ -423,6 +516,35 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
     bump();
     await page.evaluate(() => window.__webizenSetAnatomyPeel(5, 1.0, false));
 
+    // Wave 1-4 strict runtime metrics (cooked 10D, palette uploads, m64 cells, bone stretch, Field Guide)
+    const runtimeMetrics = await page.evaluate(() => {
+      const w = window.__webizenNativeWorld || {};
+      const rig = typeof window.__webizenGetRiggingTelemetry === "function" ? window.__webizenGetRiggingTelemetry() : null;
+      return {
+        cooked_10d_meshes: Number(w.upload?.cooked_10d_meshes ?? w.cooked_10d_meshes ?? w.scene?.cooked_10d_meshes ?? 0),
+        palette_uploads: Number(rig?.palette_uploads ?? w.palette_uploads ?? w.scene?.palette_uploads ?? 0),
+        m64_cells: Number(w.m64_cells ?? w.upload?.m64_cells ?? w.scene?.m64_cells ?? w.ewm_catchment?.m64_cells ?? 0),
+        bone_stretch: Number(rig?.max_bone_stretch ?? rig?.bone_length_stretch ?? w.max_bone_stretch ?? 0),
+        field_guide_count: Number(window.__webizenFieldGuide?.entries?.length ?? w.field_guide?.count ?? w.species_catalog_count ?? 0),
+        pending_rig_setters: w.realism_rig?.pending_upstream_portal_setters ?? null,
+        applied_rig_count: Array.isArray(w.realism_rig?.applied_portal_fields) ? w.realism_rig.applied_portal_fields.length : 0,
+      };
+    });
+    recordCheck(waveResults, `${backend}:cooked_10d_meshes`, runtimeMetrics.cooked_10d_meshes > 0, `cooked_10d_meshes=${runtimeMetrics.cooked_10d_meshes}`);
+    recordCheck(waveResults, `${backend}:palette_uploads`, runtimeMetrics.palette_uploads > 0, `palette_uploads=${runtimeMetrics.palette_uploads}`);
+    recordCheck(waveResults, `${backend}:m64_cells`, runtimeMetrics.m64_cells > 0, `m64_cells=${runtimeMetrics.m64_cells}`);
+    recordCheck(waveResults, `${backend}:bone_stretch`, runtimeMetrics.bone_stretch > 0 && runtimeMetrics.bone_stretch <= 1.15, `bone_stretch=${runtimeMetrics.bone_stretch}`);
+    recordCheck(waveResults, `${backend}:field_guide_populated`, runtimeMetrics.field_guide_count > 0, `field_guide_count=${runtimeMetrics.field_guide_count}`);
+    recordCheck(waveResults, `${backend}:realism_rig_zero_pending`, Array.isArray(runtimeMetrics.pending_rig_setters) && runtimeMetrics.pending_rig_setters.length === 0 && runtimeMetrics.applied_rig_count >= 12, `applied=${runtimeMetrics.applied_rig_count} pending=${JSON.stringify(runtimeMetrics.pending_rig_setters)}`);
+
+    // Final end-of-run zero-egress check (after all mode changes and streaming settles)
+    assert.equal(
+      externalRequests.length,
+      0,
+      `[${backend}] external requests detected at end of run: ${JSON.stringify(externalRequests.slice(0, 10))}`
+    );
+    bump();
+
     assert.equal(httpErrors.length, 0, `[${backend}] HTTP errors: ${JSON.stringify(httpErrors)}`);
     assert.equal(pageErrors.length, 0, `[${backend}] pageErrors: ${JSON.stringify(pageErrors)}`);
     assert.equal(consoleErrors.length, 0, `[${backend}] consoleErrors: ${JSON.stringify(consoleErrors.slice(0, 5))}`);
@@ -440,6 +562,11 @@ async function runBackendProfile(baseUrl, backend, launchArgs, launchEnv) {
       selected_backend: ready.backend,
       externalRequests,
       hudOverlapPx2,
+      camBeforeDrive,
+      driveModeState,
+      driveCamDelta: Number(driveCamDelta.toFixed(6)),
+      runtimeMetrics,
+      waveResults,
       driveDiff: Number(driveDiff.toFixed(4)),
       crowdDiff: Number(crowdDiff.toFixed(4)),
       rhizoDiff: Number(rhizoDiff.toFixed(4)),
@@ -483,7 +610,11 @@ async function main() {
   const server = spawn(
     resolvePythonCommand(),
     [path.join(ROOT, "tooling", "world_server.py"), "--port", String(port), "--static-only"],
-    { cwd: ROOT, stdio: "ignore" }
+    {
+      cwd: ROOT,
+      env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
+      stdio: "ignore",
+    }
   );
   try {
     await waitForHttpReady(baseUrl, 20000);
@@ -496,10 +627,30 @@ async function main() {
     if (runWebgpu) profiles.webgpu = await runBackendProfile(baseUrl, "webgpu", WEBGPU_LAUNCH_ARGS, webgpuLaunchEnv());
     if (runWebgl2) profiles.webgl2 = await runBackendProfile(baseUrl, "webgl2", WEBGL2_LAUNCH_ARGS, { ...process.env });
     const totalAssertions = Object.values(profiles).reduce((acc, p) => acc + Number(p?.assertions || 0), 0);
+    const wasm_sha256 = computeWasmSha256();
+    const rawGithubCartridgeHits = scanCartridgesForRawGithub();
+    const rootWaveResults = [];
+    recordCheck(
+      rootWaveResults,
+      "cartridges:zero_raw_githubusercontent",
+      rawGithubCartridgeHits.length === 0,
+      `hits=${JSON.stringify(rawGithubCartridgeHits)}`
+    );
+    const wave_failures = [
+      ...rootWaveResults.filter((r) => !r.passed),
+      ...Object.values(profiles).flatMap((p) => (p?.waveResults || []).filter((r) => !r.passed)),
+    ];
     const receipt = {
       schema: "webizen.wave4-cp4.hg3-receipt/v1",
       timestamp: new Date().toISOString(),
       art_approval: "PENDING_HUMAN_REVIEW",
+      wasm_sha256,
+      gate_wave0_mode: GATE_WAVE0,
+      strict_mode: STRICT_MODE,
+      min_hardware_fps: MIN_HARDWARE_FPS,
+      raw_github_cartridge_hits: rawGithubCartridgeHits,
+      wave_checks: rootWaveResults,
+      wave_failures,
       assertions_passed: totalAssertions,
       profiles,
     };

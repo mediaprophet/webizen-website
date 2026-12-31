@@ -242,6 +242,7 @@ pub(in super::super) async fn hydrate_encoded_textures_time_sliced(
                 .load_texture_encoded(&digest, mime, role, cutoff, &encoded)
                 .map_err(|e| e.as_string().unwrap_or_else(|| format!("{e:?}")));
             crate::boot_policy::check_fail_closed_texture_admission(&tex_hex, upload_res)?;
+            super::super::textures::mark_texture_resident(digest);
             count += 1;
         }
         drop(encoded);
@@ -330,6 +331,43 @@ pub(in super::super) async fn fetch_and_mount_dynamic_mesh(
     }
     let payload_10d = extract_10d_payload_from_bytes(&raw).map_err(super::super::err)?;
     drop(raw);
+    if kind == DynamicContainerKind::TenD && embedded_textures.is_empty() {
+        let mut raw_copy = payload_10d.clone();
+        if let Ok(mesh) = qualia_core_db::render::portal::slot_residency::decode_10d_to_slot_mesh(
+            &mut raw_copy,
+            asset.colour,
+            0,
+        ) {
+            let mut seen = std::collections::BTreeSet::new();
+            for mat in &mesh.materials {
+                let slots = [
+                    (mat.base_color_texture, if mat.opacity_mode == qualia_core_db::container_10d::OpacityMode::Mask { 3_u8 } else { 0_u8 }, mat.alpha_cutoff),
+                    (mat.normal_texture, 1_u8, 0.5),
+                    (mat.metallic_roughness_texture, 2_u8, 0.5),
+                    (mat.occlusion_texture, 2_u8, 0.5),
+                ];
+                for (dig, role, cutoff) in slots {
+                    if dig == [0u8; 32] || super::super::textures::is_texture_resident(&dig) || !seen.insert((dig, role)) {
+                        continue;
+                    }
+                    let cands = crate::cartridge_bridge::cartridge_texture_candidates(&dig);
+                    for url in cands {
+                        if let Ok(tex_bytes) = fetch_dynamic_bytes_with_cdn(&url, 16 * 1024 * 1024).await {
+                            let mime = if tex_bytes.starts_with(b"\xabKTX 20\xbb\r\n\x1a\n") {
+                                "image/ktx2"
+                            } else if tex_bytes.starts_with(&[0xff, 0xd8, 0xff]) {
+                                "image/jpeg"
+                            } else {
+                                "image/png"
+                            };
+                            embedded_textures.push((dig, mime, role, cutoff.clamp(0.0, 1.0), tex_bytes));
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
     if !embedded_textures.is_empty() {
         hydrate_encoded_textures_time_sliced(embedded_textures, state)
             .await

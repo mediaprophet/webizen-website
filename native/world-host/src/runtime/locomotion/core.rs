@@ -56,6 +56,22 @@ pub struct LocomotionCore {
     pub water_depth_m: f64,
 }
 
+thread_local! {
+    static CARTRIDGE_DEFAULT_SPAWN: std::cell::RefCell<Option<([f64; 3], f32)>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Sets the default spawn position and yaw from mounted cartridge data (`default_spawn`).
+pub fn set_cartridge_default_spawn(spawn: Option<([f64; 3], f32)>) {
+    CARTRIDGE_DEFAULT_SPAWN.with(|s| *s.borrow_mut() = spawn);
+}
+
+fn default_spawn_pose() -> ([f64; 3], f32) {
+    CARTRIDGE_DEFAULT_SPAWN
+        .with(|s| *s.borrow())
+        .unwrap_or(([0.0, 0.0, 0.0], 0.0))
+}
+
 impl Default for LocomotionCore {
     fn default() -> Self {
         Self::new()
@@ -64,7 +80,12 @@ impl Default for LocomotionCore {
 
 impl LocomotionCore {
     pub fn new() -> Self {
-        let ground = safe_walk_ground_height(-22.0, 28.0, terrain_height_at(-22.0, 28.0));
+        let (spawn_pos, spawn_yaw) = default_spawn_pose();
+        let ground = safe_walk_ground_height(
+            spawn_pos[0],
+            spawn_pos[2],
+            terrain_height_at(spawn_pos[0], spawn_pos[2]),
+        );
         let mut character = ExplorerCharacter::default();
         character.set_perspective(CameraPerspective::FirstPerson);
         let mut physics_accum = FixedTimestepAccumulator::new();
@@ -72,12 +93,12 @@ impl LocomotionCore {
         Self {
             mode: MovementMode::ObserveOrbit,
             posture: ExplorerPosture::Standing,
-            pos: [-22.0, ground, 28.0],
+            pos: [spawn_pos[0], ground, spawn_pos[2]],
             vel_y: 0.0,
             grounded: true,
             eye_y: ground + EYE_HEIGHT_M,
-            yaw: 0.63275,
-            pitch: 0.17555,
+            yaw: spawn_yaw,
+            pitch: 0.08,
             walk_zoom: FIRST_PERSON_WALK_ZOOM,
             fly_zoom: 0.25,
             keys_forward: false,
@@ -101,8 +122,12 @@ impl LocomotionCore {
             anatomy_xray: false,
             third_person: false,
             observer_saved: None,
-            last_camera_target: [-22.0, (ground + EYE_HEIGHT_M) as f32, 28.0],
-            smoothed_cam_target: [-22.0, ground + EYE_HEIGHT_M, 28.0],
+            last_camera_target: [
+                spawn_pos[0] as f32,
+                (ground + EYE_HEIGHT_M) as f32,
+                spawn_pos[2] as f32,
+            ],
+            smoothed_cam_target: [spawn_pos[0], ground + EYE_HEIGHT_M, spawn_pos[2]],
             character,
             portrait_framing_applied: false,
             physics_accum,
@@ -207,20 +232,23 @@ impl LocomotionCore {
             self.pitch = cam_pitch.clamp(-lim, lim);
             let (_, min_x, max_x, min_z, max_z) =
                 active_walk_bounds_and_height(cam_target[0] as f64, cam_target[2] as f64);
-            let mut x = (cam_target[0] as f64).clamp(min_x, max_x);
-            let mut z = (cam_target[2] as f64).clamp(min_z, max_z);
-            if next == MovementMode::WalkExplore && (x - (-22.0)).hypot(z - 28.0) < 3.8 {
-                x = -25.6;
-                z = 31.4;
-            }
+            let x = (cam_target[0] as f64).clamp(min_x, max_x);
+            let z = (cam_target[2] as f64).clamp(min_z, max_z);
             let (ground, _, _, _, _) = active_walk_bounds_and_height(x, z);
             if next == MovementMode::FlyGlide {
-                let start_y = (cam_target[1] as f64).max(ground + 4.0);
+                let start_y = if (cam_target[1] as f64) < ground + 8.0 {
+                    ground + 16.0
+                } else {
+                    cam_target[1] as f64
+                };
                 self.pos = [x, start_y, z];
                 self.eye_y = start_y;
+                self.pitch = 0.28;
             } else {
-                self.pos = [x, ground, z];
-                self.eye_y = ground + EYE_HEIGHT_M;
+                let safe_y = super::terrain::safe_walk_ground_height(x, z, ground);
+                self.pitch = cam_pitch.clamp(-0.18, 0.10);
+                self.pos = [x, safe_y, z];
+                self.eye_y = safe_y + EYE_HEIGHT_M;
             }
         } else if next == MovementMode::WalkExplore {
             let (_, min_x, max_x, min_z, max_z) =
@@ -232,8 +260,13 @@ impl LocomotionCore {
             self.eye_y = ground + EYE_HEIGHT_M;
         } else if next == MovementMode::FlyGlide {
             let (ground, _, _, _, _) = active_walk_bounds_and_height(self.pos[0], self.pos[2]);
-            self.pos[1] = self.eye_y.max(ground + EYE_HEIGHT_M);
+            self.pos[1] = if self.eye_y < ground + 8.0 {
+                ground + 16.0
+            } else {
+                self.eye_y
+            };
             self.eye_y = self.pos[1];
+            self.pitch = 0.28;
         }
         self.vel_y = 0.0;
         self.grounded = true;

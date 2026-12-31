@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Catchment Q42 placement/instrument extraction, road activation, and DEM re-grounding.
 
 use super::super::catalog::SpeciesCatalogEntry;
@@ -67,6 +67,32 @@ pub(super) fn build_instrument_entries(
             if hz.is_finite() && hz > 0.0 {
                 entry.natural_sway_freq_hz = hz as f32;
             }
+        }
+        if sp.kingdom.eq_ignore_ascii_case("flora") {
+            use super::super::terrain_splats::FoliagePresetKind;
+            let meta_hint = qindex_text(index, &sp.taxon_iri, "foliagePreset")
+                .unwrap_or_else(|| sp.ecological_zone.clone())
+                .to_ascii_lowercase();
+            let preset = if meta_hint.contains("riparian") {
+                FoliagePresetKind::RiparianCasuarina
+            } else if meta_hint.contains("grass") || meta_hint.contains("tussock") {
+                FoliagePresetKind::TussockGrass
+            } else if meta_hint.contains("fern") {
+                FoliagePresetKind::TreeFernFrond
+            } else if meta_hint.contains("broadleaf") || meta_hint.contains("shrub") {
+                FoliagePresetKind::RainforestBroadleaf
+            } else {
+                FoliagePresetKind::EucalyptCanopy
+            };
+            super::hmc_chunk_streamer::with_hmc_streamer_mut(|s| {
+                s.register_slot_foliage_preset(&sp.slug, preset);
+            });
+        }
+        for legacy_id in qindex_rel(index, &sp.taxon_iri, "replacesLegacyId") {
+            let clean = strip_angle_brackets(&legacy_id).trim_matches('"');
+            super::hmc_chunk_streamer::with_hmc_streamer_mut(|s| {
+                s.legacy_policy.register_id(clean);
+            });
         }
         instrument_entries.push(entry);
     }
@@ -161,7 +187,7 @@ pub(super) fn populate_scene_assets(
         upsert_scene_asset(Asset {
             id: CATCHMENT_ROADS_ID.into(),
             url: terrain_spec.roads_url.clone(),
-            colour: [0.30, 0.31, 0.33, 1.0],
+            colour: [1.0, 1.0, 1.0, 1.0],
             sha256: terrain_spec.roads_sha256.clone(),
             placements: Vec::new(),
         });
@@ -178,17 +204,9 @@ pub(super) fn populate_scene_assets(
         let is_flora = sp.kingdom.eq_ignore_ascii_case("flora");
         let mut colour = species_tint(&sp.kingdom, false);
         if is_flora {
-            let preset = if sp.slug.contains("casuarina") {
-                super::super::terrain_splats::FoliagePresetKind::RiparianCasuarina
-            } else if sp.slug.contains("poa") || sp.slug.contains("grass") {
-                super::super::terrain_splats::FoliagePresetKind::TussockGrass
-            } else if sp.slug.contains("fern") {
-                super::super::terrain_splats::FoliagePresetKind::TreeFernFrond
-            } else if sp.slug.contains("acacia") || sp.slug.contains("bursaria") {
-                super::super::terrain_splats::FoliagePresetKind::RainforestBroadleaf
-            } else {
-                super::super::terrain_splats::FoliagePresetKind::EucalyptCanopy
-            };
+            let preset = super::hmc_chunk_streamer::with_hmc_streamer(|s| {
+                s.foliage_preset_for(&sp.slug)
+            });
             let optical = super::super::terrain_splats::build_foliage_optical_metadata(preset, 0.14);
             if optical.is_foliage {
                 colour[0] = (colour[0] * 0.65 + optical.prospect_d_refl_6band[3] * 1.4).clamp(0.05, 1.0);

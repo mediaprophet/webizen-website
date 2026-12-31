@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //!
 //! GTA-Style Critically-Damped Chase & Touring Rig Camera (`OW-04`).
 //!
@@ -11,8 +11,6 @@
 //! - Smooth turn look-ahead yaw lead proportional to steering angle and longitudinal velocity.
 //! - Manual mouse-orbit yaw/pitch look-around with `2.2 s` auto-recenter when accelerating forward.
 //! - Terrain height sampling & ground clearance clamping so the camera never clips below ground.
-
-#![cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 
 pub mod chase;
 pub mod collision;

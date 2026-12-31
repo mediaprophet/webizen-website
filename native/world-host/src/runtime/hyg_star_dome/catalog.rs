@@ -1,6 +1,6 @@
-//! HYG v4.2 star catalog types, fallback navigational seed, and Q42 QuinIndex loader.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! HYG v4.2 star catalog types, fallback navigational seed, and Q42 QuinIndex loader
+//! retaining full 3D Cartesian parsec coordinates (`hygX_pc`, `hygY_pc`, `hygZ_pc`).
 
 use crate::runtime::knowledge::{admit, QuinIndex};
 use crate::runtime::ocs_frames::ra_dec_deg_to_icrf_unit;
@@ -41,6 +41,7 @@ pub struct HygStar {
     pub visual_magnitude: f64,
     pub bv_color_index: f64,
     pub distance_pc: f64,
+    pub hyg_pos_pc: [f64; 3],
     pub usri: String,
     pub icrf_unit: [f64; 3],
 }
@@ -86,10 +87,12 @@ pub(super) struct DomeRenderCache {
     pub(super) height: f32,
 }
 
-/// 3D HYG v4.2 navigational star dome backed by `hyg-bright-stars.q42` and a fallback seed.
+/// HYG v4.2 star catalog feeding the GPU 3D `stellar_octree` (with SVG retired to
+/// accessibility-only fallback when GPU rendering is unavailable).
 #[derive(Clone, Debug)]
 pub struct HygStarDome {
     pub stars: Vec<HygStar>,
+    pub(super) gpu_star_renderer_active: bool,
     pub(super) last_render: Option<DomeRenderCache>,
 }
 
@@ -125,18 +128,26 @@ impl HygStarDome {
 
         let mut stars: Vec<HygStar> = SEED
             .iter()
-            .map(|&(hip_id, name, con, ra_deg, dec_deg, mag, bv, dist_pc)| HygStar {
-                id: format!("{STAR_SUBJECT_PREFIX}hip-{hip_id}"),
-                hip_id,
-                iau_name: name.to_string(),
-                constellation: con.to_string(),
-                ra_deg,
-                dec_deg,
-                visual_magnitude: mag,
-                bv_color_index: bv,
-                distance_pc: dist_pc,
-                usri: format!("urn:omni:v1:physical:observable:standard:star:hip-{hip_id}"),
-                icrf_unit: ra_dec_deg_to_icrf_unit(ra_deg, dec_deg),
+            .map(|&(hip_id, name, con, ra_deg, dec_deg, mag, bv, dist_pc)| {
+                let icrf_unit = ra_dec_deg_to_icrf_unit(ra_deg, dec_deg);
+                HygStar {
+                    id: format!("{STAR_SUBJECT_PREFIX}hip-{hip_id}"),
+                    hip_id,
+                    iau_name: name.to_string(),
+                    constellation: con.to_string(),
+                    ra_deg,
+                    dec_deg,
+                    visual_magnitude: mag,
+                    bv_color_index: bv,
+                    distance_pc: dist_pc,
+                    hyg_pos_pc: [
+                        icrf_unit[0] * dist_pc,
+                        icrf_unit[1] * dist_pc,
+                        icrf_unit[2] * dist_pc,
+                    ],
+                    usri: format!("urn:omni:v1:physical:observable:standard:star:hip-{hip_id}"),
+                    icrf_unit,
+                }
             })
             .collect();
         stars.sort_by(|a, b| {
@@ -146,8 +157,20 @@ impl HygStarDome {
         });
         Self {
             stars,
+            gpu_star_renderer_active: true,
             last_render: None,
         }
+    }
+
+    /// True when the GPU-instanced 3D `stellar_octree` renderer is primary (SVG retired).
+    pub fn gpu_star_renderer_active(&self) -> bool {
+        self.gpu_star_renderer_active
+    }
+
+    /// Enable or disable the accessibility-only SVG fallback when GPU is unavailable.
+    pub fn set_gpu_star_renderer_active(&mut self, active: bool) {
+        self.gpu_star_renderer_active = active;
+        self.last_render = None;
     }
 
     /// Parse `did:q42:star:hip-*` navigational stars from an admitted Q42 [`QuinIndex`].
@@ -187,6 +210,19 @@ impl HygStarDome {
                 quin_f64(idx, &subj, &format!("{OCS_NS}bvColorIndex")).unwrap_or(0.0);
             let distance_pc =
                 quin_f64(idx, &subj, &format!("{OCS_NS}distancePc")).unwrap_or(10.0);
+            let icrf_unit = ra_dec_deg_to_icrf_unit(ra_deg, dec_deg);
+            let hyg_pos_pc = match (
+                quin_f64(idx, &subj, &format!("{OCS_NS}hygX_pc")),
+                quin_f64(idx, &subj, &format!("{OCS_NS}hygY_pc")),
+                quin_f64(idx, &subj, &format!("{OCS_NS}hygZ_pc")),
+            ) {
+                (Some(hx), Some(hy), Some(hz)) => [hx, hy, hz],
+                _ => [
+                    icrf_unit[0] * distance_pc,
+                    icrf_unit[1] * distance_pc,
+                    icrf_unit[2] * distance_pc,
+                ],
+            };
             let usri = quin_text(idx, &subj, &format!("{OCS_NS}usri")).unwrap_or_else(|| {
                 let tail = subj.strip_prefix(STAR_SUBJECT_PREFIX).unwrap_or(&subj);
                 format!("urn:omni:v1:physical:observable:standard:star:{tail}")
@@ -207,8 +243,9 @@ impl HygStarDome {
                 visual_magnitude,
                 bv_color_index,
                 distance_pc,
+                hyg_pos_pc,
                 usri,
-                icrf_unit: ra_dec_deg_to_icrf_unit(ra_deg, dec_deg),
+                icrf_unit,
             });
         }
 
@@ -222,6 +259,7 @@ impl HygStarDome {
         });
         Self {
             stars,
+            gpu_star_renderer_active: true,
             last_render: None,
         }
     }

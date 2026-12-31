@@ -6,37 +6,28 @@
 use super::super::*;
 use super::prelude::*;
 use super::*;
+use std::cell::RefCell;
+use std::collections::BTreeMap;
+
+thread_local! {
+    /// Typed runtime registry of baked vehicle mesh origin offsets loaded from
+    /// `data/ewm/cartridges/cotter-vehicles-and-grounds.q42.yaml` (no `include_str!` or string-scraping).
+    static VEHICLE_ORIGIN_OFFSETS: RefCell<BTreeMap<String, ([f64; 3], f64)>> =
+        const { RefCell::new(BTreeMap::new()) };
+}
+
+/// Registers typed vehicle mesh origin offsets loaded from a mounted cartridge manifest.
+pub(crate) fn set_vehicle_origin_offsets(offsets: BTreeMap<String, ([f64; 3], f64)>) {
+    VEHICLE_ORIGIN_OFFSETS.with(|m| *m.borrow_mut() = offsets);
+}
 
 fn declarative_vehicle_origin(vehicle_key: &str) -> ([f64; 3], f64) {
-    let src = include_str!("../../../../../data/ewm/cartridges/cotter-vehicle-offsets.q42.yaml");
-    let header = format!("{vehicle_key}:");
-    let mut in_block = false;
-    let mut offset = [0.0_f64; 3];
-    let mut yaw = 0.0_f64;
-    for line in src.lines() {
-        let trimmed = line.trim();
-        if trimmed == header {
-            in_block = true;
-            continue;
-        }
-        if in_block {
-            if !line.starts_with("    ") && !trimmed.is_empty() {
-                break;
-            }
-            if let Some(rest) = trimmed.strip_prefix("origin_offset_m:") {
-                let inner = rest.trim().trim_start_matches('[').trim_end_matches(']');
-                let mut iter = inner.split(',').filter_map(|s| s.trim().parse::<f64>().ok());
-                if let (Some(x), Some(y), Some(z)) = (iter.next(), iter.next(), iter.next()) {
-                    offset = [x, y, z];
-                }
-            } else if let Some(rest) = trimmed.strip_prefix("origin_yaw_rad:") {
-                if let Ok(v) = rest.trim().parse::<f64>() {
-                    yaw = v;
-                }
-            }
-        }
-    }
-    (offset, yaw)
+    VEHICLE_ORIGIN_OFFSETS.with(|m| {
+        m.borrow()
+            .get(vehicle_key)
+            .copied()
+            .unwrap_or(([0.0, 0.0, 0.0], 0.0))
+    })
 }
 
 const CANONICAL_WHEEL_JOINT_URNS: [&str; 4] = [
@@ -119,14 +110,19 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
         .scene
         .assets
         .iter()
-        .any(|a| a.id == "jayco-1980s-vintage-camper");
+        .any(|a| matches!(a.id.as_str(), "vintage-windup-camper-1980s" | "jayco-1980s-vintage-camper"));
     let has_jayco_1980s = has_jayco_scene
         && uploaded_ids(w)
-            .map(|ids| ids.contains("jayco-1980s-vintage-camper"))
+            .map(|ids| {
+                ids.contains("vintage-windup-camper-1980s")
+                    || ids.contains("jayco-1980s-vintage-camper")
+            })
             .unwrap_or(false);
     let has_vehicle_assets = has_jayco_scene
         || w.scene.assets.iter().any(|a| {
             a.id.starts_with("car-passat-b7--")
+                || a.id == "station-wagon-field-car-hmc"
+                || a.id == "station-wagon-field-car"
                 || a.id.starts_with("vintage-windup-camper--")
                 || a.id.starts_with("era-vehicle-")
                 || a.id.starts_with("starlink-mini--")
@@ -167,7 +163,7 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
         car_fallback_y,
         region.as_deref(),
     );
-    let rig_heave = if rig.y.is_finite() {
+    let rig_heave = if rig.active && rig.y.is_finite() {
         (rig.y - (car_plane_y + rig.suspension.rest_length)).clamp(-0.18, 0.22)
     } else {
         0.0
@@ -222,7 +218,10 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
 
     let mut changed = false;
     for asset in &mut w.scene.assets {
-        if asset.id.starts_with("car-passat-b7--") {
+        if asset.id.starts_with("car-passat-b7--")
+            || asset.id == "station-wagon-field-car-hmc"
+            || asset.id == "station-wagon-field-car"
+        {
             let occludes_cockpit = hide_car_for_cockpit
                 && matches!(
                     asset.id.as_str(),
@@ -268,7 +267,7 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                 asset.placements.clear();
                 changed = true;
             }
-        } else if asset.id == "jayco-1980s-vintage-camper" {
+        } else if matches!(asset.id.as_str(), "vintage-windup-camper-1980s" | "jayco-1980s-vintage-camper") {
             if hide_trailer {
                 if !asset.placements.is_empty() {
                     asset.placements.clear();
@@ -362,32 +361,7 @@ pub(super) fn apply_vehicle_scene_placements(w: &mut World, rig: &VehicleRig) ->
                     changed = true;
                 }
             } else {
-                let mut target_placements = saved_homes;
-                if asset.id == "solar-array-three--rubber" {
-                    let batt_x = jayco_x;
-                    let batt_z = jayco_z;
-                    let batt_y = camper_ground_y + 0.14;
-                    let panel_anchors = [
-                        ("solar-dc-cable-a", -22.5_f64, 33.1_f64),
-                        ("solar-dc-cable-b", -19.8_f64, 33.1_f64),
-                        ("solar-dc-cable-c", -17.4_f64, 32.7_f64),
-                    ];
-                    for (cable_id, px, pz) in panel_anchors {
-                        let dx = batt_x - px;
-                        let dz = batt_z - pz;
-                        let len = dx.hypot(dz).max(0.25);
-                        let yaw = dx.atan2(dz);
-                        let mx = (px + batt_x) * 0.5;
-                        let mz = (pz + batt_z) * 0.5;
-                        let my = live_ground_at(mx, mz, region.as_deref()).max(batt_y - 0.10) + 0.03;
-                        target_placements.push(super::super::instances::Placement {
-                            id: cable_id.to_string(),
-                            translation: [mx, my, mz],
-                            rotation: quat_yaw_pitch_roll(yaw, 0.0, 0.0),
-                            scale: [0.045, 0.035, len * 0.85],
-                        });
-                    }
-                }
+                let target_placements = saved_homes;
                 if asset.placements != target_placements {
                     asset.placements = target_placements;
                     changed = true;

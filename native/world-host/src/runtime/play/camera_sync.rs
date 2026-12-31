@@ -61,14 +61,12 @@ pub(super) fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64
     let (vw, vh) = super::super::camera_director::canvas_viewport_dims(&w.canvas);
     let (hor_plus_fov, _) =
         super::super::camera_director::resolve_hor_plus_fov(vw, vh, frame.fov_deg);
-    let rev_z = w.portal.is_reverse_z_infinite();
 
     w.camera.yaw = frame.pose.yaw;
     w.camera.pitch = frame.pose.pitch;
     w.camera.zoom = frame.pose.zoom;
     w.camera.target = frame.pose.target;
     w.goal = w.camera.clone();
-    w.portal.set_camera_fov(hor_plus_fov);
 
     let dir_mode = match rig.camera_mode {
         DriveCameraMode::ChaseFollow => super::super::camera_director::CameraMode::VehicleChase,
@@ -99,36 +97,29 @@ pub(super) fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64
                 orbit_yaw_off,
                 orbit_pitch_off,
             );
-        w.portal.set_camera_near_plane(0.04);
-        w.portal.set_camera_far_plane(250_000.0);
-        super::super::camera_director::with_director_mut(|d| {
-            d.record_frame_telemetry(
-                dir_mode,
-                eye,
-                quat,
-                rig.yaw as f32,
-                rig.pitch_rad as f32,
-                0.0,
-                hor_plus_fov,
-                vw,
-                vh,
-                0.04,
-                250_000.0,
-                false,
-                0,
-                0.0,
-                lag_m,
-                0.0,
-                rev_z,
-            );
-        });
-        super::super::camera_director::apply_pose_with_transition(
+        let _ = super::super::camera_director::commit_frame_pose_global(
             &mut w.portal,
             w.last_frame,
-            eye,
-            quat,
-            hor_plus_fov,
-            0.04,
+            super::super::camera_director::CameraPoseCommit {
+                mode: dir_mode,
+                eye,
+                quat,
+                orbit_target: None,
+                force_6dof: true,
+                yaw: rig.yaw as f32,
+                pitch: rig.pitch_rad as f32,
+                zoom: 0.0,
+                fov_y_deg: hor_plus_fov,
+                viewport_w: vw,
+                viewport_h: vh,
+                near_m: 0.04,
+                far_m: 250_000.0,
+                occluded: false,
+                hit_rays: 0,
+                pitch_whip_rad: 0.0,
+                cockpit_lag_m: lag_m,
+                eye_pivot_offset_m: 0.0,
+            },
             w.reduced,
         );
     } else {
@@ -148,42 +139,35 @@ pub(super) fn apply_vehicle_camera_dt(w: &mut World, rig: &VehicleRig, dt_s: f64
         );
         w.camera.zoom = arm.distance_m;
         w.goal.zoom = arm.distance_m;
-        w.portal.set_camera_near_plane(0.05);
-        w.portal.set_camera_far_plane(250_000.0);
         let (eye, quat) = super::super::camera_director::orbit_camera_to_pose_6dof(
             w.camera.target,
             w.camera.yaw,
             w.camera.pitch,
             arm.distance_m,
         );
-        super::super::camera_director::with_director_mut(|d| {
-            d.record_frame_telemetry(
-                dir_mode,
-                eye,
-                quat,
-                w.camera.yaw,
-                w.camera.pitch,
-                arm.distance_m,
-                hor_plus_fov,
-                vw,
-                vh,
-                0.05,
-                250_000.0,
-                arm.occluded,
-                arm.hit_ray_count,
-                arm.pitch_whip_rad,
-                0.0,
-                arm.distance_m,
-                rev_z,
-            );
-        });
-        super::super::camera_director::apply_pose_with_transition(
+        let _ = super::super::camera_director::commit_frame_pose_global(
             &mut w.portal,
             w.last_frame,
-            eye,
-            quat,
-            hor_plus_fov,
-            0.05,
+            super::super::camera_director::CameraPoseCommit {
+                mode: dir_mode,
+                eye,
+                quat,
+                orbit_target: Some(w.camera.target),
+                force_6dof: true,
+                yaw: w.camera.yaw,
+                pitch: w.camera.pitch,
+                zoom: arm.distance_m,
+                fov_y_deg: hor_plus_fov,
+                viewport_w: vw,
+                viewport_h: vh,
+                near_m: 0.05,
+                far_m: 250_000.0,
+                occluded: arm.occluded,
+                hit_rays: arm.hit_ray_count,
+                pitch_whip_rad: arm.pitch_whip_rad,
+                cockpit_lag_m: 0.0,
+                eye_pivot_offset_m: arm.distance_m,
+            },
             w.reduced,
         );
     }
@@ -263,6 +247,18 @@ pub(super) fn set_vehicle_active(state: &Shared, desired: Option<bool>) {
             }
         }
         let active_now = br.vehicle.active;
+        if active_now
+            && super::super::locomotion::current_regime() == ScaleRegime::LocalEnu
+        {
+            let gy = live_ground_at(br.vehicle.x, br.vehicle.z, br.drive_region.as_deref());
+            let target_y = gy + br.vehicle.suspension.rest_length * 0.72;
+            if (br.vehicle.y - target_y).abs() > 0.8 || br.vehicle.y < gy {
+                br.vehicle.y = target_y;
+            }
+            if br.vehicle.wheels.contact_y.iter().all(|&cy| cy.abs() < 0.05) {
+                br.vehicle.wheels.contact_y = [gy; 4];
+            }
+        }
         let rig_snap = br.vehicle.clone();
         if active_now {
             br.vehicle_camera.snap_to_rig(&rig_snap);
@@ -291,11 +287,17 @@ pub(super) fn set_vehicle_active(state: &Shared, desired: Option<bool>) {
             if super::super::locomotion::current_mode() != MovementMode::ObserveOrbit {
                 let _ = super::super::locomotion::set_mode(&mut w, MovementMode::ObserveOrbit);
             }
-            apply_vehicle_camera(&mut w, &rig_snapshot);
-            let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
-            if apply_player_explorer_placement(&mut w, &rig_snapshot, anim_s) {
-                flush_resident_instances(&mut w);
+            w.receipt["movement_mode"] = json!("drive");
+            if let Some(loc) = w.receipt.get_mut("locomotion").and_then(Value::as_object_mut) {
+                loc.insert("mode".to_string(), json!("drive"));
+            } else {
+                w.receipt["locomotion"] = json!({ "mode": "drive" });
             }
+            apply_vehicle_camera(&mut w, &rig_snapshot);
+            let _ = apply_vehicle_scene_placements(&mut w, &rig_snapshot);
+            let anim_s = PLAY_BRIDGE.with(|b| b.borrow().wildlife_clock_s);
+            let _ = apply_player_explorer_placement(&mut w, &rig_snapshot, anim_s);
+            flush_resident_instances(&mut w);
             text(
                 "native-world-status",
                 "Driving vehicle. WASD/Arrows drive, Space handbrake, H hitch trailer, K deploy camp, C camera, E/F step out anywhere.",

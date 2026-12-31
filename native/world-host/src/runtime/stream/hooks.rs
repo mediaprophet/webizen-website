@@ -1,5 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Streaming telemetry publication, coalesced tick hooks, and async asset worker pool.
 
 use super::super::*;
@@ -17,6 +16,8 @@ pub struct StreamStatsSnapshot {
     pub worker_transport: String,
     pub worker_inflight: u64,
     pub worker_completed: u64,
+    pub sab_transfers: u64,
+    pub worker_ranged_wasm_inspections: u64,
     pub active_tile_tx: i32,
     pub active_tile_ty: i32,
     pub active_tile_count: usize,
@@ -31,6 +32,10 @@ pub struct StreamStatsSnapshot {
     pub streaming_phase: String,
     pub cache_entries: usize,
     pub tick_count: u64,
+    pub cooked_10d_meshes: u64,
+    pub m64_cells: u64,
+    pub hmc_packages_mounted: u64,
+    pub skl1_morph_slots_preserved: u64,
 }
 
 #[derive(Default)]
@@ -107,6 +112,8 @@ pub(super) fn publish_stream_stats(stats: &StreamStatsSnapshot) {
         "worker_transport": stats.worker_transport,
         "worker_inflight": stats.worker_inflight,
         "worker_completed": stats.worker_completed,
+        "sab_transfers": stats.sab_transfers,
+        "worker_ranged_wasm_inspections": stats.worker_ranged_wasm_inspections,
         "active_tile_tx": stats.active_tile_tx,
         "active_tile_ty": stats.active_tile_ty,
         "active_tile_count": stats.active_tile_count,
@@ -123,6 +130,10 @@ pub(super) fn publish_stream_stats(stats: &StreamStatsSnapshot) {
         "active_tier": stats.active_tier,
         "cache_entries": stats.cache_entries,
         "tick_count": stats.tick_count,
+        "cooked_10d_meshes": stats.cooked_10d_meshes,
+        "m64_cells": stats.m64_cells,
+        "hmc_packages_mounted": stats.hmc_packages_mounted,
+        "skl1_morph_slots_preserved": stats.skl1_morph_slots_preserved,
     });
     if let Ok(json_str) = serde_json::to_string(&payload) {
         if let Ok(js_obj) = js_sys::JSON::parse(&json_str) {

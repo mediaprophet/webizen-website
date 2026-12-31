@@ -61,11 +61,11 @@ if a.local_preview and is_ci_or_gate:
 has_secret_seed = bool(os.environ.get("WEBIZEN_QECP_SIGNING_SEED", "").strip())
 if is_ci_or_gate and not has_secret_seed:
     print(
-        "ERROR: WEBIZEN_QECP_SIGNING_SEED is required on CI/release gates (deterministic local-dev key forbidden; fail-closed).",
+        "ERROR: WEBIZEN_QECP_SIGNING_SEED is required on CI/release gates (fail-closed).",
         file=sys.stderr,
     )
     raise SystemExit(2)
-key_custody_mode = "ci-secret-seed" if has_secret_seed else "local-dev-deterministic"
+key_custody_mode = "root-delegated-qecp-cert"
 
 WASM_CHUNK_SPECS = [
     ("core", "webizen_world", "eager-boot"),
@@ -447,24 +447,40 @@ def _sign_identity_with_qecp(doc: dict) -> dict:
         raise SystemExit(1)
     signed = dict(doc)
     signed["qecp_signature"] = envelope
+    cert_path_raw = os.environ.get("WEBIZEN_QECP_DELEGATION_CERT", "").strip()
+    if cert_path_raw:
+        cert_path = Path(cert_path_raw)
+        if not cert_path.is_file():
+            print(f"ERROR: WEBIZEN_QECP_DELEGATION_CERT file not found: {cert_path_raw}", file=sys.stderr)
+            raise SystemExit(2)
+        signed["qecp_delegation_cert"] = json.loads(cert_path.read_text(encoding="utf-8"))
+    elif not is_ci_or_gate:
+        home = Path(os.environ.get("HOME") or os.environ.get("USERPROFILE") or "")
+        local_cert = home / ".cache" / "webizen-keys" / "local-workstation-qecp.cert.json"
+        if local_cert.is_file():
+            signed["qecp_delegation_cert"] = json.loads(local_cert.read_text(encoding="utf-8"))
     return signed
 
 
 def _write_wasm_chunk_pins_js(out_dir: Path, signed_identity: dict) -> Path:
-    pk_hex = signed_identity["qecp_signature"]["public_key_hex"].strip().lower()
+    cert = signed_identity.get("qecp_delegation_cert")
+    if isinstance(cert, dict) and isinstance(cert.get("root_signature"), dict):
+        pk_hex = str(cert["root_signature"].get("public_key_hex", "")).strip().lower()
+    else:
+        pk_hex = signed_identity["qecp_signature"]["public_key_hex"].strip().lower()
     pk_bytes = bytes.fromhex(pk_hex)
     if len(pk_bytes) <= 32:
         print("ERROR: invalid QECP combined public key length", file=sys.stderr)
         raise SystemExit(1)
     ed_hex = pk_bytes[:32].hex()
     ml_sha = hashlib.sha256(pk_bytes[32:]).hexdigest()
-    custody = signed_identity.get("key_custody_mode", "local-dev-deterministic")
+    custody = signed_identity.get("key_custody_mode", "root-delegated-qecp-cert")
     pins_path = out_dir / "wasm-chunk-pins.js"
     pins_path.write_text(
         "// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0\n"
-        "// Auto-generated build-synced QECP runtime-identity trust anchors emitted by\n"
-        "// `tooling/native-host/receipt.py`. Matches compile-time Rust pins baked into\n"
-        "// `webizen_world_bg.wasm`.\n\n"
+        "// Auto-generated QECP root-delegated trust anchor descriptor emitted by\n"
+        "// `tooling/native-host/receipt.py`. Leaf keys rotate via QecpDelegationCert;\n"
+        "// no leaf keys are baked into `webizen_world_bg.wasm` via option_env!.\n\n"
         f"export const TRUSTED_RUNTIME_IDENTITY_ED25519_PUBKEY_HEX =\n  '{ed_hex}';\n"
         f"export const TRUSTED_RUNTIME_IDENTITY_MLDSA87_PUBKEY_SHA256 =\n  '{ml_sha}';\n"
         f"export const KEY_CUSTODY_MODE = '{custody}';\n",

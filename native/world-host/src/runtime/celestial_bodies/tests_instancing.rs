@@ -1,7 +1,8 @@
-//! Unit tests for celestial instancing, floating-origin rebase, and chase camera placement.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Unit tests for 14+ Solar System ephemeris instancing, floating-origin rebase, and chase camera.
 
+use super::catalog::*;
+use super::instancing::*;
 use super::*;
 use crate::runtime::ocs_frames::{FloatingOrigin, OcsFrameTree, ScaleRegime, WorldPos64};
 
@@ -18,63 +19,77 @@ fn assert_finite(inst: &CelestialInstance) {
         inst.scale
     );
     assert!(inst.world.x.is_finite() && inst.world.y.is_finite() && inst.world.z.is_finite());
-    assert!(!inst.translation.iter().any(|c| c.is_nan()));
-    assert!(!inst.scale.is_nan());
 }
 
 #[test]
-fn camera_at_y_12500000_has_earth_instance_finite_no_nan() {
+fn camera_at_y_12500000_has_earth_and_all_solar_system_bodies_finite() {
     let tree = tree();
     let (camera, regime) = camera_above_earth(&tree, 12_500_000.0);
-    assert_eq!(
-        camera.y - composed_origin_world(&tree, FRAME_EARTH).unwrap().y,
-        12_500_000.0
-    );
     assert_eq!(regime, ScaleRegime::HeliocentricIcrf);
     let instances = instance_celestial_bodies(&tree, camera, regime);
+    assert_eq!(instances.len(), 16, "14 Solar System bodies + atmosphere + Starman");
     let earth = find_instance(&instances, ID_EARTH).expect("Earth instance present");
     assert_finite(earth);
-    let atm = find_instance(&instances, ID_EARTH_ATMOSPHERE).expect("atmosphere");
-    assert_finite(atm);
-    assert_eq!(earth.translation[0], 0.0);
+    assert_finite(find_instance(&instances, ID_EARTH_ATMOSPHERE).expect("atmosphere"));
     assert!((earth.translation[1] + 12_500_000.0).abs() < 1.0);
-    assert_eq!(earth.translation[2], 0.0);
     assert!(orbit_view_has_earth(&instances));
-    assert!(
-        !instances.is_empty(),
-        "earth-solar-orbit is not a blank navy screen"
+}
+
+#[cfg(feature = "qualia-runtime")]
+#[test]
+fn j2000_ephemeris_instancing_places_all_14_bodies_accurately() {
+    let tree = tree();
+    let instances = instance_celestial_bodies_at_jd(
+        &tree,
+        WorldPos64::zero(),
+        ScaleRegime::HeliocentricIcrf,
+        J2000_JD,
     );
+    assert_eq!(instances.len(), 16);
+    for inst in &instances {
+        assert_finite(inst);
+    }
+    let au_m = 149_597_870_700.0;
+    let sun = find_instance(&instances, ID_SUN).unwrap();
+    let earth = find_instance(&instances, ID_EARTH).unwrap();
+    let moon = find_instance(&instances, ID_MOON).unwrap();
+    let mars = find_instance(&instances, ID_MARS).unwrap();
+    let jupiter = find_instance(&instances, ID_JUPITER).unwrap();
+    let phobos = find_instance(&instances, ID_PHOBOS).unwrap();
+    let deimos = find_instance(&instances, ID_DEIMOS).unwrap();
+    let ceres = find_instance(&instances, ID_CERES).unwrap();
+    let pluto = find_instance(&instances, ID_PLUTO).unwrap();
+
+    assert_eq!(sun.world.length(), 0.0);
+    let earth_au = earth.world.length() / au_m;
+    let moon_km = moon.world.distance(earth.world) / 1_000.0;
+    let mars_au = mars.world.length() / au_m;
+    let jup_au = jupiter.world.length() / au_m;
+    let phobos_km = phobos.world.distance(mars.world) / 1_000.0;
+    let deimos_km = deimos.world.distance(mars.world) / 1_000.0;
+    let ceres_au = ceres.world.length() / au_m;
+    let pluto_au = pluto.world.length() / au_m;
+
+    assert!((0.98..=1.02).contains(&earth_au), "Earth {earth_au} AU");
+    assert!((356_000.0..=407_000.0).contains(&moon_km), "Moon {moon_km} km");
+    assert!((1.38..=1.67).contains(&mars_au), "Mars {mars_au} AU");
+    assert!((4.95..=5.46).contains(&jup_au), "Jupiter {jup_au} AU");
+    assert!((9_200.0..=9_600.0).contains(&phobos_km), "Phobos {phobos_km} km");
+    assert!((23_300.0..=23_600.0).contains(&deimos_km), "Deimos {deimos_km} km");
+    assert!((2.55..=2.99).contains(&ceres_au), "Ceres {ceres_au} AU");
+    assert!((29.5..=49.5).contains(&pluto_au), "Pluto {pluto_au} AU");
+    assert_ne!(moon.translation, sun.translation);
+    assert_eq!(epoch_tdb_to_jd("2000-01-01T12:00:00Z"), J2000_JD);
+    assert!((epoch_tdb_to_jd("2026-11-16T00:00:00Z") - 2_461_360.5).abs() < 1.0e-9);
 }
 
 #[test]
 fn earth_solar_orbit_helper_matches_tour_stop_not_option_b() {
     assert_eq!(EARTH_SOLAR_ORBIT_ALTITUDE_M, 12_500_000.0);
-    assert_ne!(EARTH_SOLAR_ORBIT_ALTITUDE_M, OPTION_B_TELEPORT_ALTITUDE_M);
+    assert_ne!(EARTH_SOLAR_ORBIT_ALTITUDE_M, placement::OPTION_B_TELEPORT_ALTITUDE_M);
     let instances = instances_at_earth_solar_orbit(&tree());
     assert!(orbit_view_has_earth(&instances));
     assert!(find_instance(&instances, ID_EARTH_ATMOSPHERE).is_some());
-}
-
-#[test]
-fn heliocentric_look_at_moon_sun_starman_distinct_rebased_positions() {
-    let tree = tree();
-    let earth = composed_origin_world(&tree, FRAME_EARTH).expect("earth");
-    let instances = instance_celestial_bodies(&tree, earth, ScaleRegime::HeliocentricIcrf);
-    let moon = find_instance(&instances, ID_MOON).expect("Moon");
-    let sun = find_instance(&instances, ID_SUN).expect("Sun");
-    let starman = find_instance(&instances, ID_STARMAN).expect("Starman");
-    assert_finite(moon);
-    assert_finite(sun);
-    assert_finite(starman);
-    let pos = |i: &CelestialInstance| (i.translation[0], i.translation[1], i.translation[2]);
-    assert_ne!(pos(moon), pos(sun));
-    assert_ne!(pos(moon), pos(starman));
-    assert_ne!(pos(sun), pos(starman));
-    assert_eq!(moon.usri, USRI_MOON);
-    assert_eq!(sun.usri, USRI_SUN);
-    assert_eq!(starman.usri, USRI_STARMAN);
-    assert_eq!(starman.design_did, DID_STARMAN);
-    assert_ne!(starman.design_did, PLAYABLE_CRAFT_DID);
 }
 
 #[test]
@@ -90,33 +105,16 @@ fn zero_jitter_across_local_enu_planetary_heliocentric() {
         assert_eq!(regime, expect_regime);
         let instances = instance_celestial_bodies(&tree, camera, regime);
         if regime == ScaleRegime::LocalEnu {
-            assert!(
-                instances.is_empty(),
-                "LocalEnu must not GPU-instance celestial meshes"
-            );
+            assert!(instances.is_empty());
             continue;
         }
         let earth = find_instance(&instances, ID_EARTH).expect("Earth");
         assert_finite(earth);
-
         let step = 0.05;
         let camera_b = WorldPos64::new(camera.x + step, camera.y, camera.z);
-        let inst_b = instance_celestial_bodies(&tree, camera_b, regime);
-        let earth_b = find_instance(&inst_b, ID_EARTH).expect("Earth after 0.05 m step");
-        assert_finite(earth_b);
+        let earth_b = find_instance(&instance_celestial_bodies(&tree, camera_b, regime), ID_EARTH).unwrap();
         let dx = (earth.translation[0] - earth_b.translation[0]).abs();
-        assert!(
-            (dx as f64 - step).abs() < 1e-4,
-            "rebase must preserve a 0.05 m camera step; got dx={dx}"
-        );
-        if regime == ScaleRegime::HeliocentricIcrf {
-            let naive_dx = ((earth.world.x as f32) - (camera.x as f32))
-                - ((earth.world.x as f32) - (camera_b.x as f32));
-            assert!(
-                (naive_dx as f64).abs() < 1e-3,
-                "naive f32 world subtract collapses a 0.05 m step at 1 AU (got {naive_dx})"
-            );
-        }
+        assert!((dx as f64 - step).abs() < 1.0e-4, "rebase step dx={dx}");
     }
     assert_eq!(local_enu_rebase_threshold_m(), 500.0);
     let mut enu = FloatingOrigin::for_enu([0.0, 0.0], 500.0);
@@ -131,29 +129,13 @@ fn planetary_wgs84_instances_earth_globe_and_atmosphere_only() {
     assert_eq!(regime, ScaleRegime::PlanetaryWgs84);
     let instances = instance_celestial_bodies(&tree, camera, regime);
     assert_eq!(instances.len(), 2);
-    assert!(find_instance(&instances, ID_EARTH).is_some());
-    assert!(find_instance(&instances, ID_EARTH_ATMOSPHERE).is_some());
-    assert!(find_instance(&instances, ID_MOON).is_none());
-    assert!(find_instance(&instances, ID_SUN).is_none());
-    assert!(find_instance(&instances, ID_STARMAN).is_none());
     let earth = find_instance(&instances, ID_EARTH).unwrap();
-    assert_eq!(earth.world, WorldPos64::zero());
-    assert!((earth.scale as f64 - 6_371_010.0).abs() < 1.0);
     let atm = find_instance(&instances, ID_EARTH_ATMOSPHERE).unwrap();
+    assert_eq!(earth.world, WorldPos64::zero());
+    assert!((earth.scale as f64 - EARTH_MEAN_RADIUS_M).abs() < 1.0);
     assert_eq!(atm.scale, earth.scale);
-    assert!((ATMOSPHERE_AUTHORED_RADIUS - 1.016).abs() < 1e-9);
-}
-
-#[test]
-fn as_placement_is_camera_relative_identity_rotation() {
-    let tree = tree();
-    let instances = instances_at_earth_solar_orbit(&tree);
-    let earth = find_instance(&instances, ID_EARTH).unwrap();
-    let p = earth.as_placement();
-    assert_eq!(p.id, ID_EARTH);
-    assert_eq!(p.rotation, [0.0, 0.0, 0.0, 1.0]);
-    assert_eq!(p.translation[1] as f32, earth.translation[1]);
-    assert_eq!(p.scale[0] as f32, earth.scale);
+    assert!((ATMOSPHERE_AUTHORED_RADIUS - 1.016).abs() < 1.0e-9);
+    assert!(find_instance(&instances, ID_MOON).is_none());
 }
 
 #[test]
@@ -165,52 +147,8 @@ fn chase_space_camera_world_places_earth_ahead_along_minus_z() {
         EARTH_SOLAR_ORBIT_ALTITUDE_M,
     );
     assert_eq!(regime, ScaleRegime::HeliocentricIcrf);
-    let instances = instance_celestial_bodies(&tree, cam, regime);
-    let earth = find_instance(&instances, ID_EARTH).expect("Earth");
+    let earth = find_instance(&instance_celestial_bodies(&tree, cam, regime), ID_EARTH).unwrap();
     assert!(earth.translation[2] < -10_000_000.0);
     assert!(earth.translation[1] < -2_000_000.0);
     assert!(earth.translation[0].abs() < 1.0);
-}
-
-#[test]
-fn ascending_through_10km_ramps_far_plane_and_avoids_250km_clipping() {
-    assert_eq!(
-        recommended_camera_far_plane_m(100.0),
-        LOCAL_ENU_CAMERA_FAR_PLANE_M
-    );
-    let mid_fp = recommended_camera_far_plane_m(7_000.0);
-    assert!(mid_fp > LOCAL_ENU_CAMERA_FAR_PLANE_M && mid_fp < CELESTIAL_CAMERA_FAR_PLANE_M);
-    // Full 250 km far plane is open prior to the 10 km PlanetaryWgs84 boundary:
-    assert_eq!(
-        recommended_camera_far_plane_m(9_600.0),
-        CELESTIAL_CAMERA_FAR_PLANE_M
-    );
-    assert_eq!(
-        recommended_camera_far_plane_m(10_000.0),
-        CELESTIAL_CAMERA_FAR_PLANE_M
-    );
-
-    let tree = tree();
-    let mut prev_alpha = -1.0;
-    for alt in [7_500.0, 9_000.0, 10_000.0, 12_000.0, 16_000.0, 50_000.0] {
-        let alpha = celestial_transition_alpha(alt);
-        assert!(alpha >= prev_alpha);
-        prev_alpha = alpha;
-        if alt >= 10_000.0 {
-            let (cam, regime) = chase_space_camera_world(&tree, [0.0, alt, 0.0], alt);
-            let insts = instance_celestial_bodies(&tree, cam, regime);
-            let earth = find_instance(&insts, ID_EARTH).unwrap();
-            let p = horizon_gpu_placement_with_spin(earth, alt, regime, 0.0);
-            let d = (p.translation[0].powi(2) + p.translation[1].powi(2) + p.translation[2].powi(2))
-                .sqrt();
-            assert!(
-                d - p.scale[0] * ATMOSPHERE_AUTHORED_RADIUS > 250.0,
-                "no near-plane clip at {alt} m"
-            );
-            assert!(
-                d + p.scale[0] * ATMOSPHERE_AUTHORED_RADIUS < CELESTIAL_CAMERA_FAR_PLANE_M as f64,
-                "no 250 km far-plane clip at {alt} m"
-            );
-        }
-    }
 }

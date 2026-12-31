@@ -19,6 +19,18 @@
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
 }
+.reading-redirect {
+  max-width: 720px;
+  margin: 64px auto;
+  padding: 28px 32px;
+  background: var(--glass-panel);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 12px;
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+.reading-redirect a { color: var(--accent-mint); }
 * { box-sizing: border-box; }
 body { margin: 0; overflow: hidden; }
 a { color: inherit; }
@@ -221,12 +233,24 @@ html[data-active-input="keyboard"] button[data-key]::after {
   border: 1px solid var(--glass-border);
   box-shadow: 0 10px 30px rgba(3, 12, 10, 0.42);
   backdrop-filter: blur(16px) saturate(140%);
-  max-width: calc(50vw - 154px);
+  max-width: calc(50vw - 196px);
   overflow-x: auto;
   scrollbar-width: none;
   pointer-events: auto;
 }
 #native-explore-dock::-webkit-scrollbar { display: none; }
+
+/* Default minimap layer visibility so #mm-layer-orbit never flashes before hud-style.vibe loads. */
+#native-minimap .mm-layer,
+#native-minimap .mm-arrow-mode { display: none; }
+#native-minimap[data-minimap-mode="walk"] #mm-layer-walk,
+#native-minimap[data-minimap-mode="walk"] #mm-arrow-walk,
+#native-minimap[data-minimap-mode="drive"] #mm-layer-drive,
+#native-minimap[data-minimap-mode="drive"] #mm-arrow-drive,
+#native-minimap[data-minimap-mode="fly"] #mm-layer-fly,
+#native-minimap[data-minimap-mode="fly"] #mm-arrow-fly,
+#native-minimap[data-minimap-mode="orbit"] #mm-layer-orbit,
+#native-minimap[data-minimap-mode="orbit"] #mm-arrow-orbit { display: inline; }
 
 #native-compass-scale {
   position: fixed;

@@ -12,18 +12,34 @@ use serde::Serialize;
 use webizen_kinematics::vehicle::{Drivetrain, RigClass, VehicleDescriptor};
 
 use super::towing_hitch::wrap_angle_pi;
+use std::cell::RefCell;
+use std::collections::BTreeMap;
 
-/// Embedded canonical `webizen.vehicle-descriptor/v1` `.q42.yaml` specifications for all 5 rig classes.
-pub const RIG_YAML_SOLO_CAR: &str =
-    include_str!("../../../../../../data/ewm/vehicles/passat-b7-solo.q42.yaml");
-pub const RIG_YAML_CAR_CAMPER_TRAILER: &str =
-    include_str!("../../../../../../data/ewm/vehicles/passat-b7-jayco.q42.yaml");
-pub const RIG_YAML_CAMPERVAN: &str =
-    include_str!("../../../../../../data/ewm/vehicles/campervan-hiace.q42.yaml");
-pub const RIG_YAML_4WD_CARAVAN: &str =
-    include_str!("../../../../../../data/ewm/vehicles/4wd-caravan.q42.yaml");
-pub const RIG_YAML_4WD_ROOFTOP_TENT: &str =
-    include_str!("../../../../../../data/ewm/vehicles/4wd-rooftop-tent.q42.yaml");
+thread_local! {
+    /// Runtime-registered canonical `webizen.vehicle-descriptor/v1` YAML-LD payloads
+    /// (zero compile-time `include_str!` bakes).
+    static CANONICAL_RIG_YAMLS: RefCell<BTreeMap<String, String>> =
+        const { RefCell::new(BTreeMap::new()) };
+}
+
+/// Registers a runtime-loaded `webizen.vehicle-descriptor/v1` `.q42.yaml` payload for `rig_class`.
+pub fn register_canonical_rig_yaml(rig_class: RigClass, yaml: String) {
+    if !yaml.trim().is_empty() {
+        CANONICAL_RIG_YAMLS.with(|m| {
+            m.borrow_mut().insert(rig_class.as_str().to_string(), yaml);
+        });
+    }
+}
+
+fn canonical_rig_rel_path(rig_class: RigClass) -> &'static str {
+    match rig_class {
+        RigClass::SoloCar => "data/ewm/vehicles/passat-b7-solo.q42.yaml",
+        RigClass::CarCamperTrailer => "data/ewm/vehicles/passat-b7-jayco.q42.yaml",
+        RigClass::Campervan => "data/ewm/vehicles/campervan-hiace.q42.yaml",
+        RigClass::FourWdCaravan => "data/ewm/vehicles/4wd-caravan.q42.yaml",
+        RigClass::FourWdRooftopTent => "data/ewm/vehicles/4wd-rooftop-tent.q42.yaml",
+    }
+}
 
 /// Maximum 64 Hz physics substeps per frame for vehicles (clamped against tab-switch stalls).
 pub const VEHICLE_MAX_SUBSTEPS: usize = 4;
@@ -44,17 +60,33 @@ pub struct WheelChildTransform {
 
 const WHEEL_JOINT_NAMES: [&str; 4] = ["wheel_fl", "wheel_fr", "wheel_rl", "wheel_rr"];
 
-/// Loads and validates one of the 5 canonical `vehicle-descriptor/v1` `.q42.yaml` rigs.
+/// Loads and validates one of the 5 canonical `vehicle-descriptor/v1` `.q42.yaml` rigs
+/// from runtime registrations (or filesystem on native targets when unregistered).
 pub fn load_canonical_rig_descriptor(rig_class: RigClass) -> Result<VehicleDescriptor, String> {
-    let raw = match rig_class {
-        RigClass::SoloCar => RIG_YAML_SOLO_CAR,
-        RigClass::CarCamperTrailer => RIG_YAML_CAR_CAMPER_TRAILER,
-        RigClass::Campervan => RIG_YAML_CAMPERVAN,
-        RigClass::FourWdCaravan => RIG_YAML_4WD_CARAVAN,
-        RigClass::FourWdRooftopTent => RIG_YAML_4WD_ROOFTOP_TENT,
-    };
-    let val: serde_json::Value = webizen_cartridge::parse_yaml_value(raw.as_bytes())?;
-    VehicleDescriptor::from_semantic_value(val)
+    if let Some(raw) = CANONICAL_RIG_YAMLS.with(|m| m.borrow().get(rig_class.as_str()).cloned()) {
+        let val: serde_json::Value = webizen_cartridge::parse_yaml_value(raw.as_bytes())?;
+        return VehicleDescriptor::from_semantic_value(val);
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let rel = canonical_rig_rel_path(rig_class);
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join(rel);
+        if let Ok(raw) = std::fs::read_to_string(&path) {
+            let val: serde_json::Value = webizen_cartridge::parse_yaml_value(raw.as_bytes())?;
+            return VehicleDescriptor::from_semantic_value(val);
+        }
+    }
+    if rig_class == RigClass::CarCamperTrailer {
+        return Ok(VehicleDescriptor::default_passat_b7_jayco());
+    }
+    Err(format!(
+        "canonical rig descriptor '{}' not loaded ({})",
+        rig_class.as_str(),
+        canonical_rig_rel_path(rig_class)
+    ))
 }
 
 /// Builds a tuned `etalon_sim::LandVehicle6Dof` from a declarative `VehicleDescriptor`.

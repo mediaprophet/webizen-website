@@ -1,17 +1,15 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Temporal scales, cartridge exhibit hydration, and SVG/HTML helpers.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use super::fallback_exhibits::{ARCHIVAL_PLATES, TEMPORAL_EVENTS};
 use serde::Deserialize;
 use std::cell::RefCell;
 
 pub(super) const STORIES_Q42_URL: &str =
-    "/data/ewm/history-exhibit-01/vaults/stories_registry_v2.q42";
+    "/data/ewm/history-exhibit-01/stories_registry_v2.q42";
 pub(super) const CORE_Q42_URL: &str =
-    "/data/ewm/history-exhibit-01/vaults/australian_history_core_v1.q42";
+    "/data/ewm/history-exhibit-01/australian_history_core_v1.q42";
 pub(super) const PLATES_Q42_URL: &str =
-    "/data/ewm/history-exhibit-01/vaults/georef_plates_v1.q42";
+    "/data/ewm/history-exhibit-01/georef_plates_v1.q42";
 pub(super) const HISTORY_CARTRIDGE_URL: &str =
     "/data/ewm/cartridges/australian-history-1834.cartridge.q42.yaml";
 
@@ -90,18 +88,6 @@ impl TimeScale {
     }
 }
 
-pub(super) struct TemporalEventPin {
-    pub date_label: &'static str,
-    pub title: &'static str,
-    pub year_start: i64,
-    pub year_end: i64,
-    pub target_xyz: [f32; 3],
-    pub yaw: f32,
-    pub pitch: f32,
-    pub zoom: f32,
-    pub summary: &'static str,
-}
-
 #[derive(Clone, Debug, Deserialize)]
 pub(super) struct TemporalEventEntry {
     pub date_label: String,
@@ -113,22 +99,6 @@ pub(super) struct TemporalEventEntry {
     pub pitch: f32,
     pub zoom: f32,
     pub summary: String,
-}
-
-impl From<&TemporalEventPin> for TemporalEventEntry {
-    fn from(p: &TemporalEventPin) -> Self {
-        Self {
-            date_label: p.date_label.to_string(),
-            title: p.title.to_string(),
-            year_start: p.year_start,
-            year_end: p.year_end,
-            target_xyz: p.target_xyz,
-            yaw: p.yaw,
-            pitch: p.pitch,
-            zoom: p.zoom,
-            summary: p.summary.to_string(),
-        }
-    }
 }
 
 #[derive(Clone, Debug)]
@@ -148,16 +118,6 @@ pub(super) struct EpistemicClaimItem {
     pub source: String,
 }
 
-pub(super) struct ArchivalPlateSpec {
-    pub title: &'static str,
-    pub url: &'static str,
-    pub source: &'static str,
-    pub gis_bounds: &'static str,
-    pub year: i64,
-    pub target_xyz: [f32; 3],
-    pub note: &'static str,
-}
-
 #[derive(Clone, Debug, Deserialize)]
 pub(super) struct ArchivalPlateEntry {
     pub title: String,
@@ -167,20 +127,6 @@ pub(super) struct ArchivalPlateEntry {
     pub year: i64,
     pub target_xyz: [f32; 3],
     pub note: String,
-}
-
-impl From<&ArchivalPlateSpec> for ArchivalPlateEntry {
-    fn from(p: &ArchivalPlateSpec) -> Self {
-        Self {
-            title: p.title.to_string(),
-            url: p.url.to_string(),
-            source: p.source.to_string(),
-            gis_bounds: p.gis_bounds.to_string(),
-            year: p.year,
-            target_xyz: p.target_xyz,
-            note: p.note.to_string(),
-        }
-    }
 }
 
 thread_local! {
@@ -230,21 +176,15 @@ pub(super) fn hydrate_from_cartridge_bytes(bytes: &[u8]) -> bool {
 }
 
 pub(super) fn resolve_temporal_events() -> Vec<TemporalEventEntry> {
-    if let Some(events) = HYDRATED_EVENTS.with(|c| c.borrow().clone()) {
-        if !events.is_empty() {
-            return events;
-        }
-    }
-    TEMPORAL_EVENTS.iter().map(TemporalEventEntry::from).collect()
+    HYDRATED_EVENTS
+        .with(|c| c.borrow().clone())
+        .unwrap_or_default()
 }
 
 pub(super) fn resolve_archival_plates() -> Vec<ArchivalPlateEntry> {
-    if let Some(plates) = HYDRATED_PLATES.with(|c| c.borrow().clone()) {
-        if !plates.is_empty() {
-            return plates;
-        }
-    }
-    ARCHIVAL_PLATES.iter().map(ArchivalPlateEntry::from).collect()
+    HYDRATED_PLATES
+        .with(|c| c.borrow().clone())
+        .unwrap_or_default()
 }
 
 pub(super) fn encode_svg_uri_text(raw: &str) -> String {

@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Statistical Sphere HUD: Observer Standpoint, sealed ABS `.q42` cubes, and plural `si:` instruments.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 mod catalog;
 mod eval;

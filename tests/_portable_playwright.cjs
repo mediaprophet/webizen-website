@@ -8,6 +8,7 @@ const http = require("node:http");
 const net = require("node:net");
 const os = require("node:os");
 const path = require("node:path");
+const zlib = require("node:zlib");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 
@@ -21,6 +22,9 @@ const WEBGPU_LAUNCH_ARGS =
     ? [
         "--headless=new",
         "--no-sandbox",
+        "--disable-background-timer-throttling",
+        "--disable-backgrounding-occluded-windows",
+        "--disable-renderer-backgrounding",
         "--enable-unsafe-webgpu",
         "--ignore-gpu-blocklist",
       ]
@@ -30,6 +34,9 @@ const WEBGPU_LAUNCH_ARGS =
           "--no-sandbox",
           "--disable-setuid-sandbox",
           "--disable-dev-shm-usage",
+          "--disable-background-timer-throttling",
+          "--disable-backgrounding-occluded-windows",
+          "--disable-renderer-backgrounding",
           "--enable-unsafe-webgpu",
           "--enable-features=Vulkan",
           "--use-vulkan=swiftshader",
@@ -43,6 +50,9 @@ const WEBGPU_LAUNCH_ARGS =
           "--no-sandbox",
           "--disable-setuid-sandbox",
           "--disable-dev-shm-usage",
+          "--disable-background-timer-throttling",
+          "--disable-backgrounding-occluded-windows",
+          "--disable-renderer-backgrounding",
           "--enable-unsafe-webgpu",
           "--enable-features=Vulkan",
           "--use-vulkan=native",
@@ -54,6 +64,9 @@ const WEBGL2_LAUNCH_ARGS =
     ? [
         "--headless=new",
         "--no-sandbox",
+        "--disable-background-timer-throttling",
+        "--disable-backgrounding-occluded-windows",
+        "--disable-renderer-backgrounding",
         "--use-gl=angle",
         "--use-angle=d3d11",
         "--ignore-gpu-blocklist",
@@ -64,6 +77,9 @@ const WEBGL2_LAUNCH_ARGS =
         "--no-sandbox",
         "--disable-setuid-sandbox",
         "--disable-dev-shm-usage",
+        "--disable-background-timer-throttling",
+        "--disable-backgrounding-occluded-windows",
+        "--disable-renderer-backgrounding",
         "--use-gl=angle",
         "--use-angle=swiftshader",
         "--enable-unsafe-swiftshader",
@@ -113,6 +129,19 @@ function candidateNodeModuleDirs() {
   }
   dirs.push(path.join(REPO_ROOT, "node_modules"));
   dirs.push(path.join(os.homedir(), ".cache", "webizen-tools", "node_modules"));
+  if (process.platform === "win32" && process.env.LOCALAPPDATA) {
+    const npxDir = path.join(process.env.LOCALAPPDATA, "npm-cache", "_npx");
+    if (fs.existsSync(npxDir)) {
+      for (const entry of fs.readdirSync(npxDir, { withFileTypes: true })) {
+        if (entry.isDirectory()) {
+          const nm = path.join(npxDir, entry.name, "node_modules");
+          if (fs.existsSync(nm)) {
+            dirs.push(nm);
+          }
+        }
+      }
+    }
+  }
   return dirs;
 }
 
@@ -133,11 +162,91 @@ function requireToolModule(pkgName) {
 }
 
 function resolvePlaywright() {
-  return requireToolModule("playwright-core");
+  const { wrapPlaywrightWithGpuShaderCache } = require("./_gpu_shader_cache.cjs");
+  return wrapPlaywrightWithGpuShaderCache(requireToolModule("playwright-core"));
+}
+
+function paethPredictor(a, b, c) {
+  const p = a + b - c;
+  const pa = Math.abs(p - a);
+  const pb = Math.abs(p - b);
+  const pc = Math.abs(p - c);
+  if (pa <= pb && pa <= pc) return a;
+  if (pb <= pc) return b;
+  return c;
+}
+
+function decodePngPureNode(buf) {
+  const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  if (!Buffer.isBuffer(buf) || buf.length < 33 || !buf.subarray(0, 8).equals(sig)) {
+    throw new Error("Invalid PNG signature");
+  }
+  let pos = 8;
+  let width = 0;
+  let height = 0;
+  let bitDepth = 0;
+  let colorType = 0;
+  const idatChunks = [];
+  while (pos + 8 <= buf.length) {
+    const len = buf.readUInt32BE(pos);
+    const type = buf.toString("ascii", pos + 4, pos + 8);
+    const dataStart = pos + 8;
+    const dataEnd = dataStart + len;
+    if (dataEnd + 4 > buf.length) break;
+    if (type === "IHDR") {
+      width = buf.readUInt32BE(dataStart);
+      height = buf.readUInt32BE(dataStart + 4);
+      bitDepth = buf[dataStart + 8];
+      colorType = buf[dataStart + 9];
+    } else if (type === "IDAT") {
+      idatChunks.push(buf.subarray(dataStart, dataEnd));
+    } else if (type === "IEND") {
+      break;
+    }
+    pos = dataEnd + 4;
+  }
+  if (bitDepth !== 8 || (colorType !== 2 && colorType !== 6)) {
+    throw new Error(`Unsupported PNG format (bitDepth=${bitDepth}, colorType=${colorType})`);
+  }
+  const bpp = colorType === 6 ? 4 : 3;
+  const stride = width * bpp;
+  const raw = zlib.inflateSync(Buffer.concat(idatChunks));
+  const decoded = Buffer.alloc(height * stride);
+  for (let y = 0; y < height; y++) {
+    const rowStart = y * (stride + 1);
+    const filter = raw[rowStart];
+    const dstStart = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const cur = raw[rowStart + 1 + x];
+      const left = x >= bpp ? decoded[dstStart + x - bpp] : 0;
+      const up = y > 0 ? decoded[dstStart - stride + x] : 0;
+      const upLeft = y > 0 && x >= bpp ? decoded[dstStart - stride + x - bpp] : 0;
+      let val = cur;
+      if (filter === 1) val = (cur + left) & 0xff;
+      else if (filter === 2) val = (cur + up) & 0xff;
+      else if (filter === 3) val = (cur + ((left + up) >> 1)) & 0xff;
+      else if (filter === 4) val = (cur + paethPredictor(left, up, upLeft)) & 0xff;
+      decoded[dstStart + x] = val;
+    }
+  }
+  const rgba = colorType === 6 ? decoded : Buffer.alloc(width * height * 4);
+  if (colorType === 2) {
+    for (let i = 0, j = 0; i < decoded.length; i += 3, j += 4) {
+      rgba[j] = decoded[i];
+      rgba[j + 1] = decoded[i + 1];
+      rgba[j + 2] = decoded[i + 2];
+      rgba[j + 3] = 255;
+    }
+  }
+  return { width, height, data: rgba };
 }
 
 function resolvePngJs() {
-  return requireToolModule("pngjs");
+  try {
+    return requireToolModule("pngjs");
+  } catch (_) {
+    return { PNG: { sync: { read: decodePngPureNode } } };
+  }
 }
 
 function computePngBufferDiffRatio(beforeBuf, afterBuf, channelDeltaThreshold = 6) {
@@ -269,6 +378,7 @@ async function withOptionalWorldServer(preferredBaseUrl, fn, options = {}) {
   }
   const proc = spawn(resolvePythonCommand(), args, {
     cwd: REPO_ROOT,
+    env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let stderr = "";

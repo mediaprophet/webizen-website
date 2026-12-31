@@ -1,15 +1,33 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Subject-aware anatomy and personal wellbeing dyad drawer (`#native-anatomy-drawer`).
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::*;
 use super::drawers::{set_active_top_drawer, set_atlas_drawer_open};
 use super::events_sky::emit_custom_event;
 use super::hud_sync::sync_dynamic_hud;
 use super::state::{
-    button, clean_label, is_element_open, read_js_bool, read_js_string, sync_minimap_visibility,
-    HUD_UI,
+    button, clean_label, is_element_open, read_js_bool, read_js_string, read_js_usize,
+    read_window_global, sync_minimap_visibility, HUD_UI,
 };
+
+const AWAITING_VOLUME_MSG: &str = "Awaiting subterranean/anatomical volume mount";
+
+fn has_resident_anatomy_volume() -> bool {
+    let tel = read_window_global("__webizenAnatomyTelemetry");
+    read_js_bool(&tel, "applied_to_portal").unwrap_or(false)
+        && read_js_usize(&tel, "anatomy_active_vertices").unwrap_or(0) > 0
+}
+
+fn has_resident_rhizosphere_volume() -> bool {
+    let tel = read_window_global("__webizenRhizosphereTelemetry");
+    let slots_ok = read_js_usize(&tel, "rhizosphere_slots_mounted")
+        .or_else(|| read_js_bool(&tel, "sha256_verified").map(|b| usize::from(b)))
+        .unwrap_or(0)
+        > 0;
+    let tris = read_js_usize(&tel, "root_triangles").unwrap_or(0);
+    let emf = read_js_usize(&tel, "emf_cells").unwrap_or(0);
+    slots_ok && (tris > 0 || emf > 0)
+}
 
 const ANATOMY_DEFAULT_SUBJECT_ID: &str = "explorer-tim";
 const ANATOMY_DEFAULT_SUBJECT_LABEL: &str = "Tim · Homo sapiens (Adult Male XY)";
@@ -86,10 +104,12 @@ fn sync_anatomy_organ_buttons(selected_slug: &str) {
         }
     }
     if let Some(label) = matched_label {
-        text(
-            "native-anatomy-organ-status",
-            &format!("Active anatomical focus: {label} ({norm})."),
-        );
+        let msg = if has_resident_anatomy_volume() {
+            format!("Active anatomical focus: {label} ({norm}).")
+        } else {
+            AWAITING_VOLUME_MSG.to_string()
+        };
+        text("native-anatomy-organ-status", &msg);
     }
 }
 
@@ -106,10 +126,12 @@ fn select_anatomy_organ(slug: &str, label: &str) {
         st.anatomy_selected_organ = slug.to_string();
     });
     sync_anatomy_organ_buttons(slug);
-    text(
-        "native-anatomy-organ-status",
-        &format!("Active anatomical focus: {label} ({slug})."),
-    );
+    let msg = if has_resident_anatomy_volume() {
+        format!("Active anatomical focus: {label} ({slug}).")
+    } else {
+        AWAITING_VOLUME_MSG.to_string()
+    };
+    text("native-anatomy-organ-status", &msg);
     emit_custom_event(
         "webizen:anatomy-select-organ",
         &json!({
@@ -155,11 +177,16 @@ fn set_anatomy_drawer_subject_view(
     }
     if is_species {
         text("native-anatomy-species-uri", subject_id);
+        let fallback = if has_resident_rhizosphere_volume() {
+            "Anatomical & rhizosphere inspection active for selected intenteco species."
+        } else {
+            AWAITING_VOLUME_MSG
+        };
         text(
             "native-anatomy-species-status",
-            species_status.unwrap_or(
-                "Anatomical & rhizosphere inspection active for selected intenteco species.",
-            ),
+            species_status
+                .filter(|_| has_resident_rhizosphere_volume())
+                .unwrap_or(fallback),
         );
     }
 }
@@ -293,7 +320,6 @@ pub(super) fn install_anatomy_drawer(state: &Shared) -> Result<(), JsValue> {
             "webizen:anatomy-toggle",
             &json!({ "active": false, "subject": subject, "organ": organ }),
         );
-        emit_custom_event("webizen:anatomy-xray-toggle", &json!({ "active": false }));
         sync_dynamic_hud(&s_close);
     })?;
     drawer.append_child(&head)?;
@@ -350,9 +376,7 @@ pub(super) fn install_anatomy_drawer(state: &Shared) -> Result<(), JsValue> {
     let organ_status = doc().create_element("p")?;
     organ_status.set_id("native-anatomy-organ-status");
     organ_status.set_class_name("anat-status");
-    organ_status.set_text_content(Some(
-        "Active anatomical focus: Whole-Body Écorché (whole-body-ecorche).",
-    ));
+    organ_status.set_text_content(Some(AWAITING_VOLUME_MSG));
     tim_card.append_child(&organ_status)?;
     drawer.append_child(&tim_card)?;
 
@@ -375,9 +399,7 @@ pub(super) fn install_anatomy_drawer(state: &Shared) -> Result<(), JsValue> {
     let sp_status = doc().create_element("p")?;
     sp_status.set_id("native-anatomy-species-status");
     sp_status.set_class_name("anat-status");
-    sp_status.set_text_content(Some(
-        "Anatomical & rhizosphere inspection active for selected species.",
-    ));
+    sp_status.set_text_content(Some(AWAITING_VOLUME_MSG));
     species_card.append_child(&sp_status)?;
 
     let switch_tim = button(&species_card, "Inspect My Dyad (Tim)")?;

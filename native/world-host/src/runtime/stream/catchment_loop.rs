@@ -1,7 +1,5 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
-//! Post-first-paint live GPU streaming loop for the 600 m catchment terrain
-//! (`terrain-v2`) and admitted `intenteco` / `poiesis` asset rings.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Post-first-paint live GPU streaming loop for active regional terrain and admitted asset rings.
 
 use super::super::*;
 use super::catchment_fetch::fetch_and_prepare_batch;
@@ -32,6 +30,7 @@ pub(in crate::runtime) fn spawn_catchment_streaming_loop(
         install_stream_hooks();
         let worker_pool = Rc::new(WorkerAssetBridge::new());
         let tile_ring = super::super::gis_join::ActiveTileRing::new(9);
+        let init_hmc_tel = super::hmc_chunk_streamer::with_hmc_streamer(|s| s.telemetry());
         let stats = StreamStatsSnapshot {
             worker_active: worker_pool.is_active(),
             worker_scope: worker_pool.scope_label(),
@@ -42,15 +41,50 @@ pub(in crate::runtime) fn spawn_catchment_streaming_loop(
             active_tier: tier_id.clone(),
             streaming_phase: "waiting-first-paint".into(),
             last_stream_note: "waiting-first-paint".into(),
+            cooked_10d_meshes: init_hmc_tel.cooked_10d_meshes,
+            m64_cells: init_hmc_tel.m64_cells,
             ..Default::default()
         };
         publish_stream_stats(&stats);
 
-        while !super::super::world_grid::is_cotter_region_active() {
+        while super::super::world_grid::active_region_id().is_empty() {
             sleep_ms(300).await;
         }
         prefetch_stage0_terrain(&worker_pool, &tier_id);
         wait_for_first_paint_ready(&state).await;
+        // Load & execute both capability metadata and a real DEM hydrology solver export inside
+        // `webizen_gis_bg.wasm`, plus one real HTTP 206 ranged `.hmc` slice via `webizen_worker_bg.wasm`.
+        #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+        {
+            wasm_bindgen_futures::spawn_local(async {
+                if let Err(err) = super::super::gis_ingest::webizen_gis_probe_capabilities().await {
+                    web_sys::console::warn_1(&err);
+                }
+                let dem = vec![
+                    482.0_f32, 481.5, 481.0, 481.5,
+                    481.5, 480.2, 479.8, 480.8,
+                    481.0, 479.6, 478.9, 480.1,
+                    481.4, 480.5, 479.9, 481.0,
+                ];
+                if let Err(err) = super::super::gis_ingest::webizen_gis_solve_dem_hydrology(dem, 4, 4, 479.5).await {
+                    web_sys::console::warn_1(&err);
+                }
+            });
+            let range_pool = worker_pool.clone();
+            wasm_bindgen_futures::spawn_local(async move {
+                if let Err(err) = range_pool
+                    .fetch_ranged_verified(
+                        "/intenteco/cotter-bend-river/dist/cotter-bend-river.hmc",
+                        0,
+                        4095,
+                        4096,
+                    )
+                    .await
+                {
+                    web_sys::console::warn_1(&err);
+                }
+            });
+        }
 
         let Some(mut rt) = initialize_catchment_state(
             &state,
@@ -72,7 +106,7 @@ pub(in crate::runtime) fn spawn_catchment_streaming_loop(
                 240
             })
             .await;
-            if !super::super::world_grid::is_cotter_region_active() {
+            if super::super::world_grid::active_region_id().is_empty() {
                 continue;
             }
             rt.stream_frame = rt.stream_frame.saturating_add(1);

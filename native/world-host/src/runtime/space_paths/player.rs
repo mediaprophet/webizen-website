@@ -1,13 +1,14 @@
-//! Charted path types, `PathPlayer` FlyGlide step driver, and USRI node resolution.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Charted path types, `PathPlayer` FlyGlide step driver, and USRI node resolution
+//! operating strictly in split-precision [`OcsGalacticPose64`] coordinates.
 
 use super::q42_loader::load_paths;
 use crate::runtime::knowledge::QuinIndex;
 use crate::runtime::locomotion::{fly_speed_mps, LocomotionCore, MovementMode};
 use crate::runtime::ocs_frames::{
-    select_regime_with_hysteresis, OcsFrameNode, OcsFrameTree, ScaleRegime, HYSTERESIS_BAND_FRACTION,
-    LOCAL_TO_PLANETARY_M,
+    node_galactic_pose, reconcile_core_and_space_pose, select_regime_with_hysteresis,
+    split_f64_to_cell_residual, FloatingOrigin, OcsFrameNode, OcsFrameTree, OcsGalacticPose64,
+    ScaleRegime, DEFAULT_POSE_CELL_SIZE_M, HYSTERESIS_BAND_FRACTION, LOCAL_TO_PLANETARY_M,
 };
 
 pub const VOLUME_URL: &str = "/data/ewm/space-camp/space-paths.q42";
@@ -34,6 +35,8 @@ pub struct Waypoint {
     pub altitude_m: f64,
     pub card_token: String,
     pub enu: Option<[f64; 3]>,
+    /// Optional lossless split-precision Galactic pose (`i64` coarse cell + sub-mm residual).
+    pub galactic_pose: Option<OcsGalacticPose64>,
 }
 
 #[derive(Clone, Debug)]
@@ -275,6 +278,51 @@ impl PathPlayer {
         true
     }
 
+    /// Step FlyGlide strictly in split-precision [`OcsGalacticPose64`] coordinates,
+    /// reconciling `core.pos` and `origin.pose` atomically across all 6 regimes.
+    pub fn step_flyglide_pose(
+        &mut self,
+        core: &mut LocomotionCore,
+        origin: &mut FloatingOrigin,
+        tree: &OcsFrameTree,
+        dt_s: f64,
+    ) -> bool {
+        if core.mode != MovementMode::FlyGlide || self.selected.is_none() || has_manual_fly_input(core) {
+            return false;
+        }
+        let dt = if dt_s.is_finite() && dt_s > 0.0 { dt_s } else { return false };
+        let Some(wp) = self.current_waypoint().cloned() else { return false };
+        let Some(target_pose) = waypoint_target_pose(&wp, tree, &origin.pose) else {
+            return false;
+        };
+        let rel = target_pose.relative_to_m(&origin.pose);
+        let dist = (rel[0] * rel[0] + rel[1] * rel[1] + rel[2] * rel[2]).sqrt();
+        if !dist.is_finite() {
+            return false;
+        }
+        if dist <= arrival_m(&wp) {
+            self.advance();
+            let mut unused_space = [0.0; 3];
+            reconcile_core_and_space_pose(origin, origin.pose, &mut core.pos, &mut unused_space);
+            core.eye_y = core.pos[1];
+            core.regime = origin.regime;
+            return true;
+        }
+        let speed = fly_speed_mps(core.altitude_m(), false);
+        let t = ((speed * dt) / dist).clamp(0.0, 1.0);
+        let next_pose = origin.pose.lerp_split(&target_pose, t);
+        let mut unused_space = [0.0; 3];
+        reconcile_core_and_space_pose(origin, next_pose, &mut core.pos, &mut unused_space);
+        core.eye_y = core.pos[1];
+        core.last_speed_mps = speed;
+        core.regime = origin.regime;
+        let horiz = rel[0].hypot(rel[2]);
+        if horiz > 1e-4 {
+            core.yaw = (-rel[0]).atan2(-rel[2]) as f32;
+        }
+        true
+    }
+
     fn advance(&mut self) {
         let Some(i) = self.selected else {
             return;
@@ -286,16 +334,64 @@ impl PathPlayer {
     }
 }
 
-pub fn waypoint_target(wp: &Waypoint, tree: &OcsFrameTree, current: [f64; 3]) -> Option<[f64; 3]> {
+/// Resolve a waypoint destination strictly in lossless split-precision [`OcsGalacticPose64`]
+/// coordinates without collapsing heliocentric or Galactic vectors onto `VIEW_XZ_M`.
+pub fn waypoint_target_pose(
+    wp: &Waypoint,
+    tree: &OcsFrameTree,
+    current: &OcsGalacticPose64,
+) -> Option<OcsGalacticPose64> {
+    if let Some(p) = wp.galactic_pose {
+        return Some(p.normalize());
+    }
     let node = resolve_node(tree, wp)?;
     match wp.regime {
         ScaleRegime::LocalEnu => {
-            let [x, y, z] = wp.enu.unwrap_or([current[0], wp.altitude_m, current[2]]);
-            Some([x, y, z])
+            let cur = current.to_world_m_approx();
+            let [x, y, z] = wp.enu.unwrap_or([cur[0], wp.altitude_m, cur[2]]);
+            Some(OcsGalacticPose64::from_local_enu_m([x, y, z], current.unix_time_s))
         }
         ScaleRegime::PlanetaryWgs84 => {
+            let sz = current.cell_size_m.max(DEFAULT_POSE_CELL_SIZE_M);
             let y = wp.altitude_m.max(LOCAL_TO_PLANETARY_M);
-            Some([current[0], y, current[2]])
+            let (yc, yr) = split_f64_to_cell_residual(y, sz);
+            Some(OcsGalacticPose64::from_split_with_cell_size(
+                [current.coarse_cell[0], yc, current.coarse_cell[2]],
+                [current.local_residual_m[0], yr, current.local_residual_m[2]],
+                sz,
+                current.unix_time_s,
+            ))
+        }
+        ScaleRegime::HeliocentricIcrf | ScaleRegime::GalacticCosmos => {
+            let standoff_y = wp.altitude_m.max(node.radius_m);
+            Some(node_galactic_pose(node).translate_m([0.0, standoff_y, 0.0]))
+        }
+    }
+}
+
+/// Sample a trajectory/route arc strictly in split-precision [`OcsGalacticPose64`] coordinates.
+pub fn sample_route_arc_poses(
+    start: &OcsGalacticPose64,
+    end: &OcsGalacticPose64,
+    segments: usize,
+) -> Vec<OcsGalacticPose64> {
+    let n = segments.max(1);
+    let mut out = Vec::with_capacity(n + 1);
+    for i in 0..=n {
+        let t = i as f64 / n as f64;
+        out.push(start.lerp_split(end, t));
+    }
+    out
+}
+
+/// Legacy `[f64; 3]` wrapper for local/orbital tests; prefer [`waypoint_target_pose`] for full
+/// split-precision 3D coordinates across Solar System, Interstellar, and Milky Way scales.
+pub fn waypoint_target(wp: &Waypoint, tree: &OcsFrameTree, current: [f64; 3]) -> Option<[f64; 3]> {
+    let node = resolve_node(tree, wp)?;
+    match wp.regime {
+        ScaleRegime::LocalEnu | ScaleRegime::PlanetaryWgs84 => {
+            let cur_pose = OcsGalacticPose64::from_local_enu_m(current, 0.0);
+            Some(waypoint_target_pose(wp, tree, &cur_pose)?.to_world_m_approx())
         }
         ScaleRegime::HeliocentricIcrf | ScaleRegime::GalacticCosmos => {
             let floor = (wp.regime.min_altitude_m() * (1.0 + HYSTERESIS_BAND_FRACTION))
@@ -327,12 +423,12 @@ pub fn resolve_node<'a>(tree: &'a OcsFrameTree, wp: &Waypoint) -> Option<&'a Ocs
 }
 
 fn approach_xz(node: &OcsFrameNode) -> (f64, f64) {
-    let p = node.origin_world;
-    let len = p.length();
+    let p = node_galactic_pose(node).to_world_m_approx();
+    let len = (p[0] * p[0] + p[1] * p[1] + p[2] * p[2]).sqrt();
     if !len.is_finite() || len < 1.0 {
         return (VIEW_XZ_M, 0.0);
     }
-    (p.x / len * VIEW_XZ_M, p.z / len * VIEW_XZ_M)
+    (p[0] / len * VIEW_XZ_M, p[2] / len * VIEW_XZ_M)
 }
 
 fn arrival_m(wp: &Waypoint) -> f64 {

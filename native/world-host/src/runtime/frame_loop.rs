@@ -41,7 +41,7 @@ fn frame(state: &Shared, stamp: f64) -> Result<bool, JsValue> {
         let blend = if w.reduced {
             1.
         } else {
-            1. - (-dt * 0.0065).exp()
+            1. - (-dt * 0.018).exp()
         };
         let old = w.camera.clone();
         let yaw_delta = wrap_angle_pi_f32(c.yaw - w.camera.yaw);
@@ -231,6 +231,8 @@ fn frame(state: &Shared, stamp: f64) -> Result<bool, JsValue> {
             }
         }
     }
+    let cam_val = serde_json::to_value(&w.camera).map_err(err)?;
+    w.receipt["camera"] = cam_val;
     if w.frames <= 2 || stamp - w.last_receipt >= 1000. {
         w.last_receipt = stamp;
         w.receipt["frames"] = json!(w.frames);
@@ -259,7 +261,6 @@ fn frame(state: &Shared, stamp: f64) -> Result<bool, JsValue> {
                 .as_string()
                 .unwrap_or_default();
             w.receipt["scene"] = serde_json::from_str(&report).unwrap_or(Value::Null);
-            w.receipt["camera"] = serde_json::to_value(&w.camera).map_err(err)?;
             let debug = w.portal.debug_scene_snapshot()?;
             let debug_report = js_sys::JSON::stringify(&debug)?
                 .as_string()
@@ -283,6 +284,14 @@ fn frame(state: &Shared, stamp: f64) -> Result<bool, JsValue> {
         let win = web_sys::window().unwrap();
         stream::hooks::attach_evict_lru_handles(&state, Some(&parsed), evicted_count);
         js_sys::Reflect::set(&win, &"__webizenNativeWorld".into(), &parsed)?;
+    } else if let Some(win) = web_sys::window() {
+        if let Ok(world_obj) = js_sys::Reflect::get(&win, &"__webizenNativeWorld".into()) {
+            if world_obj.is_object() && !world_obj.is_null() {
+                if let Ok(cam_js) = js_sys::JSON::parse(&w.receipt["camera"].to_string()) {
+                    let _ = js_sys::Reflect::set(&world_obj, &"camera".into(), &cam_js);
+                }
+            }
+        }
     }
     let job = ewm_jobs::take_ewm_tile_job(&mut w)?;
     drop(w);

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
-// Cloudflare Worker + R2 HTTP 206 Partial Content Range proxy & GIS slippy-map tile proxy
-// for webizen.au and assets.webizen.au under strict COEP: require-corp / COOP: same-origin.
+// Decentralised federated edge worker: HTTP 206 Partial Content Range proxy & GIS slippy-map
+// tile proxy for webizen.au and assets.webizen.au under strict COEP/COOP/CORP headers.
+// Zero Cloudflare R2 dependencies; all federated assets stream via env.MIRROR_ORIGINS.
 
 const TILE_ROUTE_RE = /^\/tiles\/(osm|relief|topo|sat)\/(\d{1,2})\/(\d+)\/(\d+)\.(?:png|jpg|jpeg)$/;
 const RANGE_PREFIXES = ["/intenteco/", "/poiesis/", "/humancentrichealth/", "/assets.webizen.au/"];
@@ -12,60 +13,120 @@ const DIGITS_ONLY_RE = /^\d+$/;
 const MAX_FEDERATION_HOPS = 2;
 
 /**
+ * Validate the syntax of a single RFC 7233 `Range: bytes=...` header without needing
+ * the resource total length. Rejects malformed headers (e.g. `bytes=0-10foo`,
+ * `bytes=0x10-32`, `bytes=-16foo`, multi-ranges, reversed bounds) fail-closed.
+ */
+export function isValidRangeSyntax(rangeHeader) {
+  if (!rangeHeader) return false;
+  const trimmed = String(rangeHeader).trim();
+  if (!trimmed.startsWith("bytes=")) return false;
+  const spec = trimmed.slice(6).trim();
+  if (!spec || spec.includes(",")) return false;
+  const dash = spec.indexOf("-");
+  if (dash < 0) return false;
+  const left = spec.slice(0, dash).trim();
+  const right = spec.slice(dash + 1).trim();
+  if (left === "" && right === "") return false;
+  if (left === "") {
+    if (!DIGITS_ONLY_RE.test(right)) return false;
+    const suffixLen = Number.parseInt(right, 10);
+    return Number.isSafeInteger(suffixLen) && suffixLen > 0;
+  }
+  if (!DIGITS_ONLY_RE.test(left)) return false;
+  const start = Number.parseInt(left, 10);
+  if (!Number.isSafeInteger(start) || start < 0) return false;
+  if (right === "") return true;
+  if (!DIGITS_ONLY_RE.test(right)) return false;
+  const end = Number.parseInt(right, 10);
+  return Number.isSafeInteger(end) && end >= start;
+}
+
+/**
  * Parse a single RFC 7233 `Range: bytes=start-end` header against `totalSize`.
  * Returns `{ start, end, length }` or `null` when unsatisfiable / malformed.
  */
 export function parseByteRange(rangeHeader, totalSize) {
-  if (!rangeHeader || !Number.isInteger(totalSize) || totalSize <= 0) return null;
-  const trimmed = String(rangeHeader).trim();
-  if (!trimmed.startsWith("bytes=")) return null;
-  const spec = trimmed.slice(6).trim();
-  if (!spec || spec.includes(",")) return null;
+  if (!isValidRangeSyntax(rangeHeader) || !Number.isInteger(totalSize) || totalSize <= 0) return null;
+  const spec = String(rangeHeader).trim().slice(6).trim();
   const dash = spec.indexOf("-");
-  if (dash < 0) return null;
   const left = spec.slice(0, dash).trim();
   const right = spec.slice(dash + 1).trim();
 
-  if (left === "" && right === "") return null;
   let start;
   let end;
   if (left === "") {
-    if (!DIGITS_ONLY_RE.test(right)) return null;
     const suffixLen = Number.parseInt(right, 10);
-    if (!Number.isSafeInteger(suffixLen) || suffixLen <= 0) return null;
     start = Math.max(0, totalSize - suffixLen);
     end = totalSize - 1;
   } else {
-    if (!DIGITS_ONLY_RE.test(left)) return null;
     start = Number.parseInt(left, 10);
-    if (!Number.isSafeInteger(start) || start < 0 || start >= totalSize) return null;
+    if (start >= totalSize) return null;
     if (right === "") {
       end = totalSize - 1;
     } else {
-      if (!DIGITS_ONLY_RE.test(right)) return null;
-      end = Number.parseInt(right, 10);
-      if (!Number.isSafeInteger(end) || end < start) return null;
-      end = Math.min(end, totalSize - 1);
+      end = Math.min(Number.parseInt(right, 10), totalSize - 1);
     }
   }
   return { start, end, length: end - start + 1 };
 }
 
 export function isRangeAssetRoute(pathname, hostname = "") {
-  if (hostname === "assets.webizen.au") return true;
-  if (pathname.endsWith(".pmtiles")) return true;
-  return RANGE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const lowerHost = String(hostname || "").toLowerCase();
+  const lowerPath = String(pathname || "").toLowerCase();
+  if (lowerHost === "assets.webizen.au") return true;
+  if (lowerPath.endsWith(".pmtiles") || lowerPath.endsWith(".hmc")) return true;
+  return RANGE_PREFIXES.some((prefix) => lowerPath.startsWith(prefix));
 }
 
-export function normalizeR2Key(pathname) {
-  let clean = pathname.replace(/^\/+/, "");
-  if (clean.startsWith("assets.webizen.au/")) {
+export function normalizeAssetKey(pathname) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(String(pathname || ""));
+  } catch {
+    return null;
+  }
+  // Reject traversal, backslashes, and control bytes across single and nested percent-encoding.
+  let probe = decoded;
+  for (let pass = 0; pass < 8; pass += 1) {
+    if (probe.includes("..") || probe.includes("\\") || /[\x00-\x1f]/.test(probe)) {
+      return null;
+    }
+    if (!probe.includes("%")) break;
+    let next;
+    try {
+      next = decodeURIComponent(probe);
+    } catch {
+      return null;
+    }
+    if (next === probe) break;
+    probe = next;
+  }
+  if (probe.includes("%") || probe.includes("..") || probe.includes("\\") || /[\x00-\x1f]/.test(probe)) {
+    return null;
+  }
+  let clean = decoded.replace(/^\/+/, "");
+  if (clean.toLowerCase().startsWith("assets.webizen.au/")) {
     clean = clean.slice("assets.webizen.au/".length);
   }
   if (!clean || clean.includes("..") || clean.includes("\\") || /[\x00-\x1f]/.test(clean)) {
     return null;
   }
   return clean;
+}
+
+function canonicalOriginHost(hostname) {
+  const h = String(hostname || "").toLowerCase().replace(/\.+$/, "");
+  return h === "www.webizen.au" ? "webizen.au" : h;
+}
+
+function isEquivalentSelfOrigin(mirrorUrl, requestUrl) {
+  if (mirrorUrl.origin === requestUrl.origin) return true;
+  const mirrorHost = canonicalOriginHost(mirrorUrl.hostname);
+  const requestHost = canonicalOriginHost(requestUrl.hostname);
+  if (mirrorHost === "assets.webizen.au" && requestHost === "assets.webizen.au") return true;
+  if (mirrorHost === "webizen.au" && requestHost === "webizen.au") return true;
+  return false;
 }
 
 export function inferAssetContentType(key) {
@@ -202,7 +263,7 @@ async function handleTileRequest(request, url, match, ctx) {
   });
 }
 
-async function handleR2OrMirrorRange(request, url, env) {
+async function handleFederatedMirrorRange(request, url, env) {
   if (request.method === "OPTIONS") {
     const headers = stampRangeHeaders({ contentType: "text/plain; charset=utf-8", immutable: false });
     headers.set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
@@ -213,70 +274,26 @@ async function handleR2OrMirrorRange(request, url, env) {
     return new Response("Method Not Allowed", { status: 405 });
   }
 
-  const key = normalizeR2Key(url.pathname);
+  const key = normalizeAssetKey(url.pathname);
   if (!key) {
     return new Response("Invalid asset key", { status: 400 });
   }
   const rangeHeader = request.headers.get("Range");
+  if (rangeHeader && !isValidRangeSyntax(rangeHeader)) {
+    const headers = stampRangeHeaders({
+      contentType: "text/plain; charset=utf-8",
+      contentRange: "bytes */*",
+      mirrorId: "range-syntax-rejected",
+      immutable: false,
+    });
+    return new Response("Range Not Satisfiable", { status: 416, headers });
+  }
+
   const contentType = inferAssetContentType(key);
   const immutable = /\.(?:10d|hmc|m64|qac|ktx2|f32|pmtiles)$/i.test(key);
 
-  // 1. Primary path: Cloudflare R2 bucket (`env.WEBIZEN_ASSETS_R2`) with exact byte-range slicing.
-  const bucket = env && env.WEBIZEN_ASSETS_R2;
-  if (bucket && typeof bucket.head === "function" && typeof bucket.get === "function") {
-    const meta = await bucket.head(key);
-    if (meta && Number.isInteger(meta.size)) {
-      if (request.method === "HEAD") {
-        const headers = stampRangeHeaders({
-          contentType,
-          contentLength: meta.size,
-          etag: meta.httpEtag || meta.etag,
-          mirrorId: "cloudflare-r2",
-          immutable,
-        });
-        return new Response(null, { status: 200, headers });
-      }
-      if (rangeHeader) {
-        const parsed = parseByteRange(rangeHeader, meta.size);
-        if (!parsed) {
-          const headers = stampRangeHeaders({
-            contentType: "text/plain; charset=utf-8",
-            contentRange: `bytes */${meta.size}`,
-            mirrorId: "cloudflare-r2",
-            immutable: false,
-          });
-          return new Response("Range Not Satisfiable", { status: 416, headers });
-        }
-        const obj = await bucket.get(key, { range: { offset: parsed.start, length: parsed.length } });
-        if (obj && obj.body !== undefined) {
-          const headers = stampRangeHeaders({
-            contentType,
-            contentLength: parsed.length,
-            contentRange: `bytes ${parsed.start}-${parsed.end}/${meta.size}`,
-            etag: obj.httpEtag || meta.httpEtag || meta.etag,
-            mirrorId: "cloudflare-r2",
-            immutable,
-          });
-          return new Response(obj.body, { status: 206, headers });
-        }
-      } else {
-        const obj = await bucket.get(key);
-        if (obj && obj.body !== undefined) {
-          const headers = stampRangeHeaders({
-            contentType,
-            contentLength: meta.size,
-            etag: obj.httpEtag || meta.httpEtag || meta.etag,
-            mirrorId: "cloudflare-r2",
-            immutable,
-          });
-          return new Response(obj.body, { status: 200, headers });
-        }
-      }
-    }
-  }
-
-  // 2. Failover path: configured external mirror origins (`env.MIRROR_ORIGINS`, comma-separated),
-  // guarded against self-origin loops and excessive federation hops (`MAJOR #4`).
+  // Configured decentralised federated mirror origins (`env.MIRROR_ORIGINS`, comma-separated),
+  // guarded against self-origin loops and excessive federation hops.
   const hopRaw = (request.headers.get("X-Webizen-Federation-Hop") || "0").trim();
   if (!DIGITS_ONLY_RE.test(hopRaw)) {
     return new Response("Malformed X-Webizen-Federation-Hop header", {
@@ -316,11 +333,10 @@ async function handleR2OrMirrorRange(request, url, env) {
     } catch {
       continue;
     }
-    if (
-      mirrorUrl.origin === url.origin ||
-      (mirrorUrl.hostname.toLowerCase() === "assets.webizen.au" &&
-        url.hostname.toLowerCase() === "assets.webizen.au")
-    ) {
+    if (mirrorUrl.protocol !== "http:" && mirrorUrl.protocol !== "https:") {
+      continue;
+    }
+    if (isEquivalentSelfOrigin(mirrorUrl, url)) {
       blockedSelfLoops += 1;
       lastStatus = 502;
       continue;
@@ -337,7 +353,7 @@ async function handleR2OrMirrorRange(request, url, env) {
         headers: fwdHeaders,
       });
       lastStatus = upstream.status;
-      if (upstream.status === 206 || upstream.status === 200) {
+      if (upstream.status === 206) {
         const lenStr = upstream.headers.get("content-length");
         const len = lenStr ? Number.parseInt(lenStr, 10) : undefined;
         const headers = stampRangeHeaders({
@@ -349,7 +365,71 @@ async function handleR2OrMirrorRange(request, url, env) {
           immutable,
         });
         return new Response(request.method === "HEAD" ? null : upstream.body, {
-          status: upstream.status,
+          status: 206,
+          headers,
+        });
+      }
+      if (upstream.status === 200) {
+        const lenStr = upstream.headers.get("content-length");
+        const parsedLen =
+          lenStr !== null && DIGITS_ONLY_RE.test(lenStr.trim())
+            ? Number.parseInt(lenStr.trim(), 10)
+            : undefined;
+        if (rangeHeader && request.method === "HEAD") {
+          if (Number.isInteger(parsedLen)) {
+            const parsed = parseByteRange(rangeHeader, parsedLen);
+            if (!parsed) {
+              const headers = stampRangeHeaders({
+                contentType: "text/plain; charset=utf-8",
+                contentRange: `bytes */${parsedLen}`,
+                mirrorId: `mirror-failover-${i}`,
+                immutable: false,
+              });
+              return new Response(null, { status: 416, headers });
+            }
+            const headers = stampRangeHeaders({
+              contentType: upstream.headers.get("content-type") || contentType,
+              contentLength: parsed.length,
+              contentRange: `bytes ${parsed.start}-${parsed.end}/${parsedLen}`,
+              etag: upstream.headers.get("etag"),
+              mirrorId: `mirror-failover-${i}`,
+              immutable,
+            });
+            return new Response(null, { status: 206, headers });
+          }
+        }
+        if (rangeHeader && request.method === "GET") {
+          const buf = new Uint8Array(await upstream.arrayBuffer());
+          const parsed = parseByteRange(rangeHeader, buf.byteLength);
+          if (!parsed) {
+            const headers = stampRangeHeaders({
+              contentType: "text/plain; charset=utf-8",
+              contentRange: `bytes */${buf.byteLength}`,
+              mirrorId: `mirror-failover-${i}`,
+              immutable: false,
+            });
+            return new Response("Range Not Satisfiable", { status: 416, headers });
+          }
+          const slice = buf.subarray(parsed.start, parsed.end + 1);
+          const headers = stampRangeHeaders({
+            contentType: upstream.headers.get("content-type") || contentType,
+            contentLength: slice.byteLength,
+            contentRange: `bytes ${parsed.start}-${parsed.end}/${buf.byteLength}`,
+            etag: upstream.headers.get("etag"),
+            mirrorId: `mirror-failover-${i}`,
+            immutable,
+          });
+          return new Response(slice, { status: 206, headers });
+        }
+        const headers = stampRangeHeaders({
+          contentType: upstream.headers.get("content-type") || contentType,
+          contentLength: Number.isInteger(parsedLen) ? parsedLen : undefined,
+          etag: upstream.headers.get("etag"),
+          mirrorId: `mirror-failover-${i}`,
+          immutable,
+        });
+        return new Response(request.method === "HEAD" ? null : upstream.body, {
+          status: 200,
           headers,
         });
       }
@@ -370,7 +450,7 @@ async function handleR2OrMirrorRange(request, url, env) {
   return new Response(
     blockedSelfLoops > 0
       ? "Mirror failover refused self-origin recursion loop"
-      : "Federated asset unavailable across R2 and configured mirrors",
+      : "Federated asset unavailable across configured mirrors",
     {
       status: blockedSelfLoops > 0 ? 502 : lastStatus,
       headers: stampRangeHeaders({
@@ -382,15 +462,27 @@ async function handleR2OrMirrorRange(request, url, env) {
   );
 }
 
+function hasRawAssetTraversal(rawUrl) {
+  const match = /^https?:\/\/([^/?#]+)([^?#]*)/i.exec(String(rawUrl || ""));
+  if (!match) return false;
+  const rawHost = match[1].split(":")[0];
+  const rawPath = match[2] || "/";
+  if (!isRangeAssetRoute(rawPath, rawHost)) return false;
+  return normalizeAssetKey(rawPath) === null;
+}
+
 export default {
   async fetch(request, env, ctx) {
+    if (hasRawAssetTraversal(request.url)) {
+      return new Response("Invalid asset key", { status: 400 });
+    }
     const url = new URL(request.url);
     const tileMatch = TILE_ROUTE_RE.exec(url.pathname);
     if (tileMatch) {
       return handleTileRequest(request, url, tileMatch, ctx);
     }
     if (isRangeAssetRoute(url.pathname, url.hostname)) {
-      return handleR2OrMirrorRange(request, url, env);
+      return handleFederatedMirrorRange(request, url, env);
     }
     if (env && env.ASSETS && typeof env.ASSETS.fetch === "function") {
       return env.ASSETS.fetch(request);

@@ -1,14 +1,11 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! HTTP Byte-Range `.hmc` (`QBDL`) Progressive Streamer (`HmcZoneLoader`),
 //! Selective Entry Extraction (`LoadedHmcPackage`), and Zone / Spatial Directory Parsers.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
 //! Streams only the 64-byte `QBDL` header, the CBOR index footer, compact `.q42` / `.vibe`
 //! payloads, non-`-pbr.10d` meshes (with `-pbr.10d` fallback), and bounded `.emf` headers or
 //! zone fields over HTTP `206 Partial Content` (with safe `HTTP 200` fallback), verifying
 //! every full ranged entry against its 32-byte `BundleEntry::sha256` before admission.
-
-#![allow(dead_code)]
 
 mod directory_probe;
 #[cfg(target_arch = "wasm32")]

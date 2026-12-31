@@ -1,0 +1,305 @@
+{
+  "schema": "webizen.ewm-v2.ux-controls-receipt/v1",
+  "timestamp": "2026-12-30T05:25:32.673Z",
+  "art_approval": "PENDING_HUMAN_REVIEW",
+  "wasm_sha256": "79502e825336e3c11038d2381eafe708cf163cc6fca438af81e6cb2f0ce05169",
+  "gate_wave0_mode": true,
+  "strict_mode": false,
+  "min_hardware_fps": 60,
+  "raw_github_cartridge_hits": [],
+  "offline_map_tile_404s": 12,
+  "gpuProbe": {
+    "adapterString": "nvidia blackwell",
+    "fps_avg": 19.5,
+    "cooked_10d_meshes": 104,
+    "palette_uploads": 0,
+    "m64_cells": 3051,
+    "bone_stretch": 0,
+    "field_guide_count": 0
+  },
+  "wave_checks": [
+    {
+      "check": "camera:sky_lookup_negative_pitch",
+      "passed": true,
+      "detail": "pitch=-1.303999662399292 (expected < 0 for sky look-up)"
+    },
+    {
+      "check": "hardware_adapter",
+      "passed": true,
+      "detail": "adapter=nvidia blackwell"
+    },
+    {
+      "check": "fps_60",
+      "passed": false,
+      "detail": "fps_avg=19.5 < 60"
+    },
+    {
+      "check": "cooked_10d_meshes",
+      "passed": true,
+      "detail": "cooked_10d_meshes=104"
+    },
+    {
+      "check": "palette_uploads",
+      "passed": false,
+      "detail": "palette_uploads=0"
+    },
+    {
+      "check": "m64_cells",
+      "passed": true,
+      "detail": "m64_cells=3051"
+    },
+    {
+      "check": "bone_stretch",
+      "passed": false,
+      "detail": "bone_stretch=0"
+    },
+    {
+      "check": "field_guide_populated",
+      "passed": false,
+      "detail": "field_guide_count=0"
+    },
+    {
+      "check": "cartridges:zero_raw_githubusercontent",
+      "passed": true,
+      "detail": "hits=[]"
+    }
+  ],
+  "wave_failures": [
+    {
+      "check": "fps_60",
+      "passed": false,
+      "detail": "fps_avg=19.5 < 60"
+    },
+    {
+      "check": "palette_uploads",
+      "passed": false,
+      "detail": "palette_uploads=0"
+    },
+    {
+      "check": "bone_stretch",
+      "passed": false,
+      "detail": "bone_stretch=0"
+    },
+    {
+      "check": "field_guide_populated",
+      "passed": false,
+      "detail": "field_guide_count=0"
+    }
+  ],
+  "externalRequests": [],
+  "assertions_passed": 81,
+  "initialState": {
+    "backend": "webgpu",
+    "mode": "observe",
+    "obsPressed": true,
+    "walkPressed": false,
+    "drivePressed": false,
+    "flyPressed": false,
+    "camera": {
+      "pitch": 0.1599999964237213,
+      "target": [
+        -13,
+        7.400000095367432,
+        19
+      ],
+      "yaw": -0.48000001907348633,
+      "zoom": 27
+    },
+    "frames": 114,
+    "assetsLoaded": 29,
+    "statusText": "600 m catchment · 2 species loaded · 371 placements submitted. Press 2 Walk, 3 Fly, R Rhizosphere X-Ray, E Inspect."
+  },
+  "walkState": {
+    "backend": "webgpu",
+    "mode": "walk",
+    "obsPressed": false,
+    "walkPressed": true,
+    "drivePressed": false,
+    "flyPressed": false,
+    "camera": {
+      "pitch": 0.23999999463558197,
+      "target": [
+        -22.41461944580078,
+        6.132381916046143,
+        28
+      ],
+      "yaw": 1.5707981586456299,
+      "zoom": 0.05000000074505806
+    },
+    "frames": 820,
+    "assetsLoaded": 93,
+    "statusText": "Camera perspective: 1st-person explorer view."
+  },
+  "driveState": {
+    "backend": "webgpu",
+    "mode": "drive",
+    "obsPressed": false,
+    "walkPressed": false,
+    "drivePressed": true,
+    "flyPressed": false,
+    "camera": {
+      "pitch": 0.24894855916500092,
+      "target": [
+        -21.15015983581543,
+        16.102922439575195,
+        28.000173568725586
+      ],
+      "yaw": -1.5707945823669434,
+      "zoom": 8.965215682983398
+    },
+    "frames": 877,
+    "assetsLoaded": 93,
+    "statusText": "Driving vehicle. WASD/Arrows drive, Space handbrake, H hitch trailer, K deploy camp, C camera, E/F step out anywhere."
+  },
+  "obsBefore": {
+    "pitch": 0.2800000011920929,
+    "target": [
+      -21.978654861450195,
+      5.990926742553711,
+      29.94993782043457
+    ],
+    "yaw": -1.5707571506500244,
+    "zoom": 16
+  },
+  "obsAfterWasd": {
+    "pitch": 0.2800000011920929,
+    "target": [
+      -20.911455154418945,
+      5.990926742553711,
+      29.94989585876465
+    ],
+    "yaw": -1.5707571506500244,
+    "zoom": 16
+  },
+  "obsAfterDragUp": {
+    "pitch": -1.303999662399292,
+    "target": [
+      -20.911455154418945,
+      5.990926742553711,
+      29.94989585876465
+    ],
+    "yaw": -0.8427567481994629,
+    "zoom": 16
+  },
+  "obsAfterZoom": {
+    "pitch": -1.3040000200271606,
+    "target": [
+      -20.911455154418945,
+      5.990926742553711,
+      29.94989585876465
+    ],
+    "yaw": -0.8427565097808838,
+    "zoom": 10.89864444732666
+  },
+  "wasdDiff": 0.59536,
+  "dragDiff": 0.97868,
+  "consoleWarnings": [],
+  "consoleErrors": [
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:53315/tiles/osm/4/13/8.png"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:53315/tiles/osm/4/12/8.png"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:53315/tiles/osm/4/12/9.png"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:53315/tiles/osm/4/14/8.png"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:53315/tiles/osm/4/15/8.png"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:53315/tiles/osm/4/13/9.png"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:53315/tiles/osm/4/15/9.png"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:53315/tiles/osm/4/12/10.png"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:53315/tiles/osm/4/14/9.png"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:53315/tiles/osm/4/13/10.png"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:53315/tiles/osm/4/14/10.png"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (File not found)",
+      "url": "http://127.0.0.1:53315/tiles/osm/4/15/10.png"
+    }
+  ],
+  "pageErrors": [],
+  "httpErrors": [
+    {
+      "url": "http://127.0.0.1:53315/tiles/osm/4/13/8.png",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:53315/tiles/osm/4/12/8.png",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:53315/tiles/osm/4/12/9.png",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:53315/tiles/osm/4/14/8.png",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:53315/tiles/osm/4/15/8.png",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:53315/tiles/osm/4/13/9.png",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:53315/tiles/osm/4/15/9.png",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:53315/tiles/osm/4/12/10.png",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:53315/tiles/osm/4/14/9.png",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:53315/tiles/osm/4/13/10.png",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:53315/tiles/osm/4/14/10.png",
+      "status": 404
+    },
+    {
+      "url": "http://127.0.0.1:53315/tiles/osm/4/15/10.png",
+      "status": 404
+    }
+  ],
+  "camaldulensisTextures": [],
+  "screenshots": [
+    "ux-01-spawn-observe.png",
+    "ux-02-living-eucalypt-canopy.png",
+    "ux-03-walk-view.png",
+    "ux-04-drive-view.png"
+  ]
+}

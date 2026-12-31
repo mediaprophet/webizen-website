@@ -1,19 +1,52 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Poet contextual radial activity orb menu (`#native-radial-orb`) and epistemic badges.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::*;
 use super::events_sky::emit_custom_event;
 use super::state::{clean_label, is_element_open, read_js_f64, read_js_string};
+use std::cell::Cell;
 
 const RADIAL_ORB_ID: &str = "native-radial-orb";
 
-pub(super) fn close_radial_orb() {
+thread_local! {
+    static ORB_DISMISSED_AT_MS: Cell<f64> = const { Cell::new(-1.0e9) };
+}
+
+pub(crate) fn is_radial_orb_open() -> bool {
+    is_element_open(&doc(), RADIAL_ORB_ID)
+}
+
+pub(crate) fn mark_orb_dismissed() {
+    ORB_DISMISSED_AT_MS.with(|c| c.set(now()));
+}
+
+pub(crate) fn was_orb_just_dismissed() -> bool {
+    let dt = now() - ORB_DISMISSED_AT_MS.with(Cell::get);
+    dt >= 0.0 && dt < 450.0
+}
+
+fn target_is_inside_orb(target: Option<web_sys::EventTarget>) -> bool {
+    let Some(el) = target.and_then(|t| t.dyn_into::<Element>().ok()) else {
+        return false;
+    };
+    let mut cur = Some(el);
+    while let Some(node) = cur {
+        if node.id() == RADIAL_ORB_ID {
+            return true;
+        }
+        cur = node.parent_element();
+    }
+    false
+}
+
+pub(crate) fn close_radial_orb() {
     let Some(orb) = doc().get_element_by_id(RADIAL_ORB_ID) else {
         return;
     };
     let _ = orb.set_attribute("data-open", "false");
     let _ = orb.set_attribute("hidden", "");
+    let _ = orb.set_attribute("style", "display:none;pointer-events:none;");
+    orb.set_text_content(None);
 }
 
 fn radial_orb_pills_for_kind(kind: &str) -> &'static [(&'static str, &'static str)] {
@@ -93,6 +126,12 @@ pub(super) fn install_radial_orb_menu(
         let Some(target) = e.target().and_then(|t| t.dyn_into::<Element>().ok()) else {
             return;
         };
+        if target.id() == RADIAL_ORB_ID {
+            e.stop_propagation();
+            mark_orb_dismissed();
+            close_radial_orb();
+            return;
+        }
         let mut cur = Some(target);
         while let Some(el) = cur {
             if el.get_attribute("data-orb-close").as_deref() == Some("1") {
@@ -167,7 +206,7 @@ pub(super) fn install_radial_orb_menu(
         let _ = orb.set_attribute("data-asset-id", &asset_id);
         let _ = orb.set_attribute("data-kind", &kind);
         let _ = orb.set_attribute("data-epistemic", epistemic_slug);
-        let _ = orb.set_attribute("style", &format!("left:{cx:.1}px;top:{cy:.1}px;"));
+        let _ = orb.set_attribute("style", &format!("left:{cx:.1}px;top:{cy:.1}px;display:block;pointer-events:auto;"));
 
         if let Ok(ring) = doc_open.create_element("div") {
             ring.set_class_name("radial-orb-ring");
@@ -240,12 +279,62 @@ pub(super) fn install_radial_orb_menu(
         let _ = orb.set_attribute("data-open", "true");
     })?;
 
-    let doc_esc = doc.clone();
-    event(win.unchecked_ref(), "keydown", move |e| {
+    // Capture-phase outside-click / pointerdown dismissal so clicking anywhere outside
+    // `#native-radial-orb` cleanly closes it without re-opening or walking on pointerup.
+    let outside_pd = Closure::<dyn FnMut(Event)>::new(move |e: Event| {
+        if !is_radial_orb_open() {
+            return;
+        }
+        if !target_is_inside_orb(e.target()) {
+            mark_orb_dismissed();
+            close_radial_orb();
+        }
+    });
+    let win_target: &web_sys::EventTarget = win.unchecked_ref();
+    win_target.add_event_listener_with_callback_and_bool(
+        "pointerdown",
+        outside_pd.as_ref().unchecked_ref(),
+        true,
+    )?;
+    outside_pd.forget();
+
+    // Capture-phase keydown dismissal: Escape always closes & consumes; any non-modifier
+    // key pressed outside the orb closes it cleanly so shortcuts/WASD never leave it stuck.
+    let key_dismiss = Closure::<dyn FnMut(Event)>::new(move |e: Event| {
+        if !is_radial_orb_open() {
+            return;
+        }
         let Ok(k) = e.dyn_into::<KeyboardEvent>() else {
             return;
         };
-        if k.key() == "Escape" && is_element_open(&doc_esc, RADIAL_ORB_ID) {
+        let key = k.key();
+        if key == "Escape" {
+            k.prevent_default();
+            k.stop_propagation();
+            close_radial_orb();
+            return;
+        }
+        if matches!(key.as_str(), "Shift" | "Control" | "Alt" | "Meta") {
+            return;
+        }
+        if !target_is_inside_orb(k.target()) {
+            close_radial_orb();
+        }
+    });
+    win_target.add_event_listener_with_callback_and_bool(
+        "keydown",
+        key_dismiss.as_ref().unchecked_ref(),
+        true,
+    )?;
+    key_dismiss.forget();
+
+    event(win.unchecked_ref(), "wheel", move |_| {
+        if is_radial_orb_open() {
+            close_radial_orb();
+        }
+    })?;
+    event(win.unchecked_ref(), "blur", move |_| {
+        if is_radial_orb_open() {
             close_radial_orb();
         }
     })?;

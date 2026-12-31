@@ -89,7 +89,7 @@ pure fn world_settings() -> Record {
         marker_alpha: 1.0,
         markers_visible: false,
         sky_preset: 1,
-        environment_fallback: [0.0, 0.0, 0.0],
+        environment_fallback: [0.26, 0.32, 0.40],
         environment_probes: [
             [52.0,28.0,148.0,280.0, 0.92,1.04,1.10, 0.18,0.22,0.25, 0.16,0.20,0.22, 0.14,0.17,0.18, 0.11,0.14,0.14, 0.09,0.11,0.11, 0.0,1.0,0.0]
         ],

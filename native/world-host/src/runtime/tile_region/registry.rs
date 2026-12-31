@@ -1,13 +1,17 @@
-//! `TileRegionRegistry` multi-tile lookup, surface stitching, and C0 seam verification.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! `TileRegionRegistry` multi-tile lookup, surface stitching, C0 seam verification,
+//! zero-misrouting global WGS84 `z0..z20` routing, and `HermiteCorridorSegment` evaluation.
 
 use super::super::vehicle::SurfaceType;
+use super::super::world_grid::zone_routing::{
+    route_plenum_zone_wgs84, GlobalTileTier, ZoneRouteTarget,
+};
 use super::loaded_tile::LoadedTile;
 use super::types::{
     RoadSurfaceKind, TileDescriptor, TileSpawn, WorldTileIndex, MAX_ROAD_HALF_WIDTH_M,
 };
 use super::validation::validate_world_tile_index;
+use qualia_geospatial::corridor::HermiteCorridorSegment;
 use std::collections::BTreeMap;
 
 /// Multi-tile spatial registry holding a validated `WorldTileIndex` and resident `LoadedTile`s.
@@ -281,4 +285,62 @@ fn collect_edge_samples(
     coords.sort_by(|x, y| x.total_cmp(y));
     coords.dedup_by(|a, b| (*a - *b).abs() <= 1e-9);
     coords
+}
+
+/// Route any global `(lat_deg, lon_deg)` or named zone to its real WGS84 `z0..z20` tile target
+/// without silently misrouting distant coordinates to Cotter.
+pub fn route_global_wgs84(
+    zone_id: &str,
+    label: &str,
+    lat_deg: f64,
+    lon_deg: f64,
+    alt_m: f64,
+) -> ZoneRouteTarget {
+    route_plenum_zone_wgs84(zone_id, label, lat_deg, lon_deg, alt_m)
+}
+
+/// Classify a slippy zoom level into its `z0..z8` / `z9..z14` / `z15..z20` streaming tier.
+pub const fn resolve_global_tile_tier(zoom: u8) -> GlobalTileTier {
+    GlobalTileTier::for_zoom(zoom)
+}
+
+/// Evaluate a `qualia_geospatial::corridor::HermiteCorridorSegment` at `(x_m, z_m)` metres,
+/// returning `(elev_m, modified)` against `base_elev_m`.
+pub fn evaluate_hermite_corridor_sample(
+    seg: &HermiteCorridorSegment,
+    x_m: f64,
+    z_m: f64,
+    base_elev_m: f64,
+) -> (f64, bool) {
+    let mut rec = qualia_core_db::q42::m64_matter::M64StrataColumnRecord::default();
+    rec.surface_elevation_mm = (base_elev_m * 1000.0).round() as i32;
+    let modified = seg.conform_strata_column(x_m * 1000.0, z_m * 1000.0, &mut rec);
+    (f64::from(rec.surface_elevation_mm) * 0.001, modified)
+}
+
+#[cfg(test)]
+mod global_routing_tests {
+    use super::*;
+    use crate::runtime::world_grid::zone_routing::{
+        build_local_enu_hermite_corridor, resolve_named_place_wgs84,
+    };
+
+    #[test]
+    fn tile_region_global_route_never_misroutes_world_cities_to_cotter() {
+        for city in ["Perth", "Daintree", "Canberra", "Melbourne", "London", "Tokyo"] {
+            let (slug, lat, lon, alt) = resolve_named_place_wgs84(city).expect("city anchor");
+            let r = route_global_wgs84(slug, city, lat, lon, alt);
+            assert!(!r.uses_cotter_local_mosaic);
+            assert!((r.target_wgs84[0] - lat).abs() < 1e-6);
+            assert!((r.target_wgs84[1] - lon).abs() < 1e-6);
+        }
+        assert_eq!(resolve_global_tile_tier(4), GlobalTileTier::GlobalOrbitalZ0Z8);
+        assert_eq!(resolve_global_tile_tier(14), GlobalTileTier::RegionalDemOsmZ9Z14);
+        assert_eq!(resolve_global_tile_tier(18), GlobalTileTier::LocalEnuCorridorZ15Z20);
+        let seg = build_local_enu_hermite_corridor(40.0, 500.0, 504.0, 8.0, 0.25);
+        let (elev_on, hit_on) = evaluate_hermite_corridor_sample(&seg, 20.0, 0.0, 495.0);
+        assert!(hit_on && (elev_on - 502.25).abs() < 0.05);
+        let (elev_off, hit_off) = evaluate_hermite_corridor_sample(&seg, 20.0, 25.0, 495.0);
+        assert!(!hit_off && (elev_off - 495.0).abs() < 1e-3);
+    }
 }

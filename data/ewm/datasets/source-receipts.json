@@ -15,7 +15,7 @@
     {
       "dataset_id": "nsw-fsdf-roads-talbingo",
       "url": "https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Transport_Theme/MapServer/5/query?where=1%3D1&geometry=148.2%2C-35.64%2C148.42%2C-35.5&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=80&f=geojson",
-      "custodian": "NSW Spatial Services (DCS) \u2014 FSDF Transport Theme (RoadSegment)",
+      "custodian": "NSW Spatial Services (DCS) — FSDF Transport Theme (RoadSegment)",
       "crs_datum": "EPSG:7844 (GDA2020) / EPSG:4326 (WGS84)",
       "licence": "CC BY 4.0",
       "fetched_at_utc": "2026-11-19T04:01:58Z",
@@ -29,7 +29,7 @@
     {
       "dataset_id": "nsw-fsdf-hydrology-talbingo",
       "url": "https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Water_Theme/MapServer/5/query?where=1%3D1&geometry=148.2%2C-35.64%2C148.42%2C-35.5&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=80&f=geojson",
-      "custodian": "NSW Spatial Services (DCS) \u2014 FSDF Water Theme (HydroLine)",
+      "custodian": "NSW Spatial Services (DCS) — FSDF Water Theme (HydroLine)",
       "crs_datum": "EPSG:7844 (GDA2020) / EPSG:4326 (WGS84)",
       "licence": "CC BY 4.0",
       "fetched_at_utc": "2026-11-19T04:01:59Z",
@@ -127,7 +127,7 @@
     {
       "dataset_id": "bom-geofabric-wfs-capabilities",
       "url": "http://geofabric.bom.gov.au/simplefeatures/ahgf_shcat/wfs?service=WFS&version=2.0.0&request=GetCapabilities",
-      "custodian": "Bureau of Meteorology (BoM) \u2014 Australian Hydrological Geospatial Fabric",
+      "custodian": "Bureau of Meteorology (BoM) — Australian Hydrological Geospatial Fabric",
       "crs_datum": "EPSG:4283 (GDA94) / EPSG:7844 (GDA2020)",
       "licence": "CC BY 3.0 AU",
       "fetched_at_utc": "2026-11-19T04:02:02Z",
@@ -141,7 +141,7 @@
     {
       "dataset_id": "actmapi-road-centrelines-canberra",
       "url": "https://services1.arcgis.com/E5n4f1VY84i0xSjy/arcgis/rest/services/ACTGOV_ROAD_CENTRELINES/FeatureServer/0/query?where=1%3D1&geometry=148.95%2C-35.38%2C149.08%2C-35.28&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=40&f=geojson",
-      "custodian": "ACT Government \u2014 ACTmapi OpenData (EPSDD / Transport Canberra and City Services)",
+      "custodian": "ACT Government — ACTmapi OpenData (EPSDD / Transport Canberra and City Services)",
       "crs_datum": "EPSG:7844 (GDA2020) / EPSG:4326 (WGS84)",
       "licence": "CC BY 4.0",
       "fetched_at_utc": "2026-11-19T04:02:02Z",
@@ -155,7 +155,7 @@
     {
       "dataset_id": "actmapi-water-body-line-canberra",
       "url": "https://services1.arcgis.com/E5n4f1VY84i0xSjy/arcgis/rest/services/ACTGOV_WATER_BODY_LINE/FeatureServer/0/query?where=1%3D1&geometry=148.95%2C-35.38%2C149.08%2C-35.28&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=40&f=geojson",
-      "custodian": "ACT Government \u2014 ACTmapi OpenData (EPSDD Watercourses)",
+      "custodian": "ACT Government — ACTmapi OpenData (EPSDD Watercourses)",
       "crs_datum": "EPSG:7844 (GDA2020) / EPSG:4326 (WGS84)",
       "licence": "CC BY 4.0",
       "fetched_at_utc": "2026-11-19T04:02:03Z",
@@ -169,7 +169,7 @@
     {
       "dataset_id": "actmapi-vegetation-map-2026-canberra",
       "url": "https://services1.arcgis.com/E5n4f1VY84i0xSjy/arcgis/rest/services/ACTGOV_Vegetation_Map_2026/FeatureServer/0/query?where=1%3D1&geometry=148.95%2C-35.38%2C149.08%2C-35.28&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=30&f=geojson",
-      "custodian": "ACT Government \u2014 ACTmapi OpenData (EPSDD ACTGOV Vegetation Map 2026)",
+      "custodian": "ACT Government — ACTmapi OpenData (EPSDD ACTGOV Vegetation Map 2026)",
       "crs_datum": "EPSG:7844 (GDA2020) / EPSG:4326 (WGS84)",
       "licence": "CC BY 4.0",
       "fetched_at_utc": "2026-11-19T04:02:04Z",
@@ -183,7 +183,7 @@
     {
       "dataset_id": "actmapi-sportsground-assets-canberra",
       "url": "https://services1.arcgis.com/E5n4f1VY84i0xSjy/arcgis/rest/services/ACTGOV_Sportsground_Assets/FeatureServer/0/query?where=1%3D1&geometry=148.95%2C-35.38%2C149.08%2C-35.28&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=true&outSR=4326&resultRecordCount=30&f=geojson",
-      "custodian": "ACT Government \u2014 ACTmapi OpenData (TCCS Community Sportsground Assets)",
+      "custodian": "ACT Government — ACTmapi OpenData (TCCS Community Sportsground Assets)",
       "crs_datum": "EPSG:7844 (GDA2020) / EPSG:4326 (WGS84)",
       "licence": "CC BY 4.0",
       "fetched_at_utc": "2026-11-19T04:02:05Z",
@@ -197,7 +197,7 @@
     {
       "dataset_id": "data-act-tree-assets",
       "url": "https://www.data.act.gov.au/resource/9qch-rvqr.json?$limit=50",
-      "custodian": "ACT Government \u2014 data.act.gov.au (TCCS Urban & Peri-Urban Tree Assets)",
+      "custodian": "ACT Government — data.act.gov.au (TCCS Urban & Peri-Urban Tree Assets)",
       "crs_datum": "EPSG:4326 (WGS84)",
       "licence": "CC BY 4.0",
       "fetched_at_utc": "2026-11-19T04:02:06Z",
@@ -210,14 +210,14 @@
     },
     {
       "dataset_id": "data-act-sportsground-assets",
-      "url": "https://www.data.act.gov.au/resource/269w-trei.json?$limit=40",
-      "custodian": "ACT Government \u2014 data.act.gov.au (TCCS Public Sportsground Assets)",
+      "url": "https://www.data.act.gov.au/resource/kdyv-tvkt.json?$limit=40&$where=the_geom%20IS%20NOT%20NULL%20AND%20asset_name%20IS%20NOT%20NULL%20AND%20location%20IS%20NOT%20NULL",
+      "custodian": "ACT Government — data.act.gov.au (TCCS Public Sportsground Assets)",
       "crs_datum": "EPSG:4326 (WGS84)",
       "licence": "CC BY 4.0",
-      "fetched_at_utc": "2026-11-19T04:02:12Z",
+      "fetched_at_utc": "2026-12-30T00:48:19Z",
       "http_status": 200,
-      "bytes": 161,
-      "sha256": "cfecf86b8335dd84b1e0ea7736e96d190392c9e60b268f271934fe4c107d9a06",
+      "bytes": 232304,
+      "sha256": "ec9a8aadad7ceb6af33a5cbf5a1e9eeeb63d239bc1cac930ff2bb052f3643745",
       "raw_file": "raw/data_act_sportsground_assets.json",
       "status": "admitted",
       "error": null
@@ -225,7 +225,7 @@
     {
       "dataset_id": "data-act-threatened-native-species",
       "url": "https://www.data.act.gov.au/resource/9ikf-qahj.json?$limit=50",
-      "custodian": "ACT Government \u2014 data.act.gov.au (ACT Nature Conservation Threatened Native Species List)",
+      "custodian": "ACT Government — data.act.gov.au (ACT Nature Conservation Threatened Native Species List)",
       "crs_datum": "Jurisdictional ACT (GDA2020 / WGS84)",
       "licence": "CC BY 4.0",
       "fetched_at_utc": "2026-11-19T04:02:16Z",

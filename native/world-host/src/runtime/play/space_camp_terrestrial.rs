@@ -294,7 +294,9 @@ pub(super) fn tick_space_camp_local_enu(
             });
             let swx = super::super::instruments::space_weather_hud::current_snapshot();
             super::super::instruments::space_weather_hud::sync_aurora_veil(
-                swx.aurora_australis_active() && is_dusk_or_night,
+                super::super::instruments::space_weather_hud::aurora_veil_user_enabled()
+                    && swx.aurora_australis_active()
+                    && is_dusk_or_night,
                 swx.kp_index,
                 false,
             );

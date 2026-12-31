@@ -63,7 +63,7 @@ pub(super) struct AdmittedBootGraph {
     pub(super) graph: graph::Graph,
     pub(super) q42_hash: String,
     pub(super) spatial_graph_url: String,
-    pub(super) spatial_graph_sha256: String,
+    pub(super) spatial_graph_sha256: Option<String>,
     pub(super) spatial_graph_admitted: bool,
     pub(super) settings: Value,
     pub(super) realm_descriptor: Value,
@@ -83,18 +83,28 @@ pub(super) async fn admit_initial_graph(
         .or_else(|| canvas.get_attribute("data-construct-graph"))
         .filter(|s| !s.trim().is_empty())
         .unwrap_or_else(|| SPATIAL_GRAPH_VOLUME.to_string());
-    let mut spatial_graph_sha256 = String::new();
-    let mut spatial_graph_admitted = false;
-    if let Ok(cg_bytes) = bytes(&spatial_graph_url, 4 * 1024 * 1024).await {
-        spatial_graph_sha256 = hash(&cg_bytes);
-        spatial_graph_admitted = super::super::knowledge::admit(
-            &mut host,
-            &cg_bytes,
-            "spatial-graph",
-            "spatial-graph.q42",
-        )
-        .is_ok();
-    }
+    let (spatial_graph_sha256, spatial_graph_admitted) =
+        if let Ok(cg_bytes) = bytes(&spatial_graph_url, 4 * 1024 * 1024).await {
+            let computed = hash(&cg_bytes);
+            if computed.len() == 64 && computed.bytes().all(|b| b.is_ascii_hexdigit()) {
+                let admitted = super::super::knowledge::admit(
+                    &mut host,
+                    &cg_bytes,
+                    "spatial-graph",
+                    "spatial-graph.q42",
+                )
+                .is_ok();
+                if admitted {
+                    (Some(computed), true)
+                } else {
+                    (Option::default(), false)
+                }
+            } else {
+                (Option::default(), false)
+            }
+        } else {
+            (Option::default(), false)
+        };
     let graph = graph::from_host(&host).map_err(err)?;
     let settings = policy::evaluate(&mut host, source, "world_settings", &[]).map_err(err)?;
     let realm_descriptor =

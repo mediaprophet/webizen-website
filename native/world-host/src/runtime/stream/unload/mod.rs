@@ -1,5 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! v1 omit-and-rebuild of the resident GPU set on place change.
 //!
 //! Ids omitted from the new composed window leave the GPU because
@@ -7,8 +6,6 @@
 //! QualiaDB PR10 `unload_scene_parts`. Fetch of missing members stays
 //! `FetchRangeService` whole-entry Range; the host does not reimplement a
 //! Range client. No streaming server.
-
-#![allow(dead_code)]
 
 mod eviction;
 #[cfg(test)]

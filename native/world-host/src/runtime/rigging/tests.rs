@@ -10,11 +10,11 @@ use webizen_kinematics::character::{joint, CharacterPoseState};
 
 #[test]
 fn skl2_palette_skins_64_actors_over_1792_joints_on_webgpu_and_webgl2_without_cpu_fallback() {
-    // 1. WebGPU SSBO backing (>= 2,048 joint capacity, 64 actors x 28 joints = 1,792 active joints)
+    // 1. WebGPU SSBO backing (unified 4,096 joint capacity, 64 actors x 28 joints = 1,792 active joints)
     let webgpu_plan = Skl2PalettePlan::for_limits(MIN_SKIN_PALETTE_JOINTS, 1 << 24, 4_096)
         .expect("WebGPU SSBO plan");
     assert_eq!(webgpu_plan.backend, Skl2PaletteBackend::WebGpuStorageBuffer);
-    assert!(webgpu_plan.joint_capacity >= 2_048);
+    assert_eq!(webgpu_plan.joint_capacity, 4_096);
 
     let mut reg = Skl2GpuPaletteRegistry::new(webgpu_plan);
     for i in 0..64usize {
@@ -47,9 +47,9 @@ fn skl2_palette_skins_64_actors_over_1792_joints_on_webgpu_and_webgl2_without_cp
     assert_eq!(tel.active_skl2_joints, 1_792);
     assert_eq!(tel.cpu_uploaded_vertices, 0);
 
-    // 2. WebGL2 RGBA32F 256x32 texture backing (4,096 joints capacity, zero CPU fallback!)
+    // 2. WebGL2 RGBA32F 256x32 dual-quat texture backing (4,096 joints capacity, zero CPU fallback!)
     let webgl2_plan =
-        Skl2PalettePlan::for_limits(MIN_SKIN_PALETTE_JOINTS, 0, 2_048).expect("WebGL2 RGBA32F plan");
+        Skl2PalettePlan::for_limits(MIN_SKIN_PALETTE_JOINTS, 0, 4_096).expect("WebGL2 RGBA32F plan");
     assert_eq!(webgl2_plan.backend, Skl2PaletteBackend::WebGl2Rgba32fTexture);
     assert_eq!(webgl2_plan.joint_capacity, 4_096);
     assert_eq!((webgl2_plan.tex_width, webgl2_plan.tex_height), (256, 32));
@@ -292,4 +292,69 @@ fn humanoid_skl2_rest_pose_uses_anatomical_offsets_and_identity_skin_at_rest() {
             m.d
         );
     }
+}
+
+#[cfg(test)]
+fn build_test_capsule_rig_mesh() -> (Vec<[f32; 3]>, Vec<[u32; 3]>) {
+    let positions = vec![
+        [0.0, 0.0, 0.0], [0.18, 0.35, 0.0], [-0.18, 0.35, 0.0], [0.0, 0.35, 0.18],
+        [0.0, 0.90, 0.0], [0.22, 1.15, 0.0], [-0.22, 1.15, 0.0], [0.0, 1.52, 0.05],
+    ];
+    let triangles = vec![
+        [0, 1, 3], [0, 3, 2], [1, 4, 3], [2, 3, 4], [4, 5, 7], [4, 7, 6],
+    ];
+    (positions, triangles)
+}
+
+#[test]
+fn register_actor_with_mesh_preserves_bone_lengths_and_identity_at_rest() {
+    let (positions, triangles) = build_test_capsule_rig_mesh();
+    let payload = build_canonical_skl2_payload("fauna-capsule-rig", 12);
+    let mut reg = Skl2GpuPaletteRegistry::default();
+    let offset = reg
+        .register_actor_with_mesh("test-fauna-0", "macropus-giganteus", payload.clone(), &positions, &triangles)
+        .expect("register fauna actor with mesh");
+    assert_eq!(reg.step_all(0.0), 12);
+    for i in 0..12 {
+        let m = reg.motors()[usize::from(offset) + i];
+        assert!((m.r[0] - 1.0).abs() < 1e-4 && m.d.iter().all(|v| v.abs() < 1e-4));
+    }
+    let rest = reg.actor_rest_world("test-fauna-0").expect("rest world").to_vec();
+    let _ = reg.step_all(0.016);
+    let _ = reg.step_all(0.016);
+    let mut moved_joints = 0usize;
+    let to_motor = |g: qualia_core_db::render::skeletal::GpuSkinMotor32| Motor {
+        r_w: f64::from(g.r[0]), r_x: f64::from(g.r[1]), r_y: f64::from(g.r[2]), r_z: f64::from(g.r[3]),
+        d_w: f64::from(g.d[0]), d_x: f64::from(g.d[1]), d_y: f64::from(g.d[2]), d_z: f64::from(g.d[3]),
+    };
+    // Rigid rotation about true 3D rest pivot keeps bone-length stretch <= 1.02x (exact 1.000x).
+    for (i, j) in payload.joints.iter().enumerate() {
+        let mc = reg.motors()[usize::from(offset) + i];
+        if (mc.r[0] - 1.0).abs() > 1e-4 || mc.d.iter().any(|v| v.abs() > 1e-4) {
+            moved_joints += 1;
+        }
+        if j.parent_index != qualia_core_db::container_10d::skeletal_section::SKL2_NONE_INDEX
+            && usize::from(j.parent_index) < i
+        {
+            let pi = usize::from(j.parent_index);
+            let p0 = rest[pi].transform_point([0.0, 0.0, 0.0]);
+            let c0 = rest[i].transform_point([0.0, 0.0, 0.0]);
+            let rest_len = ((c0[0] - p0[0]).powi(2) + (c0[1] - p0[1]).powi(2) + (c0[2] - p0[2]).powi(2)).sqrt();
+            assert!(rest_len > 0.04, "non-degenerate rest bone length expected for joint {i}");
+            let mp = reg.motors()[usize::from(offset) + pi];
+            let p1 = to_motor(mp).transform_point(p0);
+            let c1 = to_motor(mc).transform_point(c0);
+            let anim_len = ((c1[0] - p1[0]).powi(2) + (c1[1] - p1[1]).powi(2) + (c1[2] - p1[2]).powi(2)).sqrt();
+            let stretch = (anim_len / rest_len).max(rest_len / anim_len);
+            assert!(
+                stretch <= 1.02,
+                "joint {i} bone-length stretch {stretch:.4} exceeded 1.02x (rest={rest_len:.4}, anim={anim_len:.4})"
+            );
+        }
+    }
+    assert!(moved_joints >= 8, "expected animated joints after stepping, got {moved_joints}");
+    assert_eq!(reg.telemetry_snapshot().palette_joint_capacity, 4_096);
+    assert!(reg.telemetry_snapshot().gpu_skinning_active);
+    assert!(!reg.telemetry_snapshot().cpu_skinning_fallback);
+    assert_eq!(reg.telemetry_snapshot().cpu_uploaded_vertices, 0);
 }

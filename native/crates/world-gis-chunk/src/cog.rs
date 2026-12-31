@@ -3,7 +3,7 @@
 //! GeoKey tag, and tile-offset/byte-count validator backed by `locus-geospatial-codecs`.
 
 use locus_geospatial_codecs::{
-    geotiff::parse_geotiff_metadata,
+    geotiff::{parse_geotiff_metadata, GeoKeyValue},
     tiff::{parse_tiff, tags, ByteOrder},
 };
 use serde::{Deserialize, Serialize};
@@ -24,6 +24,9 @@ pub struct CogIfdSummary {
     pub min_tile_offset: u64,
     pub max_tile_end: u64,
     pub has_geo_keys: bool,
+    pub epsg_code: Option<u32>,
+    pub geo_text_citations: Vec<String>,
+    pub has_utf16_text_tag: bool,
     pub pixel_scale: Option<[f64; 3]>,
 }
 
@@ -72,6 +75,26 @@ pub fn inspect_cog_geotiff_impl(raw: &[u8]) -> Result<CogGeotiffInspection, Stri
         let has_geo_keys = ifd
             .entry(tags::GEO_KEY_DIRECTORY)
             .is_some_and(|e| e.count >= 4);
+        let has_utf16_text_tag = [tags::GEO_TEXT_PARAMS, 270u16].iter().any(|tag| {
+            ifd.entry(*tag).is_some_and(|e| {
+                e.raw_slice(raw)
+                    .is_ok_and(|s| s.starts_with(&[0xFF, 0xFE]) || s.starts_with(&[0xFE, 0xFF]))
+            })
+        });
+        let (epsg_code, geo_text_citations, pixel_scale) = match meta {
+            Some(m) => {
+                let citations = m
+                    .geo_keys
+                    .values()
+                    .filter_map(|v| match v {
+                        GeoKeyValue::Text(s) if !s.is_empty() => Some(s.clone()),
+                        _ => None,
+                    })
+                    .collect();
+                (m.epsg_code, citations, m.pixel_scale)
+            }
+            None => (None, Vec::new(), None),
+        };
         ifds.push(CogIfdSummary {
             ifd_index: ifd.index,
             ifd_offset: ifd.offset,
@@ -86,7 +109,10 @@ pub fn inspect_cog_geotiff_impl(raw: &[u8]) -> Result<CogGeotiffInspection, Stri
             min_tile_offset: min_tile,
             max_tile_end: max_tile,
             has_geo_keys,
-            pixel_scale: meta.and_then(|m| m.pixel_scale),
+            epsg_code,
+            geo_text_citations,
+            has_utf16_text_tag,
+            pixel_scale,
         });
     }
 

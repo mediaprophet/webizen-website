@@ -1,10 +1,67 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Minimal `DriveRegion` compatibility shim delegating heightfield sampling to the
 //! multi-tile GPU CDLOD DEM registered in `locomotion` (`SOTA-07`).
 //! Legacy single-grid scenery polling has been retired in favour of `world_grid` + `tile_region`.
 
-use super::vehicle::{SurfaceType, VehicleRig};
+use super::vehicle::{
+    sample_eight_point_contacts, EightPointContactSample, RigContactGeometry, SurfaceType,
+    VehicleRig,
+};
 use super::*;
+
+/// Publish an 8-point wheel/hitch contact sample into `window.__webizenSota09Live.vehicle.wheels`
+/// and `window.sota09Live.vehicle.wheels` on WASM targets.
+pub(crate) fn publish_wheel_contacts_to_sota09_live(sample: &EightPointContactSample) {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(win) = web_sys::window() {
+        let wheels_json = serde_json::json!({
+            "fl": sample.fl, "fr": sample.fr, "rl": sample.rl, "rr": sample.rr,
+            "tfl": sample.tfl, "tfr": sample.tfr, "trl": sample.trl, "trr": sample.trr,
+            "hitch_offset": sample.hitch_offset,
+            "hitch_world_xz": sample.hitch_world_xz,
+        });
+        if let Ok(wheels_js) = js_sys::JSON::parse(&wheels_json.to_string()) {
+            for global_name in ["__webizenSota09Live", "sota09Live"] {
+                let root = js_sys::Reflect::get(&win, &global_name.into())
+                    .ok()
+                    .filter(|v| v.is_object())
+                    .unwrap_or_else(|| {
+                        let o = js_sys::Object::new().into();
+                        let _ = js_sys::Reflect::set(&win, &global_name.into(), &o);
+                        o
+                    });
+                let veh = js_sys::Reflect::get(&root, &"vehicle".into())
+                    .ok()
+                    .filter(|v| v.is_object())
+                    .unwrap_or_else(|| {
+                        let o = js_sys::Object::new().into();
+                        let _ = js_sys::Reflect::set(&root, &"vehicle".into(), &o);
+                        o
+                    });
+                let _ = js_sys::Reflect::set(&veh, &"wheels".into(), &wheels_js);
+            }
+        }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = sample;
+}
+
+/// Sample 8-point contacts directly against the active DEM heightfield and publish into `sota09Live`.
+pub(crate) fn evaluate_8_point_contacts_live(
+    rig_index: u8,
+    x: f64,
+    z: f64,
+    heading_rad: f64,
+    trailer_heading_rad: f64,
+) -> Result<EightPointContactSample, &'static str> {
+    let geom = RigContactGeometry::for_rig_index(rig_index);
+    let sample = sample_eight_point_contacts(geom, x, z, heading_rad, trailer_heading_rad, |px, pz| {
+        crate::terrain_grid::sample_active_terrain_height(px, pz)
+            .unwrap_or_else(|| super::locomotion::terrain_height_at(px, pz))
+    })?;
+    publish_wheel_contacts_to_sota09_live(&sample);
+    Ok(sample)
+}
 
 #[derive(Deserialize)]
 struct TerrainGrid {
@@ -30,7 +87,6 @@ struct RegionDescriptor {
     heading: [f64; 2],
     roads: Vec<Road>,
     #[serde(default)]
-    #[allow(dead_code)]
     scenery: Vec<Value>,
 }
 
@@ -216,6 +272,25 @@ impl DriveRegion {
             return SurfaceType::GravelTrack;
         }
         SurfaceType::GrassClearing
+    }
+
+    /// Sample 8-point tow-vehicle + trailer wheel/hitch contact elevations against this region.
+    pub(crate) fn evaluate_8_point_rig_contacts(
+        &self,
+        rig: &VehicleRig,
+    ) -> Result<EightPointContactSample, &'static str> {
+        let rig_idx = if rig.trailer_present { 1 } else { 0 };
+        let geom = RigContactGeometry::for_rig_index(rig_idx);
+        let sample = sample_eight_point_contacts(
+            geom,
+            rig.x,
+            rig.z,
+            rig.yaw,
+            rig.trailer.yaw,
+            |px, pz| self.height(px, pz),
+        )?;
+        publish_wheel_contacts_to_sota09_live(&sample);
+        Ok(sample)
     }
 
     /// Compatibility shim: dead single-grid scenery fallback retired; multi-tile GPU CDLOD

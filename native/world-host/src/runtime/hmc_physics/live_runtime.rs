@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
 use super::super::instances::Placement;
 use super::super::locomotion::terrain_height_at;
@@ -311,21 +311,33 @@ pub fn step_pontoon_and_sway(time_s: f64, wind_mps: f32) -> PhysicsTickDelta {
 }
 
 /// Fast, zero-panic 3D camera boom OBB raycast (`origin + t * dir`, `t in [0.0, max_dist_m]`)
-/// returning `Some(hit_distance_m)` when an active solid building/skid OBB blocks the camera ray (`WP-20`).
+/// querying the canonical `play::physics` `QuadBvh64` static trimesh first and falling back
+/// to dynamic HMC instance OBBs (returning the nearest hit distance).
 pub fn raycast_camera_obb_distance(
     origin: [f64; 3],
     dir: [f64; 3],
     max_dist_m: f64,
 ) -> Option<f64> {
-    ACTIVE_HMC_PHYSICS_STATE.with(|cell| {
+    let bvh_hit = super::super::play::physics::raycast_world_bvh(
+        [origin[0] as f32, origin[1] as f32, origin[2] as f32],
+        [dir[0] as f32, dir[1] as f32, dir[2] as f32],
+        max_dist_m as f32,
+    )
+    .map(|(_, toi, _)| toi as f64);
+    let obb_hit = ACTIVE_HMC_PHYSICS_STATE.with(|cell| {
         cell.borrow()
             .world
             .raycast_obb_distance(origin, dir, max_dist_m)
-    })
+    });
+    match (bvh_hit, obb_hit) {
+        (Some(a), Some(b)) => Some(a.min(b)),
+        (Some(a), None) => Some(a),
+        (None, Some(b)) => Some(b),
+        (None, None) => None,
+    }
 }
 
 /// Register or update a streamed `.hmc` / scene collider in the live physics runtime.
-#[allow(dead_code)]
 pub fn register_live_hmc_collider(
     instance_id: impl Into<String>,
     asset_id: impl Into<String>,
@@ -347,13 +359,11 @@ pub fn register_live_hmc_collider(
 }
 
 /// Remove a streamed `.hmc` / scene collider when its owning kit is unloaded.
-#[allow(dead_code)]
 pub fn remove_live_hmc_collider(instance_id: &str) -> bool {
     ACTIVE_HMC_PHYSICS_STATE.with(|cell| cell.borrow_mut().world.remove_instance(instance_id))
 }
 
 /// Load a `Q42EMF64` v4 `water-and-grade.emf` payload into the live physics water field.
-#[allow(dead_code)]
 pub fn ingest_live_water_emf(bytes: &[u8]) -> Result<u32, String> {
     let parsed = ZoneWaterField::from_emf_bytes(bytes)?;
     let count = parsed.emf_brick_count;
@@ -369,7 +379,6 @@ pub fn ingest_live_water_emf(bytes: &[u8]) -> Result<u32, String> {
 }
 
 /// Reset all fractured `Breakable` props in the live physics runtime on epoch transitions.
-#[allow(dead_code)]
 pub fn reset_live_epoch_fractures() {
     ACTIVE_HMC_PHYSICS_STATE.with(|cell| {
         cell.borrow_mut().world.reset_epoch_fractures();
@@ -377,7 +386,6 @@ pub fn reset_live_epoch_fractures() {
 }
 
 /// Evaluate a `zone.vibe` policy function against `PoetSnapshot`.
-#[allow(dead_code)]
 pub fn evaluate_live_zone_policy(
     host: &mut PoetSnapshot,
     source: &str,

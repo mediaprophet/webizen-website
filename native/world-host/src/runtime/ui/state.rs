@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Shared UI state, JS property readers, clean-view state, and DOM convenience helpers.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::*;
 use super::drawers::{set_active_top_drawer, set_atlas_drawer_open};
@@ -126,11 +125,21 @@ pub(super) fn sync_minimap_visibility() {
     let Some(mm) = d.get_element_by_id("native-minimap") else {
         return;
     };
-    let should_hide = is_clean_view() || any_right_drawer_open(&d);
+    let should_hide =
+        is_clean_view() || any_right_drawer_open(&d) || is_element_open(&d, "native-atlas-drawer");
     if should_hide {
         let _ = mm.set_attribute("hidden", "");
+        if let Ok(style) = js_sys::Reflect::get(mm.as_ref(), &"style".into()) {
+            if let Ok(set_prop) = js_sys::Reflect::get(&style, &"setProperty".into()) {
+                if let Some(f) = wasm_bindgen::JsCast::dyn_ref::<js_sys::Function>(&set_prop) {
+                    let _ = f.call3(&style, &"display".into(), &"none".into(), &"important".into());
+                }
+            }
+        }
     } else {
         let _ = mm.remove_attribute("hidden");
+        #[cfg(target_arch = "wasm32")]
+        super::vibe_hud::request_vibe_hud_refresh();
     }
 }
 

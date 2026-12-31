@@ -13,7 +13,7 @@
   "vehicles": [
     {
       "schema": "webizen.vehicle-descriptor/v1",
-      "slug": "peugeot-306-cabriolet-red",
+      "slug": "compact-cabriolet-1998-red",
       "era_order": 1,
       "title": "1998 Peugeot 306 Cabriolet (Metallic Crimson, Pininfarina)",
       "make": "Peugeot",
@@ -26,9 +26,9 @@
       "drivetrain": "FWD",
       "non_violent": true,
       "asset": {
-        "scene_asset_id": "cotter-peugeot-306-cabriolet-red",
-        "cotter_10d_url": "/poiesis/peugeot-306-cabriolet-red/dist/peugeot-306-cabriolet-red-pbr.10d",
-        "world_expansion_10d_url": "/poiesis/peugeot-306-cabriolet-red/dist/peugeot-306-cabriolet-red-pbr.10d",
+        "scene_asset_id": "cotter-compact-cabriolet-1998-red",
+        "cotter_10d_url": "/poiesis/compact-cabriolet-1998-red/dist/compact-cabriolet-1998-red-pbr.10d",
+        "world_expansion_10d_url": "/poiesis/compact-cabriolet-1998-red/dist/compact-cabriolet-1998-red-pbr.10d",
         "sha256": "0a1faa70e5ecf9c4656de1980d7f2e2fbcf712a01c9980d60252871d7bbc6d44",
         "bytes": 2826240,
         "vertices": 25062,
@@ -185,14 +185,14 @@
             "trigger_headlights_day_night",
             "trigger_park_at_showground_bay"
           ],
-          "repo": "https://github.com/qualia-poiesis/peugeot-306-cabriolet-red"
+          "repo": "https://github.com/qualia-poiesis/compact-cabriolet-1998-red"
         }
       },
       "coachbuilder": "Pininfarina"
     },
     {
       "schema": "webizen.vehicle-descriptor/v1",
-      "slug": "subaru-liberty-wagon-1996-white",
+      "slug": "awd-estate-wagon-1996-white",
       "era_order": 2,
       "title": "1996 Subaru Liberty BG Touring Wagon (Glacier White)",
       "make": "Subaru",
@@ -205,9 +205,9 @@
       "drivetrain": "AWD",
       "non_violent": true,
       "asset": {
-        "scene_asset_id": "cotter-subaru-liberty-wagon-1996-white",
-        "cotter_10d_url": "/poiesis/subaru-liberty-wagon-1996-white/dist/subaru-liberty-wagon-1996-white-pbr.10d",
-        "world_expansion_10d_url": "/poiesis/subaru-liberty-wagon-1996-white/dist/subaru-liberty-wagon-1996-white-pbr.10d",
+        "scene_asset_id": "cotter-awd-estate-wagon-1996-white",
+        "cotter_10d_url": "/poiesis/awd-estate-wagon-1996-white/dist/awd-estate-wagon-1996-white-pbr.10d",
+        "world_expansion_10d_url": "/poiesis/awd-estate-wagon-1996-white/dist/awd-estate-wagon-1996-white-pbr.10d",
         "sha256": "223c64939de85f41b2d6e24bb36a208e1e2b5d15f58026517c618d2eb9737a53",
         "bytes": 2765760,
         "vertices": 26103,
@@ -376,14 +376,14 @@
             "trigger_headlights_day_night",
             "trigger_park_at_showground_bay"
           ],
-          "repo": "https://github.com/qualia-poiesis/subaru-liberty-wagon-1996-white"
+          "repo": "https://github.com/qualia-poiesis/awd-estate-wagon-1996-white"
         }
       },
       "generation": "second-generation BG touring wagon"
     },
     {
       "schema": "webizen.vehicle-descriptor/v1",
-      "slug": "volvo-xc70-2006-grey",
+      "slug": "crosscountry-estate-wagon-2006-grey",
       "era_order": 3,
       "title": "2006 Volvo XC70 P2 Cross Country (Charcoal Slate Grey)",
       "make": "Volvo",
@@ -396,9 +396,9 @@
       "drivetrain": "AWD",
       "non_violent": true,
       "asset": {
-        "scene_asset_id": "cotter-volvo-xc70-2006-grey",
-        "cotter_10d_url": "/poiesis/volvo-xc70-2006-grey/dist/volvo-xc70-2006-grey-pbr.10d",
-        "world_expansion_10d_url": "/poiesis/volvo-xc70-2006-grey/dist/volvo-xc70-2006-grey-pbr.10d",
+        "scene_asset_id": "cotter-crosscountry-estate-wagon-2006-grey",
+        "cotter_10d_url": "/poiesis/crosscountry-estate-wagon-2006-grey/dist/crosscountry-estate-wagon-2006-grey-pbr.10d",
+        "world_expansion_10d_url": "/poiesis/crosscountry-estate-wagon-2006-grey/dist/crosscountry-estate-wagon-2006-grey-pbr.10d",
         "sha256": "fdd3eee3e546d9e1f23fcb7d5068dfbf05dd33bc73daf7d816bb0c424e343325",
         "bytes": 2299200,
         "vertices": 24250,
@@ -574,13 +574,13 @@
             "trigger_hitch_trailer",
             "trigger_park_at_showground_bay"
           ],
-          "repo": "https://github.com/qualia-poiesis/volvo-xc70-2006-grey"
+          "repo": "https://github.com/qualia-poiesis/crosscountry-estate-wagon-2006-grey"
         }
       }
     },
     {
       "schema": "webizen.vehicle-descriptor/v1",
-      "slug": "audi-a4-avant-2009-silver",
+      "slug": "touring-estate-wagon-2009-silver",
       "era_order": 4,
       "title": "2009 Audi A4 B8 Avant (Ice Silver Metallic)",
       "make": "Audi",
@@ -593,9 +593,9 @@
       "drivetrain": "AWD (quattro)",
       "non_violent": true,
       "asset": {
-        "scene_asset_id": "cotter-audi-a4-avant-2009-silver",
-        "cotter_10d_url": "/poiesis/audi-a4-avant-2009-silver/dist/audi-a4-avant-2009-silver-pbr.10d",
-        "world_expansion_10d_url": "/poiesis/audi-a4-avant-2009-silver/dist/audi-a4-avant-2009-silver-pbr.10d",
+        "scene_asset_id": "cotter-touring-estate-wagon-2009-silver",
+        "cotter_10d_url": "/poiesis/touring-estate-wagon-2009-silver/dist/touring-estate-wagon-2009-silver-pbr.10d",
+        "world_expansion_10d_url": "/poiesis/touring-estate-wagon-2009-silver/dist/touring-estate-wagon-2009-silver-pbr.10d",
         "sha256": "3ed37d70fd43b3c8ab0e02e0e36f38c701ecc512bf8290d05d29a3af95644ee5",
         "bytes": 2302720,
         "vertices": 25552,
@@ -766,7 +766,7 @@
             "trigger_hitch_trailer",
             "trigger_park_at_showground_bay"
           ],
-          "repo": "https://github.com/qualia-poiesis/audi-a4-avant-2009-silver"
+          "repo": "https://github.com/qualia-poiesis/touring-estate-wagon-2009-silver"
         }
       }
     }

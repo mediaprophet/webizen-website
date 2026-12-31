@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Output Adaptation Inspector (`OUT-01..06`) & Anvil host profile snapshot reader.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::*;
 use crate::runtime::anvil_output_guard::{
@@ -63,21 +62,6 @@ pub(super) const MODE_SPECS: [ModeSpec; 6] = [
         req_tu: 1, req_dim: 2048, req_storage: 0, req_compute: false, req_fs_storage: false,
         notes: "14-TU WebGL2 compat atlas packing 2x2 EMF lanes via 2D Morton Z-order & 0.5 px gutter clamp. Active on H0; usable everywhere.",
     },
-];
-
-#[derive(Clone, Copy)]
-pub(super) enum HardingStimulus {
-    GentleDawn1Hz,
-    FullFrame6Hz,
-    LocalizedQuadrant12Hz,
-    SaturatedRed6Hz,
-}
-
-pub(super) const STIMULI: [(HardingStimulus, &str, &str); 4] = [
-    (HardingStimulus::GentleDawn1Hz, "gentle_dawn", "1.0 Hz Gentle Dawn"),
-    (HardingStimulus::FullFrame6Hz, "full_6hz", "6.0 Hz Full-Frame Strobe"),
-    (HardingStimulus::LocalizedQuadrant12Hz, "quadrant_12hz", "12.0 Hz Localised 25% Quadrant Strobe"),
-    (HardingStimulus::SaturatedRed6Hz, "red_6hz", "6.0 Hz Saturated-Red Isoluminant Flash"),
 ];
 
 pub(super) struct ActiveHostSnapshot {

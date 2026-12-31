@@ -396,7 +396,7 @@ pub(super) fn sync_stats_drawer() {
         .or_else(|| read_js_f64(&stream, "floating_origin_error_m"))
         .unwrap_or(0.0);
 
-    text("native-stat-species", &format!("{species_count} / 17"));
+    text("native-stat-species", &format!("{species_count} loaded"));
     text("native-stat-placements", &format!("{placements}"));
     text("native-stat-rhizo", if rhizo { "Active" } else { "Off" });
     text("native-stat-anatomy", if anatomy { "Active" } else { "Off" });

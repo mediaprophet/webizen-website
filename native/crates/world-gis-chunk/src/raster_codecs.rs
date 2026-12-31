@@ -3,7 +3,7 @@
 //! and JPEG 2000 (`.jp2`/`.j2k`/`GeoJP2`/`GMLJP2`) inspection & decoding for `webizen_gis_bg.wasm`.
 
 use locus_geospatial_codecs::{
-    geotiff::{decode_geotiff, parse_geotiff_metadata, plan_cog_http_ranges, GeoTransform},
+    geotiff::{decode_geotiff, parse_geotiff_metadata, plan_cog_http_ranges, GeoKeyValue, GeoTransform},
     jpeg2000::{
         decode_j2k_or_jp2, inspect_jp2, parse_j2k_header, J2kDecodeOptions, JP2_SIGNATURE,
     },
@@ -24,6 +24,8 @@ pub struct GeoTiffDecodeResult {
     pub overview_count: usize,
     pub epsg_code: Option<u32>,
     pub nodata: Option<f64>,
+    pub gdal_nodata_raw: Option<String>,
+    pub geotiff_citations: Vec<String>,
     pub bounds: [f64; 4],
     pub band0_f32: Vec<f32>,
 }
@@ -84,6 +86,15 @@ pub fn decode_geotiff_tile_impl(raw: &[u8], ifd_index: usize) -> Result<GeoTiffD
     } else {
         all.iter().step_by(spp).copied().collect()
     };
+    let geotiff_citations: Vec<String> = raster
+        .metadata
+        .geo_keys
+        .values()
+        .filter_map(|v| match v {
+            GeoKeyValue::Text(s) if !s.is_empty() => Some(s.clone()),
+            _ => None,
+        })
+        .collect();
     Ok(GeoTiffDecodeResult {
         width: raster.width,
         height: raster.height,
@@ -92,9 +103,23 @@ pub fn decode_geotiff_tile_impl(raw: &[u8], ifd_index: usize) -> Result<GeoTiffD
         overview_count: raster.overview_count,
         epsg_code: raster.metadata.epsg_code,
         nodata: raster.metadata.gdal_nodata,
+        gdal_nodata_raw: raster.metadata.gdal_nodata_raw.clone(),
+        geotiff_citations,
         bounds: raster.bounds(),
         band0_f32,
     })
+}
+
+/// Decode a TIFF/GeoTIFF IFD0 text tag (e.g. `270` `ImageDescription` or `34737`
+/// `GEO_TEXT_PARAMS`) using UTF-8 or UTF-16 (LE/BE BOM or `Short` code units).
+pub fn inspect_tiff_text_tag_utf8_utf16(raw: &[u8], tag: u16) -> Result<Option<String>, String> {
+    let doc = parse_tiff(raw).map_err(|e| format!("TIFF parse: {e}"))?;
+    let Some(ifd) = doc.ifds.first() else { return Ok(None); };
+    let Some(entry) = ifd.entry(tag) else { return Ok(None); };
+    entry
+        .read_text(raw)
+        .map(Some)
+        .map_err(|e| format!("TIFF text tag {tag}: {e}"))
 }
 
 /// Plan coalesced HTTP `206` byte ranges for a CRS bounding box against a COG header buffer.

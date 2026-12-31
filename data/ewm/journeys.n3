@@ -352,6 +352,7 @@
 <https://webizen.au/journeys/map/cotter-drive> <http://www.w3.org/2000/01/rdf-schema#label> "Field Studio to Cotter Bend" .
 <https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
 <https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/driveRegion> "cotter" .
+<https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/community-grounds> .
 <https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/cotter> .
 <https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/cotter-campground> .
 <https://webizen.au/journeys/map/cotter-drive> <https://webizen.au/relation/hasPlace> <https://webizen.au/journeys/place/cotter-field-studio> .
@@ -372,8 +373,9 @@
 <https://webizen.au/journeys/map/woodland> <https://webizen.au/relation/minY> 14 .
 <https://webizen.au/journeys/place/community-grounds> <http://www.w3.org/2000/01/rdf-schema#label> "Community Grounds" .
 <https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/activityCentreState> "playable model" .
-<https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/arrivalRadiusM> 10 .
+<https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/arrivalRadiusM> 14 .
 <https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/coordinateFrame> "local-enu-m" .
+<https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/driveRegion> "cotter" .
 <https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/hasStory> <https://webizen.au/journeys/story/community-grounds> .
 <https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/ordinateX> 330 .
 <https://webizen.au/journeys/place/community-grounds> <https://webizen.au/relation/ordinateY> 55.1 .
@@ -1177,13 +1179,13 @@
 <https://webizen.au/journeys/route/drivable-corridor/waypoint/9> <https://webizen.au/relation/index> 9 .
 <https://webizen.au/journeys/route/drivable-corridor/waypoint/9> <https://webizen.au/relation/ordinateX> 100 .
 <https://webizen.au/journeys/route/drivable-corridor/waypoint/9> <https://webizen.au/relation/ordinateY> 50 .
-<https://webizen.au/journeys/story/community-grounds> <http://www.w3.org/2000/01/rdf-schema#label> "The shared grounds" .
+<https://webizen.au/journeys/story/community-grounds> <http://www.w3.org/2000/01/rdf-schema#label> "Establishing the Community Grounds" .
 <https://webizen.au/journeys/story/community-grounds> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/community-grounds/paragraph/1> .
 <https://webizen.au/journeys/story/community-grounds> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/community-grounds/paragraph/2> .
 <https://webizen.au/journeys/story/community-grounds/paragraph/1> <https://webizen.au/relation/index> 1 .
-<https://webizen.au/journeys/story/community-grounds/paragraph/1> <https://webizen.au/relation/text> "The gravel apron opens onto a clearing used for growing, meeting and working together." .
+<https://webizen.au/journeys/story/community-grounds/paragraph/1> <https://webizen.au/relation/text> "Along Cotter Road between the Field Studio gateway and Cotter Campground, this clearing is the living Community Grounds precinct — updating Maslow's Challenge directly inside the regional open world." .
 <https://webizen.au/journeys/story/community-grounds/paragraph/2> <https://webizen.au/relation/index> 2 .
-<https://webizen.au/journeys/story/community-grounds/paragraph/2> <https://webizen.au/relation/text> "A visit might start with a shared meal or a repair. The story of the grounds can grow around the people using them and the choices they make." .
+<https://webizen.au/journeys/story/community-grounds/paragraph/2> <https://webizen.au/relation/text> "Step out of your rig to survey powered camp bays, commission the off-grid solar microgrid, power the Spotted Gum workshop, reconnect the mesh comms mast, plumb the rainwater tank and edible garden beds, and open the gathering pavilion." .
 <https://webizen.au/journeys/story/corridor-rest> <http://www.w3.org/2000/01/rdf-schema#label> "Gravel meets bitumen" .
 <https://webizen.au/journeys/story/corridor-rest> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/corridor-rest/paragraph/1> .
 <https://webizen.au/journeys/story/corridor-rest> <https://webizen.au/relation/hasParagraph> <https://webizen.au/journeys/story/corridor-rest/paragraph/2> .
@@ -1244,6 +1246,6 @@
 <https://webizen.au/journeys/story/woodland-park/paragraph/2> <https://webizen.au/relation/index> 2 .
 <https://webizen.au/journeys/story/woodland-park/paragraph/2> <https://webizen.au/relation/text> "Use this stop as a field notebook. You can write what you noticed, which species you want to model, and where a walking trail could begin." .
 <https://webizen.au/scene/asset/camp-route-marker> <https://webizen.au/relation/assetOwner> <https://github.com/qualia-poiesis/camp-route-marker> .
-<https://webizen.au/scene/asset/camp-route-marker> <https://webizen.au/relation/assetSha256> "4c9ff01e3b38de8fe941dd80108bbf444cf3e7ef33af8528e880bf6137458045" .
+<https://webizen.au/scene/asset/camp-route-marker> <https://webizen.au/relation/assetSha256> "ba79ba62c566572b3ff1faca434ab9323276e54a5b104fce8a3bd3176cb7d501" .
 <https://webizen.au/scenes/cotter/cotter-picnic-shelter> <https://webizen.au/relation/assetOwner> <https://github.com/qualia-poiesis/cotter-picnic-shelter> .
-<https://webizen.au/scenes/cotter/cotter-picnic-shelter> <https://webizen.au/relation/assetSha256> "1ec858c18d2fd243986e029db45ef8d287f85c1682d2c224e30d6e3b8d288220" .
+<https://webizen.au/scenes/cotter/cotter-picnic-shelter> <https://webizen.au/relation/assetSha256> "bccba0c427e7664451f7e2e507757975fd9c06607e98ff45591a2c7315aa728e" .

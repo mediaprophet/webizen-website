@@ -23,7 +23,7 @@
                   <did:q42:cosmos:mars> ,
                   <did:q42:cosmos:jupiter> ,
                   <did:q42:cosmos:saturn> ,
-                  <did:q42:cosmos:starman-roadster> ;
+                  <did:q42:cosmos:orbital-roadster-exhibit> ;
     ocs:playableCraft <did:q42:design:ocs_star_taxi> ;
     ocs:epochTdb "2026-11-16T00:00:00Z" ;
     ocs:jdTdb "2461360.5"^^xsd:double .
@@ -99,10 +99,10 @@
     ocs:jplTargetId "699" ;
     ocs:radiusM "58232000.0"^^xsd:double .
 
-<did:q42:cosmos:starman-roadster>
+<did:q42:cosmos:orbital-roadster-exhibit>
     a ocs:OcsFrameNode , ocs:ChartTarget , ocs:HistoricalExhibit ;
     rdfs:label "Starman Roadster exhibit (heliocentric dummy-payload homage)" ;
-    ocs:usri "urn:omni:v1:physical:observable:standard:sol:starman-roadster" ;
+    ocs:usri "urn:omni:v1:physical:observable:standard:sol:orbital-roadster-exhibit" ;
     ocs:parentFrame <did:q42:cosmos:sun> ;
     ocs:scaleRegime "HeliocentricIcrf" ;
     ocs:jplTargetId "-143205" ;
@@ -122,4 +122,4 @@
 <did:q42:design:ocs_star_taxi>
     a ocs:PlayableCraft ;
     rdfs:label "OCS Star Taxi" ;
-    ocs:notTheExhibit <did:q42:cosmos:starman-roadster> .
+    ocs:notTheExhibit <did:q42:cosmos:orbital-roadster-exhibit> .

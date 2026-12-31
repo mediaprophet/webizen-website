@@ -1,6 +1,6 @@
-// Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Real DEM (`.f32` heightfield), `.10d` `TerrainTriMesh`, and `.m64` ground sampler
-//! with continuous analytical relief fallback (zero hardcoded camp tables or boxes).
+//! with neutral flat `0.0 m` fallback when unloaded (zero hardcoded analytical river or valley curves).
 
 use super::types::{
     smoothstep, CATCHMENT_WATER_LEVEL_M, CREEK_WADE_FACTOR, CREEK_WATER_LEVEL_M,
@@ -179,127 +179,47 @@ pub fn sample_active_dem_height(x: f64, z: f64) -> Option<f64> {
     ACTIVE_DEM_GRID.with(|slot| slot.borrow().as_ref()?.sample_bilinear(x, z))
 }
 
-/// Deterministic river centreline `x(z)` matching `site/realms/*.vibe` hydrology curve.
-pub fn catchment_river_x(z: f64) -> f64 {
-    let oz = smoothstep(65.0, 125.0, z.abs());
-    (z * 0.044).sin() * 10.0
-        + (z * 0.095).sin() * 3.0
-        + oz * ((z * 0.0175).sin() * 26.0 + (z * 0.0085 + 0.7).sin() * 14.0)
+/// Neutral river centreline offset when no DEM hydrology grid is mounted.
+/// Real water routing comes from mounted `.emf` / DEM hydrology grids in `hmc_physics::water_field`.
+pub fn catchment_river_x(_z: f64) -> f64 {
+    0.0
 }
 
-fn core_noise(x: f64, z: f64) -> f64 {
-    (x * 0.11 + z * 0.07).sin() * 0.5
-        + (x * 0.28 - z * 0.16).sin() * 0.22
-        + (z * 0.39 + x * 0.2).cos() * 0.12
-        + (x * 0.73 + z * 0.61).sin() * 0.05
+pub(super) fn natural_height(_x: f64, _z: f64) -> f64 {
+    0.0
 }
 
-fn core_height(x: f64, z: f64) -> f64 {
-    let d = (x - catchment_river_x(z)).abs();
-    let bank = 1.0 - (-(d / 9.0).powi(2)).exp();
-    let bank_ch = 1.0 - (-(d / 6.5).powi(2)).exp();
-    let valley = 0.35 + bank * (2.4 + (x.abs() - 15.0).max(0.0) * 0.22);
-    let mountain = ((-z - 25.0) / 65.0).max(0.0).powf(1.4)
-        * (7.0 + 12.0 * (x * 0.055 + 1.2).sin().powi(2));
-    let channel_gap = 1.0 - smoothstep(-34.0, -48.0, z) * (1.0 - bank_ch);
-    let m_masked = mountain * channel_gap;
-    valley + m_masked + core_noise(x, z) * bank * (1.4 + m_masked * 0.17)
-        - (-d * d / 16.0).exp() * 1.4
-}
-
-fn outer_height(x: f64, z: f64) -> f64 {
-    let rx = catchment_river_x(z);
-    let dx = x - rx;
-    let d = dx.abs();
-    let bend = -(z * 0.044).sin() * 0.45 - (z * 0.0175).sin() * 0.55;
-    let bend_mag = bend.abs().clamp(0.0, 1.0);
-    let w_ch = 4.8 + 2.0 * (z * 0.023 + 0.4).sin().powi(2);
-    let cut_side = (dx * (-bend)) / (dx.abs() + 3.0);
-    let bank_scale = w_ch + 3.2 - 1.6 * cut_side;
-    let channel_t = smoothstep(2.0, bank_scale + 4.8, d);
-    let bed_y = -0.50 - 0.95 * bend_mag + 0.12 * (z * 0.19).sin();
-    let point_bar =
-        (-cut_side).max(0.0) * (-((d - (w_ch + 1.8)) / 3.4).powi(2)).exp() * 0.95;
-
-    let t1 = 1.95 + 0.55 * smoothstep(w_ch + 2.0, w_ch + 9.0, d);
-    let t2 = t1 + 2.15 * smoothstep(24.0, 35.0, d);
-    let flood_micro = 0.20 * (x * 0.07 + z * 0.05).sin() + 0.10 * (x * 0.15 - z * 0.11).cos();
-    let floodplain_y = t2 + flood_micro;
-
-    let slope_d = ((d - 46.0) / 220.0).clamp(0.0, 1.25);
-    let woodland_base = 21.0 * slope_d.powf(1.15);
-    let woodland_undulation = (2.5 * (x * 0.021 + 0.4).sin() * (z * 0.019 - 0.3).cos()
-        + 1.3 * (x * 0.047 - z * 0.039).sin()
-        + 0.55 * core_noise(x * 0.55, z * 0.55))
-        * smoothstep(32.0, 75.0, d);
-
-    let n_rise = smoothstep(-95.0, -280.0, z);
-    let n_ridge_profile = 40.0
-        * n_rise.powf(1.22)
-        * (0.78 + 0.22 * (x * 0.018 + 1.1).sin() * (x * 0.009).cos());
-    let n_terrace = n_ridge_profile
-        + 1.9 * (n_ridge_profile * 0.55).sin() * n_rise * smoothstep(45.0, 90.0, d);
-
-    let e_headland_x = smoothstep(115.0, 275.0, x);
-    let e_headland_z = smoothstep(-140.0, 40.0, z) * (1.0 - 0.35 * smoothstep(200.0, 300.0, z));
-    let e_headland = 30.0 * e_headland_x * e_headland_z * (0.82 + 0.18 * (z * 0.025 - 0.5).cos());
-    let e_bench = e_headland + 1.5 * (e_headland * 0.6).sin() * e_headland_x;
-
-    let g_z_line = -55.0 + (x + 75.0) * 0.72;
-    let g_dist = (z - g_z_line).abs();
-    let g_along = smoothstep(-68.0, -120.0, x) * (1.0 - smoothstep(-245.0, -295.0, x));
-    let g_carve = 10.5 * g_along * (-(g_dist / 26.0).powi(2)).exp();
-    let g_flank = 5.0 * g_along * (-((g_dist - 42.0) / 18.0).powi(2)).exp();
-
-    let slope_y = woodland_base + woodland_undulation + n_terrace + e_bench - g_carve + g_flank;
-    let land_y = floodplain_y + slope_y.max(0.0) * smoothstep(38.0, 72.0, d);
-    bed_y + point_bar + (land_y - bed_y - point_bar) * channel_t
-}
-
-pub(super) fn natural_height(x: f64, z: f64) -> f64 {
-    let r = (x * x + z * z).sqrt();
-    let s_outer = smoothstep(68.0, 112.0, r);
-    let c = core_height(x, z);
-    if s_outer <= 0.0 {
-        return c;
-    }
-    let o = outer_height(x, z);
-    c + (o - c) * s_outer
-}
-
-/// Public alias for the inner Cotter catchment relief (`[-295..+295]`).
+/// Neutral fallback height when no terrain mesh or DEM grid is mounted.
 pub fn cotter_natural_height(x: f64, z: f64) -> f64 {
     natural_height(x, z)
 }
 
-/// Blend an outer Cotter `.f32` DEM elevation seamlessly into the inner catchment surface
-/// so `ACTIVE_DEM_GRID` and the outer splatted mesh agree everywhere without a `-1.25 m` pit
-/// or floating vegetation in `80..300 m`.
+/// Depress the outer regional DEM cleanly below the co-mounted `600 m x 600 m` inner `.10d`
+/// catchment terrain square (`[-300, +300]^2`) when inner terrain is resident at `(x, z)` so
+/// coarse outer triangle chords never poke through concave valleys, with zero hole if absent.
 pub fn cotter_blended_dem_height(
     x: f64,
     z: f64,
     shifted_dem_y: f32,
     outer_mesh_underbias: bool,
 ) -> f32 {
-    let d_edge = x.abs().max(z.abs());
-    let inner_y = crate::runtime::sample_active_terrain_height(x, z)
-        .unwrap_or_else(|| natural_height(x, z)) as f32;
-    if d_edge <= 295.0 {
-        if outer_mesh_underbias {
-            return inner_y - 4.5 * (1.0 - smoothstep(250.0, 295.0, d_edge) as f32);
+    let Some(inner_h) = crate::runtime::sample_active_terrain_height(x, z).filter(|h| h.is_finite())
+    else {
+        return shifted_dem_y;
+    };
+    if outer_mesh_underbias {
+        let d_box = x.abs().max(z.abs());
+        if d_box <= 300.0 {
+            let t = ((d_box - 275.0) / 25.0).clamp(0.0, 1.0) as f32;
+            return (inner_h as f32) - (1.0 - t) * 3.8;
         }
-        return inner_y;
     }
-    if d_edge < 460.0 {
-        let s = smoothstep(295.0, 460.0, d_edge) as f32;
-        return inner_y * (1.0 - s) + shifted_dem_y * s;
-    }
-    shifted_dem_y
+    inner_h as f32
 }
 
 /// Active DEM/heightfield terrain elevation sampler at `(x, z)` in metres:
-/// prefers mounted `.f32` DEM grid -> mounted `.10d` `TerrainTriMesh` -> mounted `.m64` strata grid
-/// -> continuous analytical relief fallback (zero hardcoded camp tables or bounding-box clamps).
+/// prefers mounted `.10d` `TerrainTriMesh` -> mounted `.f32` DEM grid -> live Plenum ground
+/// -> neutral `0.0 m` datum when unloaded (zero hardcoded analytical river or terrain curves).
 pub fn terrain_height_at(x: f64, z: f64) -> f64 {
     if let Some(h) = crate::runtime::sample_active_terrain_height(x, z) {
         if h.is_finite() {
@@ -316,11 +236,7 @@ pub fn terrain_height_at(x: f64, z: f64) -> f64 {
             return h;
         }
     }
-    if x.abs() <= 600.0 && z.abs() <= 600.0 {
-        natural_height(x, z)
-    } else {
-        outer_height(x, z)
-    }
+    0.0
 }
 
 /// Ground datum under `(x, z)` — delegates directly to [`terrain_height_at`].

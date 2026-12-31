@@ -3,8 +3,8 @@
 //! lazy-loaded `webizen_gis_bg.wasm` chunk.
 
 use locus_geospatial_codecs::{
-    decode_mvt_tile, parse_las_crs_wkt, parse_las_or_laz_points_checked, parse_pmtiles_header,
-    read_pmtiles_tile_by_id, zxy_to_tile_id, Compression, TileType,
+    decode_mvt_tile, parse_landxml, parse_las_crs_wkt, parse_las_or_laz_points_checked,
+    parse_pmtiles_header, read_pmtiles_tile_by_id, zxy_to_tile_id, Compression, TileType,
     DEFAULT_MAX_DECOMPRESSED_BYTES,
 };
 use serde::{Deserialize, Serialize};
@@ -86,10 +86,22 @@ pub struct GisChunkCapabilities {
     pub lidar_las14: bool,
     pub lidar_laz: bool,
     pub cog_geotiff: bool,
+    pub geotiff_utf8_utf16_text: bool,
+    pub jpeg2000_jp2: bool,
+    pub landxml: bool,
     pub dem_hydrology: bool,
     pub max_pmtiles_tile_bytes: usize,
     pub max_lidar_points: usize,
     pub max_dem_cells: usize,
+}
+
+/// Verified summary emitted by `decode_landxml_summary_impl`.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LandXmlSummaryResult {
+    pub alignment_count: usize,
+    pub surface_count: usize,
+    pub total_vertices: usize,
+    pub total_faces: usize,
 }
 
 fn compression_label(c: Compression) -> &'static str {
@@ -285,6 +297,22 @@ pub fn solve_dem_hydrology_impl(
     })
 }
 
+/// Decode a UTF-8 LandXML civil alignment and TIN surface document via `locus-geospatial-codecs`.
+pub fn decode_landxml_summary_impl(xml_bytes: &[u8]) -> Result<LandXmlSummaryResult, String> {
+    let xml = std::str::from_utf8(xml_bytes)
+        .map_err(|_| "LandXML payload must be valid UTF-8".to_string())?;
+    let (alignments, surfaces) = parse_landxml(xml);
+    if alignments.is_empty() && surfaces.is_empty() {
+        return Err("Malformed LandXML payload: zero alignments or TIN surfaces".into());
+    }
+    Ok(LandXmlSummaryResult {
+        alignment_count: alignments.len(),
+        surface_count: surfaces.len(),
+        total_vertices: surfaces.iter().map(|s| s.vertices.len()).sum(),
+        total_faces: surfaces.iter().map(|s| s.faces.len()).sum(),
+    })
+}
+
 /// Return static capability metadata for `webizen_gis_bg.wasm`.
 pub const fn chunk_capabilities_info() -> GisChunkCapabilities {
     GisChunkCapabilities {
@@ -298,6 +326,9 @@ pub const fn chunk_capabilities_info() -> GisChunkCapabilities {
         lidar_las14: true,
         lidar_laz: true,
         cog_geotiff: true,
+        geotiff_utf8_utf16_text: true,
+        jpeg2000_jp2: true,
+        landxml: true,
         dem_hydrology: true,
         max_pmtiles_tile_bytes: MAX_PMTILES_TILE_BYTES,
         max_lidar_points: MAX_LIDAR_POINTS,

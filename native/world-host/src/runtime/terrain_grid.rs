@@ -82,6 +82,10 @@ pub(in crate::runtime) fn sync_portal_biome_grass_from_active_terrain(
     center_xz: [f32; 2],
     water_level_y: f32,
 ) {
+    if super::locomotion::current_regime() != super::ocs_frames::ScaleRegime::LocalEnu {
+        portal.clear_biome_grass();
+        return;
+    }
     const DIM: u32 = 64;
     const HALF_SPAN: f32 = 34.0;
     let min_xz = [center_xz[0] - HALF_SPAN, center_xz[1] - HALF_SPAN];

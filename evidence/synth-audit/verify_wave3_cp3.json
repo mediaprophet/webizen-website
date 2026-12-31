@@ -1,0 +1,118 @@
+{
+  "schema": "synth.audit-receipt/v1",
+  "name": "verify_wave3_cp3",
+  "generated_at": "2026-12-30T14:09:51.0097735Z",
+  "human_review_status": "PENDING_HUMAN_REVIEW",
+  "passed": false,
+  "assertions_passed": 0,
+  "steps": [
+    {
+      "index": 0,
+      "capability": "audit.preflight.snapshot",
+      "passed": true,
+      "detail": {
+        "bytes": 15027602,
+        "mtime_ns": 1798639247260564900,
+        "path": "\\\\?\\C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm",
+        "sha256": "b79eedb3e3436dd793b194db993df2a2bfb4fe881c8d10ab8e2d2beeaef32c49"
+      }
+    },
+    {
+      "index": 1,
+      "capability": "audit.server.start_static",
+      "passed": true,
+      "detail": {
+        "base_url": "http://127.0.0.1:63306",
+        "port": 63306,
+        "server": "srv_1"
+      }
+    },
+    {
+      "index": 2,
+      "capability": "audit.browser.launch",
+      "passed": true,
+      "detail": {
+        "browser": "br_2",
+        "reused": false,
+        "version": "Chrome/159.0.8154.113"
+      }
+    },
+    {
+      "index": 3,
+      "capability": "audit.browser.new_page",
+      "passed": true,
+      "detail": {
+        "page": "pg_4"
+      }
+    },
+    {
+      "index": 4,
+      "capability": "audit.browser.set_fail_fast",
+      "passed": true,
+      "detail": {
+        "enabled": true
+      }
+    },
+    {
+      "index": 5,
+      "capability": "audit.browser.goto",
+      "passed": true,
+      "detail": {
+        "url": "http://127.0.0.1:63306/?ewm=1&backend=webgpu&webgpu-timeout=10000"
+      }
+    },
+    {
+      "index": 6,
+      "capability": "audit.browser.wait_selector",
+      "passed": true,
+      "detail": {
+        "selector": "canvas"
+      }
+    },
+    {
+      "index": 7,
+      "capability": "audit.browser.wait_selector",
+      "passed": true,
+      "detail": {
+        "selector": "#creation-loader"
+      }
+    },
+    {
+      "index": 8,
+      "capability": "audit.browser.wait_attribute",
+      "passed": true,
+      "detail": {
+        "value": "2"
+      }
+    },
+    {
+      "index": 9,
+      "capability": "audit.browser.wait_ms",
+      "passed": true,
+      "detail": {
+        "ms": 2500
+      }
+    },
+    {
+      "index": 10,
+      "capability": "audit.browser.click",
+      "passed": false,
+      "detail": {
+        "category": "audit.browser.click",
+        "message": "timed out after 30000ms waiting for stable visible locator css(#native-time-dawn)[0]",
+        "owning_hint": "world-host / application runtime",
+        "phase": "runtime",
+        "url": null
+      }
+    }
+  ],
+  "soft_checks": [],
+  "result": null,
+  "structured_failure": {
+    "phase": "runtime",
+    "category": "audit.browser.click",
+    "message": "timed out after 30000ms waiting for stable visible locator css(#native-time-dawn)[0]",
+    "url": null,
+    "owning_hint": "world-host / application runtime"
+  }
+}

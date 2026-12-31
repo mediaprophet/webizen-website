@@ -1,6 +1,5 @@
-//! Unit tests for HYG v4.2 star dome, Q42 parsing, spectral colors, and Crux/Pointers projection.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! Unit tests for HYG v4.2 star catalog, `hygX/Y/Z_pc` parsing, retired SVG flag, and Crux/Pointers.
 
 use super::catalog::{NAV_STAR_CLASS, OCS_NS, RDF_TYPE_IRI};
 use super::*;
@@ -101,6 +100,14 @@ fn from_quin_index_parses_hyg_star_triples() {
     assert!((sirius.dec_deg + 16.716116).abs() < 1e-6);
     assert!((sirius.visual_magnitude + 1.44).abs() < 1e-6);
     assert!((sirius.bv_color_index - 0.009).abs() < 1e-6);
+    assert!(dome.gpu_star_renderer_active(), "SVG dome must be retired when GPU is active");
+    let norm = (sirius.hyg_pos_pc[0].powi(2)
+        + sirius.hyg_pos_pc[1].powi(2)
+        + sirius.hyg_pos_pc[2].powi(2))
+    .sqrt();
+    assert!((norm - 2.6371).abs() < 1e-4, "hyg_pos_pc norm must preserve distance_pc");
+    let aria = dome.aria_fallback_summary(0.0, 0.0, 16.0 / 9.0);
+    assert!(aria.contains("Starfield accessibility view"));
 }
 
 #[test]

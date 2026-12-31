@@ -99,7 +99,7 @@ pub fn expand_dynamic_asset_candidates(
             urls.push(u);
         }
     }
-    if urls.is_empty() {
+    if !urls.iter().any(|existing| existing == logical_path) {
         urls.push(logical_path.to_string());
     }
     urls

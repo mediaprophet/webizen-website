@@ -1,8 +1,7 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Statistical Sphere standpoint evaluation, live DOM rendering, and receipt publishing.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use super::catalog::StatsState;
+use super::catalog::{InstrumentVaultDigest, StatsState};
 use super::{resolve_cube_sha256, CubeSpec, CUBES, PRESENT_HORIZON_YEAR, SI_NS};
 use super::super::*;
 use qualia_core_db::{
@@ -30,7 +29,7 @@ pub(super) struct Evaluation {
     pub(super) match_quality: TemporalMatchQuality,
     pub(super) observed_persons: Option<f64>,
     pub(super) honesty_policy_iri: String,
-    pub(super) instruments_q42_sha256: Option<String>,
+    pub(super) instruments_q42_sha256: InstrumentVaultDigest,
     pub(super) primary: InstrumentRun,
     pub(super) secondary: InstrumentRun,
     pub(super) pivot_guard: (StatisticalExecutionReceipt, Option<StatisticalResultClaim>),
@@ -153,7 +152,7 @@ fn evaluate(st: &StatsState) -> Result<Evaluation, JsValue> {
         match_quality,
         observed_persons,
         honesty_policy_iri: inst.honesty_policy_iri.clone(),
-        instruments_q42_sha256: inst.vault_sha256.clone(),
+        instruments_q42_sha256: inst.vault_sha256,
         primary,
         secondary,
         pivot_guard,
@@ -192,13 +191,7 @@ pub(super) fn render_live(stats_state: &Rc<RefCell<StatsState>>) -> Result<(), J
         .observed_persons
         .map(format_persons)
         .unwrap_or_else(|| "No published record within knowledgeHorizon".into());
-    let inst_vault_status = match &ev.instruments_q42_sha256 {
-        Some(digest) => format!(
-            "data/ewm/statistical-instruments.q42 ({})",
-            &digest[..16.min(digest.len())]
-        ),
-        None => "Fallback built-in si: specification".into(),
-    };
+    let inst_vault_status = ev.instruments_q42_sha256.status_label();
     add(&output, "h4", "", "ACT SA2 — Civic / Inner Canberra")?;
     table(
         &output,
@@ -304,7 +297,8 @@ pub(super) fn publish_receipt(stats_state: &Rc<RefCell<StatsState>>, lab: &Lab) 
         },
         "instrument_definitions_q42": {
             "vault_path": "data/ewm/statistical-instruments.q42",
-            "sha256": ev.instruments_q42_sha256,
+            "status": ev.instruments_q42_sha256.status_label(),
+            "sha256": ev.instruments_q42_sha256.as_hex(),
         },
         "lens": ev.lens,
         "honesty_policy": { "iri": ev.honesty_policy_iri, "halted_fail_closed": ev.observed_persons.is_none(), "present_day_substituted": false },

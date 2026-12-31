@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Keyboard shortcuts, pointer-lock events, and window focus/blur listeners.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::locomotion::MovementMode;
 use super::super::*;
@@ -24,10 +23,10 @@ pub(super) fn install_keyboard_handlers(
                 return;
             }
             let input = match e.key().as_str() {
-                "ArrowLeft" => Some(("orbit", 30., 0.)),
-                "ArrowRight" => Some(("orbit", -30., 0.)),
-                "ArrowUp" => Some(("orbit", 0., 25.)),
-                "ArrowDown" => Some(("orbit", 0., -25.)),
+                "ArrowLeft" => Some(("orbit", 36., 0.)),
+                "ArrowRight" => Some(("orbit", -36., 0.)),
+                "ArrowUp" => Some(("orbit", 0., 26.)),
+                "ArrowDown" => Some(("orbit", 0., -26.)),
                 "+" | "=" => Some(("zoom", 0., -90.)),
                 "-" => Some(("zoom", 0., 90.)),
                 _ => None,

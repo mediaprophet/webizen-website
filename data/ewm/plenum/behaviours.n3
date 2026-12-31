@@ -213,10 +213,10 @@
 :era_vehicles_group a :VehicleBehaviourProfile ;
     skl:archetype "vehicle" ;
     :members (
-        "peugeot-306-cabriolet-red"
-        "subaru-liberty-wagon-1996-white"
-        "volvo-xc70-2006-grey"
-        "audi-a4-avant-2009-silver"
+        "compact-cabriolet-1998-red"
+        "awd-estate-wagon-1996-white"
+        "crosscountry-estate-wagon-2006-grey"
+        "touring-estate-wagon-2009-silver"
     ) ;
     :parkedClip "rest" ;
     :engineIdleClip "idle" ;

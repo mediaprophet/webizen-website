@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Dashboard Phone Sat-Nav drawer (`#native-dash-phone`): vehicles, Buddy, weather, and WGS84 bookmarks.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
 use super::super::*;
 use super::drawers::{navigate_world_zone, set_active_top_drawer, set_atlas_drawer_open};
@@ -12,22 +11,22 @@ pub(super) fn install_dash_phone() -> Result<(), JsValue> {
     const VEHICLES: [(&str, &str, &str); 4] = [
         (
             "peugeot-306-cabriolet",
-            "Red Peugeot 306 Cabriolet",
+            "Red 1998 Open-Top Cabriolet",
             "1998 · Open-top touring",
         ),
         (
             "subaru-liberty-1996",
-            "1996 White Subaru Liberty Wagon",
+            "1996 White AWD Country Wagon",
             "AWD · Country gravel",
         ),
         (
             "volvo-xc70-2006",
-            "2006 Grey Volvo XC70",
+            "2006 Grey Cross-Country Wagon",
             "Cross-country · Solar camper",
         ),
         (
             "audi-a4-avant-2009",
-            "2009 Silver Audi A4 Avant",
+            "2009 Silver Highway Estate",
             "Highway · Telemetry rig",
         ),
     ];
@@ -149,7 +148,7 @@ pub(super) fn install_dash_phone() -> Result<(), JsValue> {
          background:rgba(46,118,98,0.22);border:1px solid rgba(118,214,186,0.24);\
          overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:212px;",
     )?;
-    veh_status.set_text_content(Some("Active: 2011 VW Passat B7 Wagon"));
+    veh_status.set_text_content(Some("Active: 2011 Gold Touring Wagon"));
     veh_head_row.append_child(&veh_status)?;
     veh_sec.append_child(&veh_head_row)?;
 
@@ -426,7 +425,7 @@ pub(super) fn install_dash_phone() -> Result<(), JsValue> {
          color:#f2e2c4;background:rgba(210,168,102,0.11);border:1px solid rgba(210,168,102,0.26);",
     )?;
     dash_cotter_note.set_text_content(Some(
-        "Cotter Campground · -35.3250°, 148.9516° — Oct–Dec: Grey/orange dome tent pitched beside the Cotter BBQ shelter — before acquiring the Jayco camper trailer in January.",
+        "Cotter Campground · -35.3250°, 148.9516° — Oct–Dec: Grey/orange dome tent pitched beside the Cotter BBQ shelter — before acquiring the vintage fold-out camper trailer in January.",
     ));
     dest_sec.append_child(&dash_cotter_note)?;
     phone.append_child(&dest_sec)?;

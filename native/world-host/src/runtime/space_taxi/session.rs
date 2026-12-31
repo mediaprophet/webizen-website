@@ -6,6 +6,9 @@ use crate::runtime::locomotion::{
     SIT_EYE_HEIGHT_M,
 };
 use crate::runtime::ocs_frames::ScaleRegime;
+use crate::runtime::stellar_octree::{
+    format_warp_speed_label, log_speed_from_slider, superluminal_warp_speed_mps,
+};
 use serde_json::{json, Value};
 use std::f32::consts::FRAC_PI_2;
 
@@ -97,6 +100,8 @@ pub struct SpaceTaxiSession {
     pub(super) last_local_enu: [f64; 3],
     pub(super) last_local_enu_yaw: f32,
     pub(super) pending_cabin_snap: bool,
+    pub(super) warp_throttle_01: f64,
+    pub(super) last_warp_speed_mps: f64,
 }
 
 impl Default for SpaceTaxiSession {
@@ -116,7 +121,52 @@ impl SpaceTaxiSession {
             last_local_enu: [CAMPSITE_SPAWN_X, ground, CAMPSITE_SPAWN_Z],
             last_local_enu_yaw: 0.0,
             pending_cabin_snap: false,
+            warp_throttle_01: 0.0,
+            last_warp_speed_mps: 0.0,
         }
+    }
+
+    pub fn set_warp_throttle(&mut self, throttle_01: f64) {
+        self.warp_throttle_01 = if throttle_01.is_finite() {
+            throttle_01.clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+    }
+
+    pub fn warp_throttle(&self) -> f64 {
+        self.warp_throttle_01
+    }
+
+    pub fn last_warp_speed_mps(&self) -> f64 {
+        self.last_warp_speed_mps
+    }
+
+    /// Evaluate the smooth logarithmic/exponential super-luminal warp speed law (`10 m/s -> c -> kpc/s`).
+    pub fn compute_warp_speed_mps(
+        &mut self,
+        nearest_body_dist_m: f64,
+        sprint_boost: bool,
+    ) -> f64 {
+        let spd = superluminal_warp_speed_mps(
+            self.warp_throttle_01,
+            nearest_body_dist_m,
+            sprint_boost,
+        );
+        self.last_warp_speed_mps = spd;
+        spd
+    }
+
+    /// Set warp speed directly from a normalized logarithmic slider `[0, 1]` (`10 m/s -> kpc/s`).
+    pub fn set_warp_speed_from_slider(&mut self, u01: f64) -> f64 {
+        self.set_warp_throttle(u01);
+        let spd = log_speed_from_slider(u01);
+        self.last_warp_speed_mps = spd;
+        spd
+    }
+
+    pub fn warp_speed_label(&self) -> String {
+        format_warp_speed_label(self.last_warp_speed_mps)
     }
 
     pub fn is_boarded(&self) -> bool {
@@ -261,6 +311,8 @@ impl SpaceTaxiSession {
         self.camera_parented_to_cabin = false;
         self.camera_flourish_skipped = false;
         self.pending_cabin_snap = false;
+        self.warp_throttle_01 = 0.0;
+        self.last_warp_speed_mps = 0.0;
         Some(AlightReceipt {
             boarded_craft: None,
             mode: core.mode,
@@ -319,6 +371,9 @@ impl SpaceTaxiSession {
             "camera_flourish_skipped": self.camera_flourish_skipped,
             "movement_mode": mode.as_str(),
             "ocs_regime": regime.as_str(),
+            "warp_throttle_01": self.warp_throttle_01,
+            "warp_speed_mps": self.last_warp_speed_mps,
+            "warp_speed_label": self.warp_speed_label(),
         })
     }
 }

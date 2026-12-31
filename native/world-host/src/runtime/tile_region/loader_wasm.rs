@@ -1,6 +1,5 @@
-//! WASM async fetch, SHA-256 verification, and admission helpers for `tile_region`.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
+//! WASM async fetch, SHA-256 verification, and active `webizen_gis_bg.wasm` admission helpers for `tile_region`.
 
 #![cfg(target_arch = "wasm32")]
 
@@ -12,11 +11,65 @@ use super::validation::{
 };
 use wasm_bindgen::JsValue;
 
+/// Probe `webizen_gis_bg.wasm` capabilities actively so telemetry records real GIS WASM execution.
+pub async fn probe_gis_chunk_for_tiles() -> Result<JsValue, JsValue> {
+    #[cfg(feature = "qualia-runtime")]
+    {
+        super::super::gis_ingest::webizen_gis_probe_capabilities().await
+    }
+    #[cfg(not(feature = "qualia-runtime"))]
+    {
+        Ok(JsValue::NULL)
+    }
+}
+
+/// Inspect a COG GeoTIFF buffer via the lazy `webizen_gis_bg.wasm` chunk.
+pub async fn inspect_tile_cog_with_wasm(raw: &[u8]) -> Result<JsValue, JsValue> {
+    #[cfg(feature = "qualia-runtime")]
+    {
+        super::super::gis_ingest::webizen_gis_inspect_cog(raw.to_vec()).await
+    }
+    #[cfg(not(feature = "qualia-runtime"))]
+    {
+        let _ = raw;
+        Ok(JsValue::NULL)
+    }
+}
+
+/// Decode a GeoTIFF/COG IFD via the lazy `webizen_gis_bg.wasm` chunk.
+pub async fn decode_tile_geotiff_with_wasm(raw: &[u8], ifd_index: usize) -> Result<JsValue, JsValue> {
+    #[cfg(feature = "qualia-runtime")]
+    {
+        super::super::gis_ingest::webizen_gis_decode_geotiff(raw, ifd_index).await
+    }
+    #[cfg(not(feature = "qualia-runtime"))]
+    {
+        let _ = (raw, ifd_index);
+        Ok(JsValue::NULL)
+    }
+}
+
+/// Inspect a JPEG 2000 (`.jp2`/`GeoJP2`/`GMLJP2`/`.j2k`) tile via `webizen_gis_bg.wasm`.
+pub async fn inspect_tile_jpeg2000_with_wasm(raw: &[u8]) -> Result<JsValue, JsValue> {
+    #[cfg(feature = "qualia-runtime")]
+    {
+        super::super::gis_ingest::webizen_gis_inspect_jpeg2000(raw.to_vec()).await
+    }
+    #[cfg(not(feature = "qualia-runtime"))]
+    {
+        let _ = raw;
+        Ok(JsValue::NULL)
+    }
+}
+
 /// Fetch and validate a semantic `WorldTileIndex` `yaml-ld-q42` manifest from a same-origin URL.
 pub async fn load_world_tile_index(url: &str) -> Result<WorldTileIndex, JsValue> {
     let val = super::super::yaml_ld_file(url, 2 * 1024 * 1024).await?;
     let index: WorldTileIndex = serde_json::from_value(val).map_err(super::super::err)?;
     validate_world_tile_index(&index).map_err(super::super::err)?;
+    if let Err(err) = probe_gis_chunk_for_tiles().await {
+        web_sys::console::warn_1(&err);
+    }
     Ok(index)
 }
 
@@ -26,6 +79,20 @@ pub async fn fetch_and_load_tile(desc: &TileDescriptor) -> Result<LoadedTile, Js
     let hf = &desc.heightfield;
     let limit = usize::try_from(hf.bytes).map_err(super::super::err)?;
     let raw = super::super::bytes(&hf.url, limit).await?;
+    if raw.len() >= 4
+        && (raw[..4] == [0x49, 0x49, 0x2A, 0x00]
+            || raw[..4] == [0x4D, 0x4D, 0x00, 0x2A]
+            || raw[..4] == [0x49, 0x49, 0x2B, 0x00]
+            || raw[..4] == [0x4D, 0x4D, 0x00, 0x2B])
+    {
+        let _ = inspect_tile_cog_with_wasm(&raw).await;
+    } else if raw.len() >= 12
+        && raw[..12] == [0x00, 0x00, 0x00, 0x0C, b'j', b'P', b' ', b' ', 0x0D, 0x0A, 0x87, 0x0A]
+    {
+        let _ = inspect_tile_jpeg2000_with_wasm(&raw).await;
+    } else if let Err(err) = probe_gis_chunk_for_tiles().await {
+        web_sys::console::warn_1(&err);
+    }
     if raw.len() as u64 != hf.bytes {
         return Err(super::super::err(format!(
             "Tile '{}' heightfield length mismatch ({} != {})",

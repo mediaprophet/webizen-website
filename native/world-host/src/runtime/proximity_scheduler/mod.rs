@@ -1,6 +1,5 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Proximity and Visitor-Stillness Lazy-Loading Scheduler + Emergent Ambient Encounters.
-//!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 //!
 //! Governs two coupled runtime behaviours without embedding assets in WASM:
 //! 1. **Proximity & Stillness Lazy-Loading**: While the visitor is moving (walking, driving,
@@ -13,8 +12,6 @@
 //!    (`Gymnorhina tibicen`) lazy-stream in and emerge from the bushline to graze, forage, and
 //!    play in front of the visitor, retreating naturally into cover if startled by rapid motion.
 
-#![allow(dead_code)]
-
 mod choreography;
 mod policy;
 mod scheduler;
@@ -23,7 +20,7 @@ mod scheduler;
 mod tests;
 
 pub use choreography::compute_ambient_encounter_update;
-pub use policy::ActivityPhase;
+pub use policy::{ActivityPhase, DigestBinding};
 #[cfg(target_arch = "wasm32")]
 pub use scheduler::{ensure_vibe_policy_streamed, publish_proximity_telemetry};
 pub use scheduler::{

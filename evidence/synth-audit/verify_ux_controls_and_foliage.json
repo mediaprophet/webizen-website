@@ -1,0 +1,222 @@
+{
+  "schema": "synth.audit-receipt/v1",
+  "name": "verify_ux_controls_and_foliage",
+  "generated_at": "2026-12-30T14:08:34.5964255Z",
+  "human_review_status": "PENDING_HUMAN_REVIEW",
+  "passed": false,
+  "assertions_passed": 3,
+  "steps": [
+    {
+      "index": 0,
+      "capability": "audit.preflight.hygiene",
+      "passed": true,
+      "detail": {
+        "findings": [],
+        "path": "\\\\?\\C:\\github\\webizen-website\\data\\ewm\\cartridges",
+        "valid": true
+      }
+    },
+    {
+      "index": 1,
+      "capability": "audit.preflight.snapshot",
+      "passed": true,
+      "detail": {
+        "bytes": 15027602,
+        "mtime_ns": 1798639247260564900,
+        "path": "\\\\?\\C:\\github\\webizen-website\\site\\pkg\\native-world\\webizen_world_bg.wasm",
+        "sha256": "b79eedb3e3436dd793b194db993df2a2bfb4fe881c8d10ab8e2d2beeaef32c49"
+      }
+    },
+    {
+      "index": 2,
+      "capability": "audit.server.start_static",
+      "passed": true,
+      "detail": {
+        "base_url": "http://127.0.0.1:62538",
+        "port": 62538,
+        "server": "srv_1"
+      }
+    },
+    {
+      "index": 3,
+      "capability": "audit.browser.launch",
+      "passed": true,
+      "detail": {
+        "browser": "br_2",
+        "reused": false,
+        "version": "Chrome/159.0.8154.113"
+      }
+    },
+    {
+      "index": 4,
+      "capability": "audit.browser.new_page",
+      "passed": true,
+      "detail": {
+        "page": "pg_4"
+      }
+    },
+    {
+      "index": 5,
+      "capability": "audit.browser.set_fail_fast",
+      "passed": true,
+      "detail": {
+        "enabled": true
+      }
+    },
+    {
+      "index": 6,
+      "capability": "audit.browser.goto",
+      "passed": true,
+      "detail": {
+        "url": "http://127.0.0.1:62538/?ewm=1&backend=webgpu&webgpu-timeout=10000"
+      }
+    },
+    {
+      "index": 7,
+      "capability": "audit.browser.wait_selector",
+      "passed": true,
+      "detail": {
+        "selector": "canvas"
+      }
+    },
+    {
+      "index": 8,
+      "capability": "audit.browser.wait_selector",
+      "passed": true,
+      "detail": {
+        "selector": "#creation-loader"
+      }
+    },
+    {
+      "index": 9,
+      "capability": "audit.browser.wait_attribute",
+      "passed": true,
+      "detail": {
+        "value": "2"
+      }
+    },
+    {
+      "index": 10,
+      "capability": "audit.browser.wait_ms",
+      "passed": true,
+      "detail": {
+        "ms": 5000
+      }
+    },
+    {
+      "index": 11,
+      "capability": "audit.browser.screenshot",
+      "passed": true,
+      "detail": {
+        "id": "ux_spawn",
+        "path": "\\\\?\\C:\\github\\webizen-website\\evidence\\ewm-v2\\ux-01-spawn-observe.png",
+        "sha256": "6250bf57d6c530876a6d7a1539dd4324b2f64e19f338be5bd1571ff949de68a1",
+        "stats": {
+          "bytes": 1386993,
+          "height": 900,
+          "mean_luma": 57.24,
+          "mean_rgb": [
+            49.5,
+            59.81,
+            54.67
+          ],
+          "non_zero_alpha_ratio": 1.0,
+          "shannon_entropy_bits": 5.194,
+          "sky_r_over_b": 0.782,
+          "sky_rgb": [
+            53.38,
+            67.4,
+            68.26
+          ],
+          "std_luma": 34.4,
+          "unique_colors": 103123,
+          "width": 1440
+        }
+      }
+    },
+    {
+      "index": 12,
+      "capability": "audit.browser.assert_scene",
+      "passed": true,
+      "detail": {
+        "bytes": 1386993,
+        "height": 900,
+        "mean_luma": 57.24,
+        "mean_rgb": [
+          49.5,
+          59.81,
+          54.67
+        ],
+        "non_zero_alpha_ratio": 1.0,
+        "shannon_entropy_bits": 5.194,
+        "sky_r_over_b": 0.782,
+        "sky_rgb": [
+          53.38,
+          67.4,
+          68.26
+        ],
+        "std_luma": 34.4,
+        "unique_colors": 103123,
+        "width": 1440
+      }
+    },
+    {
+      "index": 13,
+      "capability": "audit.browser.is_visible",
+      "passed": true,
+      "detail": false
+    },
+    {
+      "index": 14,
+      "capability": "audit.assert.eq",
+      "passed": true,
+      "detail": {
+        "label": "orb_closed_on_boot",
+        "passed": true
+      }
+    },
+    {
+      "index": 15,
+      "capability": "audit.browser.click",
+      "passed": true,
+      "detail": {
+        "clicked": "canvas"
+      }
+    },
+    {
+      "index": 16,
+      "capability": "audit.browser.wait_ms",
+      "passed": true,
+      "detail": {
+        "ms": 300
+      }
+    },
+    {
+      "index": 17,
+      "capability": "audit.browser.is_visible",
+      "passed": true,
+      "detail": false
+    },
+    {
+      "index": 18,
+      "capability": "audit.assert.eq",
+      "passed": false,
+      "detail": {
+        "category": "audit.assert.eq",
+        "message": "assertion 'orb_open_after_right_click' failed: false != true",
+        "owning_hint": "world-host / application runtime",
+        "phase": "runtime",
+        "url": null
+      }
+    }
+  ],
+  "soft_checks": [],
+  "result": null,
+  "structured_failure": {
+    "phase": "runtime",
+    "category": "audit.assert.eq",
+    "message": "assertion 'orb_open_after_right_click' failed: false != true",
+    "url": null,
+    "owning_hint": "world-host / application runtime"
+  }
+}

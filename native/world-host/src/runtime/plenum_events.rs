@@ -1,12 +1,9 @@
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Webizen Plenum (`webizen-plenum`) Cross-HMC Double-Buffered `WorldEventBus`,
 //! `EONT` Affordance Discovery, `DeonticInterrupt` Sandbox & Story `.hmc` Director.
 //!
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
-//!
 //! Guarantees deterministic, loop-proof, capability-sandboxed interactions across independently
 //! authored `.hmc` containers without hardcoding species/prop pairings in the host binary.
-
-#![allow(dead_code)]
 
 use std::collections::{BTreeMap, BTreeSet};
 

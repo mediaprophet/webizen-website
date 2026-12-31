@@ -1,4 +1,4 @@
-//! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
+// Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 
 use super::super::locomotion::catchment_river_x;
 use super::*;
@@ -78,8 +78,19 @@ fn make_static_shed_spec() -> ArtefactPhysicsSpec {
 
 #[test]
 fn pontoon_floats_at_waterline_plus_022_heaves_yields_and_supports_player() {
-    let mut world = HmcPhysicsWorld::new();
+    let mut water = ZoneWaterField::new();
     let rx0 = catchment_river_x(0.0);
+    water.register_basin(WaterBasin {
+        id: "test-river-channel".into(),
+        center_xz: [rx0, 0.0],
+        half_extents_xz: [6.0, 8.0],
+        yaw_rad: 0.0,
+        waterline_y: super::types::COTTER_RIVER_WATERLINE_Y_M,
+        max_depth_m: 1.35,
+        flow_xz: [0.0, 0.42],
+        wave_amp_m: 0.035,
+    });
+    let mut world = HmcPhysicsWorld::with_water(water);
     world.register_instance(
         "pontoon-1",
         "river-pontoon",

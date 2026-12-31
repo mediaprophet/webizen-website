@@ -40,17 +40,18 @@ from typing import Any
 
 import yaml
 
+_CI_DIR = str(Path(__file__).resolve().parent)
+if _CI_DIR not in sys.path:
+    sys.path.insert(0, _CI_DIR)
+
+import corpus_content_checks as _ccc  # noqa: E402
+
 DEFAULT_WEBSITE_ROOT = Path(__file__).resolve().parents[2]
 RECEIPT_SCHEMA = "webizen.corpus-hmc-verification-receipt/v1"
-REQUIRED_NAMESPACE = "https://ns.civics.au/"
-LEGACY_NAMESPACES = (
-    "https://qualiadb.org/",
-    "http://qualiadb.org/",
-    "https://ecopunk.org/",
-    "http://ecopunk.org/",
-    "https://webcivics.github.io/",
-    "http://webcivics.github.io/",
-)
+EXPECTED_STANDALONE_REPOS = 443
+MAX_NON_RENDER_RATIO = 0.15
+REQUIRED_NAMESPACE = _ccc.REQUIRED_NAMESPACE
+LEGACY_NAMESPACES = _ccc.LEGACY_NAMESPACES
 RETIRED_PACKERS = (
     "tooling/ewm_pack.py",
     "tooling/pack_civics_hmc.py",
@@ -343,6 +344,8 @@ def validate_ktx2_bytes(data: bytes) -> tuple[bool, list[str], dict[str, Any]]:
     )
     if width == 0:
         errors.append("ktx2_zero_width")
+    if height == 0:
+        errors.append("ktx2_zero_height")
     mip_count = max(levels, 1)
     if mip_count > 32:
         errors.append(f"ktx2_excessive_mip_levels:{mip_count}")
@@ -359,11 +362,61 @@ def validate_ktx2_bytes(data: bytes) -> tuple[bool, list[str], dict[str, Any]]:
     info = {
         "vk_format": vk_fmt,
         "width": width,
-        "height": max(height, 1),
+        "height": height,
         "mip_count": mip_count,
         "supercompression": supercomp,
     }
     return len(errors) == 0, errors, info
+
+
+def _validate_mat5_record(rec: bytes, idx: int) -> list[str]:
+    """Validate MAT5 base tail + 112-byte optical extension matching `material_mat5.rs`."""
+    errs: list[str] = []
+    if len(rec) != 576:
+        return [f"invalid_mat5_record:idx={idx}:len={len(rec)}"]
+    mat_id = struct.unpack_from("<Q", rec, 0)[0]
+    if mat_id == 0:
+        errs.append(f"invalid_mat5_record:idx={idx}:id=0")
+    if rec[448] > 1 or any(b != 0 for b in rec[449:464]):
+        errs.append(f"invalid_mat5_record:idx={idx}:mat4_tail_reserved")
+    ext = rec[464:576]
+    flags = struct.unpack_from("<I", ext, 12)[0]
+    res0 = struct.unpack_from("<I", ext, 92)[0]
+    res1 = struct.unpack_from("<I", ext, 108)[0]
+    if (flags & ~0x7) != 0 or (flags & 6) == 6 or res0 != 0 or res1 != 0:
+        errs.append(f"invalid_mat5_record:idx={idx}:flags={flags:#x}:r0={res0}:r1={res1}")
+    bounds = (
+        (0, 0.0, 1.0, "clearcoat_weight"),
+        (4, 0.0, 1.0, "clearcoat_roughness"),
+        (8, 1.0, 3.0, "clearcoat_ior"),
+        (16, 0.0, 10.0, "subsurface_radius_r"),
+        (20, 0.0, 10.0, "subsurface_radius_g"),
+        (24, 0.0, 10.0, "subsurface_radius_b"),
+        (28, 0.0, 1.0, "subsurface_weight"),
+        (32, 0.0, 1.0, "sheen_r"),
+        (36, 0.0, 1.0, "sheen_g"),
+        (40, 0.0, 1.0, "sheen_b"),
+        (44, 0.0, 1.0, "sheen_roughness"),
+        (48, -1.0, 1.0, "anisotropy_strength"),
+        (52, -1000.0, 1000.0, "anisotropy_rotation"),
+        (56, -0.9, 0.9, "subsurface_anisotropy"),
+        (60, 0.0, 3000.0, "thin_film_nm"),
+        (64, 0.0, 1.0, "transmission_weight"),
+        (68, 1.0, 3.0, "ior"),
+        (72, 0.0, 1_000_000.0, "attenuation_distance"),
+        (76, 0.0, 0.15, "height_scale"),
+        (80, 0.0, 1.0, "attenuation_r"),
+        (84, 0.0, 1.0, "attenuation_g"),
+        (88, 0.0, 1.0, "attenuation_b"),
+        (96, 0.0, 1000.0, "detail_scale_m"),
+        (100, 0.0, 4.0, "detail_normal_strength"),
+        (104, 0.0, 1.0, "detail_roughness_strength"),
+    )
+    for off, lo, hi, fname in bounds:
+        val = struct.unpack_from("<f", ext, off)[0]
+        if not math.isfinite(val) or val < lo or val > hi:
+            errs.append(f"invalid_mat5_record:idx={idx}:{fname}={val!r}")
+    return errs
 
 
 def _extract_material_texture_digests(sec: bytes) -> tuple[bool, list[str], set[bytes]]:
@@ -375,14 +428,19 @@ def _extract_material_texture_digests(sec: bytes) -> tuple[bool, list[str], set[
     magic = sec[:4]
     if magic not in (b"MAT1", b"MAT2", b"MAT3", b"MAT4", b"MAT5"):
         return False, [f"unknown_material_magic:{magic!r}"], digests
-    mat_count, range_count, rec_size, range_size = struct.unpack_from("<4I", sec, 8)
+    ver, pad0, mat_count, range_count, rec_size, range_size = struct.unpack_from("<HH4I", sec, 4)
     if mat_count == 0 or range_count == 0 or rec_size < 256 or range_size != 24:
         return False, ["invalid_material_section_counts"], digests
+    if magic == b"MAT5" and (ver != 5 or pad0 != 0 or rec_size != 576):
+        return False, [f"invalid_mat5_header:ver={ver},pad0={pad0},rec_size={rec_size}"], digests
     needed = 24 + mat_count * rec_size + range_count * range_size
     if needed > len(sec):
         return False, ["material_section_truncated"], digests
+    is_mat5 = magic == b"MAT5"
     for idx in range(mat_count):
         rec_off = 24 + idx * rec_size
+        if is_mat5:
+            errors.extend(_validate_mat5_record(sec[rec_off : rec_off + rec_size], idx))
         for slot in range(6):
             d = bytes(sec[rec_off + 64 + slot * 32 : rec_off + 64 + (slot + 1) * 32])
             if any(b != 0 for b in d):
@@ -467,10 +525,12 @@ def inspect_10d_bytes(
     *,
     label: str = "<memory.10d>",
     is_static_geomorphic: bool | None = None,
+    is_static_rigid: bool | None = None,
     require_txvr_when_textured: bool = True,
 ) -> dict[str, Any]:
-    """Full structural `.10d` validator: CRC-32C, section table, `HOLO 0x0306`, `TXVR 0x0412`, no spurious static `SKL2`."""
+    """Full structural `.10d` validator: CRC-32C, section table, `HOLO 0x0306`, `TXVR 0x0412`, no spurious static `SKL2`/`SKL1`."""
     static_geo = infer_is_static_geomorphic(label) if is_static_geomorphic is None else is_static_geomorphic
+    static_rigid = _ccc.infer_is_static_rigid_asset(label) if is_static_rigid is None else is_static_rigid
     violations: list[str] = []
     if len(data) < HEADER_10D_SIZE:
         return {"label": label, "valid": False, "violations": ["10d_too_short"]}
@@ -482,6 +542,8 @@ def inspect_10d_bytes(
         violations.append(f"unsupported_10d_version:{ver}")
     if data[18:20] != b"\x00\x00":
         violations.append("nonzero_10d_header_pad0")
+    if data[20:52] == (b"\x00" * 32):
+        violations.append("zeroed_metric_descriptor")
 
     stored_crc, st_off, st_cnt = struct.unpack_from("<III", data, HEADER_10D_CRC_OFFSET)
     actual_crc = compute_zeroed_field_crc32c(data, HEADER_10D_CRC_OFFSET)
@@ -503,6 +565,7 @@ def inspect_10d_bytes(
     non_render_bytes = 0
     has_skeletal_section = False
     has_skl2_magic = False
+    skeletal_header: dict[str, Any] | None = None
 
     for idx in range(st_cnt):
         d_off = st_off + idx * SECTION_DESC_SIZE
@@ -529,12 +592,29 @@ def inspect_10d_bytes(
             continue
         ranges.append((boff, boff + blen, f"sec_{sec_type}"))
         sections_by_type[sec_type] = sec_slice
-        if sec_type in (SEC_TOPOLOGY, SEC_SPATIAL_INDEX):
+        if sec_type in (SEC_TOPOLOGY, SEC_SPATIAL_INDEX, SEC_PROVENANCE, SEC_ENTITY_ONTOLOGY):
             non_render_bytes += blen
+        if sec_type == SEC_PROVENANCE:
+            if len(sec_slice) < 80 or sec_slice[:4] != b"PRV1":
+                violations.append("invalid_prv1_magic_or_len")
+            else:
+                _pm, pver, pflags, p_sd, p_res, _p_ts, _p_vh, p_sl, p_ml, p_ll, p_vl, p_met, p_rpad = (
+                    struct.unpack_from("<IHHIIQ32sIIIIII", sec_slice, 0)
+                )
+                if pver != 2 or p_res != 0 or p_rpad != 0 or p_ll == 0:
+                    violations.append(f"invalid_prv1_v2_header:ver={pver},res={p_res},rpad={p_rpad},ll={p_ll}")
+                elif (80 + p_sl + p_ml + p_ll + p_vl + p_met) != len(sec_slice):
+                    violations.append("invalid_prv1_v2_bounds")
+                elif crc32c(sec_slice[80 : 80 + p_sl]) != p_sd:
+                    violations.append("invalid_prv1_source_digest")
         if sec_type == SEC_SKELETAL or sec_slice[:4] in (b"SKL2", b"SKL1"):
             has_skeletal_section = True
             if sec_slice[:4] == b"SKL2":
                 has_skl2_magic = True
+            skeletal_header = _ccc.inspect_skeletal_section_header(sec_slice, crc32c)
+
+    if (flags & 1) != 0 and SEC_PROVENANCE not in sections_by_type:
+        violations.append("missing_prv1_for_refuse_default")
 
     ranges_sorted = sorted(ranges, key=lambda r: (r[0], r[1]))
     for a, b in zip(ranges_sorted, ranges_sorted[1:]):
@@ -614,6 +694,8 @@ def inspect_10d_bytes(
 
     if static_geo and has_skeletal_section:
         violations.append("spurious_static_terrain_or_river_SKL2")
+    elif static_rigid and has_skeletal_section:
+        violations.append("spurious_static_rigid_or_celestial_SKL")
 
     non_render_ratio = round(non_render_bytes / max(len(data), 1), 6)
     return {
@@ -629,8 +711,10 @@ def inspect_10d_bytes(
         "txvr_0x0412_records": txvr_record_count,
         "mat_is_mat5": mat_is_mat5,
         "is_static_geomorphic": static_geo,
+        "is_static_rigid": static_rigid,
         "has_skeletal_section": has_skeletal_section,
         "has_skl2_magic": has_skl2_magic,
+        "skeletal_header": skeletal_header,
         "has_aref": has_aref,
         "has_iovr": has_iovr,
         "has_inst": has_inst,
@@ -667,15 +751,27 @@ def inspect_hmc_bytes(
     *,
     label: str = "<memory.hmc>",
     is_static_geomorphic: bool | None = None,
+    is_static_rigid: bool | None = None,
     require_ktx2: bool = False,
+    check_hero_resolution: bool = False,
+    repo_org: str = "",
+    repo_slug: str = "",
 ) -> dict[str, Any]:
     """Validate `.hmc` bundle (both 4 KB-aligned `QBDL` v1 and Deflate/Store ZIP `.hmc`)."""
     static_geo = infer_is_static_geomorphic(label) if is_static_geomorphic is None else is_static_geomorphic
+    static_rigid = _ccc.infer_is_static_rigid_asset(label) if is_static_rigid is None else is_static_rigid
     violations: list[str] = []
 
     if len(data) >= 4 and data[:4] == b"PK\x03\x04":
         return _inspect_zip_hmc(
-            data, label=label, static_geo=static_geo, require_ktx2=require_ktx2
+            data,
+            label=label,
+            static_geo=static_geo,
+            static_rigid=static_rigid,
+            require_ktx2=require_ktx2,
+            check_hero_resolution=check_hero_resolution,
+            repo_org=repo_org,
+            repo_slug=repo_slug,
         )
     if len(data) < BUNDLE_HEADER_SIZE or data[:4] != BUNDLE_MAGIC:
         return {"label": label, "format": "unknown", "valid": False, "violations": ["unrecognized_hmc_magic"]}
@@ -756,19 +852,39 @@ def inspect_hmc_bytes(
         lk = key.lower()
         if lk.endswith(".10d") or kind == "10d":
             rep = inspect_10d_bytes(
-                payload, label=f"{label}::{key}", is_static_geomorphic=static_geo
+                payload,
+                label=f"{label}::{key}",
+                is_static_geomorphic=static_geo,
+                is_static_rigid=static_rigid,
             )
             embedded_10d_reports.append(rep)
             ref_tex_shas.update(rep.get("referenced_texture_sha256", []))
             for v in rep["violations"]:
                 violations.append(f"embedded_10d({key}):{v}")
+        elif lk.endswith(".vibe") and repo_org and repo_slug:
+            try:
+                v_text = payload.decode("utf-8")
+                violations.extend(
+                    _ccc.validate_vibe_authenticity(v_text, org=repo_org, slug=repo_slug, rel_label=key)
+                )
+            except UnicodeDecodeError:
+                violations.append(f"embedded_vibe_invalid_utf8:{key}")
         elif lk.endswith(".ktx2") or kind == "image/ktx2":
             ktx2_count += 1
             if not (key.startswith("textures/ktx2/") or key.startswith("textures/svt/")):
                 violations.append(f"non_canonical_ktx2_key:{key}")
-            k_ok, k_errs, _ = validate_ktx2_bytes(payload)
+            k_ok, k_errs, k_info = validate_ktx2_bytes(payload)
             if not k_ok:
                 violations.extend(f"ktx2({key}):{e}" for e in k_errs)
+            elif require_ktx2 or check_hero_resolution:
+                violations.extend(
+                    _ccc.check_ktx2_quality(
+                        k_info,
+                        key=key,
+                        require_compressed=require_ktx2,
+                        is_hero=check_hero_resolution and _ccc.is_hero_texture_key(key),
+                    )
+                )
             parts = key.split("/")
             if len(parts) >= 3 and _SHA256_HEX_RE.fullmatch(parts[2]):
                 logical_ktx2_shas.add(parts[2])
@@ -826,7 +942,15 @@ def _verify_raw_zip_local_crcs(data: bytes, cd_crc_by_offset: dict[int, tuple[st
 
 
 def _inspect_zip_hmc(
-    data: bytes, *, label: str, static_geo: bool, require_ktx2: bool
+    data: bytes,
+    *,
+    label: str,
+    static_geo: bool,
+    static_rigid: bool = False,
+    require_ktx2: bool,
+    check_hero_resolution: bool = False,
+    repo_org: str = "",
+    repo_slug: str = "",
 ) -> dict[str, Any]:
     violations: list[str] = []
     try:
@@ -873,15 +997,37 @@ def _inspect_zip_hmc(
         ln = name.lower()
         if ln.endswith(".10d"):
             embedded_10d_count += 1
-            rep = inspect_10d_bytes(payload, label=f"{label}::{name}", is_static_geomorphic=static_geo)
+            rep = inspect_10d_bytes(
+                payload,
+                label=f"{label}::{name}",
+                is_static_geomorphic=static_geo,
+                is_static_rigid=static_rigid,
+            )
             ref_tex_shas.update(rep.get("referenced_texture_sha256", []))
             for v in rep["violations"]:
                 violations.append(f"embedded_10d({name}):{v}")
+        elif ln.endswith(".vibe") and repo_org and repo_slug:
+            try:
+                v_text = payload.decode("utf-8")
+                violations.extend(
+                    _ccc.validate_vibe_authenticity(v_text, org=repo_org, slug=repo_slug, rel_label=name)
+                )
+            except UnicodeDecodeError:
+                violations.append(f"embedded_vibe_invalid_utf8:{name}")
         elif ln.endswith(".ktx2"):
             ktx2_count += 1
-            k_ok, k_errs, _ = validate_ktx2_bytes(payload)
+            k_ok, k_errs, k_info = validate_ktx2_bytes(payload)
             if not k_ok:
                 violations.extend(f"ktx2({name}):{e}" for e in k_errs)
+            elif require_ktx2 or check_hero_resolution:
+                violations.extend(
+                    _ccc.check_ktx2_quality(
+                        k_info,
+                        key=name,
+                        require_compressed=require_ktx2,
+                        is_hero=check_hero_resolution and _ccc.is_hero_texture_key(name),
+                    )
+                )
             parts = name.split("/")
             for part in parts:
                 if _SHA256_HEX_RE.fullmatch(part):
@@ -1094,6 +1240,69 @@ def verify_boot_cartridge(
     }
 
 
+def _validate_vbc_bytes(data: bytes, rel_label: str) -> list[str]:
+    """Validate VBC1 header, UTF-8 constant/function tables, code bounds, and namespace hygiene."""
+    errs: list[str] = []
+    if len(data) < 14:
+        return [f"vbc_too_short:{rel_label}"]
+    if data[:4] != b"VBC1":
+        return [f"vbc_bad_magic:{rel_label}"]
+    ver, _top_locals, const_count, func_count, code_len = struct.unpack_from("<5H", data, 4)
+    if ver != 1:
+        errs.append(f"vbc_unsupported_version:{rel_label}:{ver}")
+        return errs
+    pos = 14
+    for idx in range(const_count):
+        if pos + 3 > len(data):
+            errs.append(f"vbc_truncated_const_header:{rel_label}:{idx}")
+            return errs
+        tag = data[pos]
+        slen = struct.unpack_from("<H", data, pos + 1)[0]
+        pos += 3
+        if tag not in (0, 1):
+            errs.append(f"vbc_invalid_const_tag:{rel_label}:{idx}:{tag}")
+            return errs
+        if pos + slen > len(data):
+            errs.append(f"vbc_truncated_const_bytes:{rel_label}:{idx}")
+            return errs
+        try:
+            sval = data[pos : pos + slen].decode("utf-8")
+        except UnicodeDecodeError:
+            errs.append(f"vbc_const_invalid_utf8:{rel_label}:{idx}")
+            return errs
+        pos += slen
+        for legacy_ns in LEGACY_NAMESPACES:
+            if legacy_ns in sval:
+                errs.append(f"vbc_legacy_namespace:{rel_label}:{legacy_ns}")
+        if _PROHIBITED_VOCAB_RE.search(sval):
+            errs.append(f"vbc_prohibited_vocabulary:{rel_label}")
+        if _WIN_DRIVE_RE.search(sval):
+            errs.append(f"vbc_hardcoded_windows_path:{rel_label}")
+    for idx in range(func_count):
+        if pos + 1 > len(data):
+            errs.append(f"vbc_truncated_func_header:{rel_label}:{idx}")
+            return errs
+        nlen = data[pos]
+        pos += 1
+        if pos + nlen + 13 > len(data):
+            errs.append(f"vbc_truncated_func_bytes:{rel_label}:{idx}")
+            return errs
+        try:
+            data[pos : pos + nlen].decode("utf-8")
+        except UnicodeDecodeError:
+            errs.append(f"vbc_func_invalid_utf8:{rel_label}:{idx}")
+            return errs
+        pos += nlen
+        _param_ct = data[pos]
+        _local_ct, code_off, _budget = struct.unpack_from("<HHQ", data, pos + 1)
+        pos += 13
+        if code_off > code_len:
+            errs.append(f"vbc_func_code_offset_out_of_bounds:{rel_label}:{idx}")
+    if pos + code_len != len(data):
+        errs.append(f"vbc_length_mismatch:{rel_label}:expected={pos + code_len},got={len(data)}")
+    return errs
+
+
 def inspect_standalone_repo(
     repo_dir: Path,
     *,
@@ -1103,28 +1312,54 @@ def inspect_standalone_repo(
     """Audit one standalone `eco-intent` (`intenteco`) or `poiesis` (`qualia-poiesis`) repository."""
     slug = repo_dir.name
     static_geo = infer_is_static_geomorphic(slug)
+    static_rigid = _ccc.infer_is_static_rigid_asset(slug)
+    is_static_no_skl = static_geo or static_rigid
     violations: list[str] = []
 
     manifest_path = repo_dir / "manifest.q42.yaml"
     manifest_ok = False
+    manifest_doc: dict[str, Any] | None = None
+    layers_ok = False
     if manifest_path.is_file():
         m_rep = validate_manifest_file(manifest_path)
         manifest_ok = m_rep["valid"]
         violations.extend(f"manifest:{v}" for v in m_rep["violations"])
+        try:
+            parsed = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+            if isinstance(parsed, dict):
+                manifest_doc = parsed
+        except Exception:
+            manifest_doc = None
+        layer_errs = _ccc.check_manifest_multiscale_layers(manifest_doc, REQUIRED_MULTISCALE_LAYERS)
+        layers_ok = len(layer_errs) == 0
+        violations.extend(f"manifest:{e}" for e in layer_errs)
     else:
         violations.append("missing_manifest_q42_yaml")
 
+    custodianship_ok, cust_errs = _ccc.validate_custodianship_n3(repo_dir)
+    violations.extend(cust_errs)
+
+    review_errs = _ccc.check_human_review_status(repo_dir, manifest_doc)
+    review_ok = len(review_errs) == 0
+    violations.extend(review_errs)
+
     hmc_files = sorted((repo_dir / "dist").rglob("*.hmc")) if (repo_dir / "dist").is_dir() else []
     t10_files = sorted((repo_dir / "dist").rglob("*.10d")) if (repo_dir / "dist").is_dir() else []
+    ktx2_files = sorted((repo_dir / "dist").rglob("*.ktx2")) if (repo_dir / "dist").is_dir() else []
 
     hmc_ok = len(hmc_files) > 0
     ktx2_ready = len(hmc_files) > 0
+    is_hero_repo = require_ktx2 and (slug in _ccc.HERO_REPO_SLUGS)
     for hp in hmc_files:
         h_rep = inspect_hmc_bytes(
             hp.read_bytes(),
             label=f"{org}/{slug}/{hp.relative_to(repo_dir).as_posix()}",
             is_static_geomorphic=static_geo,
+            is_static_rigid=static_rigid,
             require_ktx2=require_ktx2,
+            check_hero_resolution=is_hero_repo,
+            repo_org=org,
+            repo_slug=slug,
         )
         if not h_rep["valid"]:
             hmc_ok = False
@@ -1134,92 +1369,117 @@ def inspect_standalone_repo(
     if not hmc_files:
         violations.append("missing_dist_hmc")
 
+    for kp in ktx2_files:
+        k_ok, k_errs, k_info = validate_ktx2_bytes(kp.read_bytes())
+        if not k_ok:
+            ktx2_ready = False
+            violations.extend(f"{kp.name}:{e}" for e in k_errs)
+        elif require_ktx2:
+            q_errs = _ccc.check_ktx2_quality(
+                k_info,
+                key=kp.relative_to(repo_dir).as_posix(),
+                require_compressed=True,
+                is_hero=is_hero_repo and _ccc.is_hero_texture_key(kp.name),
+            )
+            if q_errs:
+                ktx2_ready = False
+                violations.extend(q_errs)
+
+    deriv_ok, deriv_errs = _ccc.check_derivatives_dir(repo_dir, crc32c_fn=crc32c)
+    violations.extend(deriv_errs)
+
     holo_all = len(t10_files) > 0
     txvr_all = True
     zero_spurious_skl2 = True
+    overhead_ok = True
     any_skeletal = False
+    has_valid_multi_clip_anim = False
+    c10d_valid_count = 0
     for tp in t10_files:
+        tp_rel_low = tp.relative_to(repo_dir).as_posix().lower()
+        is_articulated_variant = any(
+            tok in tp_rel_low
+            for tok in ("explorer-male", "explorer-female", "skl1", "skl2")
+        )
         t_rep = inspect_10d_bytes(
             tp.read_bytes(),
             label=f"{org}/{slug}/{tp.relative_to(repo_dir).as_posix()}",
             is_static_geomorphic=static_geo,
+            is_static_rigid=static_rigid and not is_articulated_variant,
         )
+        if t_rep["valid"]:
+            c10d_valid_count += 1
         if not t_rep.get("has_holo_0x0306", False):
             holo_all = False
         if t_rep.get("is_textured", False) and t_rep.get("txvr_0x0412_records", 0) == 0:
             txvr_all = False
-        if static_geo and t_rep.get("has_skeletal_section", False):
+        if is_static_no_skl and not is_articulated_variant and t_rep.get("has_skeletal_section", False):
             zero_spurious_skl2 = False
         if t_rep.get("has_skeletal_section", False):
             any_skeletal = True
+            sh = t_rep.get("skeletal_header")
+            if (
+                isinstance(sh, dict)
+                and sh.get("valid_header") is True
+                and int(sh.get("clips", 0)) >= 2
+                and int(sh.get("keys", 0)) >= 2
+            ):
+                has_valid_multi_clip_anim = True
+        oh_errs = _ccc.check_non_render_overhead(
+            float(t_rep.get("non_render_ratio", 0.0)), max_ratio=MAX_NON_RENDER_RATIO
+        )
+        if oh_errs:
+            overhead_ok = False
+            violations.extend(f"{tp.name}:{e}" for e in oh_errs)
         if not t_rep["valid"]:
             violations.extend(f"{tp.name}:{v}" for v in t_rep["violations"])
     if not t10_files:
         violations.append("missing_dist_10d")
 
-    has_vibe = (repo_dir / "source/actuation.vibe").is_file() or (repo_dir / "dist/actuation.vbc").is_file()
+    vibe_path = repo_dir / "source/actuation.vibe"
+    vbc_path = repo_dir / "dist/actuation.vbc"
+    has_vibe = vibe_path.is_file() or vbc_path.is_file()
+    vibe_ok = False
+    if vibe_path.is_file():
+        try:
+            v_text = vibe_path.read_text(encoding="utf-8")
+            v_errs = _ccc.validate_vibe_authenticity(
+                v_text, org=org, slug=slug, rel_label="source/actuation.vibe"
+            )
+            vibe_ok = len(v_errs) == 0
+            violations.extend(v_errs)
+        except UnicodeDecodeError:
+            violations.append("vibe_invalid_utf8:source/actuation.vibe")
+    elif vbc_path.is_file():
+        vbc_errs = _validate_vbc_bytes(vbc_path.read_bytes(), "dist/actuation.vbc")
+        violations.extend(vbc_errs)
+        violations.append("missing_source_actuation_vibe_unverified_vbc")
+        vibe_ok = False
+    else:
+        violations.append("missing_source_actuation_vibe")
+
     has_q42 = (repo_dir / "dist/index.q42").is_file() and (
         (repo_dir / "dist/taxon.q42").is_file()
         or (repo_dir / "dist/artefact.q42").is_file()
         or (repo_dir / "dist/boundary.q42").is_file()
     )
-    has_bounds = (repo_dir / "manifest.q42.yaml").is_file() and (
-        "spatial_boundaries" in (repo_dir / "manifest.q42.yaml").read_text(encoding="utf-8")
+    has_bounds = manifest_path.is_file() and (
+        "spatial_boundaries" in manifest_path.read_text(encoding="utf-8", errors="replace")
         or (repo_dir / "dist/boundary.q42").is_file()
     )
-    slug_tokens = set(re.findall(r"[a-z0-9]+", slug.lower()))
-    non_skeletal_ambient = bool(
-        slug_tokens
-        & {
-            "soundscape",
-            "soundscapes",
-            "estuary",
-            "lagoon",
-            "swell",
-            "surf",
-            "ocean",
-            "river",
-            "terrain",
-            "catchment",
-            "atmosphere",
-            "magnetosphere",
-        }
-    )
-    requires_skl2 = (not static_geo) and (not non_skeletal_ambient) and (
-        org == "intenteco"
-        or bool(
-            slug_tokens
-            & {
-                "explorer",
-                "human",
-                "homo",
-                "vehicle",
-                "car",
-                "wagon",
-                "volvo",
-                "subaru",
-                "audi",
-                "peugeot",
-                "rover",
-                "camper",
-                "campervan",
-                "cabriolet",
-                "taxi",
-                "soldier",
-                "settler",
-                "guide",
-                "police",
-                "fauna",
-            }
-        )
-        and "aero" not in slug_tokens
-    )
-    gate_g = holo_all and txvr_all and ktx2_ready
-    gate_a = zero_spurious_skl2 and ((not requires_skl2) or any_skeletal)
-    gate_b = has_vibe
-    gate_s = manifest_ok and has_q42
+    requires_skl_anim = _ccc.requires_articulated_animation(org, slug, is_static_geo=static_geo)
+    if requires_skl_anim:
+        if not any_skeletal:
+            violations.append("missing_articulated_skeletal_section")
+        elif not has_valid_multi_clip_anim:
+            violations.append("skeletal_animation_stub_lt_2_clips_or_keys")
+
+    gate_g = holo_all and txvr_all and ktx2_ready and deriv_ok and overhead_ok
+    gate_a = zero_spurious_skl2 and ((not requires_skl_anim) or has_valid_multi_clip_anim)
+    gate_b = has_vibe and vibe_ok
+    gate_s = manifest_ok and layers_ok and custodianship_ok and review_ok and has_q42
     gate_c = has_bounds and zero_spurious_skl2
-    gate_h = hmc_ok and ktx2_ready
+    gate_h = hmc_ok and ktx2_ready and deriv_ok
     gates = {"G": gate_g, "A": gate_a, "B": gate_b, "S": gate_s, "C": gate_c, "H": gate_h}
     all_gates = len(violations) == 0 and all(gates.values())
 
@@ -1227,14 +1487,24 @@ def inspect_standalone_repo(
         "org": org,
         "slug": slug,
         "is_static_geomorphic": static_geo,
+        "is_static_rigid": static_rigid,
         "manifest_ns_civics_au": manifest_ok,
+        "multiscale_7_layers_ok": layers_ok,
+        "custodianship_n3_ok": custodianship_ok,
+        "human_review_status_ok": review_ok,
+        "vibe_authentic": vibe_ok,
+        "derivatives_byte_distinct": deriv_ok,
+        "non_render_overhead_ok": overhead_ok,
         "hmc_count": len(hmc_files),
         "hmc_valid": hmc_ok,
         "ktx2_ready": ktx2_ready,
         "containers_10d_count": len(t10_files),
+        "containers_10d_valid": c10d_valid_count,
         "holo_0x0306_all": holo_all,
         "txvr_0x0412_all": txvr_all,
         "zero_spurious_static_skl2": zero_spurious_skl2,
+        "requires_articulated_anim": requires_skl_anim,
+        "valid_multi_clip_anim": has_valid_multi_clip_anim,
         "gates": gates,
         "all_gates_passed": all_gates,
         "violations": violations,
@@ -1350,8 +1620,7 @@ def verify_workspace_corpus(
                 if r_rep["hmc_valid"]:
                     hmc_valid += r_rep["hmc_count"]
                 c10d_checked += r_rep["containers_10d_count"]
-                if r_rep["holo_0x0306_all"] and r_rep["txvr_0x0412_all"] and r_rep["zero_spurious_static_skl2"]:
-                    c10d_valid += r_rep["containers_10d_count"]
+                c10d_valid += r_rep["containers_10d_valid"]
                 if not r_rep["zero_spurious_static_skl2"]:
                     spurious_skl2_count += 1
                 for v in r_rep["violations"]:
@@ -1361,10 +1630,13 @@ def verify_workspace_corpus(
     track_b_complete = (
         scan_external_repos
         and cart_report["unmounted_external_count"] == 0
-        and len(repo_reports) >= 269
+        and len(repo_reports) >= EXPECTED_STANDALONE_REPOS
         and repos_passed == len(repo_reports)
         and len(violations) == 0
     )
+
+    wasm_path = website_root / "site/pkg/native-world/webizen_world_bg.wasm"
+    wasm_sha256 = sha256_file(wasm_path) if wasm_path.is_file() else None
 
     receipt: dict[str, Any] = {
         "schema": RECEIPT_SCHEMA,
@@ -1372,6 +1644,8 @@ def verify_workspace_corpus(
         "gate_passed": len(violations) == 0,
         "track_b_corpus_complete": track_b_complete,
         "retired_packers_absent": len(leaked_packers) == 0,
+        "expected_standalone_repos": EXPECTED_STANDALONE_REPOS,
+        "wasm_sha256": wasm_sha256,
         "summary": {
             "manifests_checked": len(manifest_reports),
             "manifests_valid": sum(1 for m in manifest_reports if m["valid"]),
@@ -1395,7 +1669,7 @@ def verify_workspace_corpus(
         "repositories": repo_reports,
         "violations": violations,
     }
-    canonical_payload = json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    canonical_payload = json.dumps(receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     receipt["receipt_sha256"] = sha256_bytes(canonical_payload)
     return receipt
 
@@ -1411,6 +1685,13 @@ def regenerate_migration_todo_markdown(
     if receipt.get("schema") != RECEIPT_SCHEMA:
         raise ValueError(f"Unsupported corpus receipt schema: {receipt.get('schema')!r}")
 
+    receipt_all_clear = (
+        receipt.get("gate_passed") is True
+        and receipt.get("track_b_corpus_complete") is True
+        and (receipt.get("summary") or {}).get("violations_count", 0) == 0
+        and len(receipt.get("violations") or []) == 0
+    )
+
     rel_link = os.path.relpath(receipt_path, todo_path.parent).replace("\\", "/")
     by_org_slug: dict[tuple[str, str], dict[str, Any]] = {}
     for rep in receipt.get("repositories") or []:
@@ -1419,6 +1700,7 @@ def regenerate_migration_todo_markdown(
 
     checked_count = 0
     unchecked_count = 0
+    seen_org_slug: set[tuple[str, str]] = set()
     receipt_sha = str(receipt.get("receipt_sha256") or "").strip()
     observed_at = str(receipt.get("observed_at") or "").strip()
     ledger_line = f"- **Machine-Readable Ledger:** `{rel_link}`"
@@ -1427,20 +1709,57 @@ def regenerate_migration_todo_markdown(
         if observed_at
         else f"- **Verified Corpus Receipt SHA-256:** `{receipt_sha}`"
     )
+
+    def _format_row(
+        domain: str,
+        org: str,
+        slug: str,
+        repo_url: str,
+        col_new: str,
+        col_staged: str,
+        col_raw: str,
+        rep: dict[str, Any] | None,
+    ) -> str:
+        nonlocal checked_count, unchecked_count
+        gates_obj = (rep or {}).get("gates") or {}
+        if receipt_all_clear and rep is not None and rep.get("all_gates_passed") is True:
+            done_cell = f"[x] [receipt]({rel_link})"
+            gates_cell = " ".join(
+                f"`[{'x' if gates_obj.get(g) else ' '}]`{g}" for g in ("G", "A", "B", "S", "C", "H")
+            )
+            checked_count += 1
+        else:
+            status_note = "unverified — pending SOTA-13B" if rep is None else "unverified — machine gate incomplete"
+            done_cell = f"[ ] ({status_note})"
+            gates_cell = "`" + " ".join(
+                f"[{'x' if gates_obj.get(g) else ' '}]{g}" for g in ("G", "A", "B", "S", "C", "H")
+            ) + "`"
+            unchecked_count += 1
+        return (
+            f"| {done_cell} | `{domain}` (`{org}`) | [{slug}]({repo_url}) |{col_new}|{col_staged}|{col_raw}| {gates_cell} |"
+        )
+
     new_lines: list[str] = []
     saw_sha_line = False
+    in_2e_section = False
+    skip_2e_until_rule = False
     for line in todo_path.read_text(encoding="utf-8").splitlines():
-        if line.startswith("- **Verified Corpus Receipt SHA-256:**"):
-            if receipt_sha:
-                new_lines.append(sha_line)
-                saw_sha_line = True
-            else:
+        if line.startswith("### 2E."):
+            in_2e_section = True
+            skip_2e_until_rule = True
+            continue
+        if skip_2e_until_rule:
+            if line.strip() == "---":
+                skip_2e_until_rule = False
+                in_2e_section = False
                 new_lines.append(line)
-                saw_sha_line = True
+            continue
+        if line.startswith("- **Verified Corpus Receipt SHA-256:**"):
+            # Strip ALL pre-existing SHA-256 lines; emit exactly one immediately after Machine-Readable Ledger.
             continue
         if line.startswith("- **Machine-Readable Ledger:**"):
             new_lines.append(ledger_line)
-            if not saw_sha_line and receipt_sha:
+            if receipt_sha:
                 new_lines.append(sha_line)
                 saw_sha_line = True
             continue
@@ -1449,28 +1768,48 @@ def regenerate_migration_todo_markdown(
             new_lines.append(line)
             continue
         domain, org, slug, repo_url, col_new, col_staged, col_raw, _ = m.groups()
-        rep = by_org_slug.get((org.strip(), slug.strip()))
-        if rep is not None and rep.get("all_gates_passed") is True:
-            done_cell = f"[x] [receipt]({rel_link})"
-            gates_obj = rep.get("gates") or {}
-            gates_cell = " ".join(
-                f"`[{'x' if gates_obj.get(g) else ' '}]`{g}" for g in ("G", "A", "B", "S", "C", "H")
-            )
-            checked_count += 1
+        key = (org.strip(), slug.strip())
+        seen_org_slug.add(key)
+        rep = by_org_slug.get(key)
+        new_lines.append(_format_row(domain, org.strip(), slug.strip(), repo_url, col_new, col_staged, col_raw, rep))
+
+    missing_repos = sorted(
+        (key, rep) for key, rep in by_org_slug.items() if key not in seen_org_slug
+    )
+    if missing_repos:
+        extra_lines = [
+            f"### 2E. Additional Standalone Repositories Discovered on Disk ({len(missing_repos)} repos)",
+            "",
+            "Additional standalone repositories discovered in `eco-intent/` and `poiesis/` beyond the initial 269-row ledger.",
+            "",
+            "| Done | Domain (`Org`) | Standalone Repo | New? | Staged | Non-HOLO / Raw 3D | Gates (`G A B S C H`) |",
+            "|---|---|---|---:|---:|---:|---|",
+        ]
+        for (org, slug), rep in missing_repos:
+            domain = "eco-intent" if org == "intenteco" else "poiesis"
+            repo_url = f"https://github.com/{org}/{slug}"
+            extra_lines.append(_format_row(domain, org, slug, repo_url, " Yes ", " 0 ", " 0 / 0 ", rep))
+        extra_lines.append("")
+        insert_idx = None
+        for idx, ln in enumerate(new_lines):
+            if ln.startswith("## Workstream 3"):
+                insert_idx = idx
+                break
+        if insert_idx is not None:
+            # Replace preceding '---' if present so we don't duplicate rules
+            if insert_idx >= 2 and new_lines[insert_idx - 2].strip() == "---":
+                new_lines[insert_idx - 2 : insert_idx - 2] = extra_lines
+            else:
+                new_lines[insert_idx:insert_idx] = extra_lines + ["---", ""]
         else:
-            status_note = "unverified — pending SOTA-13B" if rep is None else "unverified — machine gate incomplete"
-            done_cell = f"[ ] ({status_note})"
-            gates_obj = (rep or {}).get("gates") or {}
-            gates_cell = "`" + " ".join(
-                f"[{'x' if gates_obj.get(g) else ' '}]{g}" for g in ("G", "A", "B", "S", "C", "H")
-            ) + "`"
-            unchecked_count += 1
-        new_lines.append(
-            f"| {done_cell} | `{domain}` (`{org}`) | [{slug}]({repo_url}) |{col_new}|{col_staged}|{col_raw}| {gates_cell} |"
-        )
+            new_lines.extend([""] + extra_lines)
 
     todo_path.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
-    return {"checked_rows": checked_count, "unchecked_rows": unchecked_count}
+    return {
+        "checked_rows": checked_count,
+        "unchecked_rows": unchecked_count,
+        "added_rows": len(missing_repos),
+    }
 
 
 # --- Deterministic binary builders used strictly by --self-test negative/positive fixtures ---
@@ -1478,12 +1817,12 @@ def _align_up(val: int, align: int) -> int:
     return (val + align - 1) & ~(align - 1)
 
 
-def _build_minimal_ktx2(width: int = 4, height: int = 4) -> bytes:
-    payload = b"\x88\x99\xaa\xbb" * (width * height)
+def _build_minimal_ktx2(width: int = 1024, height: int = 1024, supercompression: int = 1) -> bytes:
+    payload = b"\x88\x99\xaa\xbb" * 16
     level_off = 80 + 24
     hdr = bytearray(level_off)
     hdr[:12] = KTX2_MAGIC
-    struct.pack_into("<9I", hdr, 12, 37, 1, width, height, 0, 0, 1, 1, 0)
+    struct.pack_into("<9I", hdr, 12, 37, 1, width, height, 0, 0, 1, 1, supercompression)
     struct.pack_into("<3Q", hdr, 80, level_off, len(payload), len(payload))
     return bytes(hdr) + payload
 
@@ -1508,6 +1847,7 @@ def _encode_10d_container(sections: list[tuple[int, int, int, int, bytes]]) -> b
     buf[:4] = MAGIC_10D
     struct.pack_into("<HH", buf, 4, 2, 1)
     buf[8:18] = bytes([1, 1, 1, 2, 2, 2, 2, 2, 4, 2])
+    buf[20:52] = bytes.fromhex("0001f8030000000001023800000000000203380000000000ff04000000000000")
     struct.pack_into("<III", buf, HEADER_10D_CRC_OFFSET, 0, st_off, len(sections_sorted))
     for i, d in enumerate(descs):
         buf[st_off + i * SECTION_DESC_SIZE : st_off + (i + 1) * SECTION_DESC_SIZE] = d
@@ -1581,6 +1921,11 @@ def _build_mat5_section(tex_digest: bytes | None) -> bytes:
     struct.pack_into("<4f", buf, 24 + 12, 1.0, 1.0, 1.0, 1.0)
     if tex_digest is not None:
         buf[24 + 64 : 24 + 96] = tex_digest
+    # Valid MAT5 extension defaults (material_mat5.rs): clearcoat_ior=1.5, ior=1.5, attenuation_color=[1,1,1]
+    ext_off = 24 + 464
+    struct.pack_into("<f", buf, ext_off + 8, 1.5)
+    struct.pack_into("<f", buf, ext_off + 68, 1.5)
+    struct.pack_into("<3f", buf, ext_off + 80, 1.0, 1.0, 1.0)
     struct.pack_into("<2I2H12s", buf, 24 + rec_size, 0, 3, 0, 0, b"\x00" * 12)
     return bytes(buf)
 
@@ -1599,7 +1944,27 @@ def _build_test_10d(
         corrupt_holo_crc=corrupt_holo_crc,
     )
     mid2_fields = [(1, FIELD_KIND_HOLO if include_holo else 0x0001, SEC_FIELD_SIDECAR, 128)]
+    sb = b"https://ns.civics.au/selftest/asset"
+    mb = b"application/x-qualia-10d"
+    lb = b"CC-BY-NC-ND-4.0"
+    prv_hdr = struct.pack(
+        "<IHHIIQ32sIIIIII",
+        int.from_bytes(b"PRV1", "little"),
+        2,
+        0,
+        crc32c(sb),
+        0,
+        1767052800,
+        hashlib.sha256(sb).digest(),
+        len(sb),
+        len(mb),
+        len(lb),
+        0,
+        0,
+        0,
+    )
     secs: list[tuple[int, int, int, int, bytes]] = [
+        (SEC_PROVENANCE, 2, 0, 0, prv_hdr + sb + mb + lb),
         (SEC_FIELD_SIDECAR, 2, 0, 0, sidecar),
         (SEC_MATERIALS, 3, 0, 0, _build_mat5_section(tex_digest)),
         (SEC_MID2, 2, 0, 0, _build_mid2_section(mid2_fields)),
@@ -1655,7 +2020,7 @@ def run_self_test(website_root: Path) -> int:
         good_10d_path = tmp / "cotter-terrain-tile.10d"
         good_10d_path.write_bytes(good_10d)
         r_good = subprocess.run(
-            [sys.executable, str(script_path), "--inspect-file", str(good_10d_path)],
+            [sys.executable, "-B", str(script_path), "--inspect-file", str(good_10d_path)],
             capture_output=True,
             text=True,
         )
@@ -1666,7 +2031,7 @@ def run_self_test(website_root: Path) -> int:
             zf.writestr("dist/cotter-terrain-tile.10d", good_10d)
             zf.writestr(f"textures/ktx2/{tex_sha_hex}/rgba8.ktx2", ktx2_bytes)
         r_good_zip = subprocess.run(
-            [sys.executable, str(script_path), "--inspect-file", str(good_zip_path), "--require-ktx2"],
+            [sys.executable, "-B", str(script_path), "--inspect-file", str(good_zip_path), "--require-ktx2"],
             capture_output=True,
             text=True,
         )
@@ -1680,7 +2045,7 @@ def run_self_test(website_root: Path) -> int:
         bad_zip_path = tmp / "tampered-crc.hmc"
         bad_zip_path.write_bytes(bytes(bad_zip_bytes))
         r_bad_zip = subprocess.run(
-            [sys.executable, str(script_path), "--inspect-file", str(bad_zip_path)],
+            [sys.executable, "-B", str(script_path), "--inspect-file", str(bad_zip_path)],
             capture_output=True,
             text=True,
         )
@@ -1693,7 +2058,7 @@ def run_self_test(website_root: Path) -> int:
         bad_crc_10d_path = tmp / "tampered-10d-crc.10d"
         bad_crc_10d_path.write_bytes(bytes(bad_crc_10d))
         r_bad_10d_crc = subprocess.run(
-            [sys.executable, str(script_path), "--inspect-file", str(bad_crc_10d_path)],
+            [sys.executable, "-B", str(script_path), "--inspect-file", str(bad_crc_10d_path)],
             capture_output=True,
             text=True,
         )
@@ -1704,7 +2069,7 @@ def run_self_test(website_root: Path) -> int:
         no_holo_path = tmp / "missing-holo.10d"
         no_holo_path.write_bytes(_build_test_10d(include_holo=False, tex_digest=None))
         r_no_holo = subprocess.run(
-            [sys.executable, str(script_path), "--inspect-file", str(no_holo_path)],
+            [sys.executable, "-B", str(script_path), "--inspect-file", str(no_holo_path)],
             capture_output=True,
             text=True,
         )
@@ -1716,7 +2081,7 @@ def run_self_test(website_root: Path) -> int:
             _build_test_10d(include_holo=True, corrupt_holo_crc=True, tex_digest=None)
         )
         r_bad_holo_crc = subprocess.run(
-            [sys.executable, str(script_path), "--inspect-file", str(bad_holo_crc_path)],
+            [sys.executable, "-B", str(script_path), "--inspect-file", str(bad_holo_crc_path)],
             capture_output=True,
             text=True,
         )
@@ -1730,7 +2095,7 @@ def run_self_test(website_root: Path) -> int:
         no_txvr_path = tmp / "missing-txvr.10d"
         no_txvr_path.write_bytes(_build_test_10d(include_holo=True, tex_digest=tex_sha_bytes, include_txvr=False))
         r_no_txvr = subprocess.run(
-            [sys.executable, str(script_path), "--inspect-file", str(no_txvr_path)],
+            [sys.executable, "-B", str(script_path), "--inspect-file", str(no_txvr_path)],
             capture_output=True,
             text=True,
         )
@@ -1744,7 +2109,7 @@ def run_self_test(website_root: Path) -> int:
         spurious_skl2_path = tmp / "cotter-bend-terrain-spurious.10d"
         spurious_skl2_path.write_bytes(_build_test_10d(include_holo=True, tex_digest=None, include_skl2=True))
         r_skl2 = subprocess.run(
-            [sys.executable, str(script_path), "--inspect-file", str(spurious_skl2_path)],
+            [sys.executable, "-B", str(script_path), "--inspect-file", str(spurious_skl2_path)],
             capture_output=True,
             text=True,
         )
@@ -1754,11 +2119,269 @@ def run_self_test(website_root: Path) -> int:
             "Expected spurious_static_terrain_or_river_SKL2",
         )
 
+        # 7a. Negative Tamper E-MAT5: invalid height_scale=1.0 (>0.15) or ior=0.0 (<1.0) with valid CRCs.
+        for bad_name, ext_rel, bad_val in (("bad-mat5-height.10d", 76, 1.0), ("bad-mat5-ior.10d", 68, 0.0)):
+            m_buf = bytearray(good_10d)
+            _crc_m, st_off_m, st_cnt_m = struct.unpack_from("<III", m_buf, HEADER_10D_CRC_OFFSET)
+            for si in range(st_cnt_m):
+                doff = st_off_m + si * SECTION_DESC_SIZE
+                stype, _, _, boff, blen, _, _, _ = struct.unpack_from("<BBHIIIII", m_buf, doff)
+                if stype == SEC_MATERIALS:
+                    struct.pack_into("<f", m_buf, boff + 24 + 464 + ext_rel, bad_val)
+                    struct.pack_into("<I", m_buf, doff + 20, crc32c(m_buf[boff : boff + blen]))
+                    break
+            struct.pack_into("<I", m_buf, HEADER_10D_CRC_OFFSET, compute_zeroed_field_crc32c(bytes(m_buf), HEADER_10D_CRC_OFFSET))
+            bad_m_path = tmp / bad_name
+            bad_m_path.write_bytes(bytes(m_buf))
+            r_bad_m = subprocess.run(
+                [sys.executable, "-B", str(script_path), "--inspect-file", str(bad_m_path)],
+                capture_output=True,
+                text=True,
+            )
+            expect_true(r_bad_m.returncode != 0, f"Invalid MAT5 {bad_name} must exit non-zero")
+            expect_true(
+                "invalid_mat5_record" in (r_bad_m.stdout + r_bad_m.stderr),
+                f"Expected invalid_mat5_record for {bad_name}",
+            )
+
+        # 7b. Negative Tamper E2: Spurious SKL2 in static building/sculpture/celestial .10d -> MUST exit non-zero.
+        for rigid_name in ("canberra-parliament-house.10d", "biology-helix-sculpture.10d", "celestial-mars.10d"):
+            rigid_path = tmp / rigid_name
+            rigid_path.write_bytes(_build_test_10d(include_holo=True, tex_digest=None, include_skl2=True))
+            r_rigid = subprocess.run(
+                [sys.executable, "-B", str(script_path), "--inspect-file", str(rigid_path)],
+                capture_output=True,
+                text=True,
+            )
+            expect_true(r_rigid.returncode != 0, f"Spurious SKL in {rigid_name} must exit non-zero")
+            expect_true(
+                "spurious_static_rigid_or_celestial_SKL" in (r_rigid.stdout + r_rigid.stderr),
+                f"Expected spurious_static_rigid_or_celestial_SKL for {rigid_name}",
+            )
+
+        # 7c. Negative Tamper E3: Uncompressed KTX2 (supercompression=0) & sub-1024 hero texture.
+        raw_ktx2 = _build_minimal_ktx2(width=512, height=512, supercompression=0)
+        bad_ktx2_zip = tmp / "uncompressed-ktx2.hmc"
+        with zipfile.ZipFile(bad_ktx2_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("dist/cotter-terrain-tile.10d", good_10d)
+            zf.writestr(f"textures/ktx2/{tex_sha_hex}/rgba8.ktx2", raw_ktx2)
+        r_bad_k = subprocess.run(
+            [sys.executable, "-B", str(script_path), "--inspect-file", str(bad_ktx2_zip), "--require-ktx2"],
+            capture_output=True,
+            text=True,
+        )
+        expect_true(r_bad_k.returncode != 0, "Uncompressed KTX2 must exit non-zero under --require-ktx2")
+        expect_true(
+            "ktx2_uncompressed_supercompression_0" in (r_bad_k.stdout + r_bad_k.stderr),
+            "Expected ktx2_uncompressed_supercompression_0",
+        )
+
+        # 7d. Content helper tamper tests: SKL1/SKL2 CRC & length checks, KTX2 zero-height,
+        # derivatives, overhead, vibe, custodianship, human_review_status, classification, layers, VBC1.
+        skl1_valid = bytearray(32 + 1 * 144 + 1 * 32 + 1 * 8 + 1 * 72 + 1 * 24)
+        skl1_valid[:4] = b"SKL1"
+        struct.pack_into("<HH6I", skl1_valid, 4, 1, 0, 1, 1, 1, 1, 1, 0)
+        skl_info = _ccc.inspect_skeletal_section_header(bytes(skl1_valid), crc32c)
+        expect_true(
+            skl_info["valid_header"] is True and skl_info["clips"] == 1 and skl_info["keys"] == 1,
+            f"Expected parsed valid SKL1 1-clip/1-key stub, got {skl_info}",
+        )
+        skl1_trunc = bytearray(32)
+        skl1_trunc[:4] = b"SKL1"
+        struct.pack_into("<HH6I", skl1_trunc, 4, 1, 0, 9, 100, 1, 1, 1, 0)
+        skl1_trunc_info = _ccc.inspect_skeletal_section_header(bytes(skl1_trunc), crc32c)
+        expect_true(
+            skl1_trunc_info["valid_header"] is False
+            and "skl1_payload_length_mismatch" in str(skl1_trunc_info["error"]),
+            f"Expected SKL1 truncated payload rejection, got {skl1_trunc_info}",
+        )
+        skl2_body = b"\x01" * 64
+        skl2_bad_pay = bytearray(32 + len(skl2_body))
+        skl2_bad_pay[:4] = b"SKL2"
+        struct.pack_into("<8H", skl2_bad_pay, 4, 2, 0, 1, 0, 0, 0, 0, 0)
+        bad_pay_crc = crc32c(skl2_body) ^ 0x12345678
+        struct.pack_into("<2I", skl2_bad_pay, 20, 0, bad_pay_crc)
+        struct.pack_into("<I", skl2_bad_pay, 28, crc32c(bytes(skl2_bad_pay[:28])))
+        skl2_bad_pay[32:] = skl2_body
+        skl2_bad_info = _ccc.inspect_skeletal_section_header(bytes(skl2_bad_pay), crc32c)
+        expect_true(
+            skl2_bad_info["valid_header"] is False
+            and skl2_bad_info["error"] == "invalid_skl2_payload_crc32c",
+            f"Expected SKL2 bad payload_crc rejection, got {skl2_bad_info}",
+        )
+        zero_h_ktx2 = _build_minimal_ktx2(width=1024, height=0, supercompression=1)
+        zh_ok, zh_errs, _ = validate_ktx2_bytes(zero_h_ktx2)
+        expect_true((not zh_ok) and "ktx2_zero_height" in zh_errs, f"Expected ktx2_zero_height, got {zh_errs}")
+        expect_true(
+            _ccc.infer_is_static_rigid_asset("macropus-giganteus-wall.10d") is True
+            and _ccc.requires_articulated_animation("intenteco", "macropus-giganteus-wall.10d", is_static_geo=False) is False,
+            "macropus-giganteus-wall.10d must be static rigid and NOT require articulated animation",
+        )
+        expect_true(
+            _ccc.infer_is_static_rigid_asset("timber-truss-footbridge.10d") is True
+            and _ccc.requires_articulated_animation("qualia-poiesis", "timber-truss-footbridge.10d", is_static_geo=False) is False,
+            "timber-truss-footbridge.10d must be static rigid and NOT require articulated animation",
+        )
+        expect_true(
+            any(
+                "out_of_order_multi_scale_layers" in e
+                for e in _ccc.check_manifest_multiscale_layers(
+                    {"multi_scale_layers": list(reversed(REQUIRED_MULTISCALE_LAYERS))},
+                    REQUIRED_MULTISCALE_LAYERS,
+                )
+            ),
+            "Expected out_of_order_multi_scale_layers rejection",
+        )
+        expect_true(
+            len(_ccc.check_non_render_overhead(0.16, max_ratio=MAX_NON_RENDER_RATIO)) == 1,
+            "Expected non_render_ratio=0.16 to fail > 0.15",
+        )
+        expect_true(
+            _ccc.check_non_render_overhead(0.15, max_ratio=MAX_NON_RENDER_RATIO) == [],
+            "Expected non_render_ratio=0.15 to pass <= 0.15",
+        )
+        expect_true(
+            any(
+                "comment_only_vibe_script" in e
+                for e in _ccc.validate_vibe_authenticity(
+                    '// capability.invoke("x");\n/* https://ns.civics.au/ */\n',
+                    org="intenteco",
+                    slug="acacia-dealbata",
+                    rel_label="source/actuation.vibe",
+                )
+            ),
+            "Expected comment-only .vibe rejection",
+        )
+        expect_true(
+            any(
+                "vibe_missing_capability_invoke_call" in e
+                for e in _ccc.validate_vibe_authenticity(
+                    'let s = "https://ns.civics.au/";\nlet t = "capability.invoke()";\n',
+                    org="intenteco",
+                    slug="acacia-dealbata",
+                    rel_label="source/actuation.vibe",
+                )
+            ),
+            "Expected dummy string-only .vibe stub rejection",
+        )
+        expect_true(
+            any(
+                "vibe_cloned_morph_respiratory_or_service" in e
+                for e in _ccc.validate_vibe_authenticity(
+                    'requires [capability("capability.invoke")];\nlet x = { morph_respiratory_or_service: breath };',
+                    org="qualia-poiesis",
+                    slug="orbital-cubesat",
+                    rel_label="source/actuation.vibe",
+                )
+            ),
+            "Expected morph_respiratory_or_service rejection in orbital-cubesat",
+        )
+        expect_true(
+            any(
+                "vibe_flora_boilerplate_in_non_flora" in e
+                for e in _ccc.validate_vibe_authenticity(
+                    'requires [capability("capability.invoke")];\n// (biosphere / flora)\nlet a = { asset_class: "flora" };',
+                    org="intenteco",
+                    slug="macropus-giganteus",
+                    rel_label="source/actuation.vibe",
+                )
+            ),
+            "Expected flora boilerplate rejection in macropus-giganteus",
+        )
+        expect_true(
+            any(
+                "vibe_legacy_namespace" in e
+                for e in _ccc.validate_vibe_authenticity(
+                    'requires [capability("capability.invoke")];\nlet iri = "https://ecopunk.org/entity/taxa/x";',
+                    org="intenteco",
+                    slug="acacia-dealbata",
+                    rel_label="source/actuation.vibe",
+                )
+            ),
+            "Expected legacy ecopunk.org IRI rejection in .vibe",
+        )
+        dup_repo = tmp / "dup-deriv-repo"
+        (dup_repo / "dist/derivatives").mkdir(parents=True)
+        for role in ("film", "game", "cartoon"):
+            (dup_repo / f"dist/derivatives/asset-{role}.10d").write_bytes(good_10d)
+        d_ok, d_errs = _ccc.check_derivatives_dir(dup_repo, crc32c_fn=crc32c)
+        expect_true((not d_ok) and "duplicate_derivative_10d_bytes" in d_errs, f"Expected dup deriv failure, got {d_errs}")
+        garbage_repo = tmp / "garbage-deriv-repo"
+        (garbage_repo / "dist/derivatives").mkdir(parents=True)
+        for role in ("film", "game", "cartoon"):
+            (garbage_repo / f"dist/derivatives/asset-{role}.10d").write_bytes(b"X")
+        g_ok, g_errs = _ccc.check_derivatives_dir(garbage_repo, crc32c_fn=crc32c)
+        expect_true((not g_ok) and any("too_short" in e for e in g_errs), f"Expected 1-byte garbage derivative rejection, got {g_errs}")
+        c_ok, c_errs = _ccc.validate_custodianship_n3(dup_repo)
+        expect_true((not c_ok) and "missing_source_custodianship_n3" in c_errs, f"Expected missing custodianship, got {c_errs}")
+        expect_true(
+            any(
+                "unverified_human_review_status" in e
+                for e in _ccc.check_human_review_status(
+                    dup_repo,
+                    {
+                        "human_review_status": "approved",
+                        "human_signature": {"reviewer_did": "did:key:z123", "signature_ed25519": "x" * 32},
+                    },
+                )
+            ),
+            "Expected forged x*32 signature rejection",
+        )
+        nested_review_dir = dup_repo / "nested/deep"
+        nested_review_dir.mkdir(parents=True)
+        (nested_review_dir / "dossier-claims.json").write_text(
+            json.dumps({"art_approval": "accepted"}), encoding="utf-8"
+        )
+        expect_true(
+            any(
+                "unverified_art_approval" in e
+                for e in _ccc.check_human_review_status(dup_repo, {"human_review_status": "PENDING_HUMAN_REVIEW"})
+            ),
+            "Expected nested dossier-claims.json unverified art_approval rejection",
+        )
+        valid_sig_manifest = {
+            "human_review_status": "approved",
+            "human_signature": {
+                "algorithm": "qecp-ed25519+ml-dsa-87",
+                "reviewer_did": "did:key:z6MkRealReviewer",
+                "signature_hex": "ab" * 64,
+                "signed_digest": "cd" * 32,
+            },
+        }
+        (nested_review_dir / "dossier-claims.json").unlink()
+        expect_true(
+            _ccc.check_human_review_status(dup_repo, valid_sig_manifest) == [],
+            "Expected valid structured QECP signature record to pass",
+        )
+        expect_true(
+            _ccc.check_human_review_status(dup_repo, {"human_review_status": "PENDING_HUMAN_REVIEW"}) == [],
+            "Expected PENDING_HUMAN_REVIEW to pass",
+        )
+        # Unverified .vbc bypass test: missing source/actuation.vibe with dist/actuation.vbc present
+        vbc_repo = tmp / "vbc-only-repo"
+        (vbc_repo / "dist").mkdir(parents=True)
+        (vbc_repo / "dist/actuation.vbc").write_bytes(b"BAD!" + b"\x00" * 10)
+        vbc_rep = inspect_standalone_repo(vbc_repo, org="intenteco", require_ktx2=False)
+        expect_true(
+            vbc_rep["vibe_authentic"] is False
+            and "missing_source_actuation_vibe_unverified_vbc" in vbc_rep["violations"]
+            and any("vbc_bad_magic" in v for v in vbc_rep["violations"]),
+            f"Expected unverified/invalid VBC failure, got {vbc_rep['violations']}",
+        )
+        # Valid VBC1 header still fails closed without source/actuation.vibe
+        (vbc_repo / "dist/actuation.vbc").write_bytes(struct.pack("<4s5H", b"VBC1", 1, 0, 0, 0, 0))
+        vbc_rep2 = inspect_standalone_repo(vbc_repo, org="intenteco", require_ktx2=False)
+        expect_true(
+            vbc_rep2["vibe_authentic"] is False
+            and "missing_source_actuation_vibe_unverified_vbc" in vbc_rep2["violations"],
+            f"Expected missing_source_actuation_vibe_unverified_vbc even with valid VBC1, got {vbc_rep2['violations']}",
+        )
+
         # 8. Negative Tamper F: Un-migrated manifest namespace -> MUST exit non-zero.
         bad_manifest = tmp / "legacy.q42.yaml"
         bad_manifest.write_text('"@context":\n  "@vocab": "https://qualiadb.org/schema/q42#"\n', encoding="utf-8")
         r_bad_ns = subprocess.run(
-            [sys.executable, str(script_path), "--inspect-file", str(bad_manifest)],
+            [sys.executable, "-B", str(script_path), "--inspect-file", str(bad_manifest)],
             capture_output=True,
             text=True,
         )
@@ -1776,6 +2399,7 @@ def run_self_test(website_root: Path) -> int:
         r_bad_cart = subprocess.run(
             [
                 sys.executable,
+                "-B",
                 str(script_path),
                 "--website-root",
                 str(website_root),
@@ -1794,11 +2418,21 @@ def run_self_test(website_root: Path) -> int:
             fake_ws = tmp / "ws"
             (fake_ws / "docs").mkdir(parents=True)
             (fake_ws / "receipts").mkdir(parents=True)
+            fake_wasm_dir = fake_ws / "site/pkg/native-world"
+            fake_wasm_dir.mkdir(parents=True)
+            fake_wasm = fake_wasm_dir / "webizen_world_bg.wasm"
+            fake_wasm.write_bytes(b"\x00asm\x01\x00\x00\x00")
+            fake_wasm_sha = sha256_file(fake_wasm)
             todo_copy = fake_ws / "docs/MASTER-HMC-AND-WORLD-MIGRATION-TODO.md"
             shutil.copy2(todo_src, todo_copy)
             rec_file = fake_ws / "receipts/corpus-receipt.json"
-            sample_receipt = {
+            incomplete_receipt = {
                 "schema": RECEIPT_SCHEMA,
+                "gate_passed": False,
+                "track_b_corpus_complete": False,
+                "wasm_sha256": fake_wasm_sha,
+                "summary": {"violations_count": 1},
+                "violations": ["repo(intenteco/acacia-dealbata):missing_source_custodianship_n3"],
                 "repositories": [
                     {
                         "org": "intenteco",
@@ -1808,10 +2442,53 @@ def run_self_test(website_root: Path) -> int:
                     }
                 ],
             }
-            rec_file.write_text(json.dumps(sample_receipt, indent=2), encoding="utf-8")
+            incomplete_receipt["receipt_sha256"] = sha256_bytes(
+                json.dumps(incomplete_receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            )
+            rec_file.write_text(json.dumps(incomplete_receipt, indent=2, ensure_ascii=False), encoding="utf-8")
+            stats_inc = regenerate_migration_todo_markdown(todo_copy, rec_file)
+            expect_true(stats_inc["checked_rows"] == 0, f"Incomplete receipt must check 0 rows, got {stats_inc}")
+            expect_true(stats_inc["unchecked_rows"] >= 269, f"Expected >= 269 unchecked rows, got {stats_inc}")
+            sha_lines_after_inc = [
+                ln for ln in todo_copy.read_text(encoding="utf-8").splitlines()
+                if ln.startswith("- **Verified Corpus Receipt SHA-256:**")
+            ]
+            expect_true(
+                len(sha_lines_after_inc) == 1,
+                f"Expected exactly 1 Verified Corpus Receipt SHA-256 line, got {len(sha_lines_after_inc)}",
+            )
+
+            complete_receipt = {
+                "schema": RECEIPT_SCHEMA,
+                "gate_passed": True,
+                "track_b_corpus_complete": True,
+                "wasm_sha256": fake_wasm_sha,
+                "summary": {"violations_count": 0},
+                "violations": [],
+                "repositories": [
+                    {
+                        "org": "intenteco",
+                        "slug": "cotter-bend-river",
+                        "all_gates_passed": True,
+                        "gates": {"G": True, "A": True, "B": True, "S": True, "C": True, "H": True},
+                    }
+                ],
+            }
+            complete_receipt["receipt_sha256"] = sha256_bytes(
+                json.dumps(complete_receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            )
+            rec_file.write_text(json.dumps(complete_receipt, indent=2, ensure_ascii=False), encoding="utf-8")
             stats = regenerate_migration_todo_markdown(todo_copy, rec_file)
             expect_true(stats["checked_rows"] == 1, f"Expected exactly 1 checked row, got {stats}")
-            expect_true(stats["unchecked_rows"] == 268, f"Expected 268 honest unchecked rows, got {stats}")
+            expect_true(stats["unchecked_rows"] >= 268, f"Expected >= 268 honest unchecked rows, got {stats}")
+            sha_lines_after_cmp = [
+                ln for ln in todo_copy.read_text(encoding="utf-8").splitlines()
+                if ln.startswith("- **Verified Corpus Receipt SHA-256:**")
+            ]
+            expect_true(
+                len(sha_lines_after_cmp) == 1,
+                f"Expected exactly 1 Verified Corpus Receipt SHA-256 line after repeat regen, got {len(sha_lines_after_cmp)}",
+            )
 
             import importlib.util
 
@@ -1832,7 +2509,8 @@ def run_self_test(website_root: Path) -> int:
                 "assertions_passed": assertions_passed,
                 "in_repo_manifests_verified": pos_receipt["summary"]["manifests_valid"],
                 "cartridge_verified_on_disk": pos_receipt["summary"]["cartridge_items_verified_on_disk"],
-            }
+            },
+            ensure_ascii=False,
         )
     )
     return 0
@@ -1857,7 +2535,7 @@ def _inspect_single_file(path: Path, *, require_ktx2: bool, static_geomorphic: b
     else:
         print(json.dumps({"valid": False, "violations": [f"unsupported_file_extension:{path.name}"]}), file=sys.stderr)
         return 1
-    print(json.dumps(rep, indent=2))
+    print(json.dumps(rep, indent=2, ensure_ascii=False))
     return 0 if rep.get("valid") else 1
 
 
@@ -1891,7 +2569,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.regenerate_todo is not None and args.from_receipt is not None and args.receipt_out is None:
         stats = regenerate_migration_todo_markdown(args.regenerate_todo, args.from_receipt)
-        print(json.dumps({"status": "OK", **stats}))
+        print(json.dumps({"status": "OK", **stats}, ensure_ascii=False))
         return 0
 
     receipt = verify_workspace_corpus(
@@ -1905,11 +2583,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     if args.receipt_out is not None:
         args.receipt_out.parent.mkdir(parents=True, exist_ok=True)
-        args.receipt_out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        args.receipt_out.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         if args.regenerate_todo is not None:
             regenerate_migration_todo_markdown(args.regenerate_todo, args.receipt_out)
 
-    print(json.dumps(receipt, indent=2))
+    print(json.dumps(receipt, indent=2, ensure_ascii=False))
     return 0 if receipt["gate_passed"] else 1
 
 

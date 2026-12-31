@@ -465,7 +465,7 @@ def main() -> None:
 
     r_act_socrata_grounds, b_act_socrata_grounds = fetch_endpoint(
         "data-act-sportsground-assets",
-        "https://www.data.act.gov.au/resource/269w-trei.json?$limit=40",
+        "https://www.data.act.gov.au/resource/kdyv-tvkt.json?$limit=40&$where=the_geom%20IS%20NOT%20NULL%20AND%20asset_name%20IS%20NOT%20NULL%20AND%20location%20IS%20NOT%20NULL",
         "data_act_sportsground_assets.json",
         "ACT Government — data.act.gov.au (TCCS Public Sportsground Assets)",
         "EPSG:4326 (WGS84)",
