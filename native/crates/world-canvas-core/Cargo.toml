@@ -16,18 +16,18 @@ crate-type = ["rlib"]
 [dependencies]
 webizen-cartridge = { path = "../webizen-cartridge" }
 webizen-plenum = { path = "../webizen-plenum" }
-qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac", default-features = false, features = ["portal"] }
-vibe = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac" }
-etalon-sim = { git = "https://github.com/mediaprophet/etalon.git", rev = "b91fdf3052fd27a23b3b7a0bfb8ce99fc8704589", default-features = false, features = ["std"] }
+qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "50aa44d4671f1827f80ecd1500fc988b46a5b17d", default-features = false, features = ["portal"] }
+vibe = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "50aa44d4671f1827f80ecd1500fc988b46a5b17d" }
+etalon-sim = { git = "https://github.com/mediaprophet/etalon.git", rev = "25eabc9567dcddc8736a7d27d493e6c1674315d8", default-features = false, features = ["std"] }
 anvil-core = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c", default-features = false, features = ["alloc"] }
-locus-geospatial-codecs = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "bb1cad6c7abf680c2c93b2e3b540cf3192e884e3", default-features = false }
+locus-geospatial-codecs = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "bc2e813cf276d04001aa4ca896ced3d77b25c965", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 sha2 = "0.10"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac", default-features = false, features = ["portal", "sanctuary-crypto"] }
+qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "50aa44d4671f1827f80ecd1500fc988b46a5b17d", default-features = false, features = ["portal", "sanctuary-crypto"] }
 anvil-core = { git = "https://github.com/mediaprophet/anvil.git", rev = "821d20ff1488c4f57267ead34d43538389fd009c", default-features = false, features = ["vault-security"] }
 
 [patch."https://github.com/mediaprophet/vibe-script.git"]
-vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac" }
+vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "50aa44d4671f1827f80ecd1500fc988b46a5b17d" }
