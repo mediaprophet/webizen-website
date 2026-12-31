@@ -16,10 +16,10 @@ name = "terrain-admit"
 path = "terrain_admit.rs"
 
 [dependencies]
-qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac", default-features = false, features = ["portal", "sanctuary-crypto"] }
-qualia-geospatial = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "ef2892bc04ee1ffd034b9fa3d5d8f146738aa7ac", default-features = false }
-locus-geospatial-codecs = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "bb1cad6c7abf680c2c93b2e3b540cf3192e884e3" }
-terrain-erosion-solvers = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "bb1cad6c7abf680c2c93b2e3b540cf3192e884e3", features = ["serde"] }
+qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "bdda0154f552dd673ff4d15b217cb59870e182e3", default-features = false, features = ["portal", "sanctuary-crypto"] }
+qualia-geospatial = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "bdda0154f552dd673ff4d15b217cb59870e182e3", default-features = false }
+locus-geospatial-codecs = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "e1102ed252ae2e2161d20d7e48e406c386510009" }
+terrain-erosion-solvers = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "e1102ed252ae2e2161d20d7e48e406c386510009", features = ["serde"] }
 reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls-no-provider", "blocking"] }
 rustls = { version = "0.23", default-features = false, features = ["std", "tls12", "aws-lc-rs", "prefer-post-quantum"] }
 ciborium = "0.2"
@@ -28,8 +28,4 @@ serde_json = "1"
 sha2 = "0.10"
 
 [patch."https://github.com/mediaprophet/vibe-script.git"]
-vibescript-abi = { path = "../../../qualiaDB/crates/vibescript-abi" }
-
-[patch."https://github.com/mediaprophet/qualiaDB.git"]
-qualia-core-db = { path = "../../../qualiaDB/crates/qualia-core-db" }
-qualia-geospatial = { path = "../../../qualiaDB/crates/qualia-geospatial" }
+vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "bdda0154f552dd673ff4d15b217cb59870e182e3" }
