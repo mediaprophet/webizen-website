@@ -131,7 +131,7 @@ jobs:
         working-directory: mediaprophet/webizen-website
         run: |
           CARGO_TARGET_DIR="${{ github.workspace }}/mediaprophet/webizen-website/target-wasm-ndf" \
-            cargo check --frozen --manifest-path native/world-host/Cargo.toml --target wasm32-unknown-unknown --no-default-features
+            cargo check --locked --manifest-path native/world-host/Cargo.toml --target wasm32-unknown-unknown --no-default-features
           CARGO_TARGET_DIR="${{ github.workspace }}/mediaprophet/webizen-website/target-production-core-wasm" \
             RUSTFLAGS='--cfg getrandom_backend="wasm_js"' \
             cargo check --locked --manifest-path native/world-host/Cargo.toml --target wasm32-unknown-unknown
