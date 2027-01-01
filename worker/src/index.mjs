@@ -129,6 +129,60 @@ function isEquivalentSelfOrigin(mirrorUrl, requestUrl) {
   return false;
 }
 
+const GITHUB_RAW_ORG_MAP = {
+  intenteco: "intenteco",
+  poiesis: "qualia-poiesis",
+  humancentrichealth: "humancentrichealth",
+};
+
+// Local brand-clean folder slugs whose GitHub origin repository names differ.
+const GITHUB_RAW_SLUG_ALIASES = {
+  "poiesis/awd-estate-wagon-1996-white": "subaru-liberty-wagon-1996-white",
+  "poiesis/black-mountain-comms-tower": "telstra-tower-black-mountain",
+  "poiesis/compact-cabriolet-1998-red": "peugeot-306-cabriolet-red",
+  "poiesis/crosscountry-estate-wagon-2006-grey": "volvo-xc70-2006-grey",
+  "poiesis/orbital-roadster-exhibit": "starman-roadster-exhibit",
+  "poiesis/portable-leo-field-terminal": "starlink-mini-field-terminal",
+  "poiesis/touring-estate-wagon-2009-silver": "audi-a4-avant-2009-silver",
+  "poiesis/touring-wagon-aero-pod-kit": "passat-mib-aero-kit",
+  "poiesis/vintage-windup-camper-1980s": "jayco-vintage-windup-camper",
+};
+
+const SLUG_RE = /^[A-Za-z0-9._-]+$/;
+
+/**
+ * Resolve an upstream mirror URL for `key`. When `mirrorUrl` is the root
+ * `https://raw.githubusercontent.com` origin, map `/intenteco/`, `/poiesis/`,
+ * and `/humancentrichealth/` namespaces to `<org>/<repo>/main/<rest>`.
+ * Generic mirror origins retain `${mirrorBase}/${key}`.
+ */
+export function resolveMirrorTargetUrl(mirrorBase, mirrorUrl, key) {
+  if (
+    mirrorUrl &&
+    mirrorUrl.hostname.toLowerCase() === "raw.githubusercontent.com" &&
+    (mirrorUrl.pathname === "" || mirrorUrl.pathname === "/")
+  ) {
+    const parts = String(key || "").split("/");
+    if (parts.length < 3) return null;
+    const [ns, slug, ...rest] = parts;
+    const ghOrg = Object.prototype.hasOwnProperty.call(GITHUB_RAW_ORG_MAP, ns)
+      ? GITHUB_RAW_ORG_MAP[ns]
+      : null;
+    if (!ghOrg) return null;
+    if (!slug || slug === "." || slug === ".." || !SLUG_RE.test(slug)) return null;
+    if (ns === "poiesis" && slug === "website") return null;
+    if (rest.some((seg) => !seg || seg === "." || seg === ".." || seg.startsWith(".git"))) {
+      return null;
+    }
+    const aliasKey = `${ns}/${slug}`;
+    const ghRepo = Object.prototype.hasOwnProperty.call(GITHUB_RAW_SLUG_ALIASES, aliasKey)
+      ? GITHUB_RAW_SLUG_ALIASES[aliasKey]
+      : slug;
+    return `${mirrorBase}/${ghOrg}/${ghRepo}/main/${rest.join("/")}`;
+  }
+  return `${mirrorBase}/${key}`;
+}
+
 export function inferAssetContentType(key) {
   const lower = key.toLowerCase();
   if (lower.endsWith(".vibe") || lower.endsWith(".n3") || lower.endsWith(".ttl")) {
@@ -341,7 +395,10 @@ async function handleFederatedMirrorRange(request, url, env) {
       lastStatus = 502;
       continue;
     }
-    const targetUrl = `${mirrorBase}/${key}`;
+    const targetUrl = resolveMirrorTargetUrl(mirrorBase, mirrorUrl, key);
+    if (!targetUrl) {
+      continue;
+    }
     const fwdHeaders = new Headers({
       "User-Agent": UPSTREAM_USER_AGENT,
       "X-Webizen-Federation-Hop": String(incomingHop + 1),
@@ -351,6 +408,7 @@ async function handleFederatedMirrorRange(request, url, env) {
       const upstream = await fetch(targetUrl, {
         method: request.method,
         headers: fwdHeaders,
+        cf: { cacheEverything: true, cacheTtl: immutable ? 86400 : 300 },
       });
       lastStatus = upstream.status;
       if (upstream.status === 206) {
@@ -482,6 +540,17 @@ export default {
       return handleTileRequest(request, url, tileMatch, ctx);
     }
     if (isRangeAssetRoute(url.pathname, url.hostname)) {
+      const lowerHost = String(url.hostname || "").toLowerCase();
+      const lowerPath = String(url.pathname || "").toLowerCase();
+      const isFederatedPrefix =
+        lowerHost === "assets.webizen.au" ||
+        RANGE_PREFIXES.some((prefix) => lowerPath.startsWith(prefix));
+      if (!isFederatedPrefix && env && env.ASSETS && typeof env.ASSETS.fetch === "function") {
+        const staticResp = await env.ASSETS.fetch(request);
+        if (staticResp.status !== 404) {
+          return staticResp;
+        }
+      }
       return handleFederatedMirrorRange(request, url, env);
     }
     if (env && env.ASSETS && typeof env.ASSETS.fetch === "function") {

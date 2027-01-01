@@ -14,7 +14,7 @@
     { "pattern": "assets.webizen.au/*", "zone_name": "webizen.au" }
   ],
   "vars": {
-    "MIRROR_ORIGINS": ""
+    "MIRROR_ORIGINS": "https://raw.githubusercontent.com"
   },
   "build": {
     "command": "npm run build"

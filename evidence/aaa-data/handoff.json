@@ -29,8 +29,8 @@
     },
     {
       "relative_path": "data/publications/aaa/catalogue.json",
-      "bytes": 77813,
-      "sha256": "e6a89e03ebc385f08f94c2fe4885df249b9683b593de1a9eb89afc5859312145"
+      "bytes": 77859,
+      "sha256": "5fa015f5db90d9217d0fb84134602b8e0997b84710e4d948310fc08b79c6de10"
     },
     {
       "relative_path": "data/publications/aaa/modules/README.md",
@@ -119,8 +119,8 @@
     },
     {
       "relative_path": "data/publications/aaa/terrain-model-v2/scene.json",
-      "bytes": 879,
-      "sha256": "742766a31b264a4b3ca6108b69c39006fcce4205c22510811e4cc918f48b1b2c"
+      "bytes": 920,
+      "sha256": "5f50db83adc8a5a51322f9c772e40ffa9e3f3362e282a0cebd7ed1a65a179fa7"
     },
     {
       "relative_path": "data/publications/aaa/terrain/heightfield.json",
@@ -143,7 +143,7 @@
       "sha256": "3371250e38cd5233316ada6c53cee2fdf7906d39f1909797320cfd255ffc84eb"
     }
   ],
-  "total_bytes": 4210954,
+  "total_bytes": 4211041,
   "entry_catalogue": "/data/publications/aaa/catalogue.json",
   "terrain_scene": "/data/publications/aaa/terrain-model-v2/scene.json",
   "native_tests": 10,

@@ -10,7 +10,7 @@
     { "pattern": "www.webizen.au", "custom_domain": true }
   ],
   "vars": {
-    "MIRROR_ORIGINS": ""
+    "MIRROR_ORIGINS": "https://raw.githubusercontent.com"
   },
   "build": {
     "command": "npm run build"
