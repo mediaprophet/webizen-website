@@ -13,7 +13,7 @@
 "@id": "urn:qualia:vehicle:campervan-hiace"
 "@type":
   - "HypermediaAssetManifest"
-  - "EngineeredTwin"
+  - "STEM-E"
   - "dcat:Dataset"
   - "poiesis:RigDescriptor"
 schema: "webizen.vehicle-descriptor/v1"
@@ -71,3 +71,13 @@ economics_aud:
   weekly_fuel_maint_aud: 205
   fuel_l_per_100km_solo: 9.6
   fuel_l_per_100km_towing: 12.2
+odrl_policy:
+  policy_id: "PC-PAYDOWN-1.0"
+  attribution_required: true
+  free_for_natural_persons: true
+  perpetual_fees_prohibited: true
+  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
+maturity_tier: "M0"
+provenance:
+  was_derived_from: "urn:sha256:73ffb4e6470955226949e8f1faf9e600a010a6efafad96526b9c2f548b893b76"
+  pre_upgrade_sha256: "73ffb4e6470955226949e8f1faf9e600a010a6efafad96526b9c2f548b893b76"

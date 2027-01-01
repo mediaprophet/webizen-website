@@ -20151,3 +20151,13 @@ assets:
     publishable_as_is: true
     human_review_status: "unreviewed_publish_as_is"
     advisory_gaps: []
+odrl_policy:
+  policy_id: "PC-PAYDOWN-1.0"
+  attribution_required: true
+  free_for_natural_persons: true
+  perpetual_fees_prohibited: true
+  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
+maturity_tier: "M0"
+provenance:
+  was_derived_from: "urn:sha256:9d72c4bca973b9ffbaa66910478334c3b1aef4d396cf69bddba8b981f4ae4327"
+  pre_upgrade_sha256: "9d72c4bca973b9ffbaa66910478334c3b1aef4d396cf69bddba8b981f4ae4327"

@@ -13,7 +13,7 @@
 "@id": "urn:qualia:vehicle:passat-b7-jayco"
 "@type":
   - "HypermediaAssetManifest"
-  - "EngineeredTwin"
+  - "STEM-E"
   - "dcat:Dataset"
   - "poiesis:RigDescriptor"
 schema: "webizen.vehicle-descriptor/v1"
@@ -85,3 +85,13 @@ economics_aud:
   weekly_fuel_maint_aud: 185
   fuel_l_per_100km_solo: 6.2
   fuel_l_per_100km_towing: 9.8
+odrl_policy:
+  policy_id: "PC-PAYDOWN-1.0"
+  attribution_required: true
+  free_for_natural_persons: true
+  perpetual_fees_prohibited: true
+  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
+maturity_tier: "M0"
+provenance:
+  was_derived_from: "urn:sha256:f2d4d880a171f097c7f7a9f6e75b5e7ee00fdf854e8783e360d357448b6a8429"
+  pre_upgrade_sha256: "f2d4d880a171f097c7f7a9f6e75b5e7ee00fdf854e8783e360d357448b6a8429"

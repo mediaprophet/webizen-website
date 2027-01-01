@@ -333,3 +333,13 @@ qecp_signature:
 required_scope: "manifest-pins"
 signature_context: "webizen-qecp-v1:manifest-pins"
 signing_status: "QECP_DELEGATED_SIGNED"
+odrl_policy:
+  policy_id: "PC-PAYDOWN-1.0"
+  attribution_required: true
+  free_for_natural_persons: true
+  perpetual_fees_prohibited: true
+  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
+maturity_tier: "M0"
+provenance:
+  was_derived_from: "urn:sha256:e2a2a63846b78078318e411697e3db0574e26501180e80da877731de9ac01020"
+  pre_upgrade_sha256: "e2a2a63846b78078318e411697e3db0574e26501180e80da877731de9ac01020"

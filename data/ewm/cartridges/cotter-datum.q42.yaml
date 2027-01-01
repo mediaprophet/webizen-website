@@ -39,3 +39,7 @@ multi_scale_layers:
   - "L4CellularBiological"
   - "L5EcologicalGeomorphic"
   - "L6QuantumPhysics"
+maturity_tier: "M0"
+provenance:
+  was_derived_from: "urn:sha256:689049ceede4b842b83d8533e3702c8bae02c5d3d806fd4790158e8172f08580"
+  pre_upgrade_sha256: "689049ceede4b842b83d8533e3702c8bae02c5d3d806fd4790158e8172f08580"

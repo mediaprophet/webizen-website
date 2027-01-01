@@ -38,3 +38,13 @@ vehicles:
     title: "4WD Dual-Cab + Roof-Top Tent"
     rig_class: "4wd-rooftop-tent"
     url: "/data/ewm/vehicles/4wd-rooftop-tent.q42.yaml"
+odrl_policy:
+  policy_id: "PC-PAYDOWN-1.0"
+  attribution_required: true
+  free_for_natural_persons: true
+  perpetual_fees_prohibited: true
+  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
+maturity_tier: "M0"
+provenance:
+  was_derived_from: "urn:sha256:91f1585db90581a734188cd4bd47ea6ba739055e13ca66eb2a01f1d1e1e3c9dc"
+  pre_upgrade_sha256: "91f1585db90581a734188cd4bd47ea6ba739055e13ca66eb2a01f1d1e1e3c9dc"

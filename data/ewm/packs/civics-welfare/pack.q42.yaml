@@ -689,3 +689,12 @@ provenance:
     - "https://civics.au/setup.html"
     - "https://github.com/WebCivics/poiesis/tree/main/game-demo"
   note: "Copyright (c) 2026 Timothy Charles Holborn. Human-rights aligned vocabulary; fictional simulation scenarios only."
+  was_derived_from: "urn:sha256:323e1d8036c471f098fe57d9f294d39a3862b815fed6d275b3ae7b4ee6eeaca4"
+  pre_upgrade_sha256: "323e1d8036c471f098fe57d9f294d39a3862b815fed6d275b3ae7b4ee6eeaca4"
+odrl_policy:
+  policy_id: "PC-PAYDOWN-1.0"
+  attribution_required: true
+  free_for_natural_persons: true
+  perpetual_fees_prohibited: true
+  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
+maturity_tier: "M0"

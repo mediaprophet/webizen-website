@@ -39,18 +39,18 @@
     {
       "id": "HeliocentricIcrf",
       "min_altitude_m": 10000000.0,
-      "max_altitude_m": 1000000000000.0,
-      "zoom_out_hysteresis_m": 1150000000000.0,
+      "max_altitude_m": 1.0e16,
+      "zoom_out_hysteresis_m": 1.15e16,
       "zoom_in_hysteresis_m": 8500000.0,
       "tile_size_m": 1000000000.0,
       "query_radius_m": 50000000000.0
     },
     {
       "id": "GalacticCosmos",
-      "min_altitude_m": 1000000000000.0,
+      "min_altitude_m": 1.0e16,
       "max_altitude_m": null,
       "zoom_out_hysteresis_m": null,
-      "zoom_in_hysteresis_m": 850000000000.0,
+      "zoom_in_hysteresis_m": 8.5e15,
       "tile_size_m": 100000000000000.0,
       "query_radius_m": 10000000000000000.0
     }
@@ -64,7 +64,7 @@
       "parent_id": null,
       "origin_world_m": [0.0, 0.0, 0.0],
       "radius_m": 5.0e20,
-      "min_altitude_m": 1.0e12,
+      "min_altitude_m": 1.0e16,
       "max_altitude_m": null
     },
     {
@@ -78,7 +78,7 @@
       "velocity_m_s": [0.0, 0.0, 0.0],
       "radius_m": 695700000.0,
       "min_altitude_m": 1.0e7,
-      "max_altitude_m": 1.0e12
+      "max_altitude_m": 1.0e16
     },
     {
       "id": "did:q42:cosmos:earth",
@@ -92,7 +92,7 @@
       "velocity_m_s": [-24365.72794155198, 16238.3864436891, 7038.046127295474],
       "radius_m": 6371010.0,
       "min_altitude_m": 1.0e4,
-      "max_altitude_m": 1.0e12
+      "max_altitude_m": 1.0e16
     },
     {
       "id": "did:q42:cosmos:moon",
@@ -105,7 +105,7 @@
       "velocity_m_s": [0.0, 1022.0, 0.0],
       "radius_m": 1737400.0,
       "min_altitude_m": 1.0e7,
-      "max_altitude_m": 1.0e12
+      "max_altitude_m": 1.0e16
     },
     {
       "id": "did:q42:cosmos:mars",
@@ -119,7 +119,7 @@
       "velocity_m_s": [-22190.85039662503, -4969.05040433935, -1680.704404674567],
       "radius_m": 3389920.0,
       "min_altitude_m": 1.0e7,
-      "max_altitude_m": 1.0e12
+      "max_altitude_m": 1.0e16
     },
     {
       "id": "did:q42:bioregion:northern-rivers-coastal",

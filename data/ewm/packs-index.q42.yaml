@@ -50,7 +50,7 @@ packs:
     version: "1.0.0"
     title: "QualiaDB Ecosystem Showcase"
     category: "qualiadb-showcase"
-    summary: "Four interactive in-world technical stations demonstrating live SPARQL/GeoSPARQL queries over .q42 volumes, SHACL & deontic agreement verification, off-grid solar/thermal digital twin physics, and Holographic .10d v2 (HOLO 0x0306) floating-origin tile inspection."
+    summary: "Four interactive in-world technical stations demonstrating live SPARQL/GeoSPARQL queries over .q42 volumes, SHACL & deontic agreement verification, off-grid solar/thermal STEM-E physics, and Holographic .10d v2 (HOLO 0x0306) floating-origin tile inspection."
     url: "/data/ewm/packs/qualiadb-showcase/pack.q42.yaml"
     sha256: "bdcfef1c4e7491eab0313b0ca406a39b2f093c96e1d2517d0d49510a8a3f21e2"
     bytes: 16694
@@ -60,3 +60,13 @@ packs:
     ontology_q42_bytes: 16694
     non_violent: true
     not_real_world_advice_notice: "Fictional technical & civic-commons showcase scenario — not real-world financial, legal, medical, engineering certification, or service-eligibility advice."
+odrl_policy:
+  policy_id: "PC-PAYDOWN-1.0"
+  attribution_required: true
+  free_for_natural_persons: true
+  perpetual_fees_prohibited: true
+  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
+maturity_tier: "M0"
+provenance:
+  was_derived_from: "urn:sha256:0368e83bdff185a92d0fe06a6ae3e0fa5584a4a80beb8e6d5823bb8841b46050"
+  pre_upgrade_sha256: "0368e83bdff185a92d0fe06a6ae3e0fa5584a4a80beb8e6d5823bb8841b46050"

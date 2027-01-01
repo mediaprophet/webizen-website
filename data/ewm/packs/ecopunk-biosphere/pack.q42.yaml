@@ -312,3 +312,12 @@ provenance:
     - "/data/ewm/packs/ecopunk-biosphere/ecopunk-biosphere.n3"
     - "/data/ewm/packs/ecopunk-biosphere/ecopunk-biosphere.vibe"
   note: "Copyright (c) 2026 Timothy Charles Holborn. Cites real intenteco taxa from species-catalog.ttl under Permissive Commons & human-rights agreement vocabulary."
+  was_derived_from: "urn:sha256:04800585db10bb7eb834c2a7e1568c5873b8d73a540b9635bd929a4424b50b5d"
+  pre_upgrade_sha256: "04800585db10bb7eb834c2a7e1568c5873b8d73a540b9635bd929a4424b50b5d"
+odrl_policy:
+  policy_id: "PC-PAYDOWN-1.0"
+  attribution_required: true
+  free_for_natural_persons: true
+  perpetual_fees_prohibited: true
+  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
+maturity_tier: "M0"

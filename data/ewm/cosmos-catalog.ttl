@@ -12,7 +12,7 @@
     ocs:scaleRegime "GalacticCosmos" ;
     ocs:usri "urn:omni:v1:physical:observable:standard:cosmos:galactic" ;
     ocs:radiusM "5.0e20"^^xsd:double ;
-    ocs:minAltitudeM "1.0e12"^^xsd:double ;
+    ocs:minAltitudeM "1.0e16"^^xsd:double ;
     ocs:ivoaRefFrame refframe:GALACTIC ;
     skos:exactMatch uat:milky-way-galaxy .
 

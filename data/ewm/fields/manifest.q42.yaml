@@ -331,3 +331,13 @@ verification:
       - 0
     valid: true
     valid_display_cells: 13824
+odrl_policy:
+  policy_id: "PC-PAYDOWN-1.0"
+  attribution_required: true
+  free_for_natural_persons: true
+  perpetual_fees_prohibited: true
+  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
+maturity_tier: "M0"
+provenance:
+  was_derived_from: "urn:sha256:3094c378d687f22c325b58845b0565efcf90b83d7f14851f1dc37f93864abb35"
+  pre_upgrade_sha256: "3094c378d687f22c325b58845b0565efcf90b83d7f14851f1dc37f93864abb35"

@@ -20,7 +20,7 @@ id: "qualiadb-showcase"
 version: "1.0.0"
 title: "QualiaDB Ecosystem Showcase"
 category: "qualiadb-showcase"
-summary: "Four interactive in-world technical stations demonstrating live SPARQL/GeoSPARQL queries over .q42 volumes, SHACL & deontic agreement verification, off-grid solar/thermal digital twin physics, and Holographic .10d v2 (HOLO 0x0306) floating-origin tile inspection."
+summary: "Four interactive in-world technical stations demonstrating live SPARQL/GeoSPARQL queries over .q42 volumes, SHACL & deontic agreement verification, off-grid solar/thermal STEM-E physics, and Holographic .10d v2 (HOLO 0x0306) floating-origin tile inspection."
 non_violent: true
 not_real_world_advice_notice: "Fictional technical & civic-commons showcase scenario — not real-world financial, legal, medical, engineering certification, or service-eligibility advice."
 entry_spawn: "woodland-camp"
@@ -95,7 +95,7 @@ stations:
     requires_parked: false
     scenario_id: "showcase-shacl-deontic"
   - id: "station-solar-twin"
-    title: "Cotter Field Studio — Off-Grid Solar & Thermal Digital Twin"
+    title: "Cotter Field Studio — Off-Grid Solar & Thermal STEM-E"
     kind: "qualiadb-digital-twin"
     position_enu_m:
       - 1524.2293
@@ -235,7 +235,7 @@ scenarios:
                 summary: "Recorded deterministic validation receipt comparing accepted vs refused community graphs."
             next_node_id: null
   - id: "showcase-solar-twin"
-    title: "Station 3: Off-Grid Solar, Battery SoC & Thermal Digital Twin"
+    title: "Station 3: Off-Grid Solar, Battery SoC & Thermal STEM-E"
     mode: "qualiadb-demo"
     applicable_roles:
       - "systems-researcher"
@@ -248,7 +248,7 @@ scenarios:
     start_node_id: "solar-inspect"
     nodes:
       - id: "solar-inspect"
-        prompt: "Parked at Cotter Field Studio [1524.2, 461.8], inspect the camper off-grid physical digital twin (480 W roof solar array, 2.4 kWh LiFePO4 battery, inverter thermal dissipation)."
+        prompt: "Parked at Cotter Field Studio [1524.2, 461.8], inspect the camper off-grid physical STEM-E (480 W roof solar array, 2.4 kWh LiFePO4 battery, inverter thermal dissipation)."
         choices:
           - id: "simulate-midday-charge"
             label: "Simulate midday clear-sky charging (850 W/m2, 24 C ambient, 140 W workstation load)"
@@ -278,11 +278,11 @@ scenarios:
                 rule_iri: "https://webizen.au/packs/qualiadb-showcase/rule/solar-thermal-conservation"
             next_node_id: "solar-complete"
       - id: "solar-complete"
-        prompt: "Solar digital twin evaluation complete. Adjust live irradiance/load sliders in the QualiaDB Workbench (Q) or drive east to Stromlo Gateway [1920, 380]."
-        completion_text: "Digital twin energy & thermal receipt logged to Local Field Journal."
+        prompt: "Solar STEM-E evaluation complete. Adjust live irradiance/load sliders in the QualiaDB Workbench (Q) or drive east to Stromlo Gateway [1920, 380]."
+        completion_text: "STEM-E energy & thermal receipt logged to Local Field Journal."
         choices:
           - id: "log-solar-receipt"
-            label: "Log Solar Digital Twin receipt to Field Journal"
+            label: "Log Solar STEM-E receipt to Field Journal"
             action_iri: "https://webizen.au/packs/qualiadb-showcase/action/log-solar-receipt"
             logic_gates:
               - "linear-budget"
@@ -353,3 +353,12 @@ provenance:
     - "/data/ewm/packs/qualiadb-showcase/qualiadb-showcase.n3"
     - "/data/ewm/packs/qualiadb-showcase/qualiadb-showcase.vibe"
   note: "Copyright (c) 2026 Timothy Charles Holborn. Authoring adheres to UDHR Art. 27(2) / ICESCR Art. 15(1)(c) and Permissive Commons human-rights vocabulary."
+  was_derived_from: "urn:sha256:bdcfef1c4e7491eab0313b0ca406a39b2f093c96e1d2517d0d49510a8a3f21e2"
+  pre_upgrade_sha256: "bdcfef1c4e7491eab0313b0ca406a39b2f093c96e1d2517d0d49510a8a3f21e2"
+odrl_policy:
+  policy_id: "PC-PAYDOWN-1.0"
+  attribution_required: true
+  free_for_natural_persons: true
+  perpetual_fees_prohibited: true
+  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
+maturity_tier: "M0"

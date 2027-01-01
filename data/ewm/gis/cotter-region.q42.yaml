@@ -11964,3 +11964,13 @@ attribution:
   - "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved."
   - "Road centrelines © Australian Capital Territory, ACTmapi (CC BY 4.0)"
   - "Service roads, parking and river geometry © OpenStreetMap contributors (ODbL)"
+odrl_policy:
+  policy_id: "PC-PAYDOWN-1.0"
+  attribution_required: true
+  free_for_natural_persons: true
+  perpetual_fees_prohibited: true
+  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
+maturity_tier: "M0"
+provenance:
+  was_derived_from: "urn:sha256:8e2673d933df5d06ebeb65f77011dab80a8491c62de7af2d64f5ebb3f88cfaee"
+  pre_upgrade_sha256: "8e2673d933df5d06ebeb65f77011dab80a8491c62de7af2d64f5ebb3f88cfaee"

@@ -6415,3 +6415,12 @@ provenance:
     - "/data/ewm/gis/cotter-scene.json"
     - "/data/ewm/journeys.json"
   licence: "CC BY-NC-ND 4.0 (Copyright (c) 2026 Timothy Charles Holborn); ACTmapi roads CC BY 4.0; Copernicus GLO-30 terrain"
+  was_derived_from: "urn:sha256:59f452fdac149acdb3867dd2295f08be1153fae3b171d6e5aad487cf73abd0b5"
+  pre_upgrade_sha256: "59f452fdac149acdb3867dd2295f08be1153fae3b171d6e5aad487cf73abd0b5"
+odrl_policy:
+  policy_id: "PC-PAYDOWN-1.0"
+  attribution_required: true
+  free_for_natural_persons: true
+  perpetual_fees_prohibited: true
+  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
+maturity_tier: "M0"
