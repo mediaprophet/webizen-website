@@ -12,7 +12,7 @@ use super::types::{
     Aabb, Candidate, Catalog, CatalogEdge, CatalogEntry, ColocatedLayer, Place, SparqlJoin,
     SpeciesCatalogEntry, FIELD_STUDIO_ID, GIS_PLACE_ID, REQUIRED_NAMED_PLACES,
 };
-use qualia_core_db::vibe_host::PoetSnapshot;
+use qualia_poet_host::PoetSnapshot;
 use std::collections::BTreeSet;
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::JsValue;

@@ -13,8 +13,8 @@ name = "world_gis_chunk"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-locus-geospatial-codecs = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "bc2e813cf276d04001aa4ca896ced3d77b25c965", features = ["pmtiles-brotli", "pmtiles-zstd", "lidar-laz"] }
-terrain-erosion-solvers = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "bc2e813cf276d04001aa4ca896ced3d77b25c965", features = ["serde"] }
+locus-geospatial-codecs = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "249981295e3d4a767fc6c7dac473e22a2a12e3c2", features = ["pmtiles-brotli", "pmtiles-zstd", "lidar-laz"] }
+terrain-erosion-solvers = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "249981295e3d4a767fc6c7dac473e22a2a12e3c2", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

@@ -13,7 +13,7 @@ use super::types::{
 };
 use super::water_field::{evaluate_player_water_state, PlayerWaterState, ZoneWaterField};
 use super::world::HmcPhysicsWorld;
-use qualia_core_db::vibe_host::PoetSnapshot;
+use qualia_poet_host::PoetSnapshot;
 use serde_json::Value as JsonValue;
 
 // ---------------------------------------------------------------------------

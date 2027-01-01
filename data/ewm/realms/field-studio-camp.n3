@@ -1,4 +1,4 @@
 # Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
-# Compact realm delta graph; base shared triples live in base-realm.n3 (28996 lines, sha256:97cbb4ffa99335d9632a61949287b60ad14d53f33b9e081f23a1db1648c5174e).
+# Compact realm delta graph; base shared triples live in base-realm.n3 (28996 lines, sha256:e115bd572d4eff82327196db83a33eaa46b841ef9f9465e8f8c1475d781ca599).
 <qualia://spatial/webizen/realm/field-studio-camp> <https://webizen.au/ontology/ocs#extendsBaseGraph> "/data/ewm/realms/base-realm.n3" .
 # Zero-JSON Public Realm Scene Volume — Field Studio Camp & Riparian Woodland

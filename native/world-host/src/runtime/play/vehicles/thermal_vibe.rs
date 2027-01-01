@@ -3,7 +3,7 @@
 //! Evaluates powertrain torque curves, hill-climb engine/coolant thermal load, and wildlife yield
 //! advisories directly via `PoetSnapshot` (`crate::policy::evaluate`).
 
-use qualia_core_db::vibe_host::PoetSnapshot;
+use qualia_poet_host::PoetSnapshot;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::cell::RefCell;

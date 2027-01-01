@@ -6,6 +6,7 @@
 use super::super::plenum_world::{BitemporalEarthClock, ScenarioBranch};
 use super::classification::*;
 use super::proximity::*;
+use super::semantics::*;
 use super::spatial::*;
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
@@ -197,4 +198,119 @@ fn bitemporal_cell_epistemic_confidence_distinguishes_lidar_historical_and_scena
         evaluate_cell_epistemic_confidence(&clk_drought, true, 1.0),
         EpistemicConfidence::ScenarioProjection
     );
+}
+
+#[test]
+fn semantic_placement_registry_filters_epistemic_branch_epoch_and_projects_wgs84() {
+    reset_placement_semantics_for_test();
+
+    // Empirical base-coat always visible across branches when empirical=true
+    register_placement_semantics(PlacementSemanticRecord {
+        placement_id: "cotter-slab".into(),
+        epistemic_class: EpistemicClass::Empirical,
+        scenario_branch: Some(ScenarioBranch::EmpiricalBaseline),
+        valid_from_year: Some(1980),
+        valid_to_year: Some(2050),
+        wgs84: Some([-35.325045, 148.951647, 480.12]),
+        ocs_frame_id: Some("canberra-public-reference".into()),
+        parent_socket: None,
+    });
+    // Proposed counterfactual microgrid bay only visible on CooperativeCommons2050 & >= 2027
+    register_placement_semantics(PlacementSemanticRecord {
+        placement_id: "bay-2035".into(),
+        epistemic_class: EpistemicClass::Counterfactual,
+        scenario_branch: Some(ScenarioBranch::CooperativeCommons2050),
+        valid_from_year: Some(2027),
+        valid_to_year: Some(2050),
+        wgs84: None,
+        ocs_frame_id: None,
+        parent_socket: None,
+    });
+    // Fictional realm segregated by default
+    register_placement_semantics(PlacementSemanticRecord {
+        placement_id: "fantasy-spire".into(),
+        epistemic_class: EpistemicClass::Fictional,
+        scenario_branch: None,
+        valid_from_year: None,
+        valid_to_year: None,
+        wgs84: None,
+        ocs_frame_id: None,
+        parent_socket: None,
+    });
+
+    assert!(is_placement_epistemically_visible(
+        "cotter-slab",
+        Some(2026.0),
+        ScenarioBranch::EmpiricalBaseline
+    ));
+    assert!(is_placement_epistemically_visible(
+        "cotter-slab",
+        Some(2035.0),
+        ScenarioBranch::CooperativeCommons2050
+    ));
+    assert!(!is_placement_epistemically_visible(
+        "cotter-slab",
+        Some(1834.0),
+        ScenarioBranch::EmpiricalBaseline
+    ));
+    assert!(!is_placement_epistemically_visible(
+        "bay-2035",
+        Some(2026.0),
+        ScenarioBranch::EmpiricalBaseline
+    ));
+    assert!(!is_placement_epistemically_visible(
+        "bay-2035",
+        Some(2035.0),
+        ScenarioBranch::EmpiricalBaseline
+    ));
+    assert!(is_placement_epistemically_visible(
+        "bay-2035",
+        Some(2035.0),
+        ScenarioBranch::CooperativeCommons2050
+    ));
+    assert!(!is_placement_epistemically_visible(
+        "fantasy-spire",
+        Some(2026.0),
+        ScenarioBranch::EmpiricalBaseline
+    ));
+
+    let mut pol = active_epistemic_policy();
+    pol.fictional = true;
+    set_epistemic_policy(pol);
+    assert!(is_placement_epistemically_visible(
+        "fantasy-spire",
+        Some(2026.0),
+        ScenarioBranch::EmpiricalBaseline
+    ));
+
+    // WGS84 projection sanity (~111 m north per 0.001 deg latitude -> negative Z in ENU)
+    let enu = resolve_wgs84_to_local_enu(
+        -35.324045,
+        148.951647,
+        482.12,
+        -35.325045,
+        148.951647,
+        480.12,
+    )
+    .expect("valid WGS84 projection");
+    assert!(enu[0].abs() < 0.01);
+    assert!((enu[1] - 2.0).abs() < 0.01);
+    assert!((enu[2] + 110.95).abs() < 1.0);
+
+    let tel = epistemic_placement_telemetry_json(2035.0, ScenarioBranch::CooperativeCommons2050);
+    assert_eq!(tel["total_registered"].as_u64(), Some(3));
+    assert_eq!(tel["visible_count"].as_u64(), Some(3));
+    assert_eq!(tel["wgs84_anchored_count"].as_u64(), Some(1));
+    assert_eq!(tel["ocs_frame_anchored_count"].as_u64(), Some(1));
+    assert_eq!(tel["bitemporal_bounded_count"].as_u64(), Some(2));
+    assert_eq!(
+        parse_scenario_branch_token("cooperative-commons-2050"),
+        Some(ScenarioBranch::CooperativeCommons2050)
+    );
+    assert_eq!(
+        parse_scenario_branch_token("counterfactual:7"),
+        Some(ScenarioBranch::Counterfactual(7))
+    );
+
+    reset_placement_semantics_for_test();
 }

@@ -9,6 +9,7 @@ mod dash_phone;
 mod diagnostics_drawer;
 mod download;
 mod drawers;
+mod epistemic_hud;
 mod events_sky;
 mod explore_hud;
 mod field_guide_drawer;

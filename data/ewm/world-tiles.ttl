@@ -323,7 +323,7 @@ scenery:tile_0_0-cotter-acacia-pycnantha a wt:SceneryRef ;
     rel:centreZ 227.968 ;
     rel:radiusM 470.15 ;
     rel:sceneryId "cotter-acacia-pycnantha" ;
-    rel:sha256 "609ad2fe28d9e1c7c58b244793924c854106651eb06e6ee965e270b632b63586" ;
+    rel:sha256 "be5452f3a343316fa5bf3cc727d33a32b48055a19a70fe4f405ecafba2c3acb0" ;
     rel:tier "B" ;
     rel:url "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d" .
 
@@ -333,7 +333,7 @@ scenery:tile_0_0-cotter-cacatua-galerita a wt:SceneryRef ;
     rel:centreZ 77.6 ;
     rel:radiusM 62.76 ;
     rel:sceneryId "cotter-cacatua-galerita" ;
-    rel:sha256 "77f71d4699ad8e687aa25af5db206e8edd4edb3691579c02f77aba9401e96b09" ;
+    rel:sha256 "b5ffa7b7ac1f348d4e67d33d8587e6ef315d941dfbeb948dc2bcf1e941ef355a" ;
     rel:tier "B" ;
     rel:url "/intenteco/cacatua-galerita/dist/cacatua-galerita-pbr.10d" .
 
@@ -343,7 +343,7 @@ scenery:tile_0_0-cotter-camp-route-marker a wt:SceneryRef ;
     rel:centreZ 49.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-camp-route-marker" ;
-    rel:sha256 "f39ff01092e039762354c793101615c8b675eafe314abf3aabd2053bf929aa9c" ;
+    rel:sha256 "6d94fdc4c1b5947b8935ec0e57d1441fb7889f674dac8ba7a80b05781dd14740" ;
     rel:tier "B" ;
     rel:url "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d" .
 
@@ -353,7 +353,7 @@ scenery:tile_0_0-cotter-commons-rig-workshop a wt:SceneryRef ;
     rel:centreZ 38.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-commons-rig-workshop" ;
-    rel:sha256 "3af9f7d6ba4ff7cad3a1bc382e6e4596dab9eff73ffd74267a12e2d76895969e" ;
+    rel:sha256 "b22894e27505e6ef98c7da0f4bf2334fe65a2ae594ff3f3a432de0544cea4ce5" ;
     rel:tier "B" ;
     rel:url "/poiesis/commons-rig-workshop/dist/commons-rig-workshop-pbr.10d" .
 
@@ -363,7 +363,7 @@ scenery:tile_0_0-cotter-community-grounds-garden a wt:SceneryRef ;
     rel:centreZ 64.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-community-grounds-garden" ;
-    rel:sha256 "75cf553bd8885a3dea8c3dd9112342df77fe078f9451e70177f0ad6323c10a76" ;
+    rel:sha256 "8884f613b90fc9af3538b4535e532b6acd13bf735ffad4df9aeec7366767003e" ;
     rel:tier "B" ;
     rel:url "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d" .
 
@@ -373,7 +373,7 @@ scenery:tile_0_0-cotter-community-grounds-hall a wt:SceneryRef ;
     rel:centreZ 56.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-community-grounds-hall" ;
-    rel:sha256 "c92ce60438784904d92182e81a882a48bf2a43b29a8570cbb01270174035111c" ;
+    rel:sha256 "99c51d721bbdcdbf16930c4e579172722d23130a5581c6a445059c114ed026f9" ;
     rel:tier "B" ;
     rel:url "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d" .
 
@@ -383,7 +383,7 @@ scenery:tile_0_0-cotter-community-mesh-comms-mast a wt:SceneryRef ;
     rel:centreZ 28.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-community-mesh-comms-mast" ;
-    rel:sha256 "c0bcc513995af2e66aba32bfd81fc5e065ec8bc8cb126d69fa6f5902a3ea7b31" ;
+    rel:sha256 "62baba20fbd1faf3bcc5b4abb46aacc2a859a7d30681bc317e996af684b61354" ;
     rel:tier "B" ;
     rel:url "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d" .
 
@@ -393,7 +393,7 @@ scenery:tile_0_0-cotter-cotter-picnic-shelter a wt:SceneryRef ;
     rel:centreZ 44.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-cotter-picnic-shelter" ;
-    rel:sha256 "1f688d70bce13133f4ea46fc92c12bd3b3b5541a27980fc359ba7453c5270efd" ;
+    rel:sha256 "9235f100e96f271c7d0890f7aa7ff0ba283fa83c59ebcc5e3776b2dfe2db7b2c" ;
     rel:tier "A" ;
     rel:url "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d" .
 
@@ -403,7 +403,7 @@ scenery:tile_0_0-cotter-cygnus-atratus a wt:SceneryRef ;
     rel:centreZ 53.25 ;
     rel:radiusM 62.57 ;
     rel:sceneryId "cotter-cygnus-atratus" ;
-    rel:sha256 "87ad49a145a39434e3cabc874ca328324e27c066cb0e5018dd34903542cf4201" ;
+    rel:sha256 "f6caf662e8e985cf80b605588d55379520d2a2620a4430cdc70ad6272ab602fc" ;
     rel:tier "B" ;
     rel:url "/intenteco/cygnus-atratus/dist/cygnus-atratus-pbr.10d" .
 
@@ -413,7 +413,7 @@ scenery:tile_0_0-cotter-eucalyptus-dalrympleana a wt:SceneryRef ;
     rel:centreZ 42.117 ;
     rel:radiusM 117.62 ;
     rel:sceneryId "cotter-eucalyptus-dalrympleana" ;
-    rel:sha256 "e2aa28565625ae5a8ac54f1012f5053caecba19a4b03dd274ac834ae46f54e9f" ;
+    rel:sha256 "913d913bb0cbf619222a921ed5f2b64f0bf514428521242f23b8104861f7fc68" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d" .
 
@@ -423,7 +423,7 @@ scenery:tile_0_0-cotter-eucalyptus-melliodora a wt:SceneryRef ;
     rel:centreZ 255.379 ;
     rel:radiusM 543.72 ;
     rel:sceneryId "cotter-eucalyptus-melliodora" ;
-    rel:sha256 "e616c740f1493f88059eae21956383dcbafc3a51c102182fa8daba32f25083ca" ;
+    rel:sha256 "ce62e116a5c63dcc7fd42cdf2de52ca4c264cf62c78f58c0e633cdf4022a2aff" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d" .
 
@@ -433,7 +433,7 @@ scenery:tile_0_0-cotter-gymnorhina-tibicen a wt:SceneryRef ;
     rel:centreZ 75.575 ;
     rel:radiusM 63.43 ;
     rel:sceneryId "cotter-gymnorhina-tibicen" ;
-    rel:sha256 "897709fe5deecb8593ad483d764d4c1fb627b200dfd8dc43d4ed044a28f6346f" ;
+    rel:sha256 "ed57acc7ef394848f9eaec8679acca3200aa6b837afede2911ad029825122bbb" ;
     rel:tier "B" ;
     rel:url "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d" .
 
@@ -443,7 +443,7 @@ scenery:tile_0_0-cotter-lomandra-longifolia a wt:SceneryRef ;
     rel:centreZ 264.065 ;
     rel:radiusM 502.43 ;
     rel:sceneryId "cotter-lomandra-longifolia" ;
-    rel:sha256 "439612c8f8b009063ccee0f5f0c101e784ccff5454490bda5e28a33c3f6e7876" ;
+    rel:sha256 "3883ab916e42c8bd6d68afbb3d18858128c0482952c43966ed4db755b13a63fa" ;
     rel:tier "B" ;
     rel:url "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d" .
 
@@ -453,7 +453,7 @@ scenery:tile_0_0-cotter-macropus-giganteus a wt:SceneryRef ;
     rel:centreZ 81.12 ;
     rel:radiusM 64.88 ;
     rel:sceneryId "cotter-macropus-giganteus" ;
-    rel:sha256 "854dc4bb3f77bdc2fb9c34cb10c4fda861a7b2b9902ea60674b8418acf118707" ;
+    rel:sha256 "17bb16008c6a81cd006c35a968251662ca05a93bc3f87b0316d9a973d6513c3d" ;
     rel:tier "B" ;
     rel:url "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d" .
 
@@ -463,7 +463,7 @@ scenery:tile_0_0-cotter-macropus-giganteus-bounder a wt:SceneryRef ;
     rel:centreZ 72.9 ;
     rel:radiusM 61.86 ;
     rel:sceneryId "cotter-macropus-giganteus-bounder" ;
-    rel:sha256 "854dc4bb3f77bdc2fb9c34cb10c4fda861a7b2b9902ea60674b8418acf118707" ;
+    rel:sha256 "17bb16008c6a81cd006c35a968251662ca05a93bc3f87b0316d9a973d6513c3d" ;
     rel:tier "B" ;
     rel:url "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d" .
 
@@ -473,7 +473,7 @@ scenery:tile_0_0-cotter-offgrid-solar-battery-station a wt:SceneryRef ;
     rel:centreZ 62.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-offgrid-solar-battery-station" ;
-    rel:sha256 "d08119e5e9b39a1db1824061c04811f679133c0fd0f3222d5881b10ee75b4aef" ;
+    rel:sha256 "8ca5a13fbe47292a4e924910096619945b08d7c097a27741dbf183b19ba96656" ;
     rel:tier "B" ;
     rel:url "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d" .
 
@@ -483,7 +483,7 @@ scenery:tile_0_0-cotter-platycercus-elegans a wt:SceneryRef ;
     rel:centreZ 80.5 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-platycercus-elegans" ;
-    rel:sha256 "6089a07efd5d9cdaaee02b756300f6f1d2abb95e708e6822041a85923023807d" ;
+    rel:sha256 "f4d032255f6d9adab8a1b8394de11ccd5ebf605b71c02515a0ca51e4791954cc" ;
     rel:tier "B" ;
     rel:url "/intenteco/platycercus-elegans/dist/platycercus-elegans-pbr.10d" .
 
@@ -493,7 +493,7 @@ scenery:tile_0_0-cotter-strepera-graculina a wt:SceneryRef ;
     rel:centreZ 72.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-strepera-graculina" ;
-    rel:sha256 "718ce0bed52a996828ae95042e5a0042d1e8d40dfe6c518c51f3d3e037d747fa" ;
+    rel:sha256 "12644f790feb4755a482a7eaa415be81e7f5c8491a7e71a1094c8e518c134fcf" ;
     rel:tier "B" ;
     rel:url "/intenteco/strepera-graculina/dist/strepera-graculina-pbr.10d" .
 
@@ -503,7 +503,7 @@ scenery:tile_0_0-cotter-themeda-triandra a wt:SceneryRef ;
     rel:centreZ 234.167 ;
     rel:radiusM 469.67 ;
     rel:sceneryId "cotter-themeda-triandra" ;
-    rel:sha256 "aa6fe3e9b79299b7eee1c43918b9b1cd213fd5eb812994ef53624fd2ae7a4656" ;
+    rel:sha256 "c977a845b84e3ea176f6e833926edb5f86daa9669dd48d81db7555a09716c0dc" ;
     rel:tier "B" ;
     rel:url "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d" .
 
@@ -513,7 +513,7 @@ scenery:tile_0_0-cotter-touring-campervan a wt:SceneryRef ;
     rel:centreZ 66.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-touring-campervan" ;
-    rel:sha256 "2b56487f33c9738dddd04b2d5e854d789192eddb187aa1dc5afad828cda5eef5" ;
+    rel:sha256 "9f40129a74daaf7ca07a9d9147031ca5fc37ebc0f484f7ba7ddb29313656d2d8" ;
     rel:tier "B" ;
     rel:url "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d" .
 
@@ -523,7 +523,7 @@ scenery:tile_0_0-cotter-wallabia-bicolor a wt:SceneryRef ;
     rel:centreZ 72.262 ;
     rel:radiusM 73.6 ;
     rel:sceneryId "cotter-wallabia-bicolor" ;
-    rel:sha256 "47c71388633bf7c4136ffbfdb829589ff3daab9004826fda4f67f6678f8e32a1" ;
+    rel:sha256 "d7535c43fb35e964d41e1a4e2029d8d490bf3765879483592aa8b39775849395" ;
     rel:tier "B" ;
     rel:url "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-pbr.10d" .
 
@@ -833,7 +833,7 @@ scenery:tile_0_m1-cotter-acacia-pycnantha a wt:SceneryRef ;
     rel:centreZ -64.813 ;
     rel:radiusM 143.73 ;
     rel:sceneryId "cotter-acacia-pycnantha" ;
-    rel:sha256 "609ad2fe28d9e1c7c58b244793924c854106651eb06e6ee965e270b632b63586" ;
+    rel:sha256 "be5452f3a343316fa5bf3cc727d33a32b48055a19a70fe4f405ecafba2c3acb0" ;
     rel:tier "B" ;
     rel:url "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d" .
 
@@ -843,7 +843,7 @@ scenery:tile_0_m1-cotter-eucalyptus-melliodora a wt:SceneryRef ;
     rel:centreZ -58.668 ;
     rel:radiusM 169.17 ;
     rel:sceneryId "cotter-eucalyptus-melliodora" ;
-    rel:sha256 "e616c740f1493f88059eae21956383dcbafc3a51c102182fa8daba32f25083ca" ;
+    rel:sha256 "ce62e116a5c63dcc7fd42cdf2de52ca4c264cf62c78f58c0e633cdf4022a2aff" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d" .
 
@@ -853,7 +853,7 @@ scenery:tile_0_m1-cotter-lomandra-longifolia a wt:SceneryRef ;
     rel:centreZ -63.404 ;
     rel:radiusM 111.92 ;
     rel:sceneryId "cotter-lomandra-longifolia" ;
-    rel:sha256 "439612c8f8b009063ccee0f5f0c101e784ccff5454490bda5e28a33c3f6e7876" ;
+    rel:sha256 "3883ab916e42c8bd6d68afbb3d18858128c0482952c43966ed4db755b13a63fa" ;
     rel:tier "B" ;
     rel:url "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d" .
 
@@ -893,7 +893,7 @@ scenery:tile_0_m1-cotter-themeda-triandra a wt:SceneryRef ;
     rel:centreZ -64.063 ;
     rel:radiusM 147.47 ;
     rel:sceneryId "cotter-themeda-triandra" ;
-    rel:sha256 "aa6fe3e9b79299b7eee1c43918b9b1cd213fd5eb812994ef53624fd2ae7a4656" ;
+    rel:sha256 "c977a845b84e3ea176f6e833926edb5f86daa9669dd48d81db7555a09716c0dc" ;
     rel:tier "B" ;
     rel:url "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d" .
 
@@ -1063,7 +1063,7 @@ scenery:tile_1_0-cotter-acacia-pycnantha a wt:SceneryRef ;
     rel:centreZ 431.531 ;
     rel:radiusM 156.09 ;
     rel:sceneryId "cotter-acacia-pycnantha" ;
-    rel:sha256 "609ad2fe28d9e1c7c58b244793924c854106651eb06e6ee965e270b632b63586" ;
+    rel:sha256 "be5452f3a343316fa5bf3cc727d33a32b48055a19a70fe4f405ecafba2c3acb0" ;
     rel:tier "B" ;
     rel:url "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d" .
 
@@ -1073,7 +1073,7 @@ scenery:tile_1_0-cotter-aquila-audax a wt:SceneryRef ;
     rel:centreZ 420.0 ;
     rel:radiusM 118.15 ;
     rel:sceneryId "cotter-aquila-audax" ;
-    rel:sha256 "d6ca7be3ca5f6b47a1eb0426f1bae8c7ac8ec6279f7c46cff33e9709608b08da" ;
+    rel:sha256 "f5698550eff6feb3154e03cd6b30dbafb70637269f86b6d61de2dee0b4738cc6" ;
     rel:tier "B" ;
     rel:url "/intenteco/aquila-audax/dist/aquila-audax-pbr.10d" .
 
@@ -1083,7 +1083,7 @@ scenery:tile_1_0-cotter-touring-estate-wagon-2009-silver a wt:SceneryRef ;
     rel:centreZ 445.4 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-touring-estate-wagon-2009-silver" ;
-    rel:sha256 "25e29488d2b8abd5e32e5b119c190d92317f2736114daed26ebbe9405752c047" ;
+    rel:sha256 "725e953914c86cb06e4e28344c48e0828497b3d1bd8d8fe2aa85e1f2d9c6efd7" ;
     rel:tier "B" ;
     rel:url "/poiesis/touring-estate-wagon-2009-silver/dist/touring-estate-wagon-2009-silver-pbr.10d" .
 
@@ -1093,7 +1093,7 @@ scenery:tile_1_0-cotter-buddy-border-collie a wt:SceneryRef ;
     rel:centreZ 465.2 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-buddy-border-collie" ;
-    rel:sha256 "2c1331ec1de4929f56185ecdb4807cfd06b250a6e7afb95d4cbc51811a0c1408" ;
+    rel:sha256 "16e7eecffef1262b51595c0c8c41caba79ab46c04b5da411943d2f853201f058" ;
     rel:tier "B" ;
     rel:url "/intenteco/canis-lupus-familiaris-border-collie/dist/canis-lupus-familiaris-border-collie-pbr.10d" .
 
@@ -1103,7 +1103,7 @@ scenery:tile_1_0-cotter-cacatua-galerita a wt:SceneryRef ;
     rel:centreZ 468.3 ;
     rel:radiusM 66.8 ;
     rel:sceneryId "cotter-cacatua-galerita" ;
-    rel:sha256 "77f71d4699ad8e687aa25af5db206e8edd4edb3691579c02f77aba9401e96b09" ;
+    rel:sha256 "b5ffa7b7ac1f348d4e67d33d8587e6ef315d941dfbeb948dc2bcf1e941ef355a" ;
     rel:tier "B" ;
     rel:url "/intenteco/cacatua-galerita/dist/cacatua-galerita-pbr.10d" .
 
@@ -1113,7 +1113,7 @@ scenery:tile_1_0-cotter-callocephalon-fimbriatum a wt:SceneryRef ;
     rel:centreZ 453.85 ;
     rel:radiusM 70.75 ;
     rel:sceneryId "cotter-callocephalon-fimbriatum" ;
-    rel:sha256 "343bf37eb0435f23feb2e7213f43e49ccd4f1903f547ef6bdee36f23e0b1c20a" ;
+    rel:sha256 "45bf0c5b940b70ffb3f39ccfe89d398081d0dbc6bf4f74ef0c1830d2d1e82175" ;
     rel:tier "B" ;
     rel:url "/intenteco/callocephalon-fimbriatum/dist/callocephalon-fimbriatum-pbr.10d" .
 
@@ -1123,7 +1123,7 @@ scenery:tile_1_0-cotter-camp-route-marker a wt:SceneryRef ;
     rel:centreZ 468.5 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-camp-route-marker" ;
-    rel:sha256 "f39ff01092e039762354c793101615c8b675eafe314abf3aabd2053bf929aa9c" ;
+    rel:sha256 "6d94fdc4c1b5947b8935ec0e57d1441fb7889f674dac8ba7a80b05781dd14740" ;
     rel:tier "B" ;
     rel:url "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d" .
 
@@ -1133,7 +1133,7 @@ scenery:tile_1_0-cotter-canis-dingo a wt:SceneryRef ;
     rel:centreZ 488.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-canis-dingo" ;
-    rel:sha256 "aaa61f5a6c2068e094446a801b65debb89e4f3ad3f2724d8073a115659bbae8f" ;
+    rel:sha256 "fe08e28799008a8e190622c53bb966413063d172c843eefb3956f0581fcb8c82" ;
     rel:tier "B" ;
     rel:url "/intenteco/canis-dingo/dist/canis-dingo-pbr.10d" .
 
@@ -1143,7 +1143,7 @@ scenery:tile_1_0-cotter-commons-rig-workshop a wt:SceneryRef ;
     rel:centreZ 480.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-commons-rig-workshop" ;
-    rel:sha256 "3af9f7d6ba4ff7cad3a1bc382e6e4596dab9eff73ffd74267a12e2d76895969e" ;
+    rel:sha256 "b22894e27505e6ef98c7da0f4bf2334fe65a2ae594ff3f3a432de0544cea4ce5" ;
     rel:tier "B" ;
     rel:url "/poiesis/commons-rig-workshop/dist/commons-rig-workshop-pbr.10d" .
 
@@ -1153,7 +1153,7 @@ scenery:tile_1_0-cotter-community-mesh-comms-mast a wt:SceneryRef ;
     rel:centreZ 482.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-community-mesh-comms-mast" ;
-    rel:sha256 "c0bcc513995af2e66aba32bfd81fc5e065ec8bc8cb126d69fa6f5902a3ea7b31" ;
+    rel:sha256 "62baba20fbd1faf3bcc5b4abb46aacc2a859a7d30681bc317e996af684b61354" ;
     rel:tier "B" ;
     rel:url "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d" .
 
@@ -1163,7 +1163,7 @@ scenery:tile_1_0-cotter-corvus-coronoides a wt:SceneryRef ;
     rel:centreZ 456.0 ;
     rel:radiusM 129.66 ;
     rel:sceneryId "cotter-corvus-coronoides" ;
-    rel:sha256 "0f1019a81b948cc62038e770d3f9f0a1ed75761bc86cee0cbfc6027ddde420d8" ;
+    rel:sha256 "f53dbcfa60903995fbf6bccc9caa0a58dd840a063a3736d5de282a00d9ecab78" ;
     rel:tier "B" ;
     rel:url "/intenteco/corvus-coronoides/dist/corvus-coronoides-pbr.10d" .
 
@@ -1173,7 +1173,7 @@ scenery:tile_1_0-cotter-cotter-picnic-shelter a wt:SceneryRef ;
     rel:centreZ 483.5 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-cotter-picnic-shelter" ;
-    rel:sha256 "1f688d70bce13133f4ea46fc92c12bd3b3b5541a27980fc359ba7453c5270efd" ;
+    rel:sha256 "9235f100e96f271c7d0890f7aa7ff0ba283fa83c59ebcc5e3776b2dfe2db7b2c" ;
     rel:tier "A" ;
     rel:url "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d" .
 
@@ -1183,7 +1183,7 @@ scenery:tile_1_0-cotter-dacelo-novaeguineae a wt:SceneryRef ;
     rel:centreZ 465.0 ;
     rel:radiusM 78.62 ;
     rel:sceneryId "cotter-dacelo-novaeguineae" ;
-    rel:sha256 "91aedd974eaf0c10edd4bad3d78698138ae81916580c6bf930a2a712f40e496f" ;
+    rel:sha256 "1b0a92e9ff88ab55b9d986f91261d151fb8f8eac691d391ae04716bb0c104bed" ;
     rel:tier "B" ;
     rel:url "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-pbr.10d" .
 
@@ -1193,7 +1193,7 @@ scenery:tile_1_0-cotter-eolophus-roseicapilla a wt:SceneryRef ;
     rel:centreZ 462.625 ;
     rel:radiusM 151.42 ;
     rel:sceneryId "cotter-eolophus-roseicapilla" ;
-    rel:sha256 "f2c7aa1e0b89076601110ae7f72862e2ef49425007b4d2be5100bbabb90f9ad9" ;
+    rel:sha256 "6850b8800035d60ee219542c0bc3f8f0c5324a44a7e4e984d9c6e2105d4e1c73" ;
     rel:tier "B" ;
     rel:url "/intenteco/eolophus-roseicapilla/dist/eolophus-roseicapilla-pbr.10d" .
 
@@ -1203,7 +1203,7 @@ scenery:tile_1_0-cotter-eucalyptus-dalrympleana a wt:SceneryRef ;
     rel:centreZ 468.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-eucalyptus-dalrympleana" ;
-    rel:sha256 "e2aa28565625ae5a8ac54f1012f5053caecba19a4b03dd274ac834ae46f54e9f" ;
+    rel:sha256 "913d913bb0cbf619222a921ed5f2b64f0bf514428521242f23b8104861f7fc68" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d" .
 
@@ -1213,7 +1213,7 @@ scenery:tile_1_0-cotter-eucalyptus-melliodora a wt:SceneryRef ;
     rel:centreZ 422.206 ;
     rel:radiusM 485.06 ;
     rel:sceneryId "cotter-eucalyptus-melliodora" ;
-    rel:sha256 "e616c740f1493f88059eae21956383dcbafc3a51c102182fa8daba32f25083ca" ;
+    rel:sha256 "ce62e116a5c63dcc7fd42cdf2de52ca4c264cf62c78f58c0e633cdf4022a2aff" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d" .
 
@@ -1223,7 +1223,7 @@ scenery:tile_1_0-cotter-gymnorhina-tibicen a wt:SceneryRef ;
     rel:centreZ 448.125 ;
     rel:radiusM 136.3 ;
     rel:sceneryId "cotter-gymnorhina-tibicen" ;
-    rel:sha256 "897709fe5deecb8593ad483d764d4c1fb627b200dfd8dc43d4ed044a28f6346f" ;
+    rel:sha256 "ed57acc7ef394848f9eaec8679acca3200aa6b837afede2911ad029825122bbb" ;
     rel:tier "B" ;
     rel:url "/intenteco/gymnorhina-tibicen/dist/gymnorhina-tibicen-pbr.10d" .
 
@@ -1233,7 +1233,7 @@ scenery:tile_1_0-cotter-lomandra-longifolia a wt:SceneryRef ;
     rel:centreZ 438.446 ;
     rel:radiusM 153.27 ;
     rel:sceneryId "cotter-lomandra-longifolia" ;
-    rel:sha256 "439612c8f8b009063ccee0f5f0c101e784ccff5454490bda5e28a33c3f6e7876" ;
+    rel:sha256 "3883ab916e42c8bd6d68afbb3d18858128c0482952c43966ed4db755b13a63fa" ;
     rel:tier "B" ;
     rel:url "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d" .
 
@@ -1243,7 +1243,7 @@ scenery:tile_1_0-cotter-macropus-giganteus a wt:SceneryRef ;
     rel:centreZ 437.333 ;
     rel:radiusM 125.88 ;
     rel:sceneryId "cotter-macropus-giganteus" ;
-    rel:sha256 "854dc4bb3f77bdc2fb9c34cb10c4fda861a7b2b9902ea60674b8418acf118707" ;
+    rel:sha256 "17bb16008c6a81cd006c35a968251662ca05a93bc3f87b0316d9a973d6513c3d" ;
     rel:tier "B" ;
     rel:url "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d" .
 
@@ -1253,7 +1253,7 @@ scenery:tile_1_0-cotter-macropus-giganteus-bounder a wt:SceneryRef ;
     rel:centreZ 448.125 ;
     rel:radiusM 118.64 ;
     rel:sceneryId "cotter-macropus-giganteus-bounder" ;
-    rel:sha256 "854dc4bb3f77bdc2fb9c34cb10c4fda861a7b2b9902ea60674b8418acf118707" ;
+    rel:sha256 "17bb16008c6a81cd006c35a968251662ca05a93bc3f87b0316d9a973d6513c3d" ;
     rel:tier "B" ;
     rel:url "/intenteco/macropus-giganteus/dist/macropus-giganteus-pbr.10d" .
 
@@ -1263,7 +1263,7 @@ scenery:tile_1_0-cotter-malurus-cyaneus-female a wt:SceneryRef ;
     rel:centreZ 465.523 ;
     rel:radiusM 85.49 ;
     rel:sceneryId "cotter-malurus-cyaneus-female" ;
-    rel:sha256 "3ec91a48f611b03f129b9da9a476da976be6233889c82459e8c1f3ad44df8bcc" ;
+    rel:sha256 "0748b25805fc4614b973d96d93af04618b7a87999f2d5d65d891a2ecc9183d7f" ;
     rel:tier "B" ;
     rel:url "/intenteco/malurus-cyaneus/dist/malurus-cyaneus-pbr.10d" .
 
@@ -1273,7 +1273,7 @@ scenery:tile_1_0-cotter-malurus-cyaneus-male a wt:SceneryRef ;
     rel:centreZ 466.985 ;
     rel:radiusM 85.79 ;
     rel:sceneryId "cotter-malurus-cyaneus-male" ;
-    rel:sha256 "3ec91a48f611b03f129b9da9a476da976be6233889c82459e8c1f3ad44df8bcc" ;
+    rel:sha256 "0748b25805fc4614b973d96d93af04618b7a87999f2d5d65d891a2ecc9183d7f" ;
     rel:tier "B" ;
     rel:url "/intenteco/malurus-cyaneus/dist/malurus-cyaneus-pbr.10d" .
 
@@ -1283,7 +1283,7 @@ scenery:tile_1_0-cotter-offgrid-solar-battery-station a wt:SceneryRef ;
     rel:centreZ 488.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-offgrid-solar-battery-station" ;
-    rel:sha256 "d08119e5e9b39a1db1824061c04811f679133c0fd0f3222d5881b10ee75b4aef" ;
+    rel:sha256 "8ca5a13fbe47292a4e924910096619945b08d7c097a27741dbf183b19ba96656" ;
     rel:tier "B" ;
     rel:url "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d" .
 
@@ -1293,7 +1293,7 @@ scenery:tile_1_0-cotter-osphranter-rufus a wt:SceneryRef ;
     rel:centreZ 435.1 ;
     rel:radiusM 62.5 ;
     rel:sceneryId "cotter-osphranter-rufus" ;
-    rel:sha256 "210d20f194ba796fb3c003912abb48aaef2541f0fe86e471abcb49c9af233f31" ;
+    rel:sha256 "a2323e54622f15376ce5a71fd221d9cbb4a6cd283285619099e1600d601122d1" ;
     rel:tier "B" ;
     rel:url "/intenteco/osphranter-rufus/dist/osphranter-rufus-pbr.10d" .
 
@@ -1303,7 +1303,7 @@ scenery:tile_1_0-cotter-compact-cabriolet-1998-red a wt:SceneryRef ;
     rel:centreZ 455.2 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-compact-cabriolet-1998-red" ;
-    rel:sha256 "495eb78c4126e8b58b60ca27fbc4749b12b3edaffedd8beb9e578aa4c4e36267" ;
+    rel:sha256 "7b19e9e11bae83f3018ea13d65076f56528fb4e9fc4f1961ff06eb15842f28f7" ;
     rel:tier "B" ;
     rel:url "/poiesis/compact-cabriolet-1998-red/dist/compact-cabriolet-1998-red-pbr.10d" .
 
@@ -1313,7 +1313,7 @@ scenery:tile_1_0-cotter-phascolarctos-cinereus a wt:SceneryRef ;
     rel:centreZ 453.25 ;
     rel:radiusM 70.89 ;
     rel:sceneryId "cotter-phascolarctos-cinereus" ;
-    rel:sha256 "5affd7c11880a42a9688a0e40e8e760f36a1a17d45f39f7271f3af9053edbc23" ;
+    rel:sha256 "6067cfd36ad5e124a3ba068bf99141fbb3ace275bf3cc8c82121bf04d6fcade7" ;
     rel:tier "B" ;
     rel:url "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus-pbr.10d" .
 
@@ -1323,7 +1323,7 @@ scenery:tile_1_0-cotter-platycercus-elegans a wt:SceneryRef ;
     rel:centreZ 453.867 ;
     rel:radiusM 69.08 ;
     rel:sceneryId "cotter-platycercus-elegans" ;
-    rel:sha256 "6089a07efd5d9cdaaee02b756300f6f1d2abb95e708e6822041a85923023807d" ;
+    rel:sha256 "f4d032255f6d9adab8a1b8394de11ccd5ebf605b71c02515a0ca51e4791954cc" ;
     rel:tier "B" ;
     rel:url "/intenteco/platycercus-elegans/dist/platycercus-elegans-pbr.10d" .
 
@@ -1333,7 +1333,7 @@ scenery:tile_1_0-cotter-platycercus-eximius a wt:SceneryRef ;
     rel:centreZ 455.4 ;
     rel:radiusM 141.66 ;
     rel:sceneryId "cotter-platycercus-eximius" ;
-    rel:sha256 "39ccddf354908f9bf1dafb4b2180cb2ac7f0023a016a69671d665da1ee34cf73" ;
+    rel:sha256 "65cd50230688a30c086a6c4f04c3b104c95c726ad2388f3a814d07114c0eb60b" ;
     rel:tier "B" ;
     rel:url "/intenteco/platycercus-eximius/dist/platycercus-eximius-pbr.10d" .
 
@@ -1343,7 +1343,7 @@ scenery:tile_1_0-cotter-pseudocheirus-peregrinus a wt:SceneryRef ;
     rel:centreZ 471.55 ;
     rel:radiusM 76.17 ;
     rel:sceneryId "cotter-pseudocheirus-peregrinus" ;
-    rel:sha256 "2114cd5020e1fc3009f15199d373c87bf8b331b5f59c5e9ed1a196a511bc7c3e" ;
+    rel:sha256 "485e007be400b5eea5a43bbf360b39db5502d4d9b9040294c2015f76d74caa78" ;
     rel:tier "B" ;
     rel:url "/intenteco/pseudocheirus-peregrinus/dist/pseudocheirus-peregrinus-pbr.10d" .
 
@@ -1353,7 +1353,7 @@ scenery:tile_1_0-cotter-ptilonorhynchus-violaceus a wt:SceneryRef ;
     rel:centreZ 466.6 ;
     rel:radiusM 60.76 ;
     rel:sceneryId "cotter-ptilonorhynchus-violaceus" ;
-    rel:sha256 "8db69baa3b39404e88ce74ff3627a3e1e95c565aaa72a3471051ef0c5999bd8d" ;
+    rel:sha256 "449627a46574ee8d8a29329cc68af2d1df8ee2d51f241dc337b1f1e65df42c16" ;
     rel:tier "B" ;
     rel:url "/intenteco/ptilonorhynchus-violaceus/dist/ptilonorhynchus-violaceus-pbr.10d" .
 
@@ -1363,7 +1363,7 @@ scenery:tile_1_0-cotter-rover-field-utility-4wd a wt:SceneryRef ;
     rel:centreZ 474.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-rover-field-utility-4wd" ;
-    rel:sha256 "fa4a1458a7ab048a7578a3c66d4ef5a319a182d28bbcaedad837c7b420a32cf0" ;
+    rel:sha256 "c8a1bdc8eefaf81629021e9b634a63bc510bd33d38afd9c923ca724f47972b5e" ;
     rel:tier "B" ;
     rel:url "/poiesis/rover-field-utility-4wd/dist/rover-field-utility-4wd-pbr.10d" .
 
@@ -1373,7 +1373,7 @@ scenery:tile_1_0-cotter-strepera-graculina a wt:SceneryRef ;
     rel:centreZ 467.933 ;
     rel:radiusM 75.5 ;
     rel:sceneryId "cotter-strepera-graculina" ;
-    rel:sha256 "718ce0bed52a996828ae95042e5a0042d1e8d40dfe6c518c51f3d3e037d747fa" ;
+    rel:sha256 "12644f790feb4755a482a7eaa415be81e7f5c8491a7e71a1094c8e518c134fcf" ;
     rel:tier "B" ;
     rel:url "/intenteco/strepera-graculina/dist/strepera-graculina-pbr.10d" .
 
@@ -1383,7 +1383,7 @@ scenery:tile_1_0-cotter-awd-estate-wagon-1996-white a wt:SceneryRef ;
     rel:centreZ 451.8 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-awd-estate-wagon-1996-white" ;
-    rel:sha256 "41eee75da96f3d439d36dc8317989b23593bc36258be8f8cb2819f55c8467fbc" ;
+    rel:sha256 "a326862049ea5bc76dc4e339a478ea1d24cfeb500faf316c44eec072ca4d33a7" ;
     rel:tier "B" ;
     rel:url "/poiesis/awd-estate-wagon-1996-white/dist/awd-estate-wagon-1996-white-pbr.10d" .
 
@@ -1393,7 +1393,7 @@ scenery:tile_1_0-cotter-tachyglossus-aculeatus a wt:SceneryRef ;
     rel:centreZ 460.9 ;
     rel:radiusM 71.41 ;
     rel:sceneryId "cotter-tachyglossus-aculeatus" ;
-    rel:sha256 "5e5a27b89a814eb50fa48dfd83a486ab9cf7bb12195175abc19919376491064d" ;
+    rel:sha256 "bb5774920b4045cfeeffd8889f864eb77858d4c27d4b5032ff5049eb35d19352" ;
     rel:tier "B" ;
     rel:url "/intenteco/tachyglossus-aculeatus/dist/tachyglossus-aculeatus-pbr.10d" .
 
@@ -1403,7 +1403,7 @@ scenery:tile_1_0-cotter-themeda-triandra a wt:SceneryRef ;
     rel:centreZ 436.865 ;
     rel:radiusM 167.21 ;
     rel:sceneryId "cotter-themeda-triandra" ;
-    rel:sha256 "aa6fe3e9b79299b7eee1c43918b9b1cd213fd5eb812994ef53624fd2ae7a4656" ;
+    rel:sha256 "c977a845b84e3ea176f6e833926edb5f86daa9669dd48d81db7555a09716c0dc" ;
     rel:tier "B" ;
     rel:url "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d" .
 
@@ -1413,7 +1413,7 @@ scenery:tile_1_0-cotter-touring-campervan a wt:SceneryRef ;
     rel:centreZ 452.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-touring-campervan" ;
-    rel:sha256 "2b56487f33c9738dddd04b2d5e854d789192eddb187aa1dc5afad828cda5eef5" ;
+    rel:sha256 "9f40129a74daaf7ca07a9d9147031ca5fc37ebc0f484f7ba7ddb29313656d2d8" ;
     rel:tier "B" ;
     rel:url "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d" .
 
@@ -1423,7 +1423,7 @@ scenery:tile_1_0-cotter-trichoglossus-moluccanus a wt:SceneryRef ;
     rel:centreZ 458.9 ;
     rel:radiusM 71.37 ;
     rel:sceneryId "cotter-trichoglossus-moluccanus" ;
-    rel:sha256 "9d13b38647a1cd2efb97f6aa95c8af305d8f1c891f65fb4c792165a6d3c6c9b0" ;
+    rel:sha256 "4dee43748b174bfddce11e15ce10007e6680349c06264882012dd1c6157225d1" ;
     rel:tier "B" ;
     rel:url "/intenteco/trichoglossus-moluccanus/dist/trichoglossus-moluccanus-pbr.10d" .
 
@@ -1433,7 +1433,7 @@ scenery:tile_1_0-cotter-trichosurus-vulpecula a wt:SceneryRef ;
     rel:centreZ 463.2 ;
     rel:radiusM 78.08 ;
     rel:sceneryId "cotter-trichosurus-vulpecula" ;
-    rel:sha256 "59b50641c16a12c2655ac17746df282b8cf5cabc8981de2ebf51cc35055059d5" ;
+    rel:sha256 "f1a79ec6e6bc2f34e0dea48c92792ba14d027480fde6c29b4cc53b8896463606" ;
     rel:tier "B" ;
     rel:url "/intenteco/trichosurus-vulpecula/dist/trichosurus-vulpecula-pbr.10d" .
 
@@ -1443,7 +1443,7 @@ scenery:tile_1_0-cotter-crosscountry-estate-wagon-2006-grey a wt:SceneryRef ;
     rel:centreZ 448.6 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-crosscountry-estate-wagon-2006-grey" ;
-    rel:sha256 "b13f072dfddb1104462598a3bed2170b2b33cdad0cf875527f1f5a26e973e559" ;
+    rel:sha256 "bf6b3b94f1caf2af712650bf97c808dfaf5e49ca3fd113395340b9b578c926f1" ;
     rel:tier "B" ;
     rel:url "/poiesis/crosscountry-estate-wagon-2006-grey/dist/crosscountry-estate-wagon-2006-grey-pbr.10d" .
 
@@ -1453,7 +1453,7 @@ scenery:tile_1_0-cotter-vombatus-ursinus a wt:SceneryRef ;
     rel:centreZ 470.15 ;
     rel:radiusM 62.29 ;
     rel:sceneryId "cotter-vombatus-ursinus" ;
-    rel:sha256 "8080a2ca6e8b2a64cac6929232bb821d4a78025fd12320719fc7258e96c93c30" ;
+    rel:sha256 "57b2394e8859860acd0f5ba5a795b4064c391c19221425e9341e86bc2789b1a6" ;
     rel:tier "B" ;
     rel:url "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-pbr.10d" .
 
@@ -1463,7 +1463,7 @@ scenery:tile_1_0-cotter-wallabia-bicolor a wt:SceneryRef ;
     rel:centreZ 398.014 ;
     rel:radiusM 315.42 ;
     rel:sceneryId "cotter-wallabia-bicolor" ;
-    rel:sha256 "47c71388633bf7c4136ffbfdb829589ff3daab9004826fda4f67f6678f8e32a1" ;
+    rel:sha256 "d7535c43fb35e964d41e1a4e2029d8d490bf3765879483592aa8b39775849395" ;
     rel:tier "B" ;
     rel:url "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-pbr.10d" .
 
@@ -1633,7 +1633,7 @@ scenery:tile_m1_0-cotter-eucalyptus-dalrympleana a wt:SceneryRef ;
     rel:centreZ 16.094 ;
     rel:radiusM 145.89 ;
     rel:sceneryId "cotter-eucalyptus-dalrympleana" ;
-    rel:sha256 "e2aa28565625ae5a8ac54f1012f5053caecba19a4b03dd274ac834ae46f54e9f" ;
+    rel:sha256 "913d913bb0cbf619222a921ed5f2b64f0bf514428521242f23b8104861f7fc68" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d" .
 
@@ -1643,7 +1643,7 @@ scenery:tile_m1_0-cotter-eucalyptus-melliodora a wt:SceneryRef ;
     rel:centreZ 5.739 ;
     rel:radiusM 63.09 ;
     rel:sceneryId "cotter-eucalyptus-melliodora" ;
-    rel:sha256 "e616c740f1493f88059eae21956383dcbafc3a51c102182fa8daba32f25083ca" ;
+    rel:sha256 "ce62e116a5c63dcc7fd42cdf2de52ca4c264cf62c78f58c0e633cdf4022a2aff" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d" .
 
@@ -1653,7 +1653,7 @@ scenery:tile_m1_0-cotter-lomandra-longifolia a wt:SceneryRef ;
     rel:centreZ 50.633 ;
     rel:radiusM 166.12 ;
     rel:sceneryId "cotter-lomandra-longifolia" ;
-    rel:sha256 "439612c8f8b009063ccee0f5f0c101e784ccff5454490bda5e28a33c3f6e7876" ;
+    rel:sha256 "3883ab916e42c8bd6d68afbb3d18858128c0482952c43966ed4db755b13a63fa" ;
     rel:tier "B" ;
     rel:url "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d" .
 
@@ -1663,7 +1663,7 @@ scenery:tile_m1_0-cotter-ornithorhynchus-anatinus a wt:SceneryRef ;
     rel:centreZ 128.911 ;
     rel:radiusM 333.39 ;
     rel:sceneryId "cotter-ornithorhynchus-anatinus" ;
-    rel:sha256 "fd3bfa49bd8f300eaab292208d7141a28b1947d1eebce554e41eeb39fa0b1ec4" ;
+    rel:sha256 "db63767cb08921514dd73b4ea2b8edb072e52f0da2e3aefa0bc3107c6a5124f6" ;
     rel:tier "B" ;
     rel:url "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-pbr.10d" .
 
@@ -2013,7 +2013,7 @@ scenery:tile_m1_m1-cotter-acacia-pycnantha a wt:SceneryRef ;
     rel:centreZ -88.764 ;
     rel:radiusM 428.92 ;
     rel:sceneryId "cotter-acacia-pycnantha" ;
-    rel:sha256 "609ad2fe28d9e1c7c58b244793924c854106651eb06e6ee965e270b632b63586" ;
+    rel:sha256 "be5452f3a343316fa5bf3cc727d33a32b48055a19a70fe4f405ecafba2c3acb0" ;
     rel:tier "B" ;
     rel:url "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d" .
 
@@ -2023,7 +2023,7 @@ scenery:tile_m1_m1-cotter-cacatua-galerita a wt:SceneryRef ;
     rel:centreZ -56.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-cacatua-galerita" ;
-    rel:sha256 "77f71d4699ad8e687aa25af5db206e8edd4edb3691579c02f77aba9401e96b09" ;
+    rel:sha256 "b5ffa7b7ac1f348d4e67d33d8587e6ef315d941dfbeb948dc2bcf1e941ef355a" ;
     rel:tier "B" ;
     rel:url "/intenteco/cacatua-galerita/dist/cacatua-galerita-pbr.10d" .
 
@@ -2033,7 +2033,7 @@ scenery:tile_m1_m1-cotter-camp-route-marker a wt:SceneryRef ;
     rel:centreZ -175.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-camp-route-marker" ;
-    rel:sha256 "f39ff01092e039762354c793101615c8b675eafe314abf3aabd2053bf929aa9c" ;
+    rel:sha256 "6d94fdc4c1b5947b8935ec0e57d1441fb7889f674dac8ba7a80b05781dd14740" ;
     rel:tier "B" ;
     rel:url "/poiesis/camp-route-marker/dist/camp-route-marker-pbr.10d" .
 
@@ -2043,7 +2043,7 @@ scenery:tile_m1_m1-cotter-corvus-coronoides a wt:SceneryRef ;
     rel:centreZ -63.25 ;
     rel:radiusM 62.28 ;
     rel:sceneryId "cotter-corvus-coronoides" ;
-    rel:sha256 "0f1019a81b948cc62038e770d3f9f0a1ed75761bc86cee0cbfc6027ddde420d8" ;
+    rel:sha256 "f53dbcfa60903995fbf6bccc9caa0a58dd840a063a3736d5de282a00d9ecab78" ;
     rel:tier "B" ;
     rel:url "/intenteco/corvus-coronoides/dist/corvus-coronoides-pbr.10d" .
 
@@ -2053,7 +2053,7 @@ scenery:tile_m1_m1-cotter-cotter-picnic-shelter a wt:SceneryRef ;
     rel:centreZ -125.0 ;
     rel:radiusM 324.22 ;
     rel:sceneryId "cotter-cotter-picnic-shelter" ;
-    rel:sha256 "1f688d70bce13133f4ea46fc92c12bd3b3b5541a27980fc359ba7453c5270efd" ;
+    rel:sha256 "9235f100e96f271c7d0890f7aa7ff0ba283fa83c59ebcc5e3776b2dfe2db7b2c" ;
     rel:tier "A" ;
     rel:url "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d" .
 
@@ -2063,7 +2063,7 @@ scenery:tile_m1_m1-cotter-dacelo-novaeguineae a wt:SceneryRef ;
     rel:centreZ -55.24 ;
     rel:radiusM 67.68 ;
     rel:sceneryId "cotter-dacelo-novaeguineae" ;
-    rel:sha256 "91aedd974eaf0c10edd4bad3d78698138ae81916580c6bf930a2a712f40e496f" ;
+    rel:sha256 "1b0a92e9ff88ab55b9d986f91261d151fb8f8eac691d391ae04716bb0c104bed" ;
     rel:tier "B" ;
     rel:url "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-pbr.10d" .
 
@@ -2073,7 +2073,7 @@ scenery:tile_m1_m1-cotter-eucalyptus-dalrympleana a wt:SceneryRef ;
     rel:centreZ -39.285 ;
     rel:radiusM 185.3 ;
     rel:sceneryId "cotter-eucalyptus-dalrympleana" ;
-    rel:sha256 "e2aa28565625ae5a8ac54f1012f5053caecba19a4b03dd274ac834ae46f54e9f" ;
+    rel:sha256 "913d913bb0cbf619222a921ed5f2b64f0bf514428521242f23b8104861f7fc68" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d" .
 
@@ -2083,7 +2083,7 @@ scenery:tile_m1_m1-cotter-eucalyptus-melliodora a wt:SceneryRef ;
     rel:centreZ -94.257 ;
     rel:radiusM 499.35 ;
     rel:sceneryId "cotter-eucalyptus-melliodora" ;
-    rel:sha256 "e616c740f1493f88059eae21956383dcbafc3a51c102182fa8daba32f25083ca" ;
+    rel:sha256 "ce62e116a5c63dcc7fd42cdf2de52ca4c264cf62c78f58c0e633cdf4022a2aff" ;
     rel:tier "B" ;
     rel:url "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d" .
 
@@ -2093,7 +2093,7 @@ scenery:tile_m1_m1-cotter-lomandra-longifolia a wt:SceneryRef ;
     rel:centreZ -144.234 ;
     rel:radiusM 484.87 ;
     rel:sceneryId "cotter-lomandra-longifolia" ;
-    rel:sha256 "439612c8f8b009063ccee0f5f0c101e784ccff5454490bda5e28a33c3f6e7876" ;
+    rel:sha256 "3883ab916e42c8bd6d68afbb3d18858128c0482952c43966ed4db755b13a63fa" ;
     rel:tier "B" ;
     rel:url "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d" .
 
@@ -2103,7 +2103,7 @@ scenery:tile_m1_m1-cotter-offgrid-solar-battery-station a wt:SceneryRef ;
     rel:centreZ -72.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-offgrid-solar-battery-station" ;
-    rel:sha256 "d08119e5e9b39a1db1824061c04811f679133c0fd0f3222d5881b10ee75b4aef" ;
+    rel:sha256 "8ca5a13fbe47292a4e924910096619945b08d7c097a27741dbf183b19ba96656" ;
     rel:tier "B" ;
     rel:url "/poiesis/offgrid-solar-battery-station/dist/offgrid-solar-battery-station-pbr.10d" .
 
@@ -2153,7 +2153,7 @@ scenery:tile_m1_m1-cotter-themeda-triandra a wt:SceneryRef ;
     rel:centreZ -83.912 ;
     rel:radiusM 434.88 ;
     rel:sceneryId "cotter-themeda-triandra" ;
-    rel:sha256 "aa6fe3e9b79299b7eee1c43918b9b1cd213fd5eb812994ef53624fd2ae7a4656" ;
+    rel:sha256 "c977a845b84e3ea176f6e833926edb5f86daa9669dd48d81db7555a09716c0dc" ;
     rel:tier "B" ;
     rel:url "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d" .
 
@@ -2163,7 +2163,7 @@ scenery:tile_m1_m1-cotter-touring-campervan a wt:SceneryRef ;
     rel:centreZ -90.0 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-touring-campervan" ;
-    rel:sha256 "2b56487f33c9738dddd04b2d5e854d789192eddb187aa1dc5afad828cda5eef5" ;
+    rel:sha256 "9f40129a74daaf7ca07a9d9147031ca5fc37ebc0f484f7ba7ddb29313656d2d8" ;
     rel:tier "B" ;
     rel:url "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d" .
 
@@ -2173,7 +2173,7 @@ scenery:tile_m1_m1-cotter-vombatus-ursinus a wt:SceneryRef ;
     rel:centreZ -145.125 ;
     rel:radiusM 295.47 ;
     rel:sceneryId "cotter-vombatus-ursinus" ;
-    rel:sha256 "8080a2ca6e8b2a64cac6929232bb821d4a78025fd12320719fc7258e96c93c30" ;
+    rel:sha256 "57b2394e8859860acd0f5ba5a795b4064c391c19221425e9341e86bc2789b1a6" ;
     rel:tier "B" ;
     rel:url "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-pbr.10d" .
 
@@ -2343,7 +2343,7 @@ scenery:tile_m2_0-cotter-ornithorhynchus-anatinus a wt:SceneryRef ;
     rel:centreZ 305.623 ;
     rel:radiusM 60.0 ;
     rel:sceneryId "cotter-ornithorhynchus-anatinus" ;
-    rel:sha256 "fd3bfa49bd8f300eaab292208d7141a28b1947d1eebce554e41eeb39fa0b1ec4" ;
+    rel:sha256 "db63767cb08921514dd73b4ea2b8edb072e52f0da2e3aefa0bc3107c6a5124f6" ;
     rel:tier "B" ;
     rel:url "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-pbr.10d" .
 
@@ -2353,7 +2353,7 @@ scenery:tile_m2_0-cotter-picnic-shelter a wt:SceneryRef ;
     rel:centreZ 187.268 ;
     rel:radiusM 80.0 ;
     rel:sceneryId "cotter-picnic-shelter" ;
-    rel:sha256 "1f688d70bce13133f4ea46fc92c12bd3b3b5541a27980fc359ba7453c5270efd" ;
+    rel:sha256 "9235f100e96f271c7d0890f7aa7ff0ba283fa83c59ebcc5e3776b2dfe2db7b2c" ;
     rel:tier "A" ;
     rel:url "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d" .
 

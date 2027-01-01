@@ -441,7 +441,7 @@ mod ephemeris_tests {
             let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
             let src = std::fs::read_to_string(root.join("site/world/time-of-day.vibe"))
                 .expect("read site/world/time-of-day.vibe");
-            let mut host = qualia_core_db::vibe_host::PoetSnapshot::default();
+            let mut host = qualia_poet_host::PoetSnapshot::default();
             let mv = crate::policy::evaluate(&mut host, &src, "ephemeris_atmosphere",
                 &[serde_json::json!(COTTER_DEFAULT_LAT_DEG), serde_json::json!(COTTER_DEFAULT_LON_DEG), serde_json::json!(REF_UTC_MIDDAY_S), serde_json::json!(0.18)]).unwrap();
             assert!(mv["sun_elevation_deg"].as_f64().unwrap() > 50.0);

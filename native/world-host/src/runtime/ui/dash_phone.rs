@@ -102,7 +102,7 @@ pub(super) fn install_dash_phone() -> Result<(), JsValue> {
         "font-size:9px;padding:1px 5px;border-radius:999px;\
          background:rgba(94,196,170,0.18);color:#9be6d2;border:1px solid rgba(132,220,196,0.3);",
     )?;
-    ver_badge.set_text_content(Some("v0.0.41.7"));
+    ver_badge.set_text_content(Some("v0.0.41.8"));
     title_wrap.append_child(&title)?;
     title_wrap.append_child(&ver_badge)?;
     head.append_child(&title_wrap)?;

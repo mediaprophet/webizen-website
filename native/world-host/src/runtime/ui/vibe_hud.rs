@@ -116,7 +116,7 @@ pub(crate) fn format_patch_value(prop: &str, val: &Value) -> Option<String> {
 }
 
 pub(crate) fn evaluate_hud_layout_vibe(
-    host: &mut qualia_core_db::vibe_host::PoetSnapshot,
+    host: &mut qualia_poet_host::PoetSnapshot,
     source: &str,
     ctx: &Value,
 ) -> Result<Value, String> {
@@ -128,7 +128,7 @@ pub(crate) fn evaluate_hud_layout_vibe(
 }
 
 pub(crate) fn evaluate_hud_style_vibe(
-    host: &mut qualia_core_db::vibe_host::PoetSnapshot,
+    host: &mut qualia_poet_host::PoetSnapshot,
     source: &str,
     ctx: &Value,
 ) -> Result<Value, String> {
@@ -398,7 +398,7 @@ pub(super) fn sync_vibe_hud_layout(state: &super::super::Shared, force_arg: bool
         return;
     }
 
-    let mut tmp_host = qualia_core_db::vibe_host::PoetSnapshot::default();
+    let mut tmp_host = qualia_poet_host::PoetSnapshot::default();
     let mut style_rules = LAST_STYLE_RULES.with(Cell::get);
     if need_style {
         let style_src = ACTIVE_STYLE_VIBE.with(|s| s.borrow().clone());

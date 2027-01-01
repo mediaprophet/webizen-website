@@ -1,7 +1,10 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Admitted Q42 `QuinIndex` merge into [`OcsFrameTree`].
 
-use super::origin::{OcsGalacticPose64, ScaleRegime, WorldPos64, PARSEC_M};
+use super::origin::{
+    geodetic_to_ecef_m, heliocentric_icrf_to_galactic_m, EcefCoord, OcsGalacticPose64, ScaleRegime,
+    WorldPos64, HELIOCENTRIC_TO_GALACTIC_M, PARSEC_M,
+};
 use super::tree::{OcsFrameNode, OcsFrameTree};
 use crate::runtime::knowledge::QuinIndex;
 
@@ -96,7 +99,22 @@ impl OcsFrameTree {
                             0.0,
                         ))
                     }
-                    _ => icrf.or(ecef).map(|p| OcsGalacticPose64::from_local_enu_m(p.to_array(), 0.0)),
+                    _ => {
+                        if let Some(p) = icrf {
+                            let gal = heliocentric_icrf_to_galactic_m(p.to_array(), [0.0; 3]);
+                            Some(OcsGalacticPose64::from_galactic_meters_approx(gal, 0.0))
+                        } else if let Some([lat, lon, alt]) = geodetic {
+                            let ecef = geodetic_to_ecef_m(lat, lon, alt);
+                            Some(OcsGalacticPose64::from_ecef(
+                                EcefCoord::new(ecef.x, ecef.y, ecef.z),
+                                0.0,
+                                [0.0; 3],
+                                [0.0; 3],
+                            ))
+                        } else {
+                            ecef.map(|p| OcsGalacticPose64::from_local_enu_m(p.to_array(), 0.0))
+                        }
+                    }
                 },
             };
 
@@ -145,7 +163,11 @@ impl OcsFrameTree {
                     node.radius_m = r;
                 }
                 if let Some(min_a) = min_alt_m {
-                    node.min_altitude_m = min_a;
+                    node.min_altitude_m = if node.regime == ScaleRegime::GalacticCosmos {
+                        min_a.max(HELIOCENTRIC_TO_GALACTIC_M)
+                    } else {
+                        min_a
+                    };
                 }
                 if let Some(max_a) = max_alt_m {
                     node.max_altitude_m = max_a;
@@ -173,7 +195,11 @@ impl OcsFrameTree {
                     velocity_m_s: velocity,
                     geodetic_deg: geodetic,
                     radius_m: radius_m.filter(|v| *v > 0.0).unwrap_or(1_000.0),
-                    min_altitude_m: min_alt_m.unwrap_or_else(|| active_regime.min_altitude_m()),
+                    min_altitude_m: match (active_regime, min_alt_m) {
+                        (ScaleRegime::GalacticCosmos, Some(m)) => m.max(HELIOCENTRIC_TO_GALACTIC_M),
+                        (_, Some(m)) => m,
+                        (_, None) => active_regime.min_altitude_m(),
+                    },
                     max_altitude_m: max_alt_m.unwrap_or_else(|| active_regime.max_altitude_m()),
                 });
                 merged += 1;

@@ -2,145 +2,145 @@
   {
     "name": "etalon",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/etalon/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "etalon/Cargo.toml"
   },
   {
     "name": "etalon-agent",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-agent/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-core",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/etalon-core/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-core-deps-wasm",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/etalon-core/platform-deps/wasm/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-hal",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/etalon-hal/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-inference",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-inference/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-inference-contract",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-inference-contract/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-inference-kernel",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-inference-kernel/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-model",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-model/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-nquin",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-nquin/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-prism-bridge",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/etalon-prism-bridge/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-render",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-render/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-resources",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-resources/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-sense-core",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-sense-core/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-signal",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-signal/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-sim",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-sim/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-sync",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/etalon-sync/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-tensor",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-tensor/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-types",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/etalon-types/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-vibe",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-vibe/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-wasm",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-wasm/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "etalon-wgsl-forge",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/crates/etalon-wgsl-forge/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "prism",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/prism/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   },
   {
     "name": "prism-types",
     "version": "0.0.3",
-    "source": null,
-    "manifest_path": "etalon/prism-types/Cargo.toml"
+    "source": "git+https://github.com/mediaprophet/etalon.git?rev=f447757b933c9195d2c746b03aa63672f8a0c433#f447757b933c9195d2c746b03aa63672f8a0c433",
+    "manifest_path": "Cargo.toml"
   }
 ]

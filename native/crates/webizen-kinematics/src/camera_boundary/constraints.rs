@@ -177,7 +177,7 @@ where
         0.18
     };
     let desired_dist = if distance.is_finite() {
-        distance.clamp(0.04, 1.0e12)
+        distance.clamp(0.04, 1.0e21)
     } else {
         3.4
     };

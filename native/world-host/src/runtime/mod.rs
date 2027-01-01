@@ -103,9 +103,9 @@ use crate::{
 };
 use qualia_core_db::{
     render::portal::{portal_abort_webgpu, portal_init_webgpu, probe_portal_graphics},
-    vibe_host::PoetSnapshot,
     QualiaPortal,
 };
+use qualia_poet_host::PoetSnapshot;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};

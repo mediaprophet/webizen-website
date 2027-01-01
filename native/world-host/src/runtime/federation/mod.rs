@@ -8,7 +8,7 @@ pub mod anvil_governor;
 pub mod merkle_range;
 pub mod mirror_directory;
 pub mod sanctuary_peer;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub mod wasm_hooks;
 
 #[cfg(test)]
@@ -34,7 +34,7 @@ pub use sanctuary_peer::{
     FederatedPeerClaim, ParaconsistentSubjectBucket, SanctuaryPeerFederation, QECP_CTX_PEER_CLAIM,
     QUALIA_PEER_SYNC_ENDPOINT, QUALIA_SOLID_BRIDGE_ENDPOINT,
 };
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub use wasm_hooks::{fetch_range_with_mirror_failover, install_federation_window_hooks};
 
 use crate::runtime::verified_digest::VerifiedSha256;
@@ -119,7 +119,7 @@ pub fn resolve_federated_candidates(
     mirror_overrides: &[String],
     prefer_same_origin: bool,
 ) -> Vec<(String, String)> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
     install_federation_window_hooks();
 
     let trimmed = raw_path.trim();
@@ -371,6 +371,7 @@ pub fn reset_federation_telemetry_for_test() {
 pub fn publish_federation_telemetry() {
     #[cfg(target_arch = "wasm32")]
     {
+        #[cfg(feature = "qualia-runtime")]
         install_federation_window_hooks();
         if let Some(win) = web_sys::window() {
             let snap = federation_telemetry_snapshot();

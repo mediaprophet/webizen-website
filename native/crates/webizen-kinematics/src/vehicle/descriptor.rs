@@ -230,6 +230,12 @@ pub struct VehicleDescriptor {
     pub thermal: ThermalSpec,
     pub living_fitout: LivingFitoutSpec,
     pub economics_aud: EconomicsAudSpec,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub odrl_policy: Option<serde_json::Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub maturity_tier: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provenance: Option<serde_json::Value>,
 }
 
 const fn multipart_catalog_digest() -> Option<VerifiedSha256> {
@@ -447,6 +453,9 @@ impl VehicleDescriptor {
                 fuel_l_per_100km_solo: Some(6.2),
                 fuel_l_per_100km_towing: Some(9.8),
             },
+            odrl_policy: None,
+            maturity_tier: None,
+            provenance: None,
         }
     }
 }

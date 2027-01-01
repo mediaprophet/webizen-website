@@ -14,6 +14,8 @@ pub(crate) fn detect_texture_mime(encoded: &[u8]) -> Option<&'static str> {
         Some("image/jpeg")
     } else if encoded.len() >= 12 && &encoded[..12] == b"\xabKTX 20\xbb\r\n\x1a\n" {
         Some("image/ktx2")
+    } else if encoded.len() >= 8 && &encoded[..8] == super::EMF_MAGIC {
+        Some(super::EMF_MIME)
     } else {
         None
     }

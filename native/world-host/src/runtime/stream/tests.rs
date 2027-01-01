@@ -357,7 +357,7 @@ fn parses_real_species_catalog_and_catchment_q42_volumes() {
         std::fs::read(root.join("data/ewm/species-catalog.q42")).expect("species-catalog.q42");
     let ca_bytes = std::fs::read(root.join("data/ewm/places/se-australia-catchment.q42"))
         .expect("se-australia-catchment.q42");
-    let mut host = qualia_core_db::vibe_host::PoetSnapshot::new();
+    let mut host = qualia_poet_host::PoetSnapshot::new();
     super::super::knowledge::admit(&mut host, &sp_bytes, "species-catalog", "species-catalog.q42")
         .expect("admit species-catalog.q42");
     super::super::knowledge::admit(

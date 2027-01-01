@@ -346,6 +346,7 @@ pub(super) fn sync_dynamic_hud(state: &Shared) {
         );
     }
     super::vibe_hud::sync_vibe_hud_layout(state, false);
+    super::epistemic_hud::sync_audit_telemetry_dom(state);
 }
 
 pub(super) fn start_hud_sync_loop(state: &Shared) -> Result<(), JsValue> {

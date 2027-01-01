@@ -7,7 +7,7 @@ const TILE_ROUTE_RE = /^\/tiles\/(osm|relief|topo|sat)\/(\d{1,2})\/(\d+)\/(\d+)\
 const RANGE_PREFIXES = ["/intenteco/", "/poiesis/", "/humancentrichealth/", "/assets.webizen.au/"];
 
 const UPSTREAM_USER_AGENT =
-  "Webizen-Edge-Range-Proxy/0.0.41.7 (+https://webizen.au; Permissive-Commons)";
+  "Webizen-Edge-Range-Proxy/0.0.41.8 (+https://webizen.au; Permissive-Commons)";
 
 const DIGITS_ONLY_RE = /^\d+$/;
 const MAX_FEDERATION_HOPS = 2;

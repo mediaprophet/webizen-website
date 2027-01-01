@@ -83,7 +83,7 @@ place:field-studio rel:streamingDefault false .
 place:field-studio rel:title "The field studio" .
 asset:canberra-reference-terrain rel:bytes 380672 .
 asset:canberra-reference-terrain rel:forPlace place:field-studio .
-asset:canberra-reference-terrain rel:hmcArchiveSha256 "e6e056e5406c9364d8f4669f25d1f3e6f80f701bf93b7ba61428682e69e42e69" .
+asset:canberra-reference-terrain rel:hmcArchiveSha256 "e8175ef3bd2eba5fa37b82b943c489079be784917591b988cfedc7dec864f550" .
 asset:canberra-reference-terrain rel:hmcArchiveUrl "/intenteco/cotter-bend-terrain/dist/cotter-bend-terrain.hmc" .
 asset:canberra-reference-terrain rel:id "canberra-reference-terrain" .
 asset:canberra-reference-terrain rel:index 0 .
@@ -93,7 +93,7 @@ asset:canberra-reference-terrain rel:sha256 "95389276c1f58f999a64bc94dad10d461c4
 asset:canberra-reference-terrain rel:url "/intenteco/cotter-bend-terrain/dist/variants/canberra-reference-terrain-bb895e81beaa.10d" .
 asset:car-passat-b7--alloy rel:bytes 168896 .
 asset:car-passat-b7--alloy rel:forPlace place:field-studio .
-asset:car-passat-b7--alloy rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--alloy rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--alloy rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--alloy rel:id "car-passat-b7--alloy" .
 asset:car-passat-b7--alloy rel:index 15 .
@@ -103,7 +103,7 @@ asset:car-passat-b7--alloy rel:sha256 "0ced1d4d452a4e8371d8d653ec679d1eb9d97c898
 asset:car-passat-b7--alloy rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-alloy-bfe63285dc87.10d" .
 asset:car-passat-b7--brake rel:bytes 54016 .
 asset:car-passat-b7--brake rel:forPlace place:field-studio .
-asset:car-passat-b7--brake rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--brake rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--brake rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--brake rel:id "car-passat-b7--brake" .
 asset:car-passat-b7--brake rel:index 16 .
@@ -113,7 +113,7 @@ asset:car-passat-b7--brake rel:sha256 "eba8f1e47f0388c80c4bd4d51a97862a2fa53c726
 asset:car-passat-b7--brake rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-brake-961a32e282f3.10d" .
 asset:car-passat-b7--chrome rel:bytes 215040 .
 asset:car-passat-b7--chrome rel:forPlace place:field-studio .
-asset:car-passat-b7--chrome rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--chrome rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--chrome rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--chrome rel:id "car-passat-b7--chrome" .
 asset:car-passat-b7--chrome rel:index 5 .
@@ -123,7 +123,7 @@ asset:car-passat-b7--chrome rel:sha256 "41d6d3631fe2f4d9c35a83cf157930d9257ff18c
 asset:car-passat-b7--chrome rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-chrome-388927dc9466.10d" .
 asset:car-passat-b7--glass rel:bytes 82496 .
 asset:car-passat-b7--glass rel:forPlace place:field-studio .
-asset:car-passat-b7--glass rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--glass rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--glass rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--glass rel:id "car-passat-b7--glass" .
 asset:car-passat-b7--glass rel:index 4 .
@@ -133,7 +133,7 @@ asset:car-passat-b7--glass rel:sha256 "efdf11b173d1223b0f7773912fe1e9965f4413fbb
 asset:car-passat-b7--glass rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-glass-d9d51e36719c.10d" .
 asset:car-passat-b7--gold rel:bytes 161088 .
 asset:car-passat-b7--gold rel:forPlace place:field-studio .
-asset:car-passat-b7--gold rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--gold rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--gold rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--gold rel:id "car-passat-b7--gold" .
 asset:car-passat-b7--gold rel:index 3 .
@@ -143,7 +143,7 @@ asset:car-passat-b7--gold rel:sha256 "83d2b2b14a7abb7883e0dc4092dab0bc686b75feaf
 asset:car-passat-b7--gold rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-gold-820594d422b1.10d" .
 asset:car-passat-b7--lamp rel:bytes 71296 .
 asset:car-passat-b7--lamp rel:forPlace place:field-studio .
-asset:car-passat-b7--lamp rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--lamp rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--lamp rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--lamp rel:id "car-passat-b7--lamp" .
 asset:car-passat-b7--lamp rel:index 17 .
@@ -153,7 +153,7 @@ asset:car-passat-b7--lamp rel:sha256 "5e1dd34adebabaf0c385ed000898cbcd75c834d303
 asset:car-passat-b7--lamp rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-lamp-b2c1acc6f780.10d" .
 asset:car-passat-b7--lamp-interior rel:bytes 98240 .
 asset:car-passat-b7--lamp-interior rel:forPlace place:field-studio .
-asset:car-passat-b7--lamp-interior rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--lamp-interior rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--lamp-interior rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--lamp-interior rel:id "car-passat-b7--lamp-interior" .
 asset:car-passat-b7--lamp-interior rel:index 18 .
@@ -163,7 +163,7 @@ asset:car-passat-b7--lamp-interior rel:sha256 "f802c4aea7ad1f788d94c368e3b6d3a27
 asset:car-passat-b7--lamp-interior rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-lamp-interior-9ee4261f2dd0.10d" .
 asset:car-passat-b7--plate rel:bytes 54912 .
 asset:car-passat-b7--plate rel:forPlace place:field-studio .
-asset:car-passat-b7--plate rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--plate rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--plate rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--plate rel:id "car-passat-b7--plate" .
 asset:car-passat-b7--plate rel:index 19 .
@@ -173,7 +173,7 @@ asset:car-passat-b7--plate rel:sha256 "3d08493781ec05baa493f2daa2a3a0fb273cf2fbc
 asset:car-passat-b7--plate rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-plate-c6b1f8f33fe7.10d" .
 asset:car-passat-b7--projector rel:bytes 68224 .
 asset:car-passat-b7--projector rel:forPlace place:field-studio .
-asset:car-passat-b7--projector rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--projector rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--projector rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--projector rel:id "car-passat-b7--projector" .
 asset:car-passat-b7--projector rel:index 20 .
@@ -183,7 +183,7 @@ asset:car-passat-b7--projector rel:sha256 "2677c787493e1a61d7d1a458a695af5a56773
 asset:car-passat-b7--projector rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-projector-c808478e4382.10d" .
 asset:car-passat-b7--red rel:bytes 76352 .
 asset:car-passat-b7--red rel:forPlace place:field-studio .
-asset:car-passat-b7--red rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--red rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--red rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--red rel:id "car-passat-b7--red" .
 asset:car-passat-b7--red rel:index 21 .
@@ -193,7 +193,7 @@ asset:car-passat-b7--red rel:sha256 "2732df81c143998215ba01098fa265921c5b2a8eb95
 asset:car-passat-b7--red rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-red-8eaeea273ba8.10d" .
 asset:car-passat-b7--roofbox rel:bytes 51712 .
 asset:car-passat-b7--roofbox rel:forPlace place:field-studio .
-asset:car-passat-b7--roofbox rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--roofbox rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--roofbox rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--roofbox rel:id "car-passat-b7--roofbox" .
 asset:car-passat-b7--roofbox rel:index 22 .
@@ -203,7 +203,7 @@ asset:car-passat-b7--roofbox rel:sha256 "6a53f91491e3ae83b1d2a80276f616c0de4c599
 asset:car-passat-b7--roofbox rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-roofbox-edf0f83154d5.10d" .
 asset:car-passat-b7--roofbox-base rel:bytes 59008 .
 asset:car-passat-b7--roofbox-base rel:forPlace place:field-studio .
-asset:car-passat-b7--roofbox-base rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--roofbox-base rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--roofbox-base rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--roofbox-base rel:id "car-passat-b7--roofbox-base" .
 asset:car-passat-b7--roofbox-base rel:index 23 .
@@ -213,7 +213,7 @@ asset:car-passat-b7--roofbox-base rel:sha256 "8077c80b71607edc2d39887ae01e60a5b5
 asset:car-passat-b7--roofbox-base rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-roofbox-base-0ad5a988c913.10d" .
 asset:car-passat-b7--rubber rel:bytes 108992 .
 asset:car-passat-b7--rubber rel:forPlace place:field-studio .
-asset:car-passat-b7--rubber rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--rubber rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--rubber rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--rubber rel:id "car-passat-b7--rubber" .
 asset:car-passat-b7--rubber rel:index 24 .
@@ -223,7 +223,7 @@ asset:car-passat-b7--rubber rel:sha256 "22889fa110b541aaac56a4b730f33684a08d6de8
 asset:car-passat-b7--rubber rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-rubber-8bca686fbc3d.10d" .
 asset:car-passat-b7--trim rel:bytes 195904 .
 asset:car-passat-b7--trim rel:forPlace place:field-studio .
-asset:car-passat-b7--trim rel:hmcArchiveSha256 "22f82c6f1f2a47a53ca7669adedd5fa9932483a815ec7591e1a7caa095a1bfcf" .
+asset:car-passat-b7--trim rel:hmcArchiveSha256 "bc62c6020c6901f1bfd3f18d05f2fd395acc76508d25a3f19b13343d0054d6c3" .
 asset:car-passat-b7--trim rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dist/station-wagon-field-car.hmc" .
 asset:car-passat-b7--trim rel:id "car-passat-b7--trim" .
 asset:car-passat-b7--trim rel:index 25 .
@@ -303,7 +303,7 @@ asset:field-studio-operator-shorts rel:sha256 "6b99760c4821eefe90c37d56289acea98
 asset:field-studio-operator-shorts rel:url "/poiesis/field-studio-explorer-kit/dist/variants/1bc2c97754e346c5f5ebfa4bd7e1202ab749c75babbe4275b0e40e2d23ea4767.10d" .
 asset:habitat-terrain rel:bytes 991232 .
 asset:habitat-terrain rel:forPlace place:field-studio .
-asset:habitat-terrain rel:hmcArchiveSha256 "e6e056e5406c9364d8f4669f25d1f3e6f80f701bf93b7ba61428682e69e42e69" .
+asset:habitat-terrain rel:hmcArchiveSha256 "e8175ef3bd2eba5fa37b82b943c489079be784917591b988cfedc7dec864f550" .
 asset:habitat-terrain rel:hmcArchiveUrl "/intenteco/cotter-bend-terrain/dist/cotter-bend-terrain.hmc" .
 asset:habitat-terrain rel:id "habitat-terrain" .
 asset:habitat-terrain rel:index 1 .
@@ -311,16 +311,16 @@ asset:habitat-terrain rel:kind scene:asset .
 asset:habitat-terrain rel:role "Base" .
 asset:habitat-terrain rel:sha256 "e7926c8ec35e4c23d48dec3a17c2cb28be16701d30986d8bb43f6f191d696ba9" .
 asset:habitat-terrain rel:url "/intenteco/cotter-bend-terrain/dist/variants/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d" .
-asset:vintage-windup-camper-1980s rel:bytes 268736 .
+asset:vintage-windup-camper-1980s rel:bytes 1851136 .
 asset:vintage-windup-camper-1980s rel:forPlace place:field-studio .
-asset:vintage-windup-camper-1980s rel:hmcArchiveSha256 "6636313c2a60ce295f874263e20ac4d67b694070b10d4fd08c310eb2aa5d9729" .
+asset:vintage-windup-camper-1980s rel:hmcArchiveSha256 "2836438bc0f2743575f7fa599b960c7bb49858bee3319337fe50e763c347fe10" .
 asset:vintage-windup-camper-1980s rel:hmcArchiveUrl "/poiesis/vintage-windup-camper-1980s/dist/vintage-windup-camper-1980s.hmc" .
 asset:vintage-windup-camper-1980s rel:id "vintage-windup-camper-1980s" .
 asset:vintage-windup-camper-1980s rel:index 40 .
 asset:vintage-windup-camper-1980s rel:kind scene:asset .
 asset:vintage-windup-camper-1980s rel:role "Base" .
-asset:vintage-windup-camper-1980s rel:sha256 "f34979e0e816c362f973a9ddfcac7f6245039c875b21dea037deafdc3027c7df" .
-asset:vintage-windup-camper-1980s rel:url "/poiesis/vintage-windup-camper-1980s/dist/variants/vintage-windup-camper-1980s-36903009079c.10d" .
+asset:vintage-windup-camper-1980s rel:sha256 "8bdaecfe5fe4f43244a1f9d0b4b6893fad39142d19a0c9eb058ed22a15679a43" .
+asset:vintage-windup-camper-1980s rel:url "/poiesis/vintage-windup-camper-1980s/dist/vintage-windup-camper-1980s-pbr.10d" .
 asset:prototype-eucalyptus-lush-mid rel:bytes 167360 .
 asset:prototype-eucalyptus-lush-mid rel:forPlace place:field-studio .
 asset:prototype-eucalyptus-lush-mid rel:hmcArchiveSha256 "832269dc0023a42af030d5e25288b0bc3d5997992dd0e589af8cb6a2e0b1e2f7" .

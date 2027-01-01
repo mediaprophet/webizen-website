@@ -13,7 +13,7 @@ use crate::hooks::{
 use crate::vibe_runtime::VibeControllerBank;
 use anvil_core::AnvilHwProfile;
 use etalon_sim::time::{FixedTimestepAccumulator, FIXED_DELTA_SECONDS};
-use qualia_core_db::vibe_host::PoetSnapshot;
+use qualia_poet_host::PoetSnapshot;
 use serde_json::json;
 use std::collections::BTreeMap;
 use vibe::Value as VibeValue;

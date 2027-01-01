@@ -187,7 +187,7 @@
           "url": "/poiesis/camp-route-marker/dist/lods/lod2.10d",
           "owner": "https://github.com/qualia-poiesis/camp-route-marker",
           "iri": "https://webizen.au/scene/asset/camp-route-marker",
-          "sha256": "ba79ba62c566572b3ff1faca434ab9323276e54a5b104fce8a3bd3176cb7d501",
+          "sha256": "fead88cbe92a3a04f274c893d2e4c97be686a13e65970e62b5b99922c276d3e6",
           "preview": "/poiesis/camp-route-marker/previews/three-quarter-view-assumed.png"
         }
       }
@@ -267,7 +267,7 @@
           "preview": "/poiesis/cotter-picnic-shelter/previews/three-quarter-view-assumed.png",
           "alt": "Gabled picnic shelter model",
           "url": "/poiesis/cotter-picnic-shelter/dist/cotter-picnic-shelter-pbr.10d",
-          "sha256": "1f688d70bce13133f4ea46fc92c12bd3b3b5541a27980fc359ba7453c5270efd",
+          "sha256": "9235f100e96f271c7d0890f7aa7ff0ba283fa83c59ebcc5e3776b2dfe2db7b2c",
           "owner": "https://github.com/qualia-poiesis/cotter-picnic-shelter",
           "iri": "https://webizen.au/scenes/cotter/cotter-picnic-shelter"
         }

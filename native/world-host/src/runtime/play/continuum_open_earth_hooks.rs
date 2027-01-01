@@ -312,6 +312,61 @@ fn apply_continuum_stage(state: &Shared, stage: &str, alt_override_m: Option<f64
     })
 }
 
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+fn publish_epistemic_state_js() -> Value {
+    let (year, branch) = super::super::plenum_world::with_live_plenum_world(|p| {
+        (p.clock.valid_year, p.clock.scenario_branch)
+    });
+    let tel = super::super::epistemic_grid::epistemic_placement_telemetry_json(year, branch);
+    if let Some(win) = web_sys::window() {
+        let _ = js_sys::Reflect::set(
+            &win,
+            &JsValue::from_str("__webizenEpistemicState"),
+            &js_json(&tel),
+        );
+    }
+    tel
+}
+
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
+fn apply_epistemic_filter_opts(opts: &JsValue) -> Value {
+    let mut policy = super::super::epistemic_grid::active_epistemic_policy();
+    for (key, dst) in [
+        ("empirical", &mut policy.empirical),
+        ("model_estimate", &mut policy.model_estimate),
+        ("hypothesis", &mut policy.hypothesis),
+        ("counterfactual", &mut policy.counterfactual),
+        ("fictional", &mut policy.fictional),
+    ] {
+        if let Some(b) = js_sys::Reflect::get(opts, &key.into())
+            .ok()
+            .and_then(|v| v.as_bool())
+        {
+            *dst = b;
+        }
+    }
+    if let Ok(br_val) = js_sys::Reflect::get(opts, &"scenario_branch".into()) {
+        if br_val.is_null() {
+            policy.scenario_branch_override = None;
+        } else if let Some(raw) = br_val.as_string() {
+            policy.scenario_branch_override =
+                super::super::epistemic_grid::parse_scenario_branch_token(&raw);
+        }
+    }
+    super::super::epistemic_grid::set_epistemic_policy(policy);
+    if let Some(year) = js_sys::Reflect::get(opts, &"valid_year".into())
+        .ok()
+        .and_then(|v| v.as_f64())
+        .filter(|v| v.is_finite())
+    {
+        super::super::plenum_world::set_live_plenum_epoch(&format!("{year:.0}"));
+        super::super::instances::set_historical_epoch_year(Some(year.round() as i64));
+    }
+    super::super::instances::invalidate_fast_pack_cache();
+    super::super::stream::request_coalesced_force_tick();
+    publish_epistemic_state_js()
+}
+
 #[cfg(target_arch = "wasm32")]
 pub(super) fn install_continuum_and_open_earth_hooks(state: &Shared, win: &web_sys::Window) -> Result<(), JsValue> {
     if CONTINUUM_HOOKS_INSTALLED.with(|c| c.replace(true)) {
@@ -419,6 +474,36 @@ pub(super) fn install_continuum_and_open_earth_hooks(state: &Shared, win: &web_s
             let _ = apply_camera_tilt_to_world(&s_ev_fly, tilt);
         }
     })?;
+
+    #[cfg(feature = "qualia-runtime")]
+    {
+        let _ = publish_epistemic_state_js();
+        let epi_get_cb = Closure::<dyn FnMut() -> JsValue>::new(move || {
+            js_json(&publish_epistemic_state_js())
+        });
+        let _ = js_sys::Reflect::set(
+            win,
+            &JsValue::from_str("__webizenGetEpistemicPlacementTelemetry"),
+            epi_get_cb.as_ref(),
+        );
+        epi_get_cb.forget();
+
+        let epi_set_cb = Closure::<dyn FnMut(JsValue) -> JsValue>::new(move |opts: JsValue| {
+            js_json(&apply_epistemic_filter_opts(&opts))
+        });
+        let _ = js_sys::Reflect::set(
+            win,
+            &JsValue::from_str("__webizenSetEpistemicFilter"),
+            epi_set_cb.as_ref(),
+        );
+        epi_set_cb.forget();
+
+        event(win.unchecked_ref(), "webizen:epistemic-filter", move |e| {
+            if let Some(d) = event_detail(&e) {
+                let _ = apply_epistemic_filter_opts(&d);
+            }
+        })?;
+    }
 
     Ok(())
 }

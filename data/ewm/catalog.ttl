@@ -182,7 +182,7 @@
     ns1:placeId "commons" ;
     ns1:role "Enhancement" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/cotter-bbq-shelter> ;
-    ns1:sha256 "f7e51cf621e76bc90de9cc90eee75995fdc036ea962e9b9179840df67ad4a6fb" ;
+    ns1:sha256 "314120e9fe13f272dc7b55502d590a539cbc1dc4f6f4830160212d0ea83cdc2a" ;
     ns1:shard "enhancement" ;
     ns1:triangles 1760 ;
     ns1:url "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d" ;
@@ -1909,7 +1909,7 @@
     ns1:placeId "commons" ;
     ns1:role "Base" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/poiesis-community-civic-hall> ;
-    ns1:sha256 "c92ce60438784904d92182e81a882a48bf2a43b29a8570cbb01270174035111c" ;
+    ns1:sha256 "99c51d721bbdcdbf16930c4e579172722d23130a5581c6a445059c114ed026f9" ;
     ns1:shard "enhancement" ;
     ns1:triangles 2288 ;
     ns1:url "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d" ;
@@ -1933,7 +1933,7 @@
     ns1:placeId "commons" ;
     ns1:role "Base" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/poiesis-community-grounds-growing-station> ;
-    ns1:sha256 "75cf553bd8885a3dea8c3dd9112342df77fe078f9451e70177f0ad6323c10a76" ;
+    ns1:sha256 "8884f613b90fc9af3538b4535e532b6acd13bf735ffad4df9aeec7366767003e" ;
     ns1:shard "enhancement" ;
     ns1:triangles 4800 ;
     ns1:url "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d" ;
@@ -1957,7 +1957,7 @@
     ns1:placeId "atelier" ;
     ns1:role "Base" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/poiesis-timber-storage-barn> ;
-    ns1:sha256 "51a92a45f7c63938692dacfb6115b598e41f0becef72787d739d9152a6fbd11b" ;
+    ns1:sha256 "d1249698c6ff7287d0a7b62e6cbaacc0741329d74306c08b3ddcbd2b9ce69a50" ;
     ns1:shard "enhancement" ;
     ns1:triangles 1648 ;
     ns1:url "/poiesis/timber-storage-barn/dist/timber-storage-barn-pbr.10d" ;
@@ -1981,7 +1981,7 @@
     ns1:placeId "atelier" ;
     ns1:role "Base" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/poiesis-community-mesh-comms-mast> ;
-    ns1:sha256 "c0bcc513995af2e66aba32bfd81fc5e065ec8bc8cb126d69fa6f5902a3ea7b31" ;
+    ns1:sha256 "62baba20fbd1faf3bcc5b4abb46aacc2a859a7d30681bc317e996af684b61354" ;
     ns1:shard "enhancement" ;
     ns1:triangles 1092 ;
     ns1:url "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d" ;
@@ -2137,7 +2137,7 @@
     ns1:aabbMinX -25.0 ;
     ns1:aabbMinY 0.0 ;
     ns1:aabbMinZ 24.0 ;
-    ns1:bytes 268736 ;
+    ns1:bytes 1851136 ;
     ns1:entryId 96 ;
     ns1:epistemicClass "authored-artwork" ;
     ns1:family "TenD" ;
@@ -2148,10 +2148,10 @@
     ns1:placeId "canberra-public-reference" ;
     ns1:role "Base" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/vintage-windup-camper-1980s> ;
-    ns1:sha256 "f34979e0e816c362f973a9ddfcac7f6245039c875b21dea037deafdc3027c7df" ;
+    ns1:sha256 "8bdaecfe5fe4f43244a1f9d0b4b6893fad39142d19a0c9eb058ed22a15679a43" ;
     ns1:shard "base" ;
     ns1:triangles 11232 ;
-    ns1:url "/poiesis/vintage-windup-camper-1980s/dist/variants/vintage-windup-camper-1980s-36903009079c.10d" ;
+    ns1:url "/poiesis/vintage-windup-camper-1980s/dist/vintage-windup-camper-1980s-pbr.10d" ;
     ns1:vertices 6080 .
 
 <https://webizen.au/catalog/entry/97> ns1:aabbMaxX 30.0 ;
@@ -2171,7 +2171,7 @@
     ns1:placeId "river" ;
     ns1:role "Enhancement" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/lush-casuarina-cunninghamiana> ;
-    ns1:sha256 "c84db70fd6e7c9aeaddc654dfe57c0a7163e30cdcf15289c4f7aa279124a16f8" ;
+    ns1:sha256 "1752611729eb78644dabe077728bc174110fc6522d2c0b8b278e8a269d0c9d19" ;
     ns1:shard "enhancement" ;
     ns1:triangles 9560 ;
     ns1:url "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d" ;
@@ -2194,7 +2194,7 @@
     ns1:placeId "river" ;
     ns1:role "Enhancement" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/lush-anas-superciliosa> ;
-    ns1:sha256 "ac3d4d4ce035d90e95fa8c15014c61c31fecad4dd8dac991209ecf813bd0417b" ;
+    ns1:sha256 "1b9b05503772391ecff4d8de7248775025b08e07b6ef33edc7b760282adb43bc" ;
     ns1:shard "enhancement" ;
     ns1:triangles 40000 ;
     ns1:url "/intenteco/anas-superciliosa/dist/anas-superciliosa-pbr.10d" ;
@@ -2217,7 +2217,7 @@
     ns1:placeId "commons" ;
     ns1:role "Enhancement" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/cotter-dome-tent> ;
-    ns1:sha256 "e8de5c542934678e92408281f7ae80a1886ec173fd32ea527617c5020c1021ea" ;
+    ns1:sha256 "d434aec2d242724bc247304fb2abf9ceef42ddcf05803580834dfb4b29fa962a" ;
     ns1:shard "enhancement" ;
     ns1:triangles 1296 ;
     ns1:url "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d" ;

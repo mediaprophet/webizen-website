@@ -15,7 +15,7 @@ use vibe::animation::AnimationFamily;
 
 impl Live {
     pub fn from_world(
-        host: &mut qualia_core_db::vibe_host::PoetSnapshot,
+        host: &mut qualia_poet_host::PoetSnapshot,
         source: &str,
     ) -> Result<Self, String> {
         let index = QuinIndex::from_host(host)?;
@@ -396,7 +396,7 @@ fn find_sequence(index: &QuinIndex) -> Result<String, String> {
 }
 
 fn eval_rig(
-    host: &mut qualia_core_db::vibe_host::PoetSnapshot,
+    host: &mut qualia_poet_host::PoetSnapshot,
     source: &str,
     name: &str,
 ) -> Result<Value, String> {

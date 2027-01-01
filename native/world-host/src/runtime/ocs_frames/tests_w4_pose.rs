@@ -141,3 +141,73 @@ fn host_atomic_xyz_rebase_keeps_gpu_tiles_instances_and_colliders_sub_mm() {
         assert!((mats[0][3][axis] - exp_inst[axis]).abs() < 1.0e-3);
     }
 }
+
+#[test]
+fn merge_from_quin_index_clamps_legacy_galactic_min_alt_and_converts_icrf() {
+    use super::origin::heliocentric_icrf_to_galactic_m;
+    use super::tree::OcsFrameTree;
+    use crate::runtime::knowledge::QuinIndex;
+    use std::collections::BTreeMap;
+
+    const OCS_NS: &str = "https://webizen.au/ontology/ocs#";
+    const RDF_TYPE: &str = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
+    let mut map: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
+
+    let mw = "<did:q42:cosmos:milky-way>";
+    map.insert(
+        (mw.into(), format!("<{RDF_TYPE}>")),
+        vec![format!("<{OCS_NS}OcsFrameNode>")],
+    );
+    map.insert(
+        (mw.into(), format!("<{OCS_NS}scaleRegime>")),
+        vec!["\"GalacticCosmos\"".into()],
+    );
+    map.insert(
+        (mw.into(), format!("<{OCS_NS}minAltitudeM>")),
+        vec!["\"1.0e12\"".into()],
+    );
+
+    let probe = "<did:q42:cosmos:probe-test>";
+    map.insert(
+        (probe.into(), format!("<{RDF_TYPE}>")),
+        vec![format!("<{OCS_NS}OcsFrameNode>")],
+    );
+    map.insert(
+        (probe.into(), format!("<{OCS_NS}usri>")),
+        vec!["\"urn:omni:v1:physical:observable:standard:probe:icrf\"".into()],
+    );
+    map.insert(
+        (probe.into(), format!("<{OCS_NS}scaleRegime>")),
+        vec!["\"HeliocentricIcrf\"".into()],
+    );
+    map.insert(
+        (probe.into(), format!("<{OCS_NS}icrfX_m>")),
+        vec!["\"149597870700.0\"".into()],
+    );
+    map.insert(
+        (probe.into(), format!("<{OCS_NS}icrfY_m>")),
+        vec!["\"0.0\"".into()],
+    );
+    map.insert(
+        (probe.into(), format!("<{OCS_NS}icrfZ_m>")),
+        vec!["\"0.0\"".into()],
+    );
+
+    let idx = QuinIndex {
+        index: map,
+        rows: 10,
+    };
+    let mut tree = OcsFrameTree::default_webizen_cosmos();
+    let merged = tree.merge_from_quin_index(&idx);
+    assert_eq!(merged, 2);
+
+    let mw_node = tree.get("did:q42:cosmos:milky-way").expect("milky-way node");
+    assert!(mw_node.min_altitude_m >= HELIOCENTRIC_TO_GALACTIC_M);
+
+    let probe_node = tree.get("did:q42:cosmos:probe-test").expect("probe node");
+    let exp_gal = heliocentric_icrf_to_galactic_m([AU_M, 0.0, 0.0], [0.0; 3]);
+    let got_gal = probe_node.pose_galactic.expect("galactic pose").sun_galactic_offset_m;
+    for k in 0..3 {
+        assert!((got_gal[k] - exp_gal[k]).abs() < 1.0);
+    }
+}

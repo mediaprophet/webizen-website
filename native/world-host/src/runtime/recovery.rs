@@ -218,13 +218,26 @@ fn clone_fresh_canvas_in_dom(old_canvas: &HtmlCanvasElement) -> HtmlCanvasElemen
 async fn fetch_recovery_textures(textures: &[textures::Texture]) -> Vec<PreparedRecoveryTexture> {
     let mut prepared = Vec::with_capacity(textures.len());
     for tex in textures {
-        if tex.role > 3 || !matches!(tex.mime_type.as_str(), "image/png" | "image/jpeg" | "image/ktx2") { continue; }
+        if tex.role > 3
+            || !matches!(
+                tex.mime_type.as_str(),
+                "image/png" | "image/jpeg" | "image/ktx2" | "application/vnd.qualia.emf"
+            )
+        {
+            continue;
+        }
         let cutoff = tex.cutoff.unwrap_or(0.5);
         if !cutoff.is_finite() || !(0.0..=1.0).contains(&cutoff) { continue; }
         let Some(expected) = verified_digest::VerifiedSha256::from_hex(&tex.sha256)
             .ok().or_else(|| federation::resolve_in_repo_manifest_digest(&tex.url, &tex.url)) else { continue };
         let Ok(encoded) = bytes(&tex.url, 16 * 1024 * 1024).await else { continue };
         if !expected.verify_bytes(&encoded) { continue; }
+        if tex.mime_type == textures::EMF_MIME || encoded.starts_with(textures::EMF_MAGIC) {
+            if let Ok(conv) = textures::decode_emf_to_rgba(&encoded, tex.role) {
+                prepared.push(PreparedRecoveryTexture { url: tex.url.clone(), digest: conv.png_digest, mime_type: "image/png".to_string(), role: tex.role, cutoff, bytes: conv.encoded_png });
+            }
+            continue;
+        }
         prepared.push(PreparedRecoveryTexture { url: tex.url.clone(), digest: *expected.as_bytes(), mime_type: tex.mime_type.clone(), role: tex.role, cutoff, bytes: encoded });
     }
     prepared

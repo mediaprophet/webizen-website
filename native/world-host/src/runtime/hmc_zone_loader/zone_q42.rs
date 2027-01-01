@@ -152,6 +152,55 @@ pub fn parse_zone_placements_from_quin_index(idx: &QuinIndex) -> ZoneManifest {
         let bay_span = prop_f64(idx, &subj, "baySpan")
             .filter(|v| *v >= 1.0)
             .map(|v| v.round() as u32);
+        let wgs_lat = prop_f64(idx, &subj, "wgs84LatDeg")
+            .or_else(|| prop_f64(idx, &subj, "latDeg"))
+            .or_else(|| prop_f64(idx, &subj, "lat"))
+            .or_else(|| {
+                quin_text(idx, &subj, "http://www.w3.org/2003/01/geo/wgs84_pos#lat")
+                    .and_then(|s| s.parse::<f64>().ok())
+                    .filter(|n| n.is_finite())
+            });
+        let wgs_lon = prop_f64(idx, &subj, "wgs84LonDeg")
+            .or_else(|| prop_f64(idx, &subj, "lonDeg"))
+            .or_else(|| prop_f64(idx, &subj, "lon"))
+            .or_else(|| {
+                quin_text(idx, &subj, "http://www.w3.org/2003/01/geo/wgs84_pos#long")
+                    .and_then(|s| s.parse::<f64>().ok())
+                    .filter(|n| n.is_finite())
+            });
+        let wgs_elev = prop_f64(idx, &subj, "wgs84AltM")
+            .or_else(|| prop_f64(idx, &subj, "elevM"));
+        let wgs84 = match (wgs_lat, wgs_lon) {
+            (Some(lat), Some(lon)) => Some([
+                lat,
+                lon,
+                wgs_elev.unwrap_or(crate::runtime::ocs_frames::COTTER_DATUM_ELEV_AHD_M),
+            ]),
+            _ => None,
+        };
+        let declared_epistemic = prop_text(idx, &subj, "epistemicClass").or_else(|| {
+            quin_text(idx, &subj, "https://ns.webcivics.net/plenum#epistemicClass")
+                .or_else(|| quin_text(idx, &subj, "https://ns.civics.au/qualiadb/core#epistemicClass"))
+        });
+        let emf_code = prop_text(idx, &subj, "emfSchema134Code")
+            .or_else(|| quin_text(idx, &subj, "https://ns.civics.au/qualiadb/core#emfSchema134Code"))
+            .and_then(|s| s.parse::<u8>().ok());
+        let epistemic_class = crate::runtime::epistemic_grid::resolve_asset_epistemic(
+            declared_epistemic.as_deref(),
+            emf_code,
+        );
+        let scenario_branch = prop_text(idx, &subj, "scenarioBranch")
+            .or_else(|| quin_text(idx, &subj, "https://ns.webcivics.net/plenum#scenarioBranch"))
+            .and_then(|s| crate::runtime::epistemic_grid::parse_scenario_branch_token(&s));
+        let valid_from_year = prop_text(idx, &subj, "validFromYear")
+            .or_else(|| quin_text(idx, &subj, "https://ns.webcivics.net/plenum#validFromYear"))
+            .and_then(|s| s.parse::<i64>().ok());
+        let valid_to_year = prop_text(idx, &subj, "validToYear")
+            .or_else(|| quin_text(idx, &subj, "https://ns.webcivics.net/plenum#validToYear"))
+            .and_then(|s| s.parse::<i64>().ok());
+        let ocs_frame_id = prop_text(idx, &subj, "ocsFrameId")
+            .or_else(|| prop_text(idx, &subj, "frameId"))
+            .filter(|s| !s.is_empty());
 
         placements.push(ZonePlacementRecord {
             subject_iri: subj,
@@ -165,6 +214,12 @@ pub fn parse_zone_placements_from_quin_index(idx: &QuinIndex) -> ZoneManifest {
             parent_rack_id,
             bay_index,
             bay_span,
+            wgs84,
+            epistemic_class,
+            scenario_branch,
+            valid_from_year,
+            valid_to_year,
+            ocs_frame_id,
         });
     }
     placements.sort_by(|a, b| a.id.cmp(&b.id).then_with(|| a.subject_iri.cmp(&b.subject_iri)));

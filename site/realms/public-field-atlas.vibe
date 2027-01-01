@@ -58,7 +58,7 @@ pure fn scene_positions() -> List {
 
 pure fn realm_boot() -> Record {
     return {
-        realm_version: "0.0.41.7",
+        realm_version: "0.0.41.8",
         spatial_iri: "qualia://spatial/webizen",
         chora_compatible_iri: "qualia://chora/universe",
         spatial_graph_q42: "/data/ewm/spatial-graph.q42",

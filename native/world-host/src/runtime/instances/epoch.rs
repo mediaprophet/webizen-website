@@ -94,15 +94,40 @@ pub fn register_placement_epoch(placement_id: &str, from_year: i64, to_year: i64
 }
 
 pub(super) fn is_placement_visible_in_epoch(placement_id: &str) -> bool {
-    let Some((band_start, band_end)) = ACTIVE_EPOCH_BAND.with(|c| c.get()) else {
-        return true;
-    };
-    PLACEMENT_EPOCH_BOUNDS.with(|m| {
-        m.borrow()
-            .get(placement_id)
-            .map(|(from_y, to_y)| *from_y <= band_end && *to_y >= band_start)
-            .unwrap_or(true)
-    })
+    let band_opt = ACTIVE_EPOCH_BAND.with(|c| c.get());
+    if let Some((band_start, band_end)) = band_opt {
+        let in_legacy_epoch = PLACEMENT_EPOCH_BOUNDS.with(|m| {
+            m.borrow()
+                .get(placement_id)
+                .map(|(from_y, to_y)| *from_y <= band_end && *to_y >= band_start)
+                .unwrap_or(true)
+        });
+        if !in_legacy_epoch {
+            return false;
+        }
+    }
+    #[cfg(feature = "qualia-runtime")]
+    {
+        let (plenum_year, plenum_branch) =
+            super::super::plenum_world::with_live_plenum_world(|p| {
+                (p.clock.valid_year, p.clock.scenario_branch)
+            });
+        let live_year_opt = band_opt.map(|(_, e)| e as f64).or_else(|| {
+            if (plenum_year - 2026.0).abs() > 1.0e-3 {
+                Some(plenum_year)
+            } else {
+                None
+            }
+        });
+        if !super::super::epistemic_grid::is_placement_epistemically_visible(
+            placement_id,
+            live_year_opt,
+            plenum_branch,
+        ) {
+            return false;
+        }
+    }
+    true
 }
 
 pub(in super::super) fn set_active_instanced_draw_budget(budget_triangles: u64) {

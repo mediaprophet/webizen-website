@@ -6,7 +6,7 @@ use super::knowledge::{QuinIndex, REL};
 use super::textures::Texture;
 use super::{Asset, Scene, Water};
 use qualia_core_db::q42::q42_volume::WasmSliceQ42Reader;
-use qualia_core_db::vibe_host::PoetSnapshot;
+use qualia_poet_host::PoetSnapshot;
 use std::collections::BTreeMap;
 
 const SCENE_WORLD: &str = "https://webizen.au/scene/world";
@@ -137,11 +137,159 @@ fn from_index(index: &QuinIndex) -> Result<SceneGraph, String> {
             if let (Some(fy), Some(ty)) = (valid_from, valid_to) {
                 super::instances::register_placement_epoch(&p_id, fy, ty);
             }
+            let declared_epistemic = [
+                "https://ns.webcivics.net/plenum#epistemicClass",
+                "https://ns.civics.au/qualiadb/core#epistemicClass",
+                "https://webizen.au/ontology/ocs#epistemicClass",
+                "https://webizen.au/relation/epistemicClass",
+            ]
+            .into_iter()
+            .find_map(|pred| {
+                index
+                    .many(&p_uri, pred)
+                    .into_iter()
+                    .next()
+                    .or_else(|| index.many(&uri, pred).into_iter().next())
+                    .map(|raw| super::knowledge::lex_text_pub(&raw))
+            });
+            let emf_code = [
+                "https://ns.civics.au/qualiadb/core#emfSchema134Code",
+                "https://webizen.au/relation/emfSchema134Code",
+            ]
+            .into_iter()
+            .find_map(|pred| {
+                index
+                    .many(&p_uri, pred)
+                    .into_iter()
+                    .next()
+                    .or_else(|| index.many(&uri, pred).into_iter().next())
+                    .and_then(|raw| super::knowledge::lex_text_pub(&raw).parse::<u8>().ok())
+            });
+            let epistemic_class = super::epistemic_grid::resolve_asset_epistemic(
+                declared_epistemic.as_deref(),
+                emf_code,
+            );
+            let scenario_branch = [
+                "https://ns.webcivics.net/plenum#scenarioBranch",
+                "https://webizen.au/relation/scenarioBranch",
+            ]
+            .into_iter()
+            .find_map(|pred| {
+                index
+                    .many(&p_uri, pred)
+                    .into_iter()
+                    .next()
+                    .or_else(|| index.many(&uri, pred).into_iter().next())
+                    .and_then(|raw| {
+                        super::epistemic_grid::parse_scenario_branch_token(
+                            &super::knowledge::lex_text_pub(&raw),
+                        )
+                    })
+            });
+            let parse_opt_f64 = |preds: &[&str]| -> Option<f64> {
+                preds.iter().find_map(|pred| {
+                    index
+                        .many(&p_uri, pred)
+                        .into_iter()
+                        .next()
+                        .and_then(|raw| super::knowledge::lex_text_pub(&raw).parse::<f64>().ok())
+                        .filter(|v| v.is_finite())
+                })
+            };
+            let wgs_lat = parse_opt_f64(&[
+                "http://www.w3.org/2003/01/geo/wgs84_pos#lat",
+                "https://webizen.au/ontology/ocs#wgs84LatDeg",
+                "https://webizen.au/relation/latDeg",
+            ]);
+            let wgs_lon = parse_opt_f64(&[
+                "http://www.w3.org/2003/01/geo/wgs84_pos#long",
+                "https://webizen.au/ontology/ocs#wgs84LonDeg",
+                "https://webizen.au/relation/lonDeg",
+            ]);
+            let wgs_elev = parse_opt_f64(&[
+                "https://webizen.au/ontology/ocs#wgs84AltM",
+                "https://webizen.au/relation/elevM",
+            ]);
+            let wgs84 = match (wgs_lat, wgs_lon) {
+                (Some(lat), Some(lon)) => Some([
+                    lat,
+                    lon,
+                    wgs_elev.unwrap_or(super::ocs_frames::COTTER_DATUM_ELEV_AHD_M),
+                ]),
+                _ => None,
+            };
+            let ocs_frame_id = [
+                "https://webizen.au/ontology/ocs#frameId",
+                "https://webizen.au/relation/ocsFrameId",
+            ]
+            .into_iter()
+            .find_map(|pred| {
+                index
+                    .many(&p_uri, pred)
+                    .into_iter()
+                    .next()
+                    .map(|raw| super::knowledge::lex_text_pub(&raw))
+                    .filter(|s| !s.is_empty())
+            });
+            let local_offset = index.f64x3(&p_uri, "translation").ok();
+            #[cfg(target_arch = "wasm32")]
+            let (anchor_lat, anchor_lon) = super::world_grid::active_region_lat_lon();
+            #[cfg(not(target_arch = "wasm32"))]
+            let (anchor_lat, anchor_lon) = (
+                super::ocs_frames::COTTER_DATUM_LAT_DEG,
+                super::ocs_frames::COTTER_DATUM_LON_DEG,
+            );
+            let translation = if let Some([lat, lon, elev]) = wgs84 {
+                let projected = super::epistemic_grid::resolve_wgs84_to_local_enu(
+                    lat,
+                    lon,
+                    elev,
+                    anchor_lat,
+                    anchor_lon,
+                    super::ocs_frames::COTTER_DATUM_ELEV_AHD_M,
+                );
+                match (projected, local_offset) {
+                    (Some(proj), Some(off)) => [proj[0] + off[0], proj[1] + off[1], proj[2] + off[2]],
+                    (Some(proj), None) => proj,
+                    (None, Some(off)) => off,
+                    (None, None) => return Err("Placement missing valid translation or WGS84".into()),
+                }
+            } else {
+                match local_offset {
+                    Some(off) => off,
+                    None => index.f64x3(&p_uri, "translation")?,
+                }
+            };
+            let derived_wgs84 = wgs84.or_else(|| {
+                if !translation.iter().all(|v| v.is_finite()) {
+                    return None;
+                }
+                let anchor = super::epistemic_grid::OcsGridAnchor::new(
+                    anchor_lat,
+                    anchor_lon,
+                    super::ocs_frames::COTTER_DATUM_ELEV_AHD_M,
+                    18,
+                );
+                let (lat, lon) = anchor.local_xz_to_wgs84(translation[0], translation[2]);
+                Some([lat, lon, super::ocs_frames::COTTER_DATUM_ELEV_AHD_M + translation[1]])
+            });
+            super::epistemic_grid::register_placement_semantics(
+                super::epistemic_grid::PlacementSemanticRecord {
+                    placement_id: p_id.clone(),
+                    epistemic_class,
+                    scenario_branch,
+                    valid_from_year: valid_from,
+                    valid_to_year: valid_to,
+                    wgs84: derived_wgs84,
+                    ocs_frame_id,
+                    parent_socket: None,
+                },
+            );
             placements.push((
                 p_index,
                 Placement {
                     id: p_id,
-                    translation: index.f64x3(&p_uri, "translation")?,
+                    translation,
                     rotation: index.f64x4(
                         &p_uri,
                         ["rotationX", "rotationY", "rotationZ", "rotationW"],

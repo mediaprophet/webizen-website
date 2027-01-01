@@ -16,10 +16,10 @@ name = "terrain-admit"
 path = "terrain_admit.rs"
 
 [dependencies]
-qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "50aa44d4671f1827f80ecd1500fc988b46a5b17d", default-features = false, features = ["portal", "sanctuary-crypto"] }
-qualia-geospatial = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "50aa44d4671f1827f80ecd1500fc988b46a5b17d", default-features = false }
-locus-geospatial-codecs = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "bc2e813cf276d04001aa4ca896ced3d77b25c965" }
-terrain-erosion-solvers = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "bc2e813cf276d04001aa4ca896ced3d77b25c965", features = ["serde"] }
+qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "805bfeb14e6596d285f5510aae7f7ec80a9d0bd9", default-features = false, features = ["portal", "sanctuary-crypto"] }
+qualia-geospatial = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "805bfeb14e6596d285f5510aae7f7ec80a9d0bd9", default-features = false }
+locus-geospatial-codecs = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "249981295e3d4a767fc6c7dac473e22a2a12e3c2" }
+terrain-erosion-solvers = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "249981295e3d4a767fc6c7dac473e22a2a12e3c2", features = ["serde"] }
 reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls-no-provider", "blocking"] }
 rustls = { version = "0.23", default-features = false, features = ["std", "tls12", "aws-lc-rs", "prefer-post-quantum"] }
 ciborium = "0.2"
@@ -28,4 +28,4 @@ serde_json = "1"
 sha2 = "0.10"
 
 [patch."https://github.com/mediaprophet/vibe-script.git"]
-vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "50aa44d4671f1827f80ecd1500fc988b46a5b17d" }
+vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "805bfeb14e6596d285f5510aae7f7ec80a9d0bd9" }

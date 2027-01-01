@@ -2262,7 +2262,7 @@
     ewm:aabbMinZ -0.157240 ;
     ewm:canonicalBytes 125312 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/dacelo-novaeguineae/main/dist/dacelo-novaeguineae.10d" ;
-    ewm:canonicalSha256 "91aedd974eaf0c10edd4bad3d78698138ae81916580c6bf930a2a712f40e496f" ;
+    ewm:canonicalSha256 "1b0a92e9ff88ab55b9d986f91261d151fb8f8eac691d391ae04716bb0c104bed" ;
     ewm:canonicalTriangles 23046 ;
     ewm:canonicalUrl "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae.10d" ;
     ewm:canonicalVertices 11767 ;
@@ -2275,11 +2275,11 @@
     ewm:hmcArchiveUrl "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae.hmc" ;
     ewm:kingdom "fauna" ;
     ewm:sidecarCallQac "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-call.qac" ;
-    ewm:sidecarCallQacSha256 "91aedd974eaf0c10edd4bad3d78698138ae81916580c6bf930a2a712f40e496f" ;
+    ewm:sidecarCallQacSha256 "1b0a92e9ff88ab55b9d986f91261d151fb8f8eac691d391ae04716bb0c104bed" ;
     ewm:sidecarFieldEmf "/intenteco/dacelo-novaeguineae/dist/dacelo-novaeguineae-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "91aedd974eaf0c10edd4bad3d78698138ae81916580c6bf930a2a712f40e496f" ;
+    ewm:sidecarFieldEmfSha256 "1b0a92e9ff88ab55b9d986f91261d151fb8f8eac691d391ae04716bb0c104bed" ;
     ewm:sidecarTaxonQ42 "/intenteco/dacelo-novaeguineae/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "91aedd974eaf0c10edd4bad3d78698138ae81916580c6bf930a2a712f40e496f" ;
+    ewm:sidecarTaxonQ42Sha256 "1b0a92e9ff88ab55b9d986f91261d151fb8f8eac691d391ae04716bb0c104bed" ;
     ewm:slug "dacelo-novaeguineae" .
 
 <did:q42:taxon:macropus-giganteus> a dwc:Taxon,
@@ -2306,7 +2306,7 @@
         <https://webizen.au/species/macropus-giganteus/lod/lod1>,
         <https://webizen.au/species/macropus-giganteus/lod/lod2> ;
     ewm:hmcArchiveBytes 360896 ;
-    ewm:hmcArchiveSha256 "5ee975e0c33f800f46738658a7da54ebaef0ebbb593b0301539b23d6c2af8a2e" ;
+    ewm:hmcArchiveSha256 "6dfa2b0170f73f9865be8cf3bd57ee91a83472abf75eb2fb42c01f0927ec6405" ;
     ewm:hmcArchiveUrl "/intenteco/macropus-giganteus/dist/macropus-giganteus.hmc" ;
     ewm:kingdom "fauna" ;
     ewm:sidecarCallQac "/intenteco/macropus-giganteus/dist/macropus-giganteus-call.qac" ;
@@ -2367,7 +2367,7 @@
     ewm:aabbMinZ -0.184690 ;
     ewm:canonicalBytes 125824 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/phascolarctos-cinereus/main/dist/phascolarctos-cinereus.10d" ;
-    ewm:canonicalSha256 "5affd7c11880a42a9688a0e40e8e760f36a1a17d45f39f7271f3af9053edbc23" ;
+    ewm:canonicalSha256 "6067cfd36ad5e124a3ba068bf99141fbb3ace275bf3cc8c82121bf04d6fcade7" ;
     ewm:canonicalTriangles 24932 ;
     ewm:canonicalUrl "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus.10d" ;
     ewm:canonicalVertices 12698 ;
@@ -2380,11 +2380,11 @@
     ewm:hmcArchiveUrl "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus.hmc" ;
     ewm:kingdom "fauna" ;
     ewm:sidecarCallQac "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus-call.qac" ;
-    ewm:sidecarCallQacSha256 "5affd7c11880a42a9688a0e40e8e760f36a1a17d45f39f7271f3af9053edbc23" ;
+    ewm:sidecarCallQacSha256 "6067cfd36ad5e124a3ba068bf99141fbb3ace275bf3cc8c82121bf04d6fcade7" ;
     ewm:sidecarFieldEmf "/intenteco/phascolarctos-cinereus/dist/phascolarctos-cinereus-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "5affd7c11880a42a9688a0e40e8e760f36a1a17d45f39f7271f3af9053edbc23" ;
+    ewm:sidecarFieldEmfSha256 "6067cfd36ad5e124a3ba068bf99141fbb3ace275bf3cc8c82121bf04d6fcade7" ;
     ewm:sidecarTaxonQ42 "/intenteco/phascolarctos-cinereus/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "5affd7c11880a42a9688a0e40e8e760f36a1a17d45f39f7271f3af9053edbc23" ;
+    ewm:sidecarTaxonQ42Sha256 "6067cfd36ad5e124a3ba068bf99141fbb3ace275bf3cc8c82121bf04d6fcade7" ;
     ewm:slug "phascolarctos-cinereus" .
 
 <did:q42:taxon:vombatus-ursinus> a dwc:Taxon,
@@ -2402,7 +2402,7 @@
     ewm:aabbMinZ -0.660000 ;
     ewm:canonicalBytes 126336 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/vombatus-ursinus/main/dist/vombatus-ursinus.10d" ;
-    ewm:canonicalSha256 "8080a2ca6e8b2a64cac6929232bb821d4a78025fd12320719fc7258e96c93c30" ;
+    ewm:canonicalSha256 "57b2394e8859860acd0f5ba5a795b4064c391c19221425e9341e86bc2789b1a6" ;
     ewm:canonicalTriangles 27799 ;
     ewm:canonicalUrl "/intenteco/vombatus-ursinus/dist/vombatus-ursinus.10d" ;
     ewm:canonicalVertices 14162 ;
@@ -2437,7 +2437,7 @@
     ewm:aabbMinZ -1.000000 ;
     ewm:canonicalBytes 126400 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/wallabia-bicolor/main/dist/wallabia-bicolor.10d" ;
-    ewm:canonicalSha256 "47c71388633bf7c4136ffbfdb829589ff3daab9004826fda4f67f6678f8e32a1" ;
+    ewm:canonicalSha256 "d7535c43fb35e964d41e1a4e2029d8d490bf3765879483592aa8b39775849395" ;
     ewm:canonicalTriangles 28000 ;
     ewm:canonicalUrl "/intenteco/wallabia-bicolor/dist/wallabia-bicolor.10d" ;
     ewm:canonicalVertices 14524 ;
@@ -2450,11 +2450,11 @@
     ewm:hmcArchiveUrl "/intenteco/wallabia-bicolor/dist/wallabia-bicolor.hmc" ;
     ewm:kingdom "fauna" ;
     ewm:sidecarCallQac "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-call.qac" ;
-    ewm:sidecarCallQacSha256 "47c71388633bf7c4136ffbfdb829589ff3daab9004826fda4f67f6678f8e32a1" ;
+    ewm:sidecarCallQacSha256 "d7535c43fb35e964d41e1a4e2029d8d490bf3765879483592aa8b39775849395" ;
     ewm:sidecarFieldEmf "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-field.emf" ;
-    ewm:sidecarFieldEmfSha256 "47c71388633bf7c4136ffbfdb829589ff3daab9004826fda4f67f6678f8e32a1" ;
+    ewm:sidecarFieldEmfSha256 "d7535c43fb35e964d41e1a4e2029d8d490bf3765879483592aa8b39775849395" ;
     ewm:sidecarTaxonQ42 "/intenteco/wallabia-bicolor/dist/taxon.q42" ;
-    ewm:sidecarTaxonQ42Sha256 "47c71388633bf7c4136ffbfdb829589ff3daab9004826fda4f67f6678f8e32a1" ;
+    ewm:sidecarTaxonQ42Sha256 "d7535c43fb35e964d41e1a4e2029d8d490bf3765879483592aa8b39775849395" ;
     ewm:slug "wallabia-bicolor" .
 
 <did:q42:taxon:acacia-pycnantha> a dwc:Taxon,
@@ -2631,7 +2631,7 @@
         <https://webizen.au/species/bursaria-spinosa/lod/lod2>,
         <https://webizen.au/species/bursaria-spinosa/lod/rhizosphere> ;
     ewm:hmcArchiveBytes 437008 ;
-    ewm:hmcArchiveSha256 "274f10a7c6ff7bdcb26339ab1871ad2077a23e642c8b1f7f4f76008b205d21e5" ;
+    ewm:hmcArchiveSha256 "294ab33b2d1c8a7ddb2e93623dbc9d50870c6695d3b5157dfbf292edc0667306" ;
     ewm:hmcArchiveUrl "/intenteco/bursaria-spinosa/dist/bursaria-spinosa.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/bursaria-spinosa/dist/bursaria-spinosa-field.emf" ;
@@ -2768,7 +2768,7 @@
     ewm:aabbMinZ -13.223689 ;
     ewm:canonicalBytes 380128 ;
     ewm:canonicalRemoteUrl "https://raw.githubusercontent.com/intenteco/eucalyptus-camaldulensis/main/dist/eucalyptus-camaldulensis.10d" ;
-    ewm:canonicalSha256 "6b566989beb0157feccd79442aaeb3616834fa430eb40989d1671a4919de1a0e" ;
+    ewm:canonicalSha256 "801c492be0ec6cc7628d81264306cf567a6413146a5669cae847760077a1e81d" ;
     ewm:canonicalTriangles 266628 ;
     ewm:canonicalUrl "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.10d" ;
     ewm:canonicalVertices 142200 ;
@@ -2779,7 +2779,7 @@
         <https://webizen.au/species/eucalyptus-camaldulensis/lod/lod2>,
         <https://webizen.au/species/eucalyptus-camaldulensis/lod/rhizosphere> ;
     ewm:hmcArchiveBytes 380128 ;
-    ewm:hmcArchiveSha256 "c01534747b7aedf2be7d815f0f6737390a08a124f8f354eb03ea9f589a3d407d" ;
+    ewm:hmcArchiveSha256 "d16bebf4b975816620299f6ff46f3ee6d8329ec9a3cc300f288df46cbc7db106" ;
     ewm:hmcArchiveUrl "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.hmc" ;
     ewm:kingdom "flora" ;
     ewm:sidecarFieldEmf "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis-field.emf" ;

@@ -8,7 +8,7 @@
 //! browser tests can inspect asset lifecycles, metric envelopes, water/terrain clearance,
 //! and bound WGSL shader pipelines without relying on `window` JS evaluation).
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 mod hud;
 mod n3_export;
 mod timeline;
@@ -17,7 +17,7 @@ mod types;
 #[cfg(test)]
 mod tests;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", feature = "qualia-runtime"))]
 pub use hud::{install_download_indicator_hud, publish_dom_n3, update_download_indicator_dom};
 pub use timeline::with_timeline_mut;
 #[cfg(not(target_arch = "wasm32"))]

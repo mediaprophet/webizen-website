@@ -65,7 +65,7 @@ pub(in crate::runtime) async fn hydrate(
         if texture.role > 3
             || !matches!(
                 texture.mime_type.as_str(),
-                "image/png" | "image/jpeg" | "image/ktx2"
+                "image/png" | "image/jpeg" | "image/ktx2" | "application/vnd.qualia.emf"
             )
         {
             return Err(err("Unsupported native texture role or MIME type"));
@@ -106,9 +106,26 @@ pub(in crate::runtime) async fn hydrate(
                 return Err(err(format!("Texture digest mismatch: {}", texture.url)));
             }
             // REQ-RENDER-05 fail-closed texture admission: reject Ok(false) and Err(...) explicitly.
-            let upload_res = portal
-                .load_texture_encoded(&digest, &texture.mime_type, texture.role, cutoff, &encoded)
-                .map_err(|e| e.as_string().unwrap_or_else(|| format!("{e:?}")));
+            let (upload_res, encoding_label) = if texture.mime_type == super::EMF_MIME
+                || encoded.starts_with(super::EMF_MAGIC)
+            {
+                let conv = super::decode_emf_to_rgba(&encoded, texture.role).map_err(err)?;
+                let res = portal
+                    .load_texture_encoded(
+                        &conv.png_digest,
+                        "image/png",
+                        texture.role,
+                        cutoff,
+                        &conv.encoded_png,
+                    )
+                    .map_err(|e| e.as_string().unwrap_or_else(|| format!("{e:?}")));
+                (res, "emf->rgba8")
+            } else {
+                let res = portal
+                    .load_texture_encoded(&digest, &texture.mime_type, texture.role, cutoff, &encoded)
+                    .map_err(|e| e.as_string().unwrap_or_else(|| format!("{e:?}")));
+                (res, texture.mime_type.as_str())
+            };
             crate::boot_policy::check_fail_closed_texture_admission(&texture.url, upload_res)
                 .map_err(err)?;
             mark_texture_resident(digest);
@@ -120,6 +137,7 @@ pub(in crate::runtime) async fn hydrate(
                 "url": texture.url,
                 "sha256": texture.sha256,
                 "mime_type": texture.mime_type,
+                "encoding": encoding_label,
                 "role": texture.role,
                 "cutoff": cutoff,
                 "encoded_bytes": encoded.len(),
@@ -199,7 +217,14 @@ pub(in crate::runtime) async fn fetch_catchment_textures_with_kingdoms(
                 }
             }
             if let Some((mime, encoded)) = matched {
-                out.push((*digest, mime, *role, *cutoff, encoded));
+                if mime == super::EMF_MIME || encoded.starts_with(super::EMF_MAGIC) {
+                    if let Ok(conv) = super::decode_emf_to_rgba(&encoded, *role) {
+                        out.push((conv.png_digest, "image/png", *role, *cutoff, conv.encoded_png));
+                        mark_texture_resident(*digest);
+                    }
+                } else {
+                    out.push((*digest, mime, *role, *cutoff, encoded));
+                }
             }
         }
         super::super::stream::sleep_ms(2).await;

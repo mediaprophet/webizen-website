@@ -73,6 +73,10 @@ pub struct TileIndexProvenance {
     pub licence: String,
     #[serde(default)]
     pub generated_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub was_derived_from: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pre_upgrade_sha256: Option<String>,
 }
 
 /// Named spawn point within the open-world ENU frame.
@@ -358,6 +362,10 @@ pub struct WorldTileIndex {
     pub tiles: Vec<TileDescriptor>,
     #[serde(default)]
     pub provenance: Option<TileIndexProvenance>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub odrl_policy: Option<serde_json::Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub maturity_tier: Option<String>,
 }
 
 impl WorldTileIndex {

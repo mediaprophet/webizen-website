@@ -266,7 +266,7 @@ impl HygStarDome {
 
     /// Admit raw `hyg-bright-stars.q42` bytes via `PoetSnapshot::admit_q42_slice` and build the dome.
     pub fn from_q42_bytes(bytes: &[u8]) -> Result<Self, String> {
-        let mut host = qualia_core_db::vibe_host::PoetSnapshot::default();
+        let mut host = qualia_poet_host::PoetSnapshot::default();
         admit(&mut host, bytes, "space-camp", "hyg-bright-stars.q42")?;
         let idx = QuinIndex::from_host(&host)?;
         Ok(Self::from_quin_index(&idx))

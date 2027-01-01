@@ -62,6 +62,9 @@ pub mod pack_host {
     pub use webizen_kinematics::character;
     pub mod chunk_loader;
     pub mod civics_sim;
+    #[cfg(all(test, not(target_arch = "wasm32"), feature = "qualia-runtime"))]
+    #[path = "textures/emf_rgba.rs"]
+    pub mod emf_rgba_tests;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod consent;
     pub mod dynamic_world;

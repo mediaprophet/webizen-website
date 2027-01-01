@@ -30,8 +30,8 @@ origin_wgs84: null
 q42_volumes:
   - id: "cosmos-catalog"
     url: "/data/ewm/cosmos-catalog.q42"
-    sha256: "5923b6ebd192675ba0340ad91d3a28f278222187ae52dc6810896e3e2f6e2911"
-    bytes: 21686
+    sha256: "c99af7e4b3357337082503e7b264c5e64bcdbcf7c3aed3b20701a426e5e31564"
+    bytes: 28770
     role: "cosmos-catalog"
     optional: false
 vibe_scripts: []
@@ -39,7 +39,7 @@ hmc_bundles: []
 assets:
   - id: "earth"
     url: "/intenteco/celestial-earth/dist/celestial-earth.10d"
-    sha256: "b7e0821ffbfc807e0bd5e3d4269b7089b7e23d4645aa3191cb403399e5cd688b"
+    sha256: "c43a3beb34e9fab66f70b81d511d3bdb9e1b0ca1e927c492a068cd933476084e"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:earth"
     mesh_id: "celestial-earth"
@@ -61,7 +61,7 @@ assets:
     bytes: 114112
   - id: "moon"
     url: "/intenteco/celestial-moon/dist/celestial-moon.10d"
-    sha256: "0f612643497c88228ed43d62bb207eb18c9c3041f5bd5383ca32a1ee61a906ac"
+    sha256: "09ee104d01c4a0b7954ecc4b672034745fae407fd9f435bd2b335181fc0f1d05"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:moon"
     mesh_id: "celestial-moon"
@@ -72,7 +72,7 @@ assets:
     bytes: 199808
   - id: "sun"
     url: "/intenteco/celestial-sun/dist/celestial-sun.10d"
-    sha256: "1448573a78c0b42fd6989342adc33cd4b38f69591d88fc7c4bfa6d5b3f304043"
+    sha256: "e7f7c0f80f928425874fb6218c11fdb8afd013ded56e6dedaddbe9c56168098b"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:sun"
     mesh_id: "celestial-sun"
@@ -83,7 +83,7 @@ assets:
     bytes: 199808
   - id: "orbital-roadster-exhibit"
     url: "/poiesis/orbital-roadster-exhibit/dist/orbital-roadster-exhibit.10d"
-    sha256: "afc39ab2aaad850c4dfb37265aaa3c13bbf59dcb9dec985172dca872455fb056"
+    sha256: "2c273aa1f460d8944458323065bc9dce926f7539704f5af57d0dfebe2f7485fa"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:orbital-roadster-exhibit"
     mesh_id: "orbital-roadster-exhibit"
@@ -94,7 +94,7 @@ assets:
     bytes: 47872
   - id: "venus"
     url: "/intenteco/celestial-venus/dist/celestial-venus.10d"
-    sha256: "82bb44c93947dfcdf63783a9d9c83083131a80d73f7d48b48338064ae18630cc"
+    sha256: "178c6c594d7fadafddfd0ff6e9cc3573454f611c05b1651977c83a55a8852883"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:venus"
     mesh_id: "celestial-venus"
@@ -105,7 +105,7 @@ assets:
     bytes: 199808
   - id: "mars"
     url: "/intenteco/celestial-mars/dist/celestial-mars.10d"
-    sha256: "f266388f1192cb5ed2a024e8410d58edafbdebb852990179474354c74a65b1df"
+    sha256: "0f523ddfa4af1b1e875ea1f19b7ba5b0b852a7c68fe6af0f270dd9d726b32194"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:mars"
     mesh_id: "celestial-mars"
@@ -116,7 +116,7 @@ assets:
     bytes: 199808
   - id: "jupiter"
     url: "/intenteco/celestial-jupiter/dist/celestial-jupiter.10d"
-    sha256: "3b18a68d362b060a87734f4ac0c337c8c2e727e50618a8a2ece6141884cb1154"
+    sha256: "37749e4d4a355f778dbab09701551b3808ebe01bbb4cdabc5e46f5445025fc79"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:jupiter"
     mesh_id: "celestial-jupiter"
@@ -127,7 +127,7 @@ assets:
     bytes: 199808
   - id: "saturn"
     url: "/intenteco/celestial-saturn/dist/celestial-saturn.10d"
-    sha256: "f0e58647834573e066f7f7171d1da7a1ca9f23600bc251cce8dbb8b71ad6af9c"
+    sha256: "acb08f5714fa5b295a9e62a7e27c939d1038da2201bbefbcc5c618ffd9474f09"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:saturn"
     mesh_id: "celestial-saturn"

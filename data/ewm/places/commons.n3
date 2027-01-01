@@ -49,7 +49,7 @@ place:commons rel:streamingDefault false .
 place:commons rel:title "The commons" .
 asset:canberra-reference-terrain rel:bytes 380672 .
 asset:canberra-reference-terrain rel:forPlace place:commons .
-asset:canberra-reference-terrain rel:hmcArchiveSha256 "e6e056e5406c9364d8f4669f25d1f3e6f80f701bf93b7ba61428682e69e42e69" .
+asset:canberra-reference-terrain rel:hmcArchiveSha256 "e8175ef3bd2eba5fa37b82b943c489079be784917591b988cfedc7dec864f550" .
 asset:canberra-reference-terrain rel:hmcArchiveUrl "/intenteco/cotter-bend-terrain/dist/cotter-bend-terrain.hmc" .
 asset:canberra-reference-terrain rel:id "canberra-reference-terrain" .
 asset:canberra-reference-terrain rel:index 0 .
@@ -99,7 +99,7 @@ asset:footbridge--patinated-bronze rel:sha256 "1dbeab5398d829a50f947626ce3470385
 asset:footbridge--patinated-bronze rel:url "/poiesis/timber-truss-footbridge/dist/variants/d8d8b159c57b857bac64f4cd6bcd0e0e98f33629c4792ba67042d887367406b5.10d" .
 asset:habitat-terrain rel:bytes 991232 .
 asset:habitat-terrain rel:forPlace place:commons .
-asset:habitat-terrain rel:hmcArchiveSha256 "e6e056e5406c9364d8f4669f25d1f3e6f80f701bf93b7ba61428682e69e42e69" .
+asset:habitat-terrain rel:hmcArchiveSha256 "e8175ef3bd2eba5fa37b82b943c489079be784917591b988cfedc7dec864f550" .
 asset:habitat-terrain rel:hmcArchiveUrl "/intenteco/cotter-bend-terrain/dist/cotter-bend-terrain.hmc" .
 asset:habitat-terrain rel:id "habitat-terrain" .
 asset:habitat-terrain rel:index 1 .
@@ -115,7 +115,7 @@ asset:poiesis-community-civic-hall rel:id "poiesis-community-civic-hall" .
 asset:poiesis-community-civic-hall rel:index 6 .
 asset:poiesis-community-civic-hall rel:kind scene:asset .
 asset:poiesis-community-civic-hall rel:role "Base" .
-asset:poiesis-community-civic-hall rel:sha256 "c92ce60438784904d92182e81a882a48bf2a43b29a8570cbb01270174035111c" .
+asset:poiesis-community-civic-hall rel:sha256 "99c51d721bbdcdbf16930c4e579172722d23130a5581c6a445059c114ed026f9" .
 asset:poiesis-community-civic-hall rel:url "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d" .
 asset:poiesis-community-grounds-growing-station rel:bytes 126336 .
 asset:poiesis-community-grounds-growing-station rel:forPlace place:commons .
@@ -125,7 +125,7 @@ asset:poiesis-community-grounds-growing-station rel:id "poiesis-community-ground
 asset:poiesis-community-grounds-growing-station rel:index 7 .
 asset:poiesis-community-grounds-growing-station rel:kind scene:asset .
 asset:poiesis-community-grounds-growing-station rel:role "Base" .
-asset:poiesis-community-grounds-growing-station rel:sha256 "75cf553bd8885a3dea8c3dd9112342df77fe078f9451e70177f0ad6323c10a76" .
+asset:poiesis-community-grounds-growing-station rel:sha256 "8884f613b90fc9af3538b4535e532b6acd13bf735ffad4df9aeec7366767003e" .
 asset:poiesis-community-grounds-growing-station rel:url "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d" .
 asset:poiesis-community-mesh-comms-mast rel:bytes 44544 .
 asset:poiesis-community-mesh-comms-mast rel:forPlace place:commons .
@@ -135,7 +135,7 @@ asset:poiesis-community-mesh-comms-mast rel:id "poiesis-community-mesh-comms-mas
 asset:poiesis-community-mesh-comms-mast rel:index 8 .
 asset:poiesis-community-mesh-comms-mast rel:kind scene:asset .
 asset:poiesis-community-mesh-comms-mast rel:role "Base" .
-asset:poiesis-community-mesh-comms-mast rel:sha256 "c0bcc513995af2e66aba32bfd81fc5e065ec8bc8cb126d69fa6f5902a3ea7b31" .
+asset:poiesis-community-mesh-comms-mast rel:sha256 "62baba20fbd1faf3bcc5b4abb46aacc2a859a7d30681bc317e996af684b61354" .
 asset:poiesis-community-mesh-comms-mast rel:url "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d" .
 asset:riparian-gum-leaf rel:bytes 8896 .
 asset:riparian-gum-leaf rel:forPlace place:commons .

@@ -83,7 +83,11 @@ pub(super) fn sample_index(tiles: Vec<TileDescriptor>) -> WorldTileIndex {
             sources: vec!["ELVIS 1m DEM".to_string(), "OSM Road Network".to_string()],
             licence: "CC BY 4.0".to_string(),
             generated_at: Some("2026-12-01T00:00:00Z".to_string()),
+            was_derived_from: None,
+            pre_upgrade_sha256: None,
         }),
+        odrl_policy: None,
+        maturity_tier: None,
     }
 }
 

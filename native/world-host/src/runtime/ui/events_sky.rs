@@ -50,7 +50,7 @@ pub(crate) fn dispatch_chora_inspect_dataset(kind: &str, id: &str, payload_json:
         "kind": kind,
         "id": id,
         "payload": payload_val,
-        "version": "0.0.41.7",
+        "version": "0.0.41.8",
     })
     .to_string();
     let Ok(detail_js) = js_sys::JSON::parse(&detail_json) else {

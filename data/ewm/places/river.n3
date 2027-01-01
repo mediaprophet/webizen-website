@@ -37,7 +37,7 @@ place:river rel:streamingDefault false .
 place:river rel:title "The living river" .
 asset:canberra-reference-terrain rel:bytes 380672 .
 asset:canberra-reference-terrain rel:forPlace place:river .
-asset:canberra-reference-terrain rel:hmcArchiveSha256 "e6e056e5406c9364d8f4669f25d1f3e6f80f701bf93b7ba61428682e69e42e69" .
+asset:canberra-reference-terrain rel:hmcArchiveSha256 "e8175ef3bd2eba5fa37b82b943c489079be784917591b988cfedc7dec864f550" .
 asset:canberra-reference-terrain rel:hmcArchiveUrl "/intenteco/cotter-bend-terrain/dist/cotter-bend-terrain.hmc" .
 asset:canberra-reference-terrain rel:id "canberra-reference-terrain" .
 asset:canberra-reference-terrain rel:index 0 .
@@ -47,7 +47,7 @@ asset:canberra-reference-terrain rel:sha256 "95389276c1f58f999a64bc94dad10d461c4
 asset:canberra-reference-terrain rel:url "/intenteco/cotter-bend-terrain/dist/variants/canberra-reference-terrain-bb895e81beaa.10d" .
 asset:habitat-terrain rel:bytes 991232 .
 asset:habitat-terrain rel:forPlace place:river .
-asset:habitat-terrain rel:hmcArchiveSha256 "e6e056e5406c9364d8f4669f25d1f3e6f80f701bf93b7ba61428682e69e42e69" .
+asset:habitat-terrain rel:hmcArchiveSha256 "e8175ef3bd2eba5fa37b82b943c489079be784917591b988cfedc7dec864f550" .
 asset:habitat-terrain rel:hmcArchiveUrl "/intenteco/cotter-bend-terrain/dist/cotter-bend-terrain.hmc" .
 asset:habitat-terrain rel:id "habitat-terrain" .
 asset:habitat-terrain rel:index 1 .

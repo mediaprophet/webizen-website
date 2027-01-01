@@ -64,7 +64,7 @@ pub(super) fn resolve_or_extract_hmc_physics_spec(
         return cached;
     }
     if !q42_volumes.is_empty() {
-        let mut scratch_host = qualia_core_db::vibe_host::PoetSnapshot::default();
+        let mut scratch_host = qualia_poet_host::PoetSnapshot::default();
         for (key, q42_bytes) in q42_volumes {
             if let Err(e) = admit(&mut scratch_host, q42_bytes, id, key) {
                 web_sys::console::warn_1(&super::super::err(format!(
@@ -263,11 +263,18 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_entity_batched(
             for tex_url in crate::cartridge_bridge::cartridge_texture_candidates(&dig) {
                 if let Ok(tex_bytes) = super::super::bytes(&tex_url, 16 * 1024 * 1024).await {
                     if Sha256::digest(&tex_bytes).as_slice() == dig.as_slice() {
-                        let mime = if tex_bytes.starts_with(b"\xabKTX 20\xbb\r\n\x1a\n") { "image/ktx2" }
-                            else if tex_bytes.starts_with(&[0xff, 0xd8, 0xff]) { "image/jpeg" }
-                            else { "image/png" };
                         let safe_cut = cutoff.clamp(0.0, 1.0);
-                        mat_batch.push((dig, mime, role, safe_cut, tex_bytes));
+                        if tex_bytes.starts_with(crate::runtime::textures::EMF_MAGIC) {
+                            if let Ok(conv) = crate::runtime::textures::decode_emf_to_rgba(&tex_bytes, role) {
+                                mat_batch.push((conv.png_digest, "image/png", role, safe_cut, conv.encoded_png));
+                                crate::runtime::textures::mark_texture_resident(dig);
+                            }
+                        } else {
+                            let mime = if tex_bytes.starts_with(b"\xabKTX 20\xbb\r\n\x1a\n") { "image/ktx2" }
+                                else if tex_bytes.starts_with(&[0xff, 0xd8, 0xff]) { "image/jpeg" }
+                                else { "image/png" };
+                            mat_batch.push((dig, mime, role, safe_cut, tex_bytes));
+                        }
                         break;
                     }
                 }
@@ -374,7 +381,7 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_zone(
     host_slot: &Rc<RefCell<DynamicWorldHost>>,
 ) -> Result<(LoadedHmcPackage, ZoneManifest), wasm_bindgen::JsValue> {
     let mut pkg = fetch_hmc_package_selective(zone_id, url).await?;
-    let mut temp_host = qualia_core_db::vibe_host::PoetSnapshot::default();
+    let mut temp_host = qualia_poet_host::PoetSnapshot::default();
     let has_place_vol = pkg
         .q42_volumes
         .iter()

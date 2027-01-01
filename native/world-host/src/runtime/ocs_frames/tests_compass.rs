@@ -180,7 +180,7 @@ fn healpix_and_planetary_atmospheric_layers_match_ocs_v220() {
 #[test]
 fn cosmos_taxi_and_orbital_q42_volumes_admit_into_poet_snapshot_and_merge_tree() {
     use crate::runtime::knowledge::{self, QuinIndex, REL};
-    use qualia_core_db::vibe_host::PoetSnapshot;
+    use qualia_poet_host::PoetSnapshot;
     use std::path::PathBuf;
 
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -238,7 +238,7 @@ fn cosmos_taxi_and_orbital_q42_volumes_admit_into_poet_snapshot_and_merge_tree()
 fn ewm_catalog_q42_admits_into_poet_snapshot_and_composes_per_place_windows() {
     use crate::runtime::catalog::Catalog;
     use crate::runtime::knowledge;
-    use qualia_core_db::vibe_host::PoetSnapshot;
+    use qualia_poet_host::PoetSnapshot;
     use std::collections::BTreeSet;
     use std::path::PathBuf;
 

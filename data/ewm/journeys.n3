@@ -1246,6 +1246,6 @@
 <https://webizen.au/journeys/story/woodland-park/paragraph/2> <https://webizen.au/relation/index> 2 .
 <https://webizen.au/journeys/story/woodland-park/paragraph/2> <https://webizen.au/relation/text> "Use this stop as a field notebook. You can write what you noticed, which species you want to model, and where a walking trail could begin." .
 <https://webizen.au/scene/asset/camp-route-marker> <https://webizen.au/relation/assetOwner> <https://github.com/qualia-poiesis/camp-route-marker> .
-<https://webizen.au/scene/asset/camp-route-marker> <https://webizen.au/relation/assetSha256> "ba79ba62c566572b3ff1faca434ab9323276e54a5b104fce8a3bd3176cb7d501" .
+<https://webizen.au/scene/asset/camp-route-marker> <https://webizen.au/relation/assetSha256> "fead88cbe92a3a04f274c893d2e4c97be686a13e65970e62b5b99922c276d3e6" .
 <https://webizen.au/scenes/cotter/cotter-picnic-shelter> <https://webizen.au/relation/assetOwner> <https://github.com/qualia-poiesis/cotter-picnic-shelter> .
 <https://webizen.au/scenes/cotter/cotter-picnic-shelter> <https://webizen.au/relation/assetSha256> "bccba0c427e7664451f7e2e507757975fd9c06607e98ff45591a2c7315aa728e" .

@@ -77,7 +77,7 @@ def _fetch_sibling_remote_to_cache(gh_org, slug, sub):
             return dest
         url = f"https://raw.githubusercontent.com/{gh_org}/{slug}/main/{sub}"
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "webizen-world-server/0.0.41.7"})
+            req = urllib.request.Request(url, headers={"User-Agent": "webizen-world-server/0.0.41.8"})
             with urllib.request.urlopen(req, timeout=20) as resp:
                 if resp.status != 200:
                     _MISSING_REMOTE_CACHE.add(key)

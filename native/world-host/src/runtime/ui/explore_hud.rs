@@ -131,6 +131,8 @@ pub(super) fn install_explore_hud(state: &Shared) -> Result<(), JsValue> {
         let _ = toggle_help_modal();
     })?;
 
+    super::epistemic_hud::install_epistemic_hud(&dock, state)?;
+
     let tour_drawer = element("native-tour-drawer", "nav")?;
     tour_drawer.set_attribute(
         "aria-label",

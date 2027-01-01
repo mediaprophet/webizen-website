@@ -6,7 +6,7 @@ use super::super::locomotion::{terrain_height_at, catchment_river_x};
 use super::emf_parser::crc32c_castagnoli;
 use super::live_placements::apply_delta_to_asset_placements;
 use super::*;
-use qualia_core_db::vibe_host::PoetSnapshot;
+use qualia_poet_host::PoetSnapshot;
 use serde_json::Value as JsonValue;
 use std::collections::BTreeMap;
 

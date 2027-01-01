@@ -3,7 +3,7 @@
 //! and `serde_json` descriptors (zero fragile source string-scraping).
 
 use crate::policy::evaluate;
-use qualia_core_db::vibe_host::PoetSnapshot;
+use qualia_poet_host::PoetSnapshot;
 use serde::{Deserialize, Serialize};
 use serde_json::Value as JsonValue;
 use std::f64::consts::TAU;

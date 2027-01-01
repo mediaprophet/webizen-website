@@ -2,11 +2,13 @@
 //!
 //! Hydrate native content-addressed material dependencies before scene upload.
 
+mod emf_rgba;
 mod fetch;
 mod probe;
 #[cfg(test)]
 mod tests;
 
+pub(crate) use emf_rgba::{decode_emf_to_rgba, emf_rgba_conversions_count, EMF_MAGIC, EMF_MIME};
 pub(super) use fetch::{
     fetch_catchment_textures_with_kingdoms, hydrate,
 };

@@ -3839,7 +3839,7 @@ scenery:
     assets:
       - id: "cotter-banksia-integrifolia"
         url: "/intenteco/banksia-integrifolia/dist/banksia-integrifolia-pbr.10d"
-        sha256: "c5b7731b0958d5529aa6cb25bf5a2ce4ab2d0c6110a4fa1aa3af15e1053c2dfd"
+        sha256: "530c7e7f2e2e150af3c7fca761a22aa57fcba79ac695669e987ef97df5105954"
         colour:
           - 1
           - 1
@@ -4968,7 +4968,7 @@ scenery:
               - 0.856
       - id: "cotter-bursaria-spinosa"
         url: "/intenteco/bursaria-spinosa/dist/bursaria-spinosa-pbr.10d"
-        sha256: "0aa86bde66bfe2c7c9a49bb6acf167a17610f1318207cf72c54a260739474468"
+        sha256: "5f6f14d635f9aabcd636a8d7e6d42c0bd5f0411b39f3ae6435e5d8b3e6cdb6b1"
         colour:
           - 1
           - 1
@@ -6237,7 +6237,7 @@ scenery:
               - 1.347
       - id: "cotter-poa-labillardierei"
         url: "/intenteco/poa-labillardierei/dist/poa-labillardierei-pbr.10d"
-        sha256: "88efe93ef5b8c3d6f25c588e7b99efa05bb3f741e67876e39c27117e52013194"
+        sha256: "a2bcf04db90421a517ab64a3e8e06c22501825a73b62edc2d0358d5e01b32b86"
         colour:
           - 1
           - 1
@@ -7506,7 +7506,7 @@ scenery:
               - 1.162
       - id: "cotter-chrysocephalum-apiculatum"
         url: "/intenteco/chrysocephalum-apiculatum/dist/chrysocephalum-apiculatum-pbr.10d"
-        sha256: "aaee7ca4791652bbeaf9de677fbf179583023f11fad3567f4d779ad8d6652ccc"
+        sha256: "383aa02e609c75c64bc9eccdc8a52100271121e9fe5ec49e518a52aa7a9a132c"
         colour:
           - 1
           - 1
@@ -8355,7 +8355,7 @@ scenery:
               - 1.077
       - id: "cotter-wahlenbergia-capillaris"
         url: "/intenteco/wahlenbergia-gloriosa/dist/wahlenbergia-gloriosa-pbr.10d"
-        sha256: "de4f11cc7089111477da9e5a651b0e6c5677ab2194a396863b1e98f23984ef3d"
+        sha256: "ff43cd1e088e7d0a2993e3a58c2c13fc76e2b7cb603b0079b4a6a589d891766f"
         colour:
           - 1
           - 1
@@ -9069,7 +9069,7 @@ scenery:
     assets:
       - id: "cotter-community-civic-hall"
         url: "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d"
-        sha256: "c92ce60438784904d92182e81a882a48bf2a43b29a8570cbb01270174035111c"
+        sha256: "99c51d721bbdcdbf16930c4e579172722d23130a5581c6a445059c114ed026f9"
         colour:
           - 1
           - 1
@@ -9092,7 +9092,7 @@ scenery:
               - 1.5
       - id: "cotter-community-grounds-growing-station"
         url: "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d"
-        sha256: "75cf553bd8885a3dea8c3dd9112342df77fe078f9451e70177f0ad6323c10a76"
+        sha256: "8884f613b90fc9af3538b4535e532b6acd13bf735ffad4df9aeec7366767003e"
         colour:
           - 1
           - 1
@@ -9115,7 +9115,7 @@ scenery:
               - 1.3
       - id: "cotter-farmers-market-harvest-stall"
         url: "/poiesis/farmers-market-harvest-stall/dist/farmers-market-harvest-stall-pbr.10d"
-        sha256: "c4823b4a0b9f437d6a00cdfccb517347e2c31922f5fabf201a8daf36e0cbe205"
+        sha256: "a1c6c07ea90d1d29f00aa465276409ab49cd85a9eb41e212d1cb8d130daabcdb"
         colour:
           - 1
           - 1
@@ -9152,7 +9152,7 @@ scenery:
               - 1.15
       - id: "cotter-windpump-water-tank-tower"
         url: "/poiesis/windpump-water-tank-tower/dist/windpump-water-tank-tower-pbr.10d"
-        sha256: "54fe8bc2979e39807debba4b534e0f97b88ff8881eb63ec720922db6d6e189c5"
+        sha256: "fdc0a0072d01bcc53c619d0542cd5227252b583948318310421e067ceb5dbf96"
         colour:
           - 1
           - 1
@@ -9189,7 +9189,7 @@ scenery:
               - 1.25
       - id: "cotter-timber-storage-barn"
         url: "/poiesis/timber-storage-barn/dist/timber-storage-barn-pbr.10d"
-        sha256: "b22f71053def94901eef0fd3e345b6bd2a8b0417b2bca3056a935119d2df6bac"
+        sha256: "d1249698c6ff7287d0a7b62e6cbaacc0741329d74306c08b3ddcbd2b9ce69a50"
         colour:
           - 1
           - 1
@@ -9212,7 +9212,7 @@ scenery:
               - 1.3
       - id: "cotter-foldout-camp-shelter-trailer"
         url: "/poiesis/foldout-camp-shelter-trailer/dist/foldout-camp-shelter-trailer-pbr.10d"
-        sha256: "f33048269628a67457f46c82a7a78a08a95c81acad3d1581f3335e877ecfdf37"
+        sha256: "db885afdbabf4e41519d39f6b2b59e7dbf8ce52ade18983e0ef71032838f9d9c"
         colour:
           - 1
           - 1
@@ -9254,7 +9254,7 @@ scenery:
     assets:
       - id: "cotter-timber-truss-footbridge"
         url: "/poiesis/timber-truss-footbridge/dist/timber-truss-footbridge-pbr.10d"
-        sha256: "f7fd6bdc246355c435ce3a2d0c1f8e4a44c5d257331b09e94fc9796297a8f14a"
+        sha256: "dca740ce9b84907a0aba8c33a090cd4ce2998b3b4ce5b6f3f6b63e168048c3ba"
         colour:
           - 1
           - 1
@@ -9277,7 +9277,7 @@ scenery:
               - 1.4
       - id: "cotter-eucalyptus-camaldulensis"
         url: "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis-pbr.10d"
-        sha256: "6b566989beb0157feccd79442aaeb3616834fa430eb40989d1671a4919de1a0e"
+        sha256: "801c492be0ec6cc7628d81264306cf567a6413146a5669cae847760077a1e81d"
         colour:
           - 1
           - 1
@@ -10966,7 +10966,7 @@ scenery:
               - 0.773
       - id: "cotter-dicksonia-antarctica"
         url: "/intenteco/dicksonia-antarctica/dist/dicksonia-antarctica-pbr.10d"
-        sha256: "2fc5c811a29b6249858352cba238959a773a8ddc26335c79286cd2b30e08ceab"
+        sha256: "d7c750f9a2b3e222b5f24b4c34fec726254131a6c13f52fba57743e7016b9eff"
         colour:
           - 1
           - 1

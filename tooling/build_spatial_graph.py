@@ -310,7 +310,7 @@ def build_url_map_and_relocate() -> tuple[dict[str, dict[str, Any]], set[tuple[s
     register_copy("/production/space-camp/celestial-earth-atmosphere.10d", "eco-intent", "celestial-earth", "dist/variants/celestial-earth-atmosphere.10d")
     register_copy("/production/cotter-drive/assets/explorer-male-v3-skl1-8645eee1a005.10d", "poiesis", "field-studio-explorer-kit", "dist/variants/explorer-male-v3-skl1-8645eee1a005.10d")
     register_copy("/production/cotter-drive/assets/explorer-female-v3-skl1-dcdeb30eca08.10d", "poiesis", "field-studio-explorer-kit", "dist/variants/explorer-female-v3-skl1-dcdeb30eca08.10d")
-    register_copy("/production/cotter-drive/assets/vintage-windup-camper-1980s-36903009079c.10d", "poiesis", "vintage-windup-camper-1980s", "dist/variants/vintage-windup-camper-1980s-36903009079c.10d")
+    register_copy("/production/cotter-drive/assets/vintage-windup-camper-1980s-36903009079c.10d", "poiesis", "vintage-windup-camper-1980s", "dist/vintage-windup-camper-1980s-pbr.10d")
 
     # 2. Space-camp celestial bodies, orbital traffic & star taxi -> upgraded standalone repos
     space_camp_slugs = [

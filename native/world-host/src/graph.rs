@@ -1,4 +1,5 @@
-use qualia_core_db::{q42::q42_volume::WasmSliceQ42Reader, vibe_host::PoetSnapshot, NQuin};
+use qualia_core_db::{q42::q42_volume::WasmSliceQ42Reader, NQuin};
+use qualia_poet_host::PoetSnapshot;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 

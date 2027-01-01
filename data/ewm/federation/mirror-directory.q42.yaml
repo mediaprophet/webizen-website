@@ -11,6 +11,13 @@
   - "HypermediaDocument"
   - "webizen:SignedMirrorDirectory"
 human_review_status: "PENDING_HUMAN_REVIEW"
+maturity_tier: "M0"
+odrl_policy:
+  attribution_required: true
+  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
+  free_for_natural_persons: true
+  perpetual_fees_prohibited: true
+  policy_id: "PC-PAYDOWN-1.0"
 payload:
   catalog_q42_sha256: "05ec878f1d288d814a0d86c8968e1df7c56066c926737f51fa343ba64de1858d"
   directory_id: "webizen-default-au-se"
@@ -47,6 +54,9 @@ payload:
       priority: 20
       supports_http_206_range: true
   schema: "webizen.federation-mirrors/v1"
+provenance:
+  pre_upgrade_sha256: "9250a07f59abad247d650628920b30811380ae918727e2ab91839f5cc26459d6"
+  was_derived_from: "urn:sha256:9250a07f59abad247d650628920b30811380ae918727e2ab91839f5cc26459d6"
 qecp_delegation_cert:
   allowed_scopes:
     - "runtime-identity"
@@ -74,13 +84,3 @@ qecp_signature:
 required_scope: "mirror-directory"
 signature_context: "webizen-qecp-v1:mirror-directory"
 signing_status: "QECP_DELEGATED_SIGNED"
-odrl_policy:
-  policy_id: "PC-PAYDOWN-1.0"
-  attribution_required: true
-  free_for_natural_persons: true
-  perpetual_fees_prohibited: true
-  author_attribution: "Copyright (c) 2026 Timothy Charles Holborn (CC BY-NC-ND 4.0)"
-maturity_tier: "M0"
-provenance:
-  was_derived_from: "urn:sha256:9250a07f59abad247d650628920b30811380ae918727e2ab91839f5cc26459d6"
-  pre_upgrade_sha256: "9250a07f59abad247d650628920b30811380ae918727e2ab91839f5cc26459d6"

@@ -177,7 +177,7 @@ pub(super) fn request_local_jayco_stream(state: &Shared, w: &mut World) {
     }
     const JAYCO_ID: &str = "vintage-windup-camper-1980s";
     const JAYCO_URL: &str =
-        "/poiesis/vintage-windup-camper-1980s/dist/variants/vintage-windup-camper-1980s-36903009079c.10d";
+        "/poiesis/vintage-windup-camper-1980s/dist/vintage-windup-camper-1980s-pbr.10d";
 
     if w.resident_js_assets.is_none() && w.ewm.is_none() {
         return;

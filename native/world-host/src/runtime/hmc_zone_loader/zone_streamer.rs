@@ -23,14 +23,30 @@ use std::rc::Rc;
 const CG_TERRACE_ANCHOR_X: f64 = 52.0;
 const CG_TERRACE_ANCHOR_Z: f64 = 148.0;
 
-/// Place a [`ZonePlacementRecord`] directly in canonical world-frame ENU coordinates
+/// Place a [`ZonePlacementRecord`] directly in canonical world-frame ENU coordinates,
+/// projecting WGS84 coordinates relative to the active region datum when present,
 /// and sample ground elevation via [`terrain_height_at`].
 fn place_zone_record_on_ground(rec: &ZonePlacementRecord) -> Placement {
-    let px = rec.position[0];
-    let pz = rec.position[2];
+    let (px, pz, elev_offset) = if let Some([lat, lon, elev]) = rec.wgs84 {
+        let (anchor_lat, anchor_lon) = crate::runtime::world_grid::active_region_lat_lon();
+        if let Some(proj) = crate::runtime::epistemic_grid::resolve_wgs84_to_local_enu(
+            lat,
+            lon,
+            elev,
+            anchor_lat,
+            anchor_lon,
+            crate::runtime::ocs_frames::COTTER_DATUM_ELEV_AHD_M,
+        ) {
+            (proj[0] + rec.position[0], proj[2] + rec.position[2], rec.position[1])
+        } else {
+            (rec.position[0], rec.position[2], rec.position[1])
+        }
+    } else {
+        (rec.position[0], rec.position[2], rec.position[1])
+    };
     let ground = terrain_height_at(px, pz);
     let mut mapped = rec.clone();
-    mapped.position = [px, ground + rec.position[1], pz];
+    mapped.position = [px, ground + elev_offset, pz];
     placement_from_zone_record(&mapped)
 }
 
@@ -178,6 +194,55 @@ pub(in crate::runtime) fn spawn_community_grounds_hmc_streamer(state: crate::run
                 .await
                 {
                     Ok((_pkg, manifest)) => {
+                        for rec in &manifest.placements {
+                            if let (Some(fy), Some(ty)) = (rec.valid_from_year, rec.valid_to_year) {
+                                crate::runtime::instances::register_placement_epoch(&rec.id, fy, ty);
+                            }
+                            let mapped_ex = place_zone_record_on_ground(rec);
+                            let derived_wgs84 = rec.wgs84.or_else(|| {
+                                let (anchor_lat, anchor_lon) =
+                                    crate::runtime::world_grid::active_region_lat_lon();
+                                let anchor = crate::runtime::epistemic_grid::OcsGridAnchor::new(
+                                    anchor_lat,
+                                    anchor_lon,
+                                    crate::runtime::ocs_frames::COTTER_DATUM_ELEV_AHD_M,
+                                    18,
+                                );
+                                let (lat, lon) = anchor.local_xz_to_wgs84(
+                                    mapped_ex.translation[0],
+                                    mapped_ex.translation[2],
+                                );
+                                Some([
+                                    lat,
+                                    lon,
+                                    crate::runtime::ocs_frames::COTTER_DATUM_ELEV_AHD_M
+                                        + mapped_ex.translation[1],
+                                ])
+                            });
+                            crate::runtime::epistemic_grid::register_placement_semantics(
+                                crate::runtime::epistemic_grid::PlacementSemanticRecord {
+                                    placement_id: rec.id.clone(),
+                                    epistemic_class: rec.epistemic_class,
+                                    scenario_branch: rec.scenario_branch,
+                                    valid_from_year: rec.valid_from_year,
+                                    valid_to_year: rec.valid_to_year,
+                                    wgs84: derived_wgs84,
+                                    ocs_frame_id: rec.ocs_frame_id.clone(),
+                                    parent_socket: None,
+                                },
+                            );
+                            if rec.hmc_url.starts_with("/poiesis/") {
+                                let radius_m = (rec.scale * 2.0).clamp(1.2, 12.0);
+                                crate::runtime::epistemic_grid::register_exclusion_zone(
+                                    crate::runtime::epistemic_grid::ExclusionZone::Circle {
+                                        cx: mapped_ex.translation[0],
+                                        cz: mapped_ex.translation[2],
+                                        radius_m,
+                                        label: rec.id.clone(),
+                                    },
+                                );
+                            }
+                        }
                         if let Ok(mut w) = state.try_borrow_mut() {
                             for rec in &manifest.placements {
                                 if !rec.hmc_url.starts_with("/intenteco/")
@@ -239,9 +304,19 @@ pub(in crate::runtime) fn spawn_community_grounds_hmc_streamer(state: crate::run
 
             if (dirty || cur_epoch != last_applied_epoch || phase_woke || moved_18m) && cam_near {
                 if let Some(ref manifest) = loaded_manifest {
+                    let (live_year, live_branch) = crate::runtime::plenum_world::with_live_plenum_world(|p| {
+                        (p.clock.valid_year, p.clock.scenario_branch)
+                    });
                     let active_recs = manifest.placements_for_epoch(&cur_epoch);
                     let mut by_slug: BTreeMap<String, (String, Vec<Placement>)> = BTreeMap::new();
                     for rec in active_recs {
+                        if !crate::runtime::epistemic_grid::is_placement_epistemically_visible(
+                            &rec.id,
+                            Some(live_year),
+                            live_branch,
+                        ) {
+                            continue;
+                        }
                         let is_merged_riparian = rec.hmc_url.starts_with("/intenteco/")
                             && rec.epoch_viewport == "all"
                             && state

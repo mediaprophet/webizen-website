@@ -102,6 +102,12 @@ pub struct ZonePlacementRecord {
     pub parent_rack_id: Option<String>,
     pub bay_index: Option<u32>,
     pub bay_span: Option<u32>,
+    pub wgs84: Option<[f64; 3]>,
+    pub epistemic_class: crate::runtime::epistemic_grid::EpistemicClass,
+    pub scenario_branch: Option<crate::runtime::plenum_world::ScenarioBranch>,
+    pub valid_from_year: Option<i64>,
+    pub valid_to_year: Option<i64>,
+    pub ocs_frame_id: Option<String>,
 }
 
 /// Decoded zone manifest from a zone `place.q42` volume.

@@ -2,7 +2,7 @@
 //! Visitors never read those files. SPARQL and the admitted lexicon are the
 //! query surface. Literal terms are RDF-typed (IRI, number, boolean, text).
 
-use qualia_core_db::vibe_host::PoetSnapshot;
+use qualia_poet_host::PoetSnapshot;
 use std::collections::BTreeMap;
 use vibe::Value as Vibe;
 

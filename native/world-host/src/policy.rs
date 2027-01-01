@@ -2,7 +2,7 @@
 //!
 //! Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0.
 
-use qualia_core_db::vibe_host::PoetSnapshot;
+use qualia_poet_host::PoetSnapshot;
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 use std::{cell::RefCell, collections::BTreeMap, rc::Rc};

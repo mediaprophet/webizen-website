@@ -419,7 +419,7 @@ fn generic_fauna_loop_and_flora_wind_sway_advance_deterministically() {
 #[test]
 fn camp_q42_and_field_study_vibe_execute_hitch_unhitch_and_about_group_sparql() {
     use super::super::knowledge;
-    use qualia_core_db::vibe_host::PoetSnapshot;
+    use qualia_poet_host::PoetSnapshot;
     use std::path::PathBuf;
 
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");

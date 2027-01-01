@@ -210,8 +210,8 @@ fn apply_policy_num_field(p: &mut ProximityPolicy, key: &str, num: f64) {
 
 #[cfg(feature = "qualia-runtime")]
 thread_local! {
-    static AMBIENT_POLICY_HOST: std::cell::RefCell<qualia_core_db::vibe_host::PoetSnapshot> =
-        std::cell::RefCell::new(qualia_core_db::vibe_host::PoetSnapshot::default());
+    static AMBIENT_POLICY_HOST: std::cell::RefCell<qualia_poet_host::PoetSnapshot> =
+        std::cell::RefCell::new(qualia_poet_host::PoetSnapshot::default());
 }
 
 /// Evaluate `/world/ambient-encounters.vibe` via persistent `PoetSnapshot`

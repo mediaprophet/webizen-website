@@ -5,7 +5,7 @@
 use serde_json::Value;
 
 #[cfg(target_arch = "wasm32")]
-use qualia_core_db::vibe_host::PoetSnapshot;
+use qualia_poet_host::PoetSnapshot;
 #[cfg(target_arch = "wasm32")]
 use web_sys::HtmlCanvasElement;
 
@@ -120,7 +120,7 @@ pub(crate) fn evaluate_and_apply_vibe_theme(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use qualia_core_db::vibe_host::PoetSnapshot;
+    use qualia_poet_host::PoetSnapshot;
 
     #[test]
     fn vibescript_ui_theme_evaluates_daylight_sky_svg_and_rejects_unsafe_svg() {

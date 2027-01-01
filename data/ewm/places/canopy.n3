@@ -37,7 +37,7 @@ place:canopy rel:streamingDefault false .
 place:canopy rel:title "The forest canopy" .
 asset:canberra-reference-terrain rel:bytes 380672 .
 asset:canberra-reference-terrain rel:forPlace place:canopy .
-asset:canberra-reference-terrain rel:hmcArchiveSha256 "e6e056e5406c9364d8f4669f25d1f3e6f80f701bf93b7ba61428682e69e42e69" .
+asset:canberra-reference-terrain rel:hmcArchiveSha256 "e8175ef3bd2eba5fa37b82b943c489079be784917591b988cfedc7dec864f550" .
 asset:canberra-reference-terrain rel:hmcArchiveUrl "/intenteco/cotter-bend-terrain/dist/cotter-bend-terrain.hmc" .
 asset:canberra-reference-terrain rel:id "canberra-reference-terrain" .
 asset:canberra-reference-terrain rel:index 0 .
@@ -77,7 +77,7 @@ asset:canopy--timber rel:sha256 "50ef0328dec80af4f6fa818fb2d72db2bf09900e6328ac0
 asset:canopy--timber rel:url "/poiesis/canopy-timber-pavilion/dist/variants/05cfa33e9effb58f107e4ae7b45795c949ed323735fd98f7f1763667c72f7b38.10d" .
 asset:habitat-terrain rel:bytes 991232 .
 asset:habitat-terrain rel:forPlace place:canopy .
-asset:habitat-terrain rel:hmcArchiveSha256 "e6e056e5406c9364d8f4669f25d1f3e6f80f701bf93b7ba61428682e69e42e69" .
+asset:habitat-terrain rel:hmcArchiveSha256 "e8175ef3bd2eba5fa37b82b943c489079be784917591b988cfedc7dec864f550" .
 asset:habitat-terrain rel:hmcArchiveUrl "/intenteco/cotter-bend-terrain/dist/cotter-bend-terrain.hmc" .
 asset:habitat-terrain rel:id "habitat-terrain" .
 asset:habitat-terrain rel:index 1 .

@@ -92,6 +92,8 @@ fn make_grid_index(cols: i32, rows: i32, mesh_bytes: u64) -> WorldTileIndex {
         }],
         tiles,
         provenance: None,
+        odrl_policy: None,
+        maturity_tier: None,
     }
 }
 

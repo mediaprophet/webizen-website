@@ -173,7 +173,16 @@ pub async fn boot() -> Result<(), JsValue> {
             .scene
             .textures
             .iter()
-            .filter(|t| !t.url.contains("/cotter-woodland-foliage-assemblage/"))
+            .filter(|t| {
+                if !t.url.contains("/cotter-woodland-foliage-assemblage/") {
+                    return true;
+                }
+                let Ok(dig) = crate::runtime::verified_digest::VerifiedSha256::from_hex(&t.sha256)
+                else {
+                    return true;
+                };
+                crate::cartridge_bridge::cartridge_texture_candidates(dig.as_bytes()).is_empty()
+            })
             .cloned()
             .collect()
     } else {

@@ -173,3 +173,76 @@ fn spatial_directory_parses_zones_and_kits() {
     );
     assert_eq!(parsed.entries[0].epochs, vec!["present", "nearFuture"]);
 }
+
+#[test]
+fn zone_manifest_parses_epistemic_wgs84_branch_and_bitemporal_fields() {
+    use crate::runtime::epistemic_grid::EpistemicClass;
+    use crate::runtime::plenum_world::ScenarioBranch;
+
+    let mut idx: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
+    let zone = "<https://webizen.au/zones/test-sem>";
+    idx.insert(
+        (zone.into(), format!("<{RDF_TYPE_IRI}>")),
+        vec![format!("<{OCS_NS}ZoneManifest>")],
+    );
+    idx.insert(
+        (zone.into(), format!("<{OCS_NS}id>")),
+        vec!["\"test-sem\"".into()],
+    );
+    let rec = "<https://webizen.au/zones/test-sem/placement/solar-2035>";
+    idx.insert(
+        (rec.into(), format!("<{RDF_TYPE_IRI}>")),
+        vec![format!("<{OCS_NS}ZonePlacement>")],
+    );
+    idx.insert(
+        (rec.into(), format!("<{OCS_NS}id>")),
+        vec!["\"solar-2035\"".into()],
+    );
+    idx.insert(
+        (rec.into(), format!("<{OCS_NS}hmcUrl>")),
+        vec!["\"/poiesis/solar-array-three/dist/solar-array-three.hmc\"".into()],
+    );
+    idx.insert(
+        (rec.into(), format!("<{OCS_NS}wgs84LatDeg>")),
+        vec!["\"-35.324045\"".into()],
+    );
+    idx.insert(
+        (rec.into(), format!("<{OCS_NS}wgs84LonDeg>")),
+        vec!["\"148.951647\"".into()],
+    );
+    idx.insert(
+        (rec.into(), format!("<{OCS_NS}wgs84AltM>")),
+        vec!["\"483.5\"".into()],
+    );
+    idx.insert(
+        (rec.into(), format!("<{OCS_NS}epistemicClass>")),
+        vec!["\"Hypothesis\"".into()],
+    );
+    idx.insert(
+        (rec.into(), format!("<{OCS_NS}scenarioBranch>")),
+        vec!["\"cooperative-commons-2050\"".into()],
+    );
+    idx.insert(
+        (rec.into(), format!("<{OCS_NS}validFromYear>")),
+        vec!["\"2027\"".into()],
+    );
+    idx.insert(
+        (rec.into(), format!("<{OCS_NS}validToYear>")),
+        vec!["\"2050\"".into()],
+    );
+    idx.insert(
+        (rec.into(), format!("<{OCS_NS}ocsFrameId>")),
+        vec!["\"canberra-public-reference\"".into()],
+    );
+
+    let qi = QuinIndex { index: idx, rows: 13 };
+    let manifest = parse_zone_placements_from_quin_index(&qi);
+    assert_eq!(manifest.placements.len(), 1);
+    let p = &manifest.placements[0];
+    assert_eq!(p.wgs84, Some([-35.324045, 148.951647, 483.5]));
+    assert_eq!(p.epistemic_class, EpistemicClass::Hypothesis);
+    assert_eq!(p.scenario_branch, Some(ScenarioBranch::CooperativeCommons2050));
+    assert_eq!(p.valid_from_year, Some(2027));
+    assert_eq!(p.valid_to_year, Some(2050));
+    assert_eq!(p.ocs_frame_id.as_deref(), Some("canberra-public-reference"));
+}

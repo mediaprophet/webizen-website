@@ -16,7 +16,7 @@
 use super::*;
 use qualia_core_db::net::disclosure::NetworkDisclosureRegistry;
 use qualia_core_db::net::fetch_range_wasm::FetchRangeService;
-use qualia_core_db::vibe_host::PoetSnapshot;
+use qualia_poet_host::PoetSnapshot;
 use std::sync::atomic::{AtomicBool, Ordering};
 use wasm_bindgen_futures::JsFuture;
 use web_sys::{Blob, BlobPropertyBag, HtmlAnchorElement, Url};
