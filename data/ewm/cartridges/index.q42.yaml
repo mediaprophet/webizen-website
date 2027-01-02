@@ -35,11 +35,11 @@ available_cartridges:
     title: "Cotter Catchment Field Study"
     kind: "realm-world"
     url: "/data/ewm/cartridges/cotter-field-study.cartridge.q42.yaml"
-    sha256: "3ec5a2f4f2b36f7f20548c2df63a3a11154963e315828b58c71ec6eefe46698f"
+    sha256: "b799cf3cdef3b3f4bcbfbd78e44e5e215d495f7f5ebf386fa5c9f4764c780684"
     default_boot: true
   - id: "space-camp-celestial"
     title: "Space Camp Celestial Bodies Pack"
     kind: "celestial-pack"
     url: "/data/ewm/cartridges/space-camp-celestial.cartridge.q42.yaml"
-    sha256: "f08f9c1b9598ce8ac55b6138f54d2d40396fb5ad4f91dc6d035c4e6d7a4e0a5d"
+    sha256: "34924c191d620356bb6838960d178951b8c2606d51b5c946020fd29c023cba48"
     default_boot: true

@@ -81,32 +81,32 @@ hmc_bundles:
     optional: false
   - id: "casuarina-cunninghamiana-hmc"
     url: "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana.hmc"
-    sha256: "d1cc8a12de965a7c652a4916d4e3fd17095b4dfd1afd614943b395657401fdb9"
-    bytes: 2504341
+    sha256: "f445f91a443b955c871a9932b9b1f9e8864b404009a1f4265dd2cea06fbfe461"
+    bytes: 2794313
     role: "flora-bundle"
     optional: false
   - id: "eucalyptus-blakelyi-hmc"
     url: "/intenteco/eucalyptus-blakelyi/dist/eucalyptus-blakelyi.hmc"
-    sha256: "42373bcad190b4ead9be22d86a1c944a73e8aefbfc18241dbde7b5c51b504a6e"
-    bytes: 2709142
+    sha256: "18ce04462d54bf8be1195ffae8eb68812edfd136e4dc5b8770e7008cd15ec54a"
+    bytes: 2999123
     role: "flora-bundle"
     optional: false
   - id: "eucalyptus-camaldulensis-hmc"
     url: "/intenteco/eucalyptus-camaldulensis/dist/eucalyptus-camaldulensis.hmc"
-    sha256: "bddae47f07cf1a6a987b52824808aceede81b024c68f3001e1216b08c62628ca"
-    bytes: 2987671
+    sha256: "30888cdfc0b554c87d2a53ac5bc2712f4196f5d610fd5c541f077b3ad5535940"
+    bytes: 3277657
     role: "flora-bundle"
     optional: false
   - id: "acacia-dealbata-hmc"
     url: "/intenteco/acacia-dealbata/dist/acacia-dealbata.hmc"
-    sha256: "3121a68bb0cb43645436dc4a39be0cc78d592563b2b074a62457aaffbcb82f90"
-    bytes: 4335840
+    sha256: "1a9de6c1703cfe47955591082a88730a1b5dc6d5cdfdf07302ae155eda14b2e9"
+    bytes: 4627119
     role: "flora-bundle"
     optional: false
   - id: "bursaria-spinosa-hmc"
     url: "/intenteco/bursaria-spinosa/dist/bursaria-spinosa.hmc"
-    sha256: "798d8071f7fba0f4f18110a6c48beb5434d92110604e71a00fb323b962e803df"
-    bytes: 4020441
+    sha256: "bf16b9c7c9d4f2042f93957cd69d83943d7918d4e5c9c50b98844fbaf70ec757"
+    bytes: 4311729
     role: "flora-bundle"
     optional: false
   - id: "anas-superciliosa-hmc"
