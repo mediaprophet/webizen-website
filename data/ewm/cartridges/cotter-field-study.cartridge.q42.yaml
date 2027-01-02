@@ -111,14 +111,14 @@ hmc_bundles:
     optional: false
   - id: "anas-superciliosa-hmc"
     url: "/intenteco/anas-superciliosa/dist/anas-superciliosa.hmc"
-    sha256: "628ac47177d2ac9f8ab86a3669a59ef31607c125a9649704d4d354084f5a0540"
-    bytes: 25663814
+    sha256: "f1384f07f28fdf14bcd3ad4e7a69fbf42f842f8194c6b86a9e58ae11e38e7716"
+    bytes: 25593088
     role: "fauna-bundle"
     optional: false
   - id: "macropus-giganteus-hmc"
     url: "/intenteco/macropus-giganteus/dist/macropus-giganteus.hmc"
-    sha256: "94557cf73872e319c40c3c7df2853d6b34424715516510bc0c845c352b0417ba"
-    bytes: 29988958
+    sha256: "8d2ffb96257c7b21889b5b872315b971f0bb3a8d670419b4fe3fd446231066b1"
+    bytes: 29660173
     role: "fauna-bundle"
     optional: false
   - id: "station-wagon-field-car-hmc"
