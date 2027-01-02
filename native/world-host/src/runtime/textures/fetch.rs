@@ -21,6 +21,12 @@ pub(crate) fn mark_texture_resident(digest: [u8; 32]) {
     });
 }
 
+pub(crate) fn unmark_texture_resident(digest: &[u8; 32]) {
+    RESIDENT_TEXTURES.with(|s| {
+        s.borrow_mut().remove(digest);
+    });
+}
+
 const TEXTURE_FETCH_BATCH_SIZE: usize = 4;
 
 async fn fetch_texture_batch(batch: &[String]) -> Vec<Result<Vec<u8>, JsValue>> {
@@ -112,7 +118,7 @@ pub(in crate::runtime) async fn hydrate(
                 let conv = super::decode_emf_to_rgba(&encoded, texture.role).map_err(err)?;
                 let res = portal
                     .load_texture_encoded(
-                        &conv.png_digest,
+                        &digest,
                         "image/png",
                         texture.role,
                         cutoff,
@@ -219,7 +225,7 @@ pub(in crate::runtime) async fn fetch_catchment_textures_with_kingdoms(
             if let Some((mime, encoded)) = matched {
                 if mime == super::EMF_MIME || encoded.starts_with(super::EMF_MAGIC) {
                     if let Ok(conv) = super::decode_emf_to_rgba(&encoded, *role) {
-                        out.push((conv.png_digest, "image/png", *role, *cutoff, conv.encoded_png));
+                        out.push((*digest, "image/png", *role, *cutoff, conv.encoded_png));
                         mark_texture_resident(*digest);
                     }
                 } else {

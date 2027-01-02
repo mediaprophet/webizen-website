@@ -234,7 +234,7 @@ async fn fetch_recovery_textures(textures: &[textures::Texture]) -> Vec<Prepared
         if !expected.verify_bytes(&encoded) { continue; }
         if tex.mime_type == textures::EMF_MIME || encoded.starts_with(textures::EMF_MAGIC) {
             if let Ok(conv) = textures::decode_emf_to_rgba(&encoded, tex.role) {
-                prepared.push(PreparedRecoveryTexture { url: tex.url.clone(), digest: conv.png_digest, mime_type: "image/png".to_string(), role: tex.role, cutoff, bytes: conv.encoded_png });
+                prepared.push(PreparedRecoveryTexture { url: tex.url.clone(), digest: *expected.as_bytes(), mime_type: "image/png".to_string(), role: tex.role, cutoff, bytes: conv.encoded_png });
             }
             continue;
         }

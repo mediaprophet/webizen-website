@@ -56,7 +56,6 @@ impl<'de> Deserialize<'de> for VerifiedSha256 {
 
 /// Paired `.10d` asset URL and mandatory non-zero SHA-256 digest.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct VerifiedAssetRef {
     pub url: String,
     pub sha256: VerifiedSha256,

@@ -200,6 +200,7 @@ pub(super) async fn hydrate_camp_vehicle_extras(
             tracker.remove_slot(portal, "prototype-eucalyptus-lush-near");
             tracker.remove_slot(portal, "canberra-reference-terrain");
         });
+        reground_plinth_extras_if_terrain_active(portal, scene);
         let pipe_js = portal.shader_pipeline_receipt();
         let material_pipeline = js_sys::JSON::stringify(&pipe_js)
             .ok()
@@ -217,4 +218,124 @@ pub(super) async fn hydrate_camp_vehicle_extras(
                 .retain(|id| id != "prototype-eucalyptus-lush-mid");
         }
     }
+}
+
+fn plinth_group_for_extra(id: &str) -> Option<&'static str> {
+    if id.starts_with("tidal-vessel--") {
+        Some("tidal-vessel")
+    } else if id.starts_with("observatory--") {
+        Some("observatory")
+    } else if id.starts_with("canopy--") {
+        Some("canopy")
+    } else {
+        None
+    }
+}
+
+fn sample_extra_ground_y(x: f64, z: f64) -> Option<f64> {
+    crate::runtime::sample_active_terrain_height(x, z)
+        .or_else(|| crate::runtime::locomotion::sample_active_dem_height(x, z))
+}
+
+fn sample_extra_footprint_min_ground(x: f64, z: f64, r: f64) -> Option<f64> {
+    let mut min_g = sample_extra_ground_y(x, z)?;
+    let d = r * std::f64::consts::FRAC_1_SQRT_2;
+    for (ox, oz) in [
+        (r, 0.0), (-r, 0.0), (0.0, r), (0.0, -r),
+        (d, d), (-d, d), (d, -d), (-d, -d),
+    ] {
+        if let Some(h) = sample_extra_ground_y(x + ox, z + oz) {
+            if h.is_finite() {
+                min_g = min_g.min(h);
+            }
+        }
+    }
+    Some(min_g)
+}
+
+/// Rigidly re-ground newly mounted `tidal-vessel--*`, `observatory--*`, and `canopy--*`
+/// plinth assemblies against the active terrain height so Frame 1 matches `cotter_reground`.
+fn reground_plinth_extras_if_terrain_active(portal: &mut QualiaPortal, scene: &Scene) {
+    use super::super::instances::Placement;
+    use std::collections::BTreeMap;
+    if !super::super::world_grid::is_cotter_region_active() {
+        return;
+    }
+    let aabbs = super::slot_sync::with_slot_tracker_mut(|t| t.local_aabbs());
+    let mut group_anchor: BTreeMap<(&'static str, i64, i64), (f64, f64, f64)> = BTreeMap::new();
+    let mut candidates: Vec<(String, &'static str, Vec<Placement>)> = Vec::new();
+    for asset in &scene.assets {
+        let Some(grp) = plinth_group_for_extra(&asset.id) else {
+            continue;
+        };
+        let Some(aabb) = aabbs.get(&asset.id).copied() else {
+            continue;
+        };
+        let placements = if asset.placements.is_empty() {
+            vec![Placement {
+                id: format!("{}-baked", asset.id),
+                translation: [0.0, 0.0, 0.0],
+                rotation: [0.0, 0.0, 0.0, 1.0],
+                scale: [1.0, 1.0, 1.0],
+            }]
+        } else {
+            asset.placements.clone()
+        };
+        for p in &placements {
+            let (mn, mx) = aabb;
+            let wx = p.translation[0] + 0.5 * (mn[0] + mx[0]) as f64 * p.scale[0];
+            let wz = p.translation[2] + 0.5 * (mn[2] + mx[2]) as f64 * p.scale[2];
+            let wy = p.translation[1] + mn[1] as f64 * p.scale[1];
+            let key = if p.translation[0].abs() < 1.0e-4 && p.translation[2].abs() < 1.0e-4 {
+                (grp, 0, 0)
+            } else {
+                (grp, (wx / 24.0).round() as i64, (wz / 24.0).round() as i64)
+            };
+            group_anchor
+                .entry(key)
+                .and_modify(|entry| {
+                    if wy < entry.1 {
+                        *entry = (wx, wy, wz);
+                    }
+                })
+                .or_insert((wx, wy, wz));
+        }
+        candidates.push((asset.id.clone(), grp, placements));
+    }
+    let group_delta: BTreeMap<(&'static str, i64, i64), f64> = group_anchor
+        .into_iter()
+        .filter_map(|(k, (ax, min_y, az))| {
+            let target_y = sample_extra_footprint_min_ground(ax, az, 1.85)? - 0.08;
+            Some((k, target_y - min_y))
+        })
+        .collect();
+    if group_delta.is_empty() {
+        return;
+    }
+    super::slot_sync::with_slot_tracker_mut(|tracker| {
+        for (slot_id, grp, mut placements) in candidates {
+            let Some((mn, mx)) = aabbs.get(&slot_id).copied() else {
+                continue;
+            };
+            let mut changed = false;
+            for p in &mut placements {
+                let wx = p.translation[0] + 0.5 * (mn[0] + mx[0]) as f64 * p.scale[0];
+                let wz = p.translation[2] + 0.5 * (mn[2] + mx[2]) as f64 * p.scale[2];
+                let key = if p.translation[0].abs() < 1.0e-4 && p.translation[2].abs() < 1.0e-4 {
+                    (grp, 0, 0)
+                } else {
+                    (grp, (wx / 24.0).round() as i64, (wz / 24.0).round() as i64)
+                };
+                if let Some(&dy) = group_delta.get(&key) {
+                    if dy.abs() > 1.0e-5 {
+                        p.translation[1] += dy;
+                        changed = true;
+                    }
+                }
+            }
+            if changed && tracker.get(&slot_id).is_some() {
+                let _ = tracker.set_instances(portal, &slot_id, &placements);
+            }
+        }
+    });
 }

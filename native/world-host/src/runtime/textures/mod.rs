@@ -12,7 +12,7 @@ pub(crate) use emf_rgba::{decode_emf_to_rgba, emf_rgba_conversions_count, EMF_MA
 pub(super) use fetch::{
     fetch_catchment_textures_with_kingdoms, hydrate,
 };
-pub(crate) use fetch::{is_texture_resident, mark_texture_resident};
+pub(crate) use fetch::{is_texture_resident, mark_texture_resident, unmark_texture_resident};
 pub(crate) use probe::{collect_material_texture_refs, read_txvr_texture_hints};
 
 use super::*;

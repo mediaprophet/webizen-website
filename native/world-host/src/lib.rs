@@ -79,8 +79,32 @@ pub mod pack_host {
     pub mod gis_join;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod gis_layers;
+    #[cfg(all(test, not(target_arch = "wasm32"), feature = "qualia-runtime"))]
+    #[path = "hmc_zone_loader"]
+    pub mod hmc_zone_loader {
+        mod directory_probe;
+        mod policy;
+        mod range_planner;
+        mod types;
+
+        pub const MAX_HMC_INDEX_BYTES: usize = 512 * 1024;
+        pub const MAX_Q42_ENTRY_BYTES: usize = 2 * 1024 * 1024;
+        pub const MAX_VIBE_ENTRY_BYTES: usize = 512 * 1024;
+        pub const MAX_10D_ENTRY_BYTES: usize = 24 * 1024 * 1024;
+        pub const MAX_FULL_EMF_ENTRY_BYTES: usize = 6 * 1024 * 1024;
+        pub const EMF_HEADER_PREFIX_BYTES: u64 = 256;
+        pub const MAX_UNRANGED_HTTP200_FALLBACK_BYTES: u64 = 2 * 1024 * 1024;
+        pub const DEFAULT_INLINE_EPSILON_RELATIVE: f64 = 78.4;
+        pub const DEFAULT_INLINE_CONDUCTIVITY_S_PER_M: f64 = 0.012;
+    }
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod hyg_star_dome;
+    #[cfg(all(test, not(target_arch = "wasm32"), feature = "qualia-runtime"))]
+    pub mod instances {
+        #[path = "types.rs"]
+        mod types;
+        pub use types::Placement;
+    }
     pub mod journal;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod knowledge;
@@ -115,8 +139,78 @@ pub mod rigging;
     pub mod space_taxi;
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod stellar_octree;
+    #[cfg(all(test, not(target_arch = "wasm32"), feature = "qualia-runtime"))]
+    #[path = "stream"]
+    pub mod stream {
+        pub mod selection {
+            #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+            pub enum LodLevel {
+                Lod0 = 0,
+                Lod1 = 1,
+                Lod2 = 2,
+            }
+
+            #[derive(Clone, Debug, PartialEq, Eq)]
+            pub struct AdmittedAssetReceipt {
+                pub sha256: String,
+                pub byte_len: usize,
+                pub uploaded: bool,
+            }
+
+            #[path = "planner.rs"]
+            mod planner;
+            pub use planner::select_lod_for_distance;
+        }
+        pub mod hmc_chunk_streamer {
+            use crate::runtime::terrain_splats::FoliagePresetKind;
+
+            pub(crate) struct HostTestStreamer;
+
+            impl HostTestStreamer {
+                pub(crate) fn foliage_preset_for(&self, slot_id: &str) -> FoliagePresetKind {
+                    let l = slot_id.to_ascii_lowercase();
+                    if l.contains("grass") || l.contains("tussock") || l.contains("sedge") {
+                        FoliagePresetKind::TussockGrass
+                    } else if l.contains("fern") {
+                        FoliagePresetKind::TreeFernFrond
+                    } else {
+                        FoliagePresetKind::EucalyptCanopy
+                    }
+                }
+            }
+
+            pub(crate) fn with_hmc_streamer<R>(f: impl FnOnce(&HostTestStreamer) -> R) -> R {
+                f(&HostTestStreamer)
+            }
+        }
+        pub(crate) mod slot_sync;
+        mod slot_sync_celestial {
+            use super::slot_sync_materials::SlotMeshData;
+            pub(super) fn condition_celestial_or_spacecraft_mesh(
+                _mesh: &mut SlotMeshData,
+                _slot_id: &str,
+            ) -> bool {
+                false
+            }
+        }
+        pub(crate) mod slot_sync_materials;
+        pub mod species_lod {
+            pub const CATCHMENT_ROADS_ID: &str = "catchment-roads";
+        }
+    }
     #[cfg(all(test, feature = "qualia-runtime"))]
     pub mod terrain_splats;
+    #[cfg(all(test, not(target_arch = "wasm32"), feature = "qualia-runtime"))]
+    pub mod textures {
+        pub(crate) fn is_texture_resident(_digest: &[u8; 32]) -> bool {
+            false
+        }
+        pub(crate) fn read_txvr_texture_hints(
+            bytes: &[u8],
+        ) -> Vec<qualia_core_db::render::portal_load_10d::TextureVariantHintRecord> {
+            qualia_core_db::render::portal_load_10d::read_10d_txvr_hints(bytes)
+        }
+    }
     #[cfg(all(test, not(target_arch = "wasm32"), feature = "qualia-runtime"))]
     #[path = "instruments/species/tour_atmosphere.rs"]
     pub mod tour_atmosphere_tests;

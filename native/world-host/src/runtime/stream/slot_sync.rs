@@ -4,12 +4,17 @@
 //! Uses `add_asset_slot`, `swap_asset_lod`, `remove_asset_slot`, `set_slot_instances`,
 //! and `evict_lru_slots` so updating or swapping slot B never re-merges or resets slot A.
 
+#[cfg(target_arch = "wasm32")]
 use super::super::instances::Placement;
+#[cfg(target_arch = "wasm32")]
 use super::super::*;
+#[cfg(target_arch = "wasm32")]
 use qualia_core_db::render::portal::slot_residency::{AssetSlotHandle, SlotTransform};
+#[cfg(target_arch = "wasm32")]
 use std::collections::BTreeMap;
 
 /// Action chosen for a single slot during an incremental residency tick.
+#[cfg(target_arch = "wasm32")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::runtime) enum SlotDeltaOp {
     Add,
@@ -18,6 +23,7 @@ pub(in crate::runtime) enum SlotDeltaOp {
 }
 
 /// Pure delta classification comparing existing `(sha256, lod_level)` against desired.
+#[cfg(target_arch = "wasm32")]
 pub(in crate::runtime) fn classify_slot_op(
     existing: Option<(&str, u8)>,
     desired_sha256: &str,
@@ -33,6 +39,7 @@ pub(in crate::runtime) fn classify_slot_op(
 }
 
 /// Convert a world-space [`Placement`] (`f64`) into a GPU [`SlotTransform`] (`f32`).
+#[cfg(target_arch = "wasm32")]
 pub(in crate::runtime) fn placement_to_slot_transform(p: &Placement) -> SlotTransform {
     SlotTransform {
         translation: [p.translation[0] as f32, p.translation[1] as f32, p.translation[2] as f32],
@@ -41,11 +48,13 @@ pub(in crate::runtime) fn placement_to_slot_transform(p: &Placement) -> SlotTran
     }
 }
 
+#[cfg(target_arch = "wasm32")]
 fn is_plumb_structure_slot(slot_id: &str) -> bool {
     super::hmc_chunk_streamer::with_hmc_streamer(|s| s.is_plumb_slot(slot_id))
 }
 
 /// Build `SlotTransform` slice (identity when uninstanced; upright Y-yaw for plumb buildings/masts).
+#[cfg(target_arch = "wasm32")]
 pub(in crate::runtime) fn placements_to_slot_transforms_for_slot(slot_id: &str, placements: &[Placement]) -> Vec<SlotTransform> {
     if placements.is_empty() { return vec![SlotTransform::identity()]; }
     let plumb = is_plumb_structure_slot(slot_id);
@@ -60,6 +69,7 @@ pub(in crate::runtime) fn placements_to_slot_transforms_for_slot(slot_id: &str, 
     }).collect()
 }
 
+#[cfg(target_arch = "wasm32")]
 #[derive(Clone, Debug)]
 pub(in crate::runtime) struct TrackedSlot {
     pub sha256: String,
@@ -69,6 +79,7 @@ pub(in crate::runtime) struct TrackedSlot {
     pub placements: Vec<Placement>,
     pub local_aabb: Option<([f32; 3], [f32; 3])>,
 }
+#[cfg(target_arch = "wasm32")]
 fn compute_local_aabb(positions: &[[f32; 3]]) -> Option<([f32; 3], [f32; 3])> {
     let (mut mn, mut mx) = ([f32::INFINITY; 3], [f32::NEG_INFINITY; 3]);
     for p in positions {
@@ -78,11 +89,13 @@ fn compute_local_aabb(positions: &[[f32; 3]]) -> Option<([f32; 3], [f32; 3])> {
     (mn[0].is_finite() && mx[0].is_finite()).then_some((mn, mx))
 }
 
+#[cfg(target_arch = "wasm32")]
 #[derive(Default)]
 pub(in crate::runtime) struct SlotResidencyTracker {
     slots: BTreeMap<String, TrackedSlot>,
 }
 
+#[cfg(target_arch = "wasm32")]
 thread_local! {
     static GLOBAL_SLOT_TRACKER: RefCell<SlotResidencyTracker> =
         RefCell::new(SlotResidencyTracker::default());
@@ -103,7 +116,7 @@ fn slot_is_non_foliage_part(slot_id: &str) -> bool {
     .any(|tok| l.contains(tok))
 }
 
-pub(in crate::runtime) fn is_tussock_grass_slot(slot_id: &str) -> bool {
+pub(crate) fn is_tussock_grass_slot(slot_id: &str) -> bool {
     super::hmc_chunk_streamer::with_hmc_streamer(|s| {
         s.foliage_preset_for(slot_id)
             == super::super::terrain_splats::FoliagePresetKind::TussockGrass
@@ -125,7 +138,7 @@ fn is_bark_or_non_leaf_albedo(c: [f32; 4]) -> bool {
 
 /// Classify whether one `MaterialRecord` in a flora slot is leaf/canopy/frond/grass foliage
 /// (as opposed to bark, trunk, roots, soil, flowers, or opaque neutral base submeshes).
-pub(in crate::runtime) fn is_foliage_material(
+pub(crate) fn is_foliage_material(
     mat: &qualia_core_db::container_10d::MaterialRecord,
     slot_id: &str,
     multi_material: bool,
@@ -148,7 +161,7 @@ pub(in crate::runtime) fn is_foliage_material(
 
 /// Apply `SHD-11` PROSPECT-D + SGGX flags strictly onto foliage `MaterialRecord`s so bark,
 /// trunks, roots, and non-leaf submeshes stay warm grey-brown/cream opaque surfaces.
-pub(in crate::runtime) fn apply_shd11_foliage_materials(
+pub(crate) fn apply_shd11_foliage_materials(
     materials: &mut [qualia_core_db::container_10d::MaterialRecord],
     slot_id: &str,
 ) {
@@ -168,7 +181,13 @@ pub(in crate::runtime) fn apply_shd11_foliage_materials(
             let tex_hydrated = mat.base_color_texture != [0; 32]
                 && crate::runtime::textures::is_texture_resident(&mat.base_color_texture);
             if !tex_hydrated {
-                if mat.opacity_mode == OpacityMode::Mask { mat.opacity_mode = OpacityMode::Opaque; }
+                if mat.opacity_mode == OpacityMode::Mask && mat.alpha_cutoff <= 0.01 {
+                    mat.alpha_cutoff = opt.alpha_cutoff;
+                }
+                #[cfg(target_arch = "wasm32")]
+                web_sys::console::warn_1(&wasm_bindgen::JsValue::from_str(&format!(
+                    "SHD-11 foliage mask texture not yet resident for slot '{slot_id}'; keeping OpacityMode::Mask"
+                )));
             } else {
                 mat.opacity_mode = OpacityMode::Mask;
                 if mat.alpha_cutoff <= 0.01 { mat.alpha_cutoff = opt.alpha_cutoff; }
@@ -191,7 +210,35 @@ pub(in crate::runtime) fn apply_shd11_foliage_materials(
     }
 }
 
+/// True only for slots that are permitted to carry live `SKL2` / `skin_morph` deformation.
+/// Flora and rigid/static vehicles, trailers, buildings, and props must never animate via `SKL2`.
+pub(crate) fn slot_allows_live_skl2(slot_id: &str, is_flora: bool) -> bool {
+    if is_flora {
+        return false;
+    }
+    let l = slot_id.to_ascii_lowercase();
+    const STATIC_OR_RIGID_TOKENS: &[&str] = &[
+        "camper",
+        "passat",
+        "station-wagon",
+        "jayco",
+        "solar-array",
+        "observatory",
+        "canopy",
+        "tidal-vessel",
+        "footbridge",
+        "shed",
+        "hall",
+        "tent",
+        "starlink",
+        "truck",
+        "cab-chassis",
+    ];
+    !STATIC_OR_RIGID_TOKENS.iter().any(|tok| l.contains(tok))
+}
+
 /// True when `skin_morph` carries valid, finite, non-negative, normalized weights and joints.
+#[cfg(target_arch = "wasm32")]
 pub(in crate::runtime) fn has_valid_skin_weights(
     skin_morph: &[qualia_core_db::render::skeletal::GpuSkinMorphVertex],
 ) -> bool {
@@ -210,6 +257,7 @@ pub(in crate::runtime) fn has_valid_skin_weights(
     any_weighted
 }
 
+#[cfg(target_arch = "wasm32")]
 impl SlotResidencyTracker {
     pub(in crate::runtime) fn get(&self, id: &str) -> Option<&TrackedSlot> {
         self.slots.get(id)
@@ -284,7 +332,10 @@ impl SlotResidencyTracker {
                     .map_err(|e| e.to_string())?;
                 super::slot_sync_materials::apply_txvr_alpha_cutoffs(&mut mesh.materials, encoded_10d);
                 super::slot_sync_materials::condition_slot_mesh_materials(&mut mesh, slot_id, is_flora);
-                if is_flora { mesh.skl2_payload = None; mesh.skin_morph.clear(); }
+                if !slot_allows_live_skl2(slot_id, is_flora) {
+                    mesh.skl2_payload = None;
+                    mesh.skin_morph.clear();
+                }
                 let has_valid_skl1 = mesh.skl2_payload.is_none() && !mesh.skin_morph.is_empty() && has_valid_skin_weights(&mesh.skin_morph);
                 if mesh.skl2_payload.is_none() && !mesh.skin_morph.is_empty() && !has_valid_skl1 {
                     mesh.skin_morph.fill(qualia_core_db::render::skeletal::GpuSkinMorphVertex::static_neutral());
@@ -414,6 +465,7 @@ impl SlotResidencyTracker {
 }
 
 /// Access the shared thread-local slot tracker for incremental `QualiaPortal` residency.
+#[cfg(target_arch = "wasm32")]
 pub(in crate::runtime) fn with_slot_tracker_mut<R>(
     f: impl FnOnce(&mut SlotResidencyTracker) -> R,
 ) -> R {
@@ -421,6 +473,7 @@ pub(in crate::runtime) fn with_slot_tracker_mut<R>(
 }
 
 /// Enforce a hard GPU slot byte budget using `QualiaPortal::evict_lru_slots`.
+#[cfg(target_arch = "wasm32")]
 pub(in crate::runtime) fn enforce_slot_byte_budget(
     portal: &mut QualiaPortal,
     max_bytes: u64,
@@ -435,6 +488,7 @@ pub(in crate::runtime) fn enforce_slot_byte_budget(
 
 /// Apply one incremental catchment batch (evictions, adds, LOD swaps, budget enforcement)
 /// without rebuilding unrelated GPU slots or resetting skeletal playback clocks.
+#[cfg(target_arch = "wasm32")]
 pub(super) fn sync_batch_slots(
     portal: &mut QualiaPortal,
     scene_assets: &[Asset],
@@ -495,5 +549,49 @@ fn slot_transforms_for_regime(id: &str, p: &[Placement]) -> Vec<SlotTransform> {
     }
     placements_to_slot_transforms_for_slot(id, p)
 }
-#[cfg(not(target_arch = "wasm32"))]
-fn slot_transforms_for_regime(id: &str, p: &[Placement]) -> Vec<SlotTransform> { placements_to_slot_transforms_for_slot(id, p) }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn slot_allows_live_skl2_rejects_flora_and_rigid_or_static_assets() {
+        assert!(!slot_allows_live_skl2("macropus-giganteus", true));
+        for rigid in [
+            "vintage-windup-camper-1980s",
+            "car-passat-b7--alloy",
+            "station-wagon-field-car",
+            "jayco-swan-1986",
+            "solar-array-three--panel",
+            "observatory--dome",
+            "canopy--roof",
+            "tidal-vessel--hull",
+            "cotter-footbridge",
+            "storage-shed",
+            "community-hall",
+            "dome-tent",
+            "starlink-mini--dish-front",
+            "service-truck",
+            "cab-chassis-rig",
+        ] {
+            assert!(
+                !slot_allows_live_skl2(rigid, false),
+                "expected SKL2 disabled for rigid/static slot '{rigid}'"
+            );
+        }
+        assert!(slot_allows_live_skl2("macropus-giganteus", false));
+        assert!(slot_allows_live_skl2("anas-superciliosa", false));
+        assert!(slot_allows_live_skl2("field-studio-operator-shirt", false));
+    }
+
+    #[test]
+    fn apply_shd11_foliage_preserves_mask_mode_when_texture_not_resident() {
+        let mut mat = qualia_core_db::container_10d::MaterialRecord::legacy_default();
+        mat.opacity_mode = qualia_core_db::container_10d::OpacityMode::Mask;
+        mat.alpha_cutoff = 0.0;
+        mat.base_color_texture = [0xAA; 32];
+        apply_shd11_foliage_materials(std::slice::from_mut(&mut mat), "eucalyptus-camaldulensis");
+        assert_eq!(mat.opacity_mode, qualia_core_db::container_10d::OpacityMode::Mask);
+        assert!(mat.alpha_cutoff > 0.01);
+    }
+}

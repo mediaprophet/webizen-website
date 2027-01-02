@@ -5,7 +5,53 @@
 
 use super::slot_sync::{apply_shd11_foliage_materials, is_tussock_grass_slot};
 use qualia_core_db::container_10d::{MaterialRecord, OpacityMode, SubmeshRange};
+#[cfg(target_arch = "wasm32")]
 use qualia_core_db::render::portal::slot_residency::SlotMeshData;
+
+/// Host-test mirror of `qualia_core_db::render::portal::slot_residency::SlotMeshData`
+/// (gated behind `target_arch = "wasm32"` in `qualia-core-db`).
+#[cfg(not(target_arch = "wasm32"))]
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct SlotMeshData {
+    pub positions: Vec<[f32; 3]>,
+    pub colors: Vec<[f32; 4]>,
+    pub normals: Vec<[f32; 3]>,
+    pub tangents: Vec<[f32; 4]>,
+    pub uvs: Vec<[f32; 2]>,
+    pub indices: Vec<u32>,
+    pub material_ids: Vec<u64>,
+    pub materials: Vec<MaterialRecord>,
+    pub submesh_ranges: Vec<SubmeshRange>,
+    pub skin_morph: Vec<()>,
+    pub skl2_payload: Option<()>,
+    pub lod_level: u8,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl SlotMeshData {
+    pub fn validate(&self) -> Result<(), String> {
+        if self.positions.is_empty() || self.indices.is_empty() {
+            return Err("empty payload".into());
+        }
+        let n = self.positions.len();
+        if self.normals.len() != n || self.tangents.len() != n {
+            return Err("normals and tangents must match positions".into());
+        }
+        for (len, name) in [
+            (self.colors.len(), "color"),
+            (self.uvs.len(), "uv"),
+            (self.skin_morph.len(), "skin_morph"),
+        ] {
+            if len != 0 && len != n {
+                return Err(format!("{name} length mismatch"));
+            }
+        }
+        if self.indices.iter().any(|&i| i >= n as u32) {
+            return Err("index out of bounds".into());
+        }
+        Ok(())
+    }
+}
 
 const BARK_MAT_ID_SALT: u64 = 0xB4A7_C077_E200_0001;
 const CANOPY_MAT_ID_SALT: u64 = 0xCA40_9E00_E200_0002;
@@ -298,7 +344,8 @@ fn condition_road_mesh(mesh: &mut SlotMeshData) {
 }
 
 /// Apply any authored `TXVR` `alpha_cutoff_unorm8` hints directly onto `MaterialRecord.alpha_cutoff`.
-pub(in crate::runtime) fn apply_txvr_alpha_cutoffs(
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn apply_txvr_alpha_cutoffs(
     materials: &mut [MaterialRecord],
     encoded_10d: &[u8],
 ) {
@@ -347,11 +394,37 @@ fn condition_terrain_surface(mesh: &mut SlotMeshData) {
     }
 }
 
-/// Apply celestial/spacecraft, terrain, rock, road, bark recolor/split, and foliage conditioning.
-pub(in crate::runtime) fn condition_slot_mesh_materials(mesh: &mut SlotMeshData, slot_id: &str, is_flora: bool) {
+#[inline]
+fn is_solar_array_panel_slot(slot_id: &str) -> bool {
+    let l = slot_id.to_ascii_lowercase();
+    if !l.contains("solar-array") {
+        return false;
+    }
+    if l.contains("panel") || l.contains("cell") {
+        return true;
+    }
+    !["aluminium", "backing", "rubber", "frame", "leg", "cable"]
+        .iter()
+        .any(|tok| l.contains(tok))
+}
+
+fn condition_solar_array_panel(mesh: &mut SlotMeshData) {
+    for mat in &mut mesh.materials {
+        mat.base_color = [0.04, 0.07, 0.14, 1.0];
+        mat.roughness = 0.16;
+        mat.metallic = 0.15;
+        mat.clearcoat_weight = 0.85;
+        mat.clearcoat_roughness = 0.05;
+        mat.multiply_vertex_color = false;
+    }
+}
+
+/// Apply celestial/spacecraft, terrain, rock, road, solar-array, bark recolor/split, and foliage conditioning.
+pub(crate) fn condition_slot_mesh_materials(mesh: &mut SlotMeshData, slot_id: &str, is_flora: bool) {
     if super::slot_sync_celestial::condition_celestial_or_spacecraft_mesh(mesh, slot_id) { return; }
     if is_terrain_slot(slot_id) { condition_terrain_surface(mesh); return; }
     if is_road_slot(slot_id) { condition_road_mesh(mesh); return; }
+    if is_solar_array_panel_slot(slot_id) { condition_solar_array_panel(mesh); return; }
     if is_substrate_rock_slot(slot_id) { condition_substrate_rock(mesh, slot_id); return; }
     if !is_flora || is_non_foliage_wood_or_root_slot(slot_id) { return; }
     if !is_tussock_grass_slot(slot_id) {
@@ -419,6 +492,38 @@ mod tests {
         condition_slot_mesh_materials(&mut mesh, "cotter-river-granite-boulder-cluster", false);
         assert!(mesh.materials[0].base_color[0] < 0.35);
         assert!(mesh.colors.iter().all(|c| c[0] < 0.40));
+    }
+
+    #[test]
+    fn conditions_solar_array_panel_to_silicon_blue_with_clearcoat() {
+        let mat = MaterialRecord::legacy_default();
+        let mut mesh = SlotMeshData {
+            positions: vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
+            colors: vec![[0.0, 0.0, 0.0, 1.0]; 3],
+            normals: vec![[0.0, 1.0, 0.0]; 3],
+            tangents: vec![[1.0, 0.0, 0.0, 1.0]; 3],
+            uvs: vec![[0.0, 0.0]; 3],
+            indices: vec![0, 1, 2],
+            material_ids: vec![mat.id; 3],
+            materials: vec![mat],
+            submesh_ranges: vec![SubmeshRange { first_index: 0, index_count: 3, material_id: mat.id, semantic_id: 1 }],
+            skin_morph: Vec::new(),
+            skl2_payload: None,
+            lod_level: 0,
+        };
+        condition_slot_mesh_materials(&mut mesh, "solar-array-three--panel", false);
+        let m = &mesh.materials[0];
+        assert_eq!(m.base_color, [0.04, 0.07, 0.14, 1.0]);
+        assert!((m.roughness - 0.16).abs() < 1e-6);
+        assert!((m.metallic - 0.15).abs() < 1e-6);
+        assert!((m.clearcoat_weight - 0.85).abs() < 1e-6);
+        assert!((m.clearcoat_roughness - 0.05).abs() < 1e-6);
+        assert!(!m.multiply_vertex_color);
+
+        let mut frame = mesh.clone();
+        frame.materials[0] = MaterialRecord::legacy_default();
+        condition_slot_mesh_materials(&mut frame, "solar-array-three--aluminium", false);
+        assert_ne!(frame.materials[0].base_color, [0.04, 0.07, 0.14, 1.0]);
     }
 
     #[test]

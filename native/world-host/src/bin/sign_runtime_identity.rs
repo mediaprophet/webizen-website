@@ -292,6 +292,17 @@ fn run_local_ceremony_cmd(init_root: bool, sign_fed: bool, rotate_leaf: bool) ->
 }
 
 fn main() {
+    let handle = std::thread::Builder::new()
+        .name("qecp-sign".into())
+        .stack_size(8 * 1024 * 1024)
+        .spawn(run_main)
+        .expect("failed to spawn qecp-sign thread");
+    if let Err(payload) = handle.join() {
+        std::panic::resume_unwind(payload);
+    }
+}
+
+fn run_main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let init_root = args.iter().any(|a| a == "--init-workstation-root");
     let sign_fed = args.iter().any(|a| a == "--sign-federation");

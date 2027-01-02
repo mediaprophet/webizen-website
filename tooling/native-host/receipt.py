@@ -408,12 +408,10 @@ def _sign_identity_with_qecp(doc: dict) -> dict:
         for k, v in os.environ.items()
         if k not in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "CARGO_TARGET_DIR")
     }
-    if os.name == "nt":
-        # ML-DSA-87 debug keygen exceeds MSVC's default 1 MiB main-thread stack.
-        host_env["RUSTFLAGS"] = "-C link-arg=/STACK:16777216"
     cmd = [
         "cargo",
         "run",
+        "--release",
         "--quiet",
         "--manifest-path",
         str(ROOT / "native/world-host/Cargo.toml"),

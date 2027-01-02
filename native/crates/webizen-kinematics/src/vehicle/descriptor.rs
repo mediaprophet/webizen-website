@@ -92,7 +92,6 @@ pub enum DeployFeature {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct TowVehicleSpec {
     #[serde(default)]
     pub asset_10d_url: Option<String>,
@@ -133,7 +132,6 @@ impl TowVehicleSpec {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct TrailerSpec {
     pub id: String,
     pub title: String,
@@ -161,7 +159,6 @@ impl TrailerSpec {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct CameraSpec {
     pub chase_distance_m: f64,
     pub chase_height_m: f64,
@@ -174,7 +171,6 @@ pub struct CameraSpec {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct ThermalSpec {
     pub normal_coolant_c: f64,
     pub warn_coolant_c: f64,
@@ -184,7 +180,6 @@ pub struct ThermalSpec {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct LivingFitoutSpec {
     pub berths: u8,
     pub supports_camp_deploy: bool,
@@ -197,7 +192,6 @@ pub struct LivingFitoutSpec {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct EconomicsAudSpec {
     pub purchase_estimate_aud: f64,
     pub fitout_estimate_aud: f64,
@@ -209,7 +203,6 @@ pub struct EconomicsAudSpec {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct VehicleDescriptor {
     #[serde(rename = "@context", default, skip_serializing_if = "Option::is_none")]
     pub context: Option<serde_json::Value>,
@@ -236,6 +229,8 @@ pub struct VehicleDescriptor {
     pub maturity_tier: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provenance: Option<serde_json::Value>,
+    #[serde(default, flatten)]
+    pub extensions: std::collections::BTreeMap<String, serde_json::Value>,
 }
 
 const fn multipart_catalog_digest() -> Option<VerifiedSha256> {
@@ -456,6 +451,32 @@ impl VehicleDescriptor {
             odrl_policy: None,
             maturity_tier: None,
             provenance: None,
+            extensions: std::collections::BTreeMap::new(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn deserializes_forward_compatible_descriptor_with_extra_fields() {
+        let mut val = serde_json::to_value(VehicleDescriptor::default_passat_b7_jayco())
+            .expect("serialize default descriptor");
+        val["future_metadata"] = serde_json::json!({ "revision": 2, "note": "additive" });
+        val["tow_vehicle"]["future_suspension_hint"] = serde_json::json!("air-spring");
+        val["trailer"]["future_awning_span_m"] = serde_json::json!(3.2);
+        val["camera"]["future_preset"] = serde_json::json!("campfire");
+        val["thermal"]["future_ambient_c"] = serde_json::json!(22.0);
+        val["living_fitout"]["future_inverter_w"] = serde_json::json!(2000.0);
+        val["economics_aud"]["future_rego_aud"] = serde_json::json!(850.0);
+
+        let desc = VehicleDescriptor::from_semantic_value(val)
+            .expect("unknown additive fields must deserialize cleanly");
+        assert_eq!(
+            desc.extensions.get("future_metadata"),
+            Some(&serde_json::json!({ "revision": 2, "note": "additive" }))
+        );
     }
 }

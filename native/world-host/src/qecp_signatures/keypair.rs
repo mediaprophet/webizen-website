@@ -87,7 +87,10 @@ impl QecpSigningKeypair {
     }
 
     /// Deterministically derive an independent dual-seed QECP hybrid keypair from a domain-scoped label.
-    pub fn from_domain_label(alg: QecpSignatureAlg, label: &str) -> Result<Self, String> {
+    ///
+    /// Restricted exclusively to internal tests and browser self-test probes (`wasm_hooks.rs`) —
+    /// never use for real key custody.
+    pub(crate) fn from_domain_label(alg: QecpSignatureAlg, label: &str) -> Result<Self, String> {
         if label.trim().is_empty() {
             return Err("QECP key derivation label must be non-empty".to_string());
         }

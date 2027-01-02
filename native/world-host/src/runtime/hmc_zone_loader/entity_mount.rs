@@ -234,12 +234,12 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_entity_batched(
             .texture_ktx2_prefixes
             .drain(..)
             .filter_map(|(key, _mip, bytes)| {
-                let digest: [u8; 32] = Sha256::digest(&bytes).into();
+                let digest: [u8; 32] = super::range_planner::extract_logical_texture_digest_from_key(&key)
+                    .unwrap_or_else(|| Sha256::digest(&bytes).into());
                 if crate::runtime::textures::is_texture_resident(&digest) {
                     return None;
                 }
                 let mat_ref = primary_tex_refs.iter().find(|(d, _, _)| *d == digest)?;
-                let _ = key;
                 Some((digest, "image/ktx2", mat_ref.1, mat_ref.2.clamp(0.0, 1.0), bytes))
             })
             .collect();
@@ -266,7 +266,7 @@ pub(in crate::runtime) async fn fetch_and_mount_hmc_entity_batched(
                         let safe_cut = cutoff.clamp(0.0, 1.0);
                         if tex_bytes.starts_with(crate::runtime::textures::EMF_MAGIC) {
                             if let Ok(conv) = crate::runtime::textures::decode_emf_to_rgba(&tex_bytes, role) {
-                                mat_batch.push((conv.png_digest, "image/png", role, safe_cut, conv.encoded_png));
+                                mat_batch.push((dig, "image/png", role, safe_cut, conv.encoded_png));
                                 crate::runtime::textures::mark_texture_resident(dig);
                             }
                         } else {

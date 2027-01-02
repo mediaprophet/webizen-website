@@ -8,6 +8,7 @@ on:
       - main
       - "0.0.41.7"
       - "0.0.41.8"
+      - "0.0.41.*"
       - "codex/**"
       - "sota/**"
   pull_request:
@@ -186,6 +187,8 @@ jobs:
           mkdir -p "$HOME/.cache/webizen-tools"
           npm --prefix "$HOME/.cache/webizen-tools" install --no-save playwright-core pngjs
 
+      # Deprecated: migrate the legacy .mjs/.cjs E2E step below to `synth-audit` VibeScript suites
+      # in `synth/crates/synth-audit/suites/ewm-v2/` once `v0.0.41.39` publishes and installs `synth-audit` in CI.
       - name: Run Journey, Fallbacks, Proof-Lab, Dual-Backend & Open-World E2E Gates (GATE-01..06)
         working-directory: mediaprophet/webizen-website
         env:

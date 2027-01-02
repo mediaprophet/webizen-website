@@ -47,15 +47,20 @@ place:field-studio rel:hasAsset asset:starlink-mini--dish-back .
 place:field-studio rel:hasAsset asset:starlink-mini--dish-front .
 place:field-studio rel:hasAsset asset:starlink-mini--mount .
 place:field-studio rel:hasAsset asset:starlink-mini--rubber .
+place:field-studio rel:hasBaseAsset asset:car-passat-b7--alloy .
 place:field-studio rel:hasBaseAsset asset:car-passat-b7--brake .
 place:field-studio rel:hasBaseAsset asset:car-passat-b7--chrome .
 place:field-studio rel:hasBaseAsset asset:car-passat-b7--glass .
 place:field-studio rel:hasBaseAsset asset:car-passat-b7--gold .
 place:field-studio rel:hasBaseAsset asset:car-passat-b7--lamp .
+place:field-studio rel:hasBaseAsset asset:car-passat-b7--lamp-interior .
 place:field-studio rel:hasBaseAsset asset:car-passat-b7--plate .
 place:field-studio rel:hasBaseAsset asset:car-passat-b7--projector .
+place:field-studio rel:hasBaseAsset asset:car-passat-b7--red .
 place:field-studio rel:hasBaseAsset asset:car-passat-b7--roofbox .
 place:field-studio rel:hasBaseAsset asset:car-passat-b7--roofbox-base .
+place:field-studio rel:hasBaseAsset asset:car-passat-b7--rubber .
+place:field-studio rel:hasBaseAsset asset:car-passat-b7--trim .
 place:field-studio rel:hasBaseAsset asset:habitat-terrain .
 place:field-studio rel:hasBaseAsset asset:vintage-windup-camper-1980s .
 place:field-studio rel:hasBaseAsset asset:solar-array-three--aluminium .
@@ -98,7 +103,7 @@ asset:car-passat-b7--alloy rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/d
 asset:car-passat-b7--alloy rel:id "car-passat-b7--alloy" .
 asset:car-passat-b7--alloy rel:index 15 .
 asset:car-passat-b7--alloy rel:kind scene:asset .
-asset:car-passat-b7--alloy rel:role "Enhancement" .
+asset:car-passat-b7--alloy rel:role "Base" .
 asset:car-passat-b7--alloy rel:sha256 "0ced1d4d452a4e8371d8d653ec679d1eb9d97c8983af5aec9ae446306aa607de" .
 asset:car-passat-b7--alloy rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-alloy-bfe63285dc87.10d" .
 asset:car-passat-b7--brake rel:bytes 54016 .
@@ -158,7 +163,7 @@ asset:car-passat-b7--lamp-interior rel:hmcArchiveUrl "/poiesis/station-wagon-fie
 asset:car-passat-b7--lamp-interior rel:id "car-passat-b7--lamp-interior" .
 asset:car-passat-b7--lamp-interior rel:index 18 .
 asset:car-passat-b7--lamp-interior rel:kind scene:asset .
-asset:car-passat-b7--lamp-interior rel:role "Enhancement" .
+asset:car-passat-b7--lamp-interior rel:role "Base" .
 asset:car-passat-b7--lamp-interior rel:sha256 "f802c4aea7ad1f788d94c368e3b6d3a27a37fe87903e5267013f1a99ce73a1db" .
 asset:car-passat-b7--lamp-interior rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-lamp-interior-9ee4261f2dd0.10d" .
 asset:car-passat-b7--plate rel:bytes 54912 .
@@ -188,7 +193,7 @@ asset:car-passat-b7--red rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/dis
 asset:car-passat-b7--red rel:id "car-passat-b7--red" .
 asset:car-passat-b7--red rel:index 21 .
 asset:car-passat-b7--red rel:kind scene:asset .
-asset:car-passat-b7--red rel:role "Enhancement" .
+asset:car-passat-b7--red rel:role "Base" .
 asset:car-passat-b7--red rel:sha256 "2732df81c143998215ba01098fa265921c5b2a8eb950c971dcd89a486c903b99" .
 asset:car-passat-b7--red rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-red-8eaeea273ba8.10d" .
 asset:car-passat-b7--roofbox rel:bytes 51712 .
@@ -218,7 +223,7 @@ asset:car-passat-b7--rubber rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/
 asset:car-passat-b7--rubber rel:id "car-passat-b7--rubber" .
 asset:car-passat-b7--rubber rel:index 24 .
 asset:car-passat-b7--rubber rel:kind scene:asset .
-asset:car-passat-b7--rubber rel:role "Enhancement" .
+asset:car-passat-b7--rubber rel:role "Base" .
 asset:car-passat-b7--rubber rel:sha256 "22889fa110b541aaac56a4b730f33684a08d6de8c45f00fee2ee133a76505890" .
 asset:car-passat-b7--rubber rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-rubber-8bca686fbc3d.10d" .
 asset:car-passat-b7--trim rel:bytes 195904 .
@@ -228,7 +233,7 @@ asset:car-passat-b7--trim rel:hmcArchiveUrl "/poiesis/station-wagon-field-car/di
 asset:car-passat-b7--trim rel:id "car-passat-b7--trim" .
 asset:car-passat-b7--trim rel:index 25 .
 asset:car-passat-b7--trim rel:kind scene:asset .
-asset:car-passat-b7--trim rel:role "Enhancement" .
+asset:car-passat-b7--trim rel:role "Base" .
 asset:car-passat-b7--trim rel:sha256 "5bd5e758c02a23b1bd9c0e117801614b61775efce85d6bcd7d4e2f9d6be0c80d" .
 asset:car-passat-b7--trim rel:url "/poiesis/station-wagon-field-car/dist/variants/touring-wagon-trim-b297bf678926.10d" .
 asset:field-studio-operator-desk rel:bytes 321856 .

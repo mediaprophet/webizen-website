@@ -329,6 +329,9 @@ pub(super) async fn upload_catchment_batch(
                                                 }
                                             }
                                             if ok {
+                                                crate::runtime::textures::unmark_texture_resident(
+                                                    &raw_digest,
+                                                );
                                                 rt.hydrated_textures
                                                     .retain(|(d, _)| d != &raw_digest);
                                             }
