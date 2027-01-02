@@ -6,6 +6,7 @@ pub mod dismount;
 pub mod rigs;
 pub mod thermal_vibe;
 pub mod towing_hitch;
+pub mod workshop_vibe;
 
 #[cfg(test)]
 mod tests;
@@ -32,6 +33,11 @@ pub use thermal_vibe::{
     eval_hill_climb_thermal, eval_torque_curve, eval_wildlife_yield, ThermalStepParams,
 };
 pub use towing_hitch::{ArticulatedTrailerState, HITCH_PROXIMITY_MAX_M};
+pub use workshop_vibe::{
+    eval_workshop_drive, eval_workshop_initial, eval_workshop_step, is_workshop_vibe_loaded,
+    set_live_workshop_vibe_source, WorkshopDriveReadiness, RIG_WORKSHOP_MODULE_ID,
+    RIG_WORKSHOP_VIBE_URL,
+};
 #[cfg(test)]
 pub use towing_hitch::toggle_camp_deploy_state;
 

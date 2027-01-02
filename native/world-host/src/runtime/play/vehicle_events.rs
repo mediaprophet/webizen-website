@@ -10,6 +10,7 @@ use super::*;
 
 pub(super) fn install_vehicle_event_listeners(state: &Shared, win: &web_sys::Window) -> Result<(), JsValue> {
     super::vehicles::thermal_vibe::spawn_drive_simulation_vibe_loader();
+    super::vehicles::workshop_vibe::spawn_rig_workshop_vibe_loader();
     super::interaction_camera::install_window_vehicle_test_hooks(state, win);
 
     // CustomEvent: webizen:drive-toggle

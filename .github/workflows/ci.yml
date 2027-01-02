@@ -164,39 +164,57 @@ jobs:
           token: ${{ secrets.QUALIA_GIT_TOKEN || github.token }}
           path: intenteco/cotter-bend-river
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v6
+      - name: Checkout sibling mediaprophet/synth audit suites
+        uses: actions/checkout@v5
         with:
-          python-version: "3.12"
-
-      - name: Set up Node.js 24
-        uses: actions/setup-node@v5
-        with:
-          node-version: 24
+          repository: mediaprophet/synth
+          token: ${{ secrets.QUALIA_GIT_TOKEN || github.token }}
+          path: mediaprophet/synth
 
       - name: Set up Chrome & Vulkan Lavapipe drivers
         uses: browser-actions/setup-chrome@v2
         with:
           chrome-version: stable
 
-      - name: Install Playwright-Core, PNGJS & Mesa Vulkan Lavapipe ICD
-        working-directory: mediaprophet/webizen-website
+      - name: Install Mesa Vulkan Lavapipe ICD & synth-audit CLI
+        env:
+          GH_TOKEN: ${{ secrets.QUALIA_GIT_TOKEN || github.token }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers
-          mkdir -p "$HOME/.cache/webizen-tools"
-          npm --prefix "$HOME/.cache/webizen-tools" install --no-save playwright-core pngjs
+          sudo apt-get install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers pkg-config libssl-dev cmake clang
+          mkdir -p "$HOME/.local/bin" "${{ github.workspace }}/eco-intent" "${{ github.workspace }}/poiesis" "${{ github.workspace }}/HumanCentricHealth"
+          if [ -d "${{ github.workspace }}/intenteco/cotter-bend-river" ] && [ ! -e "${{ github.workspace }}/eco-intent/cotter-bend-river" ]; then
+            ln -s "${{ github.workspace }}/intenteco/cotter-bend-river" "${{ github.workspace }}/eco-intent/cotter-bend-river"
+          fi
+          if gh release download --repo mediaprophet/synth --pattern "synth-linux-x86_64" --dir "$HOME/.local/bin" --clobber; then
+            chmod +x "$HOME/.local/bin/synth-linux-x86_64"
+            printf '#!/usr/bin/env bash\nexec "%s" audit "$@"\n' "$HOME/.local/bin/synth-linux-x86_64" > "$HOME/.local/bin/synth-audit"
+            chmod +x "$HOME/.local/bin/synth-audit"
+          else
+            rustup toolchain install stable --profile minimal
+            git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"
+            CARGO_TARGET_DIR="${{ github.workspace }}/target-synth-audit" \
+              cargo build --manifest-path "${{ github.workspace }}/mediaprophet/synth/Cargo.toml" -p synth-audit --bin synth-audit --release
+            cp "${{ github.workspace }}/target-synth-audit/release/synth-audit" "$HOME/.local/bin/synth-audit"
+            chmod +x "$HOME/.local/bin/synth-audit"
+          fi
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      # Deprecated: migrate the legacy .mjs/.cjs E2E step below to `synth-audit` VibeScript suites
-      # in `synth/crates/synth-audit/suites/ewm-v2/` once `v0.0.41.39` publishes and installs `synth-audit` in CI.
-      - name: Run Journey, Fallbacks, Proof-Lab, Dual-Backend & Open-World E2E Gates (GATE-01..06)
+      - name: Run synth-audit VibeScript Browser E2E Gates (GATE-01..06, Zero Playwright / Zero JS Eval)
         working-directory: mediaprophet/webizen-website
         env:
-          INTENTECO_ROOT: ${{ github.workspace }}/intenteco
+          INTENTECO_ROOT: ${{ github.workspace }}/eco-intent
           VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
         run: |
-          node tests/journey/ui.cjs
-          node tests/integration/fallbacks.cjs
-          node tests/lab/verify-runners.cjs
-          node tests/ewm-v2/verify_dual_backend.mjs
-          node tests/open-world/verify_open_world.mjs
+          SUITES_DIR="${{ github.workspace }}/mediaprophet/synth/crates/synth-audit/suites/ewm-v2"
+          ALLOW_ARGS=(
+            --base-dir "${{ github.workspace }}/mediaprophet/webizen-website"
+            --allow-root "${{ github.workspace }}/eco-intent"
+            --allow-root "${{ github.workspace }}/poiesis"
+            --allow-root "${{ github.workspace }}/HumanCentricHealth"
+          )
+          synth-audit vibe "${SUITES_DIR}/verify_journey_ui.vibe" "${ALLOW_ARGS[@]}"
+          synth-audit vibe "${SUITES_DIR}/verify_fallbacks.vibe" "${ALLOW_ARGS[@]}"
+          synth-audit vibe "${SUITES_DIR}/verify_lab_runners.vibe" "${ALLOW_ARGS[@]}"
+          synth-audit vibe "${SUITES_DIR}/verify_dual_backend.vibe" "${ALLOW_ARGS[@]}"
+          synth-audit vibe "${SUITES_DIR}/verify_open_world.vibe" "${ALLOW_ARGS[@]}"

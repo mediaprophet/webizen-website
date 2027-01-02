@@ -1,4 +1,4 @@
-[package]
+﻿[package]
 name = "webizen-data-pack-builder"
 version = "0.1.0"
 edition = "2021"
@@ -16,8 +16,8 @@ name = "terrain-admit"
 path = "terrain_admit.rs"
 
 [dependencies]
-qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "712a84163c6a37300db3d36f950a2c967a69bb88", default-features = false, features = ["portal", "sanctuary-crypto"] }
-qualia-geospatial = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "712a84163c6a37300db3d36f950a2c967a69bb88", default-features = false }
+qualia-core-db = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "66c59ab5a21dc4958ae25bd79163629c18b76ad9", default-features = false, features = ["portal", "sanctuary-crypto"] }
+qualia-geospatial = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "66c59ab5a21dc4958ae25bd79163629c18b76ad9", default-features = false }
 locus-geospatial-codecs = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "f08dd4d0471ba5fc0bce4769a1ee2910487a55aa" }
 terrain-erosion-solvers = { git = "https://github.com/mediaprophet/hypermedia-production.git", rev = "f08dd4d0471ba5fc0bce4769a1ee2910487a55aa", features = ["serde"] }
 reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls-no-provider", "blocking"] }
@@ -28,4 +28,4 @@ serde_json = "1"
 sha2 = "0.10"
 
 [patch."https://github.com/mediaprophet/vibe-script.git"]
-vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "712a84163c6a37300db3d36f950a2c967a69bb88" }
+vibescript-abi = { git = "https://github.com/mediaprophet/qualiaDB.git", rev = "66c59ab5a21dc4958ae25bd79163629c18b76ad9" }

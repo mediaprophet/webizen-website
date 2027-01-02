@@ -6,6 +6,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod actuation_caps;
 pub mod error;
 pub mod hmc_toc;
 pub mod holo;
@@ -13,6 +14,10 @@ pub mod hooks;
 pub mod runtime;
 pub mod vibe_runtime;
 
+pub use actuation_caps::{
+    actuation_capability_domain, invoke_actuation_capability, is_actuation_capability_id,
+    resolve_actuation_capability, ActuationLocalHost, ACTUATION_CAPABILITY_PREFIXES,
+};
 pub use error::CoreError;
 pub use hmc_toc::{
     decode_hmc_toc, probe_hmc_header, HmcByteRangeRequest, HmcTocHandle, MAX_HMC_TOC_BYTES,

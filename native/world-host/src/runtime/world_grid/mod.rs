@@ -11,6 +11,7 @@ pub mod geo_cdlod;
 pub mod geo_vectors;
 pub(crate) mod gpu_types;
 pub mod open_earth_viewport;
+pub mod resolver_probes;
 #[cfg(target_arch = "wasm32")]
 mod cotter_reground;
 #[cfg(target_arch = "wasm32")]

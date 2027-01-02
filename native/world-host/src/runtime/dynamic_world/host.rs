@@ -55,6 +55,19 @@ impl DynamicWorldHost {
         Ok(pack_id)
     }
 
+    /// Register a standalone verified `.vibe` module (e.g. `rig-workshop` or `statistics-sphere`)
+    /// in the dynamic world host registry so `webizen:vibe-eval` and runtime diagnostics can evaluate it.
+    pub fn register_vibe_module(
+        &mut self,
+        module_id: impl Into<String>,
+        source: String,
+        receipt: LoadedVibeReceipt,
+    ) {
+        let id = module_id.into();
+        self.vibe_sources.insert(id.clone(), source);
+        self.vibe_receipts.insert(id, receipt);
+    }
+
     /// Select an active role for the active (or specified) pack and ensure its private-local
     /// `LifeChapterRoleState` exists in `LocalFieldJournal`.
     pub fn select_role(

@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Timothy Charles Holborn. Licensed under CC BY-NC-ND 4.0
 //! Platform-free `.vibe` / `"VBC1"` controller compilation, caching, and metered execution.
 
+use crate::actuation_caps::ActuationLocalHost;
 use crate::error::CoreError;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use vibe::bytecode::{compile, decode_chunk, encode_chunk, Chunk, Vm, MAX_CODE};
-use vibe::{Budget, LocalHost, Value as VibeValue};
+use vibe::{Budget, Value as VibeValue};
 
 /// Compiled `"VBC1"` program cached once per controller key.
 #[derive(Clone, Debug)]
@@ -18,7 +19,7 @@ pub struct CompiledVibeController {
 #[derive(Default)]
 pub struct VibeControllerBank {
     entries: BTreeMap<String, Arc<CompiledVibeController>>,
-    host: LocalHost,
+    host: ActuationLocalHost,
 }
 
 impl VibeControllerBank {

@@ -316,7 +316,7 @@ asset:habitat-terrain rel:kind scene:asset .
 asset:habitat-terrain rel:role "Base" .
 asset:habitat-terrain rel:sha256 "e7926c8ec35e4c23d48dec3a17c2cb28be16701d30986d8bb43f6f191d696ba9" .
 asset:habitat-terrain rel:url "/intenteco/cotter-bend-terrain/dist/variants/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d" .
-asset:vintage-windup-camper-1980s rel:bytes 1851136 .
+asset:vintage-windup-camper-1980s rel:bytes 381568 .
 asset:vintage-windup-camper-1980s rel:forPlace place:field-studio .
 asset:vintage-windup-camper-1980s rel:hmcArchiveSha256 "2836438bc0f2743575f7fa599b960c7bb49858bee3319337fe50e763c347fe10" .
 asset:vintage-windup-camper-1980s rel:hmcArchiveUrl "/poiesis/vintage-windup-camper-1980s/dist/vintage-windup-camper-1980s.hmc" .
@@ -324,7 +324,7 @@ asset:vintage-windup-camper-1980s rel:id "vintage-windup-camper-1980s" .
 asset:vintage-windup-camper-1980s rel:index 40 .
 asset:vintage-windup-camper-1980s rel:kind scene:asset .
 asset:vintage-windup-camper-1980s rel:role "Base" .
-asset:vintage-windup-camper-1980s rel:sha256 "8bdaecfe5fe4f43244a1f9d0b4b6893fad39142d19a0c9eb058ed22a15679a43" .
+asset:vintage-windup-camper-1980s rel:sha256 "e8d0aa39fc7841afd093aa6ea6b66989fa1bcd5f20ae6d90bcabb4cb8dfc34b0" .
 asset:vintage-windup-camper-1980s rel:url "/poiesis/vintage-windup-camper-1980s/dist/vintage-windup-camper-1980s-pbr.10d" .
 asset:prototype-eucalyptus-lush-mid rel:bytes 167360 .
 asset:prototype-eucalyptus-lush-mid rel:forPlace place:field-studio .

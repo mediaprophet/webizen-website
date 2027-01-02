@@ -50,10 +50,10 @@ pub(super) use loader_pack::{
 pub(super) use loader_pack::resident_has_id;
 #[cfg(not(target_arch = "wasm32"))]
 pub use social::SocialContributionRegistry;
-pub use types::{DynamicAssetRecord, DynamicContainerKind};
+pub use types::{DynamicAssetRecord, DynamicContainerKind, LoadedVibeReceipt};
 #[cfg(not(target_arch = "wasm32"))]
 pub use types::{
-    CommonsUsageContext, LoadedQ42Receipt, LoadedVibeReceipt, ManifoldCredentialProofKind,
+    CommonsUsageContext, LoadedQ42Receipt, ManifoldCredentialProofKind,
     ParaconsistentStewardLens, PermissiveCommonsContractSummary, DYNAMIC_WORLD_RECEIPT_SCHEMA,
     MAGIC_10D, MAGIC_Q42, MAGIC_QBDL_HMC, MAX_CONTRIBUTION_BYTES, MAX_CONTRIBUTION_TRIS,
     MAX_TOTAL_SOCIAL_BYTES, MAX_TOTAL_SOCIAL_TRIS, WORLD_CONTRIBUTION_SCHEMA,

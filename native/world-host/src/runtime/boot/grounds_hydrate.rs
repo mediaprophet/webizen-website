@@ -10,6 +10,7 @@ const VEHICLES_AND_GROUNDS_ID: &str = "cotter-vehicles-and-grounds";
 
 pub(super) async fn hydrate_vehicles_and_grounds() {
     crate::runtime::play::vehicles::thermal_vibe::spawn_drive_simulation_vibe_loader();
+    crate::runtime::play::vehicles::workshop_vibe::spawn_rig_workshop_vibe_loader();
     let Some(expected) = crate::runtime::federation::resolve_in_repo_manifest_digest(
         VEHICLES_AND_GROUNDS_ID,
         VEHICLES_AND_GROUNDS_URL,

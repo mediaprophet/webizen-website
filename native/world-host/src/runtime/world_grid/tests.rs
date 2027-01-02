@@ -424,3 +424,71 @@ fn cotter_bend_roads_cartridge_verified_and_shd11_foliage_flags_contract() {
     assert_eq!(mat.opacity_mode, OpacityMode::Mask);
     assert!(mat.subsurface_weight > 0.15);
 }
+
+#[cfg(all(not(target_arch = "wasm32"), feature = "qualia-runtime"))]
+#[test]
+fn environment_resolver_vibe_evaluates_all_five_functions_and_boot_probes() {
+    let repo_root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let vibe_src = std::fs::read_to_string(
+        repo_root.join("data/ewm/ontologies/environment-resolver.vibe"),
+    )
+    .expect("read environment-resolver.vibe");
+    let mut host = qualia_poet_host::PoetSnapshot::default();
+    let probes = super::resolver_probes::evaluate_environment_resolver_probes(&mut host, &vibe_src);
+
+    let near = probes.scale_near.expect("resolve_scale_level near");
+    assert_eq!(near["level"], 0);
+    assert_eq!(near["supports_excavation"], true);
+
+    let far = probes.scale_clipmap.expect("resolve_scale_level clipmap");
+    assert_eq!(far["level"], 3);
+    assert_eq!(far["execution"], "toroidal-clipmap");
+
+    let river = probes.river_tile.expect("resolve_neutral_tile_archetype river");
+    assert_eq!(river["gpu_id"], 13);
+    assert_eq!(river["neutral_grey"], true);
+
+    let lake = probes.lake_tile.expect("resolve_neutral_tile_archetype lake");
+    assert_eq!(lake["gpu_id"], 20);
+    assert_eq!(
+        lake["archetype_iri"],
+        "https://ns.webcivics.net/base-tile/LakeShoreLittoralShelf"
+    );
+
+    let bay = probes.bay_tile.expect("resolve_neutral_tile_archetype bay");
+    assert_eq!(bay["gpu_id"], 22);
+    assert_eq!(
+        bay["archetype_iri"],
+        "https://ns.webcivics.net/base-tile/BayEstuarineMudflat"
+    );
+
+    let coast = probes.coast_tile.expect("resolve_neutral_tile_archetype coastline");
+    assert_eq!(coast["gpu_id"], 24);
+    assert_eq!(
+        coast["archetype_iri"],
+        "https://ns.webcivics.net/base-tile/CoastalHeadlandSeaCliff"
+    );
+
+    let emf = probes.coast_emf.expect("resolve_emf_surface coastline");
+    assert_eq!(emf["gpu_profile_id"], 13);
+    assert_eq!(
+        emf["emf_profile_iri"],
+        "https://ns.webcivics.net/emf-surface/ProfileCoastalBeachSand"
+    );
+    assert_eq!(emf["wet_film_active"], true);
+
+    let social_ok = probes.social_gate_ok.expect("validate_social_patch_gate ok");
+    assert_eq!(social_ok["admitted"], true);
+    assert_eq!(social_ok["compactness_ok"], true);
+
+    let social_bad = probes
+        .social_gate_grief_blocked
+        .expect("validate_social_patch_gate grief blocked");
+    assert_eq!(social_bad["admitted"], false);
+    assert_eq!(social_bad["compactness_ok"], false);
+
+    let burrow = probes.burrow_gate.expect("validate_burrow_flood_gate");
+    assert_eq!(burrow["viable"], true);
+    assert_eq!(burrow["flood_risk"], false);
+    assert!((burrow["clearance_m"].as_f64().unwrap() - 0.90).abs() < 1e-6);
+}

@@ -37,7 +37,7 @@
     {
       "id": "cotter-commons-rig-workshop",
       "url": "/poiesis/commons-rig-workshop/dist/commons-rig-workshop-pbr.10d",
-      "sha256": "b22894e27505e6ef98c7da0f4bf2334fe65a2ae594ff3f3a432de0544cea4ce5",
+      "sha256": "471ef5ed6bb8ffef015a67ef8ffc506adc2b63dbc5c6d04219538a7931b44c07",
       "colour": [
         1,
         1,
@@ -158,7 +158,7 @@
     {
       "id": "cotter-community-mesh-comms-mast",
       "url": "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d",
-      "sha256": "62baba20fbd1faf3bcc5b4abb46aacc2a859a7d30681bc317e996af684b61354",
+      "sha256": "beaf2567ca8c302ba3680afa3d9c9d147c611546d53a17b40327a7d312475f98",
       "colour": [
         1,
         1,
@@ -209,7 +209,7 @@
     {
       "id": "cotter-touring-campervan",
       "url": "/poiesis/touring-campervan/dist/touring-campervan-pbr.10d",
-      "sha256": "9f40129a74daaf7ca07a9d9147031ca5fc37ebc0f484f7ba7ddb29313656d2d8",
+      "sha256": "6cb70331b8c9322837d1f57c50bfa90feedad929d80f1cb07e589c6cbb432892",
       "colour": [
         1,
         1,
@@ -381,7 +381,7 @@
     {
       "id": "cotter-eucalyptus-melliodora",
       "url": "/intenteco/eucalyptus-melliodora/dist/eucalyptus-melliodora-pbr.10d",
-      "sha256": "ce62e116a5c63dcc7fd42cdf2de52ca4c264cf62c78f58c0e633cdf4022a2aff",
+      "sha256": "ff89fbf37979926b3b86de5d149153f49fb7bae67e7f380d62d0ad8fb530bc7d",
       "colour": [
         1,
         1,
@@ -5334,7 +5334,7 @@
     {
       "id": "cotter-eucalyptus-dalrympleana",
       "url": "/intenteco/eucalyptus-dalrympleana/dist/eucalyptus-dalrympleana-pbr.10d",
-      "sha256": "913d913bb0cbf619222a921ed5f2b64f0bf514428521242f23b8104861f7fc68",
+      "sha256": "ae3869c668f6006fa2e976539d27d84f978cb912b4629bcc812b8e95b7c77ce2",
       "colour": [
         1,
         1,
@@ -6088,7 +6088,7 @@
     {
       "id": "cotter-acacia-pycnantha",
       "url": "/intenteco/acacia-pycnantha/dist/acacia-pycnantha-pbr.10d",
-      "sha256": "be5452f3a343316fa5bf3cc727d33a32b48055a19a70fe4f405ecafba2c3acb0",
+      "sha256": "96d9dddd4e7584d07885fd82bf4274a3a88abd21b0f3ed2844ddaf96fc672f69",
       "colour": [
         1,
         1,
@@ -9141,7 +9141,7 @@
     {
       "id": "cotter-themeda-triandra",
       "url": "/intenteco/themeda-triandra/dist/themeda-triandra-pbr.10d",
-      "sha256": "c977a845b84e3ea176f6e833926edb5f86daa9669dd48d81db7555a09716c0dc",
+      "sha256": "5a25bcba7cff8ee83fb384972ac3677db147746664cef1aabd7e7cd4d879d65a",
       "colour": [
         1,
         1,
@@ -12346,7 +12346,7 @@
     {
       "id": "cotter-lomandra-longifolia",
       "url": "/intenteco/lomandra-longifolia/dist/lomandra-longifolia-pbr.10d",
-      "sha256": "3883ab916e42c8bd6d68afbb3d18858128c0482952c43966ed4db755b13a63fa",
+      "sha256": "e564dbe4ceeb2972655c72e476bf33d1fc25a870a64bdc5a1b2a74dc3197ac34",
       "colour": [
         1,
         1,
@@ -15691,7 +15691,7 @@
     {
       "id": "cotter-wallabia-bicolor",
       "url": "/intenteco/wallabia-bicolor/dist/wallabia-bicolor-pbr.10d",
-      "sha256": "d7535c43fb35e964d41e1a4e2029d8d490bf3765879483592aa8b39775849395",
+      "sha256": "b8c5759a54ed1ec879374acc20a5e6501a0c92a346e713ea69a1ec50d50e617e",
       "colour": [
         1,
         1,
@@ -15818,7 +15818,7 @@
     {
       "id": "cotter-vombatus-ursinus",
       "url": "/intenteco/vombatus-ursinus/dist/vombatus-ursinus-pbr.10d",
-      "sha256": "57b2394e8859860acd0f5ba5a795b4064c391c19221425e9341e86bc2789b1a6",
+      "sha256": "ef1e6df90dd7409515bf49f9c9620184649fbacb026e13368636a33c0412715b",
       "colour": [
         1,
         1,
@@ -16916,7 +16916,7 @@
     {
       "id": "cotter-ornithorhynchus-anatinus",
       "url": "/intenteco/ornithorhynchus-anatinus/dist/ornithorhynchus-anatinus-pbr.10d",
-      "sha256": "db63767cb08921514dd73b4ea2b8edb072e52f0da2e3aefa0bc3107c6a5124f6",
+      "sha256": "c10ea7912aac86d716e9bd4bc5bb12dde061b51d5918a5bcf6de287e6d5e29a0",
       "colour": [
         1,
         1,
@@ -17594,7 +17594,7 @@
     {
       "id": "cotter-community-grounds-hall",
       "url": "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d",
-      "sha256": "99c51d721bbdcdbf16930c4e579172722d23130a5581c6a445059c114ed026f9",
+      "sha256": "7a6d32a6500de78a1595804ffb5eaa62b609f2f304b10af03ac89c38c23ebadb",
       "colour": [
         1.0,
         1.0,
@@ -17626,7 +17626,7 @@
     {
       "id": "cotter-community-grounds-garden",
       "url": "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d",
-      "sha256": "8884f613b90fc9af3538b4535e532b6acd13bf735ffad4df9aeec7366767003e",
+      "sha256": "932b1abdc68ec04082c34f4573546b34c44ce0269d59bb78e049df4e05986806",
       "colour": [
         1.0,
         1.0,
@@ -21375,7 +21375,7 @@
     {
       "id": "cotter-trichosurus-vulpecula",
       "url": "/intenteco/trichosurus-vulpecula/dist/trichosurus-vulpecula-pbr.10d",
-      "sha256": "f1a79ec6e6bc2f34e0dea48c92792ba14d027480fde6c29b4cc53b8896463606",
+      "sha256": "a11e502b96467098abe2ab5970a773ad887082fb7115c4ffd97cdedd8476aa27",
       "placements": [
         {
           "id": "brushtail-joey-shelter",
@@ -21685,8 +21685,8 @@
     {
       "id": "cotter-dome-tent",
       "url": "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d",
-      "sha256": "d434aec2d242724bc247304fb2abf9ceef42ddcf05803580834dfb4b29fa962a",
-      "bytes": 43264,
+      "sha256": "c6dbcb8c1a82ed5ce6dd1e8ebee11ae801dab0ef0cb1f7fe87e7e8f0b4448d9f",
+      "bytes": 166784,
       "colour": [
         1.0,
         1.0,
@@ -21718,8 +21718,8 @@
     {
       "id": "cotter-bbq-shelter",
       "url": "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d",
-      "sha256": "314120e9fe13f272dc7b55502d590a539cbc1dc4f6f4830160212d0ea83cdc2a",
-      "bytes": 53312,
+      "sha256": "392aa14688b684120bc5e13033e546d144dac546c9ebcbf8c72e1b28a9515426",
+      "bytes": 223552,
       "colour": [
         1.0,
         1.0,
@@ -21803,8 +21803,8 @@
     {
       "id": "cotter-casuarina-cunninghamiana",
       "url": "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d",
-      "sha256": "1752611729eb78644dabe077728bc174110fc6522d2c0b8b278e8a269d0c9d19",
-      "bytes": 485776,
+      "sha256": "b185920dc09456a9ab2c6f3b82d045ad01c79dd42d408d62ab0fbe32aeeacda3",
+      "bytes": 229824,
       "colour": [
         1.0,
         1.0,
@@ -21947,8 +21947,8 @@
       "title": "1980s Vintage Jayco Wind-Up Camper",
       "role": "camp-shelter",
       "url": "/poiesis/vintage-windup-camper-1980s/dist/vintage-windup-camper-1980s-pbr.10d",
-      "sha256": "8bdaecfe5fe4f43244a1f9d0b4b6893fad39142d19a0c9eb058ed22a15679a43",
-      "bytes": 1851136,
+      "sha256": "e8d0aa39fc7841afd093aa6ea6b66989fa1bcd5f20ae6d90bcabb4cb8dfc34b0",
+      "bytes": 381568,
       "vertices": 5812,
       "triangles": 2980,
       "colour": [

@@ -113,6 +113,11 @@ impl Host for WorldVibeHost<'_> {
         self.0.graph_snapshot(span)
     }
     fn capability_resolve(&mut self, id: &str, span: Span) -> Result<Value, Diagnostic> {
+        if let Some(resolved) =
+            world_canvas_core::resolve_actuation_capability(id, "webizen-world-host")
+        {
+            return Ok(resolved);
+        }
         self.0.capability_resolve(id, span)
     }
     fn capability_invoke(
@@ -121,6 +126,9 @@ impl Host for WorldVibeHost<'_> {
         payload: &Value,
         span: Span,
     ) -> Result<Value, Diagnostic> {
+        if let Some(ack) = world_canvas_core::invoke_actuation_capability(id, payload) {
+            return Ok(ack);
+        }
         self.0.capability_invoke(id, payload, span)
     }
     fn hash_iri(&self, iri: &str) -> u64 {

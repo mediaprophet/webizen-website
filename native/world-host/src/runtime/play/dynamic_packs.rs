@@ -43,6 +43,52 @@ pub(super) fn install_dynamic_pack_listeners(state: &Shared, win: &web_sys::Wind
                 Ok(receipt) => publish_dynamic_world_receipt(&receipt),
                 Err(e) => web_sys::console::warn_2(&"dynamic_world boot pack load failed:".into(), &e),
             }
+            for (mod_id, mod_url, probe_fn, probe_args) in [
+                (
+                    "rig-workshop",
+                    "/world/rig-workshop.vibe",
+                    "workshop_initial",
+                    vec![json!(0.0)],
+                ),
+                (
+                    "statistics-sphere",
+                    "/world/statistics-sphere.vibe",
+                    "evaluate_standpoint",
+                    vec![json!(2024.0), json!("RetrospectiveView"), json!("compare")],
+                ),
+            ] {
+                if let Ok(raw) = super::super::bytes(mod_url, 128 * 1024).await {
+                    let digest = crate::runtime::verified_digest::VerifiedSha256::compute(&raw).to_hex();
+                    if let Ok(src) = String::from_utf8(raw) {
+                        let (probe_ok, probe_res) = if let Ok(mut w) = s_boot.try_borrow_mut() {
+                            match crate::policy::evaluate(&mut w.host, &src, probe_fn, &probe_args) {
+                                Ok(v) => (true, Some(v)),
+                                Err(e) => (false, Some(json!({ "error": e }))),
+                            }
+                        } else {
+                            (false, None)
+                        };
+                        if mod_id == "rig-workshop" && probe_ok {
+                            super::vehicles::workshop_vibe::set_live_workshop_vibe_source(src.clone());
+                        }
+                        let rec = crate::runtime::dynamic_world::LoadedVibeReceipt {
+                            owner_id: mod_id.to_string(),
+                            url: mod_url.to_string(),
+                            sha256: digest,
+                            bytes: src.len(),
+                            probe_fn: Some(probe_fn.to_string()),
+                            probe_ok,
+                            probe_result: probe_res,
+                        };
+                        let receipt = {
+                            let mut dw = dw_init.borrow_mut();
+                            dw.register_vibe_module(mod_id, src, rec);
+                            dw.receipt_json()
+                        };
+                        publish_dynamic_world_receipt(&receipt);
+                    }
+                }
+            }
             if let Some(ref route) = init_route {
                 if !route.uses_cotter_local_mosaic {
                     super::super::world_grid::regional_render::apply_regional_pack_to_world(

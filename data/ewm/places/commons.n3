@@ -107,7 +107,7 @@ asset:habitat-terrain rel:kind scene:asset .
 asset:habitat-terrain rel:role "Base" .
 asset:habitat-terrain rel:sha256 "e7926c8ec35e4c23d48dec3a17c2cb28be16701d30986d8bb43f6f191d696ba9" .
 asset:habitat-terrain rel:url "/intenteco/cotter-bend-terrain/dist/variants/0de878133e99b6621112643374e04372bd668a1920fbfabd42b3e9d5e6c5ce5d.10d" .
-asset:poiesis-community-civic-hall rel:bytes 67136 .
+asset:poiesis-community-civic-hall rel:bytes 132032 .
 asset:poiesis-community-civic-hall rel:forPlace place:commons .
 asset:poiesis-community-civic-hall rel:hmcArchiveSha256 "754e8eb1f1821f4534d19842ae0a38d84662dd13fefd5803a4d296d5b6ca44d4" .
 asset:poiesis-community-civic-hall rel:hmcArchiveUrl "/poiesis/community-civic-hall/dist/community-civic-hall.hmc" .
@@ -115,9 +115,9 @@ asset:poiesis-community-civic-hall rel:id "poiesis-community-civic-hall" .
 asset:poiesis-community-civic-hall rel:index 6 .
 asset:poiesis-community-civic-hall rel:kind scene:asset .
 asset:poiesis-community-civic-hall rel:role "Base" .
-asset:poiesis-community-civic-hall rel:sha256 "99c51d721bbdcdbf16930c4e579172722d23130a5581c6a445059c114ed026f9" .
+asset:poiesis-community-civic-hall rel:sha256 "7a6d32a6500de78a1595804ffb5eaa62b609f2f304b10af03ac89c38c23ebadb" .
 asset:poiesis-community-civic-hall rel:url "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d" .
-asset:poiesis-community-grounds-growing-station rel:bytes 126336 .
+asset:poiesis-community-grounds-growing-station rel:bytes 142912 .
 asset:poiesis-community-grounds-growing-station rel:forPlace place:commons .
 asset:poiesis-community-grounds-growing-station rel:hmcArchiveSha256 "ffc38d75e8cc6d8a8364b8cacb3908c8900c86a42fce78e6e648a67cb18319b2" .
 asset:poiesis-community-grounds-growing-station rel:hmcArchiveUrl "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station.hmc" .
@@ -125,9 +125,9 @@ asset:poiesis-community-grounds-growing-station rel:id "poiesis-community-ground
 asset:poiesis-community-grounds-growing-station rel:index 7 .
 asset:poiesis-community-grounds-growing-station rel:kind scene:asset .
 asset:poiesis-community-grounds-growing-station rel:role "Base" .
-asset:poiesis-community-grounds-growing-station rel:sha256 "8884f613b90fc9af3538b4535e532b6acd13bf735ffad4df9aeec7366767003e" .
+asset:poiesis-community-grounds-growing-station rel:sha256 "932b1abdc68ec04082c34f4573546b34c44ce0269d59bb78e049df4e05986806" .
 asset:poiesis-community-grounds-growing-station rel:url "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d" .
-asset:poiesis-community-mesh-comms-mast rel:bytes 44544 .
+asset:poiesis-community-mesh-comms-mast rel:bytes 125632 .
 asset:poiesis-community-mesh-comms-mast rel:forPlace place:commons .
 asset:poiesis-community-mesh-comms-mast rel:hmcArchiveSha256 "14e74daacb4e56d3c48f56964447c62e23849297067e612b36e046ee4c34be98" .
 asset:poiesis-community-mesh-comms-mast rel:hmcArchiveUrl "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast.hmc" .
@@ -135,7 +135,7 @@ asset:poiesis-community-mesh-comms-mast rel:id "poiesis-community-mesh-comms-mas
 asset:poiesis-community-mesh-comms-mast rel:index 8 .
 asset:poiesis-community-mesh-comms-mast rel:kind scene:asset .
 asset:poiesis-community-mesh-comms-mast rel:role "Base" .
-asset:poiesis-community-mesh-comms-mast rel:sha256 "62baba20fbd1faf3bcc5b4abb46aacc2a859a7d30681bc317e996af684b61354" .
+asset:poiesis-community-mesh-comms-mast rel:sha256 "beaf2567ca8c302ba3680afa3d9c9d147c611546d53a17b40327a7d312475f98" .
 asset:poiesis-community-mesh-comms-mast rel:url "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d" .
 asset:riparian-gum-leaf rel:bytes 8896 .
 asset:riparian-gum-leaf rel:forPlace place:commons .

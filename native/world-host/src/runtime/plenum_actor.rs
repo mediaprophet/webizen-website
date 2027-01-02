@@ -12,7 +12,7 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use vibe::bytecode::{compile, decode_chunk, encode_chunk, Chunk, Vm, MAX_CODE};
-use vibe::{Budget, LocalHost, Value as VibeValue};
+use vibe::{Budget, Value as VibeValue};
 
 pub const VBC1_STEPS_NEAR: u64 = 2_500;
 pub const VBC1_STEPS_MID: u64 = 1_000;
@@ -282,15 +282,21 @@ pub fn tier_budget_for_distance_m(dist_m: f64) -> (u64, f64) {
     }
 }
 
-/// Reusable per-thread `"VBC1"` execution workspace avoiding per-actor `LocalHost` allocations.
+/// Reusable per-thread `"VBC1"` execution workspace avoiding per-actor host allocations
+/// while supporting deterministic `.hmc` actuation capabilities (`civics.*`, `poiesis.*`,
+/// `biosphere.*`, `flora.*`, `fauna.*`, `geomorphic.*`, `hydrology.*`, `cosmos.*`,
+/// `spaceweather.*`, `mycology.*`, `humanoid.*`).
 pub struct PlenumVmWorkspace {
-    pub host: LocalHost,
+    pub host: world_canvas_core::ActuationLocalHost,
     pub args_buf: Vec<VibeValue>,
 }
 
 impl Default for PlenumVmWorkspace {
     fn default() -> Self {
-        Self { host: LocalHost::default(), args_buf: Vec::with_capacity(8) }
+        Self {
+            host: world_canvas_core::ActuationLocalHost::default(),
+            args_buf: Vec::with_capacity(8),
+        }
     }
 }
 

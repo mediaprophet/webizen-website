@@ -141,21 +141,19 @@ pub(crate) async fn boot_world_grid_runtime(
     let vibe_sha256 = expected_vibe.to_hex();
     let vibe_src = String::from_utf8(vibe_bytes.clone())
         .map_err(|_| super::super::err("environment-resolver.vibe is not valid UTF-8"))?;
-    let (probe_scale_near, probe_scale_clipmap) = {
+    let resolver_probes = {
         #[cfg(feature = "qualia-runtime")]
         {
             if let Ok(mut w) = state.try_borrow_mut() {
-                let near = crate::policy::evaluate(&mut w.host, &vibe_src, "resolve_scale_level", &[json!(5.0)]).ok();
-                let far = crate::policy::evaluate(&mut w.host, &vibe_src, "resolve_scale_level", &[json!(120.0)]).ok();
-                (near, far)
+                super::resolver_probes::evaluate_environment_resolver_probes(&mut w.host, &vibe_src)
             } else {
-                (None, None)
+                super::resolver_probes::EnvironmentResolverProbes::default()
             }
         }
         #[cfg(not(feature = "qualia-runtime"))]
         {
             let _ = vibe_src;
-            (None, None)
+            super::resolver_probes::EnvironmentResolverProbes::default()
         }
     };
 
@@ -204,8 +202,8 @@ pub(crate) async fn boot_world_grid_runtime(
         active_clipmap_rings: active_rings,
         cold_boot_10d_fetches: 0,
         verified_neutral_tiles: Vec::new(),
-        probe_scale_near,
-        probe_scale_clipmap,
+        probe_scale_near: resolver_probes.scale_near,
+        probe_scale_clipmap: resolver_probes.scale_clipmap,
         probe_river_tile: Some(json!({
             "cotter_dem_tiles_mounted": cotter_tiles_loaded,
             "cotter_max_edge_seam_m": cotter_max_seam_m,
@@ -213,14 +211,15 @@ pub(crate) async fn boot_world_grid_runtime(
             "cdlod_mesh_triangles": clip_summary.cdlod_mesh_triangles,
             "active_terrain_pipeline": active_pipe,
             "limb_zenith_transmittance": limb_trans,
+            "vibe_archetype": resolver_probes.river_tile,
         })),
-        probe_lake_tile: None,
-        probe_bay_tile: None,
-        probe_coast_tile: None,
-        probe_coast_emf: None,
-        probe_social_gate_ok: None,
-        probe_social_gate_grief_blocked: None,
-        probe_burrow_gate: None,
+        probe_lake_tile: resolver_probes.lake_tile,
+        probe_bay_tile: resolver_probes.bay_tile,
+        probe_coast_tile: resolver_probes.coast_tile,
+        probe_coast_emf: resolver_probes.coast_emf,
+        probe_social_gate_ok: resolver_probes.social_gate_ok,
+        probe_social_gate_grief_blocked: resolver_probes.social_gate_grief_blocked,
+        probe_burrow_gate: resolver_probes.burrow_gate,
     };
 
     publish_world_grid_receipt(&receipt);

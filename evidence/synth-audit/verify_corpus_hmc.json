@@ -1,20 +1,40 @@
 {
   "schema": "synth.audit-receipt/v1",
   "name": "verify_corpus_hmc",
-  "generated_at": "2026-12-30T14:11:17.6229504Z",
+  "generated_at": "2027-01-02T09:46:44.5058424Z",
   "human_review_status": "PENDING_HUMAN_REVIEW",
   "passed": false,
-  "assertions_passed": 0,
+  "assertions_passed": 2,
   "steps": [
     {
       "index": 0,
       "capability": "audit.preflight.hygiene",
+      "passed": true,
+      "detail": {
+        "findings": [],
+        "path": "\\\\?\\C:\\github\\eco-intent",
+        "valid": true
+      }
+    },
+    {
+      "index": 1,
+      "capability": "audit.preflight.hygiene",
+      "passed": true,
+      "detail": {
+        "findings": [],
+        "path": "\\\\?\\C:\\github\\poiesis",
+        "valid": true
+      }
+    },
+    {
+      "index": 2,
+      "capability": "audit.preflight.inspect",
       "passed": false,
       "detail": {
-        "category": "audit.preflight.hygiene",
-        "message": "hygiene check failed for '\\\\?\\C:\\github\\eco-intent': 531 findings",
-        "owning_hint": "world-host / application runtime",
-        "phase": "runtime",
+        "category": "audit.preflight.inspect",
+        "message": "preflight failed for '\\\\?\\C:\\github\\eco-intent\\cotter-bend-river\\dist\\cotter-bend-river.hmc': {\"bytes\":9800834,\"crc32c_valid\":true,\"embedded_violations\":[\"outputs/cotter-bend-river-pbr.10d: spurious_skeleton_on_static_asset,non_render_ratio_exceeded:0.83854>0.15\",\"outputs/cotter-bend-river.10d: spurious_skeleton_on_static_asset,non_render_ratio_exceeded:0.83854>0.15\",\"outputs/lods/lod0.10d: non_render_ratio_exceeded:0.776397>0.15\",\"outputs/lods/lod1.10d: non_render_ratio_exceeded:0.85124>0.15\",\"outputs/lods/lod2.10d: non_render_ratio_exceeded:0.842017>0.15\"],\"entry_count\":18,\"flags\":1,\"format\":\"QBDL\",\"has_10d_entry\":true,\"has_emf_entry\":true,\"has_m64_entry\":true,\"has_manifest_q42\":true,\"has_ontological_index\":true,\"has_q42_entry\":true,\"has_qac_entry\":false,\"has_vibe_entry\":true,\"index_length\":7298,\"index_offset\":9793536,\"label\":\"\\\\\\\\?\\\\C:\\\\github\\\\eco-intent\\\\cotter-bend-river\\\\dist\\\\cotter-bend-river.hmc\",\"uncooked_rasters\":[],\"valid\":false,\"version\":1,\"violations\":[]}",
+        "owning_hint": "native/world-host/src/runtime/admission/verify.rs",
+        "phase": "asset-admit",
         "url": null
       }
     }
@@ -22,10 +42,10 @@
   "soft_checks": [],
   "result": null,
   "structured_failure": {
-    "phase": "runtime",
-    "category": "audit.preflight.hygiene",
-    "message": "hygiene check failed for '\\\\?\\C:\\github\\eco-intent': 531 findings",
+    "phase": "asset-admit",
+    "category": "audit.preflight.inspect",
+    "message": "preflight failed for '\\\\?\\C:\\github\\eco-intent\\cotter-bend-river\\dist\\cotter-bend-river.hmc': {\"bytes\":9800834,\"crc32c_valid\":true,\"embedded_violations\":[\"outputs/cotter-bend-river-pbr.10d: spurious_skeleton_on_static_asset,non_render_ratio_exceeded:0.83854>0.15\",\"outputs/cotter-bend-river.10d: spurious_skeleton_on_static_asset,non_render_ratio_exceeded:0.83854>0.15\",\"outputs/lods/lod0.10d: non_render_ratio_exceeded:0.776397>0.15\",\"outputs/lods/lod1.10d: non_render_ratio_exceeded:0.85124>0.15\",\"outputs/lods/lod2.10d: non_render_ratio_exceeded:0.842017>0.15\"],\"entry_count\":18,\"flags\":1,\"format\":\"QBDL\",\"has_10d_entry\":true,\"has_emf_entry\":true,\"has_m64_entry\":true,\"has_manifest_q42\":true,\"has_ontological_index\":true,\"has_q42_entry\":true,\"has_qac_entry\":false,\"has_vibe_entry\":true,\"index_length\":7298,\"index_offset\":9793536,\"label\":\"\\\\\\\\?\\\\C:\\\\github\\\\eco-intent\\\\cotter-bend-river\\\\dist\\\\cotter-bend-river.hmc\",\"uncooked_rasters\":[],\"valid\":false,\"version\":1,\"violations\":[]}",
     "url": null,
-    "owning_hint": "world-host / application runtime"
+    "owning_hint": "native/world-host/src/runtime/admission/verify.rs"
   }
 }

@@ -171,7 +171,7 @@
     ns1:aabbMinX -30.0 ;
     ns1:aabbMinY 0.0 ;
     ns1:aabbMinZ 0.0 ;
-    ns1:bytes 53312 ;
+    ns1:bytes 223552 ;
     ns1:entryId 100 ;
     ns1:epistemicClass "authored-artwork" ;
     ns1:family "TenD" ;
@@ -182,7 +182,7 @@
     ns1:placeId "commons" ;
     ns1:role "Enhancement" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/cotter-bbq-shelter> ;
-    ns1:sha256 "314120e9fe13f272dc7b55502d590a539cbc1dc4f6f4830160212d0ea83cdc2a" ;
+    ns1:sha256 "392aa14688b684120bc5e13033e546d144dac546c9ebcbf8c72e1b28a9515426" ;
     ns1:shard "enhancement" ;
     ns1:triangles 1760 ;
     ns1:url "/poiesis/cotter-camp-bbq-shelter/dist/cotter-camp-bbq-shelter-pbr.10d" ;
@@ -1897,7 +1897,7 @@
     ns1:aabbMinX -28.59000015258789 ;
     ns1:aabbMinY 4.191455336253313 ;
     ns1:aabbMinZ -3.5900001525878906 ;
-    ns1:bytes 67136 ;
+    ns1:bytes 132032 ;
     ns1:entryId 86 ;
     ns1:epistemicClass "authored-artwork" ;
     ns1:family "TenD" ;
@@ -1909,7 +1909,7 @@
     ns1:placeId "commons" ;
     ns1:role "Base" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/poiesis-community-civic-hall> ;
-    ns1:sha256 "99c51d721bbdcdbf16930c4e579172722d23130a5581c6a445059c114ed026f9" ;
+    ns1:sha256 "7a6d32a6500de78a1595804ffb5eaa62b609f2f304b10af03ac89c38c23ebadb" ;
     ns1:shard "enhancement" ;
     ns1:triangles 2288 ;
     ns1:url "/poiesis/community-civic-hall/dist/community-civic-hall-pbr.10d" ;
@@ -1921,7 +1921,7 @@
     ns1:aabbMinX -24.000000023841856 ;
     ns1:aabbMinY 3.5741353007920362 ;
     ns1:aabbMinZ 8.099999976158141 ;
-    ns1:bytes 126336 ;
+    ns1:bytes 142912 ;
     ns1:entryId 87 ;
     ns1:epistemicClass "authored-artwork" ;
     ns1:family "TenD" ;
@@ -1933,7 +1933,7 @@
     ns1:placeId "commons" ;
     ns1:role "Base" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/poiesis-community-grounds-growing-station> ;
-    ns1:sha256 "8884f613b90fc9af3538b4535e532b6acd13bf735ffad4df9aeec7366767003e" ;
+    ns1:sha256 "932b1abdc68ec04082c34f4573546b34c44ce0269d59bb78e049df4e05986806" ;
     ns1:shard "enhancement" ;
     ns1:triangles 4800 ;
     ns1:url "/poiesis/community-grounds-growing-station/dist/community-grounds-growing-station-pbr.10d" ;
@@ -1969,7 +1969,7 @@
     ns1:aabbMinX 22.259999990463257 ;
     ns1:aabbMinY 5.672324972003553 ;
     ns1:aabbMinZ -8.240000009536743 ;
-    ns1:bytes 44544 ;
+    ns1:bytes 125632 ;
     ns1:entryId 89 ;
     ns1:epistemicClass "authored-artwork" ;
     ns1:family "TenD" ;
@@ -1981,7 +1981,7 @@
     ns1:placeId "atelier" ;
     ns1:role "Base" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/poiesis-community-mesh-comms-mast> ;
-    ns1:sha256 "62baba20fbd1faf3bcc5b4abb46aacc2a859a7d30681bc317e996af684b61354" ;
+    ns1:sha256 "beaf2567ca8c302ba3680afa3d9c9d147c611546d53a17b40327a7d312475f98" ;
     ns1:shard "enhancement" ;
     ns1:triangles 1092 ;
     ns1:url "/poiesis/community-mesh-comms-mast/dist/community-mesh-comms-mast-pbr.10d" ;
@@ -2137,7 +2137,7 @@
     ns1:aabbMinX -25.0 ;
     ns1:aabbMinY 0.0 ;
     ns1:aabbMinZ 24.0 ;
-    ns1:bytes 1851136 ;
+    ns1:bytes 381568 ;
     ns1:entryId 96 ;
     ns1:epistemicClass "authored-artwork" ;
     ns1:family "TenD" ;
@@ -2148,7 +2148,7 @@
     ns1:placeId "canberra-public-reference" ;
     ns1:role "Base" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/vintage-windup-camper-1980s> ;
-    ns1:sha256 "8bdaecfe5fe4f43244a1f9d0b4b6893fad39142d19a0c9eb058ed22a15679a43" ;
+    ns1:sha256 "e8d0aa39fc7841afd093aa6ea6b66989fa1bcd5f20ae6d90bcabb4cb8dfc34b0" ;
     ns1:shard "base" ;
     ns1:triangles 11232 ;
     ns1:url "/poiesis/vintage-windup-camper-1980s/dist/vintage-windup-camper-1980s-pbr.10d" ;
@@ -2160,7 +2160,7 @@
     ns1:aabbMinX -30.0 ;
     ns1:aabbMinY 0.0 ;
     ns1:aabbMinZ 0.0 ;
-    ns1:bytes 485776 ;
+    ns1:bytes 229824 ;
     ns1:entryId 97 ;
     ns1:epistemicClass "authored-artwork" ;
     ns1:family "TenD" ;
@@ -2171,7 +2171,7 @@
     ns1:placeId "river" ;
     ns1:role "Enhancement" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/lush-casuarina-cunninghamiana> ;
-    ns1:sha256 "1752611729eb78644dabe077728bc174110fc6522d2c0b8b278e8a269d0c9d19" ;
+    ns1:sha256 "b185920dc09456a9ab2c6f3b82d045ad01c79dd42d408d62ab0fbe32aeeacda3" ;
     ns1:shard "enhancement" ;
     ns1:triangles 9560 ;
     ns1:url "/intenteco/casuarina-cunninghamiana/dist/casuarina-cunninghamiana-pbr.10d" ;
@@ -2206,7 +2206,7 @@
     ns1:aabbMinX -30.0 ;
     ns1:aabbMinY 0.0 ;
     ns1:aabbMinZ 0.0 ;
-    ns1:bytes 43264 ;
+    ns1:bytes 166784 ;
     ns1:entryId 99 ;
     ns1:epistemicClass "authored-artwork" ;
     ns1:family "TenD" ;
@@ -2217,7 +2217,7 @@
     ns1:placeId "commons" ;
     ns1:role "Enhancement" ;
     ns1:sceneAsset <https://webizen.au/scene/asset/cotter-dome-tent> ;
-    ns1:sha256 "d434aec2d242724bc247304fb2abf9ceef42ddcf05803580834dfb4b29fa962a" ;
+    ns1:sha256 "c6dbcb8c1a82ed5ce6dd1e8ebee11ae801dab0ef0cb1f7fe87e7e8f0b4448d9f" ;
     ns1:shard "enhancement" ;
     ns1:triangles 1296 ;
     ns1:url "/poiesis/cotter-dome-field-tent/dist/cotter-dome-field-tent-pbr.10d" ;

@@ -2,7 +2,7 @@
 
 **Copyright (c) 2026 Timothy Charles Holborn — CC BY-NC-ND 4.0**
 
-This folder archives the historical `tests/ewm/_rust_src.py` helper and 11 Python files that asserted Rust source-code substrings (`assert "fn ..." in read_rust_module(...)`) or re-implemented ad-hoc Python approximations of Rust host logic instead of executing compiled Rust or live HTTP/browser behavior.
+All 12 retired Python source-grep files (`_rust_src.py` plus 11 `SKIRT-01`..`SKIRT-11` scripts) formerly archived in this directory have been permanently deleted following full executable Rust/WASM and `synth-audit` VibeScript replacement.
 
 ## Pytest Exclusion & Anti-Mock Gate
 
