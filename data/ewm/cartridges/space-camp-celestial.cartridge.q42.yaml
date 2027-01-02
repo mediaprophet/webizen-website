@@ -39,7 +39,7 @@ hmc_bundles: []
 assets:
   - id: "earth"
     url: "/intenteco/celestial-earth/dist/celestial-earth.10d"
-    sha256: "c43a3beb34e9fab66f70b81d511d3bdb9e1b0ca1e927c492a068cd933476084e"
+    sha256: "6c7425aa6fdcd11699b0bc541595ec8dc275ba217d9d0c0e83947b6f2994d346"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:earth"
     mesh_id: "celestial-earth"
@@ -47,7 +47,7 @@ assets:
     usri: "urn:omni:v1:physical:observable:standard:earth:wgs84"
     authored_radius: 1.0
     scale_from_node_radius: true
-    bytes: 199808
+    bytes: 359424
   - id: "earth-atmosphere"
     url: "/intenteco/celestial-earth/dist/variants/celestial-earth-atmosphere.10d"
     sha256: "1a95fcf8993321a9e7cc8adf68836f93583eabcecbf0305aa4f07c5ed342f912"
@@ -61,7 +61,7 @@ assets:
     bytes: 114112
   - id: "moon"
     url: "/intenteco/celestial-moon/dist/celestial-moon.10d"
-    sha256: "09ee104d01c4a0b7954ecc4b672034745fae407fd9f435bd2b335181fc0f1d05"
+    sha256: "9e26745b48e641e67db0cc1693a31cfd4bc58bfc4ce9c0a97ff2186268d19a61"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:moon"
     mesh_id: "celestial-moon"
@@ -69,10 +69,10 @@ assets:
     usri: "urn:omni:v1:physical:observable:standard:moon:icrf"
     authored_radius: 1.0
     scale_from_node_radius: true
-    bytes: 199808
+    bytes: 359424
   - id: "sun"
     url: "/intenteco/celestial-sun/dist/celestial-sun.10d"
-    sha256: "e7f7c0f80f928425874fb6218c11fdb8afd013ded56e6dedaddbe9c56168098b"
+    sha256: "47f32d47fe57866b3a617f4c44eb92a78716d4bf381ad873d12dd36fec833c1b"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:sun"
     mesh_id: "celestial-sun"
@@ -80,10 +80,10 @@ assets:
     usri: "urn:omni:v1:physical:observable:standard:sun:icrf"
     authored_radius: 1.0
     scale_from_node_radius: true
-    bytes: 199808
+    bytes: 359424
   - id: "orbital-roadster-exhibit"
     url: "/poiesis/orbital-roadster-exhibit/dist/orbital-roadster-exhibit.10d"
-    sha256: "2c273aa1f460d8944458323065bc9dce926f7539704f5af57d0dfebe2f7485fa"
+    sha256: "f65e82bc1a8282979a28ce45d6dee9a0b3af97660ff4f762f07f51aa7ba63641"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:orbital-roadster-exhibit"
     mesh_id: "orbital-roadster-exhibit"
@@ -91,10 +91,10 @@ assets:
     usri: "urn:omni:v1:physical:observable:standard:sol:orbital-roadster-exhibit"
     authored_radius: 1.0
     scale_from_node_radius: false
-    bytes: 47872
+    bytes: 286016
   - id: "venus"
     url: "/intenteco/celestial-venus/dist/celestial-venus.10d"
-    sha256: "178c6c594d7fadafddfd0ff6e9cc3573454f611c05b1651977c83a55a8852883"
+    sha256: "2236a2b3d1644c3249df37687b59d6f35f6d6a9eb6dd8e52eb70f5a24ca47b81"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:venus"
     mesh_id: "celestial-venus"
@@ -102,10 +102,10 @@ assets:
     usri: "urn:omni:v1:physical:observable:standard:venus:icrf"
     authored_radius: 1.0
     scale_from_node_radius: true
-    bytes: 199808
+    bytes: 207552
   - id: "mars"
     url: "/intenteco/celestial-mars/dist/celestial-mars.10d"
-    sha256: "0f523ddfa4af1b1e875ea1f19b7ba5b0b852a7c68fe6af0f270dd9d726b32194"
+    sha256: "37bbb9de10882d7defbcf7d157da051d23399ff1cb00572369e764115351c19b"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:mars"
     mesh_id: "celestial-mars"
@@ -113,10 +113,10 @@ assets:
     usri: "urn:omni:v1:physical:observable:standard:mars:icrf"
     authored_radius: 1.0
     scale_from_node_radius: true
-    bytes: 199808
+    bytes: 207552
   - id: "jupiter"
     url: "/intenteco/celestial-jupiter/dist/celestial-jupiter.10d"
-    sha256: "37749e4d4a355f778dbab09701551b3808ebe01bbb4cdabc5e46f5445025fc79"
+    sha256: "9fe81fafe6545d62ddcc456726e3a262535e270100fa7af13c595ad284242c1f"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:jupiter"
     mesh_id: "celestial-jupiter"
@@ -124,10 +124,10 @@ assets:
     usri: "urn:omni:v1:physical:observable:standard:jupiter:icrf"
     authored_radius: 1.0
     scale_from_node_radius: true
-    bytes: 199808
+    bytes: 207552
   - id: "saturn"
     url: "/intenteco/celestial-saturn/dist/celestial-saturn.10d"
-    sha256: "acb08f5714fa5b295a9e62a7e27c939d1038da2201bbefbcc5c618ffd9474f09"
+    sha256: "65513e23e4306c5da0b9956a80020b03b82612c32503f6609156b9d82c94deb9"
     role: "Enhancement"
     frame_id: "did:q42:cosmos:saturn"
     mesh_id: "celestial-saturn"
@@ -135,109 +135,109 @@ assets:
     usri: "urn:omni:v1:physical:observable:standard:saturn:icrf"
     authored_radius: 1.0
     scale_from_node_radius: true
-    bytes: 206848
+    bytes: 219456
 texture_digests:
-  - sha256: "e55df90fd2007b8206b9a7546e43e90add5fd8cb4a659370f5a743e18991de3d"
+  - sha256: "6c19d3f540aa074de99f100d143a40490d4a4cf59952593202b0a4a97080e23c"
     role: 0
     candidates:
       - "/intenteco/celestial-earth/dist/surface-albedo.png"
     label: "celestial-earth-surface-albedo"
-  - sha256: "e971a866ca38c3f19a6f06abbb51f2363aadd5efc839f5bc2b2edda9043dcb30"
+  - sha256: "44dc1c771f8072b86c1c3331838821c74116cc5386f796f4f41ea8fdb2604d30"
     role: 1
     candidates:
       - "/intenteco/celestial-earth/dist/surface-normal.png"
     label: "celestial-earth-surface-normal"
-  - sha256: "90e4d76a2b1704bd2851296002fa014ea05f6c068a9abd6e47a9a04612ddceb8"
+  - sha256: "f7e35559145bb8f8a1c63be1303e3547c022c84a92ba58ee4527624d854a7fb2"
     role: 2
     candidates:
       - "/intenteco/celestial-earth/dist/surface-orm.png"
     label: "celestial-earth-surface-orm"
-  - sha256: "a0eda758542dc6da9122ca8b0468a48bb39e9444cc90f8ac576664e03705893b"
+  - sha256: "f70909c4dc78ea3dfbb2505f34a089abb7ef6d89129b31e44f00fea5e70a39ea"
     role: 0
     candidates:
       - "/intenteco/celestial-moon/dist/surface-albedo.png"
     label: "celestial-moon-surface-albedo"
-  - sha256: "055bfcbddff693d80d1dddb77cd63ef04e9c27d8f0ad3b10e8ba03c78cd065a1"
+  - sha256: "e53c0b61acd538c588532d2d56bafbbb9e55c9c8249a6670c6fb5de9a90b8883"
     role: 1
     candidates:
       - "/intenteco/celestial-moon/dist/surface-normal.png"
     label: "celestial-moon-surface-normal"
-  - sha256: "626f4fdf9c3bc0a48ccc4436a1421e53a26d96362e6c92ccfad677f443cf01d3"
+  - sha256: "7b73b7decfbf88b5e83422783b0ec33e94220ed3e5a715d9ff5b02c7132a81cd"
     role: 2
     candidates:
       - "/intenteco/celestial-moon/dist/surface-orm.png"
     label: "celestial-moon-surface-orm"
-  - sha256: "b45bb91233af77381234187f408b812b885a23e2c7d41b5fce340f5bbe918105"
+  - sha256: "9233baa0a43cc24e5e1dae3d73437c3bc54921a933c54e2d19ef5513be8a1f48"
     role: 0
     candidates:
       - "/intenteco/celestial-sun/dist/surface-albedo.png"
     label: "celestial-sun-surface-albedo"
-  - sha256: "4ce89bca767a7b7845e37f1117623901df46d5b038214b13b980777a7b0ae93f"
+  - sha256: "4cbae57d90770c2186dab3172f4d7621f54cfc2b6ba3182b87b7ba7e7c31b893"
     role: 1
     candidates:
       - "/intenteco/celestial-sun/dist/surface-normal.png"
     label: "celestial-sun-surface-normal"
-  - sha256: "61c4d2f1b6d42bf564c932d3bac93272b9af7291a5a187f97afb9c969688697c"
+  - sha256: "4b498bf1fb68209449da5139bda5765f40d4feec84fde1629bb19b32a927b411"
     role: 2
     candidates:
       - "/intenteco/celestial-sun/dist/surface-orm.png"
     label: "celestial-sun-surface-orm"
-  - sha256: "5fe016e6fbfc141ce4c4beee7e8dab74e0c630be292d10a3f89a0d7463371637"
+  - sha256: "29d092b3fd42f744384f2672b30b1359be76803ce96d42eee0bacb85d32a973b"
     role: 0
     candidates:
       - "/intenteco/celestial-venus/dist/surface-albedo.png"
     label: "celestial-venus-surface-albedo"
-  - sha256: "4f318224aa1e5bf05b0a1d01171db4fa909a503989d925242e23ac983edd8278"
+  - sha256: "1ef844de584315026fd051c68aa715a8a501cf5c29e85f463591c454e59825ed"
     role: 1
     candidates:
       - "/intenteco/celestial-venus/dist/surface-normal.png"
     label: "celestial-venus-surface-normal"
-  - sha256: "41d0a2ea59c19eb598658daf8ae7c0cf2ab471b7bdd7be631c3ec20e6debf67e"
+  - sha256: "422690b23e5fc8fd4f3f7c090374d5c478be2fbda95fce05aa7e097ed5bdc25e"
     role: 2
     candidates:
       - "/intenteco/celestial-venus/dist/surface-orm.png"
     label: "celestial-venus-surface-orm"
-  - sha256: "dcb43bf65c661de6a8b76d0d89791d8bb67a6facbdb9c84c2c01bf995d3ac36c"
+  - sha256: "daaa1da7b572ed92d4b81356ba63b7f40633831355176318d9c347d570ee96af"
     role: 0
     candidates:
       - "/intenteco/celestial-mars/dist/surface-albedo.png"
     label: "celestial-mars-surface-albedo"
-  - sha256: "a71d2e222a0d2efbe1c17eb14bb24cd407328f9faba2a595d56b138e70cc9fa2"
+  - sha256: "c58a7c2c0615a95e57d9b0d3ef134ce176dc46b8feff86544cd208ed0ee71c2f"
     role: 1
     candidates:
       - "/intenteco/celestial-mars/dist/surface-normal.png"
     label: "celestial-mars-surface-normal"
-  - sha256: "f5c8d378a01ce4d15a75c9339d408970014ee6d3936841745ade1173498bd042"
+  - sha256: "2724ec3223301f3e2e79a7314c592233430a4b110491e1068bf848c7e641c6aa"
     role: 2
     candidates:
       - "/intenteco/celestial-mars/dist/surface-orm.png"
     label: "celestial-mars-surface-orm"
-  - sha256: "dcf2d30db54533cf072028892e869d27d8defabb6a1ae578954d971afb74443b"
+  - sha256: "cdc840478390267b925f1bc483d8c2143698fe3d9a9f62de5850b142a7352c35"
     role: 0
     candidates:
       - "/intenteco/celestial-jupiter/dist/surface-albedo.png"
     label: "celestial-jupiter-surface-albedo"
-  - sha256: "d2deb38dd7728fa56ebbc60597577afd03949cb0c134a5dbade5caed12d8e2a6"
+  - sha256: "9aeb3a88f9adc1eb8572d4f03c2f22a4c0351401a252dab162a72813dfb934bb"
     role: 1
     candidates:
       - "/intenteco/celestial-jupiter/dist/surface-normal.png"
     label: "celestial-jupiter-surface-normal"
-  - sha256: "220b932fc2e75cce41edede08b089594e74ec7d2e50d240947d291c9c7e65f93"
+  - sha256: "d0e52d2c86054f60912ba619306021067a648fc81dfbc85316d8f018b28cafdf"
     role: 2
     candidates:
       - "/intenteco/celestial-jupiter/dist/surface-orm.png"
     label: "celestial-jupiter-surface-orm"
-  - sha256: "165034d0ca85f2c347e3a04f07c69db2353f47bf0687322bb7de4b5624f09347"
+  - sha256: "adc6e557e7915c3e20697d9bd41bbb3c833eb856d979f408bc3d7255f8ac267b"
     role: 0
     candidates:
       - "/intenteco/celestial-saturn/dist/surface-albedo.png"
     label: "celestial-saturn-surface-albedo"
-  - sha256: "836606a3f90a76564476d29d8258806b8d6016de68fecd19e2e09ab8288e28d6"
+  - sha256: "d20e4365065e96db3c638769dd1298803fc7db52d69c908f7942621519c33b57"
     role: 1
     candidates:
       - "/intenteco/celestial-saturn/dist/surface-normal.png"
     label: "celestial-saturn-surface-normal"
-  - sha256: "cfcd97c4a0cac4351cdf4b0ae6b9ab7dae9c34030b02e2dd92693bae17a122f8"
+  - sha256: "c4afed931ba79aefeb515adb5d6faaa6e5e8bf02031c710735c78ce0ee2cf5b3"
     role: 2
     candidates:
       - "/intenteco/celestial-saturn/dist/surface-orm.png"
